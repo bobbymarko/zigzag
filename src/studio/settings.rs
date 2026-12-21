@@ -182,6 +182,9 @@ pub struct Prefs {
     /// Keep the prompt the Agent panel's agent was given with each object
     /// it makes, in the design (see `Document::set_prompt`).
     pub agent_prompts: bool,
+    /// How ZigZag lets you know when an agent finishes while ZigZag is in the
+    /// background (Settings › Agent › Agent Panel). Local to this computer.
+    pub agent_notify: crate::notify::AgentNotify,
     /// Teaching mode: the Agent panel's agent shows how a thing is done,
     /// in the window, instead of only doing it (see `teach`). For as long
     /// as ZigZag is open: it isn't kept, and each start is with it off,
@@ -307,6 +310,7 @@ impl Default for Prefs {
             folds: Default::default(),
             agent_log: true,
             agent_prompts: true,
+            agent_notify: crate::notify::AgentNotify::default(),
             teaching: false,
             teach_speed: 1.0,
             teach_shape: crate::teach::Shape::Window,
@@ -628,6 +632,12 @@ impl Prefs {
         if let Some(on) = v["agent_prompts"].as_bool() {
             p.agent_prompts = on;
         }
+        if let Some(n) = v["agent_notify"]
+            .as_str()
+            .and_then(crate::notify::AgentNotify::from_id)
+        {
+            p.agent_notify = n;
+        }
         if let Some(s) = v["teach_shape"].as_str().and_then(crate::teach::Shape::from_key) {
             p.teach_shape = s;
         }
@@ -747,6 +757,7 @@ impl Prefs {
         }
         v["snap_to_grid"] = self.snap_to_grid.into();
         v["show_sewing_area"] = self.show_sewing_area.into();
+        v["agent_notify"] = self.agent_notify.id().into();
         v["font_preview_share"] = self.font_preview_share.into();
         v["pen_smart_guides"] = self.pen_smart_guides.into();
         v["pen_grid"] = self.pen_grid.into();
@@ -2931,6 +2942,14 @@ impl Studio {
             ui,
             tr("Default is what the agent uses on its own. A change applies from the next message. Each agent keeps its own."),
         );
+        row(ui, tr("Notify"), |ui, _| {
+            let options = crate::notify::AgentNotify::ALL.map(|m| (m, m.label()));
+            crate::theme::segmented(ui, "settings-agent-notify", &mut prefs.agent_notify, &options);
+        });
+        note(
+            ui,
+            tr("When an agent finishes while ZigZag is in the background."),
+        );
         row(ui, tr("Prompts"), |ui, _| {
             ui.checkbox(
                 &mut prefs.agent_prompts,
@@ -3067,10 +3086,15 @@ impl Studio {
         }
         if prefs != self.prefs {
             let log = prefs.agent_log != self.prefs.agent_log;
+            let banner = prefs.agent_notify == crate::notify::AgentNotify::Banner
+                && self.prefs.agent_notify != crate::notify::AgentNotify::Banner;
             self.prefs = prefs;
             self.prefs.save();
             if log {
                 self.apply_agent_log();
+            }
+            if banner {
+                crate::notify::prepare_banners();
             }
         }
         // (After the settings above are kept: on Windows the folder is
@@ -3589,6 +3613,8 @@ mod tests {
         p.agent_port = 9000;
         p.agent_log = false;
         p.agent_prompts = false;
+        assert_eq!(p.agent_notify, crate::notify::AgentNotify::Off);
+        p.agent_notify = crate::notify::AgentNotify::Banner;
         assert_eq!(p.exports_folder, None, "Documents/ZigZag until another is chosen");
         assert_eq!(p.exports_folder(), default_exports_folder());
         let chosen = std::env::temp_dir().join("zigzag-chosen-exports");
@@ -3635,7 +3661,7 @@ mod tests {
         // as it comes.
         std::fs::write(
             &file,
-            r#"{"appearance":"plaid","gpu":"yes","realistic_thread":"yes","preview_thread_mm":42,"agent_port":80,"interface_size":400,"layout":"tiny","renderer":"vulkan","exports_folder":"relative/dir"}"#,
+            r#"{"appearance":"plaid","gpu":"yes","realistic_thread":"yes","preview_thread_mm":42,"agent_port":80,"agent_notify":"loud","interface_size":400,"layout":"tiny","renderer":"vulkan","exports_folder":"relative/dir"}"#,
         )
         .unwrap();
         let odd = Prefs::load_from(Some(file.clone()));
@@ -3660,6 +3686,7 @@ mod tests {
         assert_eq!(odd.preview_thread_mm, PREVIEW_THREAD_DEFAULT_MM);
         assert_eq!(odd.renderer, RendererChoice::Automatic, "a renderer that isn't offered");
         assert_eq!(odd.agent_port, crate::mcp::DEFAULT_PORT);
+        assert_eq!(odd.agent_notify, crate::notify::AgentNotify::Off, "a notify mode that isn't offered");
         let _ = std::fs::remove_file(&file);
     }
 
@@ -3887,5 +3914,28 @@ mod tests {
             (150.0, 220.0),
             "tab with a reference image is not blank and must keep its hoop"
         );
+    }
+
+    #[test]
+    fn agent_notify_setting_switches_modes_in_settings_panel() {
+        use crate::notify::AgentNotify;
+        use egui_kittest::kittest::Queryable;
+        let mut s = Studio::with_file(None, None);
+        s.open_settings(Section::Agent);
+        let mut h = egui_kittest::Harness::builder()
+            .with_size(egui::vec2(1360.0, 860.0))
+            .build_ui_state(|ui, s: &mut Studio| s.frame(ui), s);
+        h.run_steps(6);
+        assert_eq!(h.state().prefs.agent_notify, AgentNotify::Off);
+        assert!(h.query_by_label("Notify").is_some());
+        h.get_by_role_and_label(egui::accesskit::Role::Tab, "Banner").click();
+        h.run_steps(4);
+        assert_eq!(h.state().prefs.agent_notify, AgentNotify::Banner);
+        h.get_by_role_and_label(egui::accesskit::Role::Tab, "App Icon").click();
+        h.run_steps(4);
+        assert_eq!(h.state().prefs.agent_notify, AgentNotify::Icon);
+        h.get_by_role_and_label(egui::accesskit::Role::Tab, "Off").click();
+        h.run_steps(4);
+        assert_eq!(h.state().prefs.agent_notify, AgentNotify::Off);
     }
 }

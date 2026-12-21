@@ -1729,6 +1729,47 @@ impl Studio {
                             ui.close();
                         }
                     }
+                    ui.menu_button(tr("Notify When Done"), |ui| {
+                        ui.set_min_width(130.0);
+                        ui.spacing_mut().button_padding = Vec2::new(8.0, 4.0);
+                        for mode in crate::notify::AgentNotify::ALL {
+                            let checked = self.prefs.agent_notify == mode;
+                            let mut atoms = egui::Atoms::default();
+                            atoms.push_right(egui::Atom::paint(
+                                Vec2::splat(12.0),
+                                move |ui, args| {
+                                    if checked {
+                                        icons::paint(
+                                            ui.painter(),
+                                            args.rect,
+                                            Icon::Check,
+                                            args.fallback_text_color,
+                                        );
+                                    }
+                                },
+                            ));
+                            atoms.push_right(mode.label());
+                            let resp = ui.add(egui::Button::new(atoms));
+                            resp.widget_info(|| {
+                                egui::WidgetInfo::selected(
+                                    egui::Role::RadioButton,
+                                    true,
+                                    checked,
+                                    mode.label(),
+                                )
+                            });
+                            if resp.clicked() {
+                                if !checked {
+                                    self.prefs.agent_notify = mode;
+                                    self.prefs.save();
+                                    if mode == crate::notify::AgentNotify::Banner {
+                                        crate::notify::prepare_banners();
+                                    }
+                                }
+                                ui.close();
+                            }
+                        }
+                    });
                     if ui
                         .button(tr("Turn Off AI Features"))
                         .on_hover_text(crate::ai::about_off())

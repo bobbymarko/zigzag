@@ -127,7 +127,7 @@ Source: "{srcexe}"; DestDir: "{app}"; DestName: "ZigZag-setup.exe"; Flags: exter
 
 #ifndef UpdaterTrial
 [Icons]
-Name: "{autoprograms}\ZigZag"; Filename: "{app}\ZigZag.exe"
+Name: "{autoprograms}\ZigZag"; Filename: "{app}\ZigZag.exe"; AppUserModelID: "ZigZag"
 Name: "{autodesktop}\ZigZag"; Filename: "{app}\ZigZag.exe"; Tasks: desktopicon
 
 [Registry]

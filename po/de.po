@@ -1421,7 +1421,7 @@ msgstr "Kreuzstich"
 msgid "Manual"
 msgstr "Manuell"
 
-#: src/studio/dock.rs src/studio/mcp_chip.rs src/studio/remote.rs src/studio/settings.rs src/studio/simplify.rs src/studio/widgets.rs
+#: src/studio/dock.rs src/studio/mcp_chip.rs src/studio/notify.rs src/studio/remote.rs src/studio/settings.rs src/studio/simplify.rs src/studio/widgets.rs
 msgid "Off"
 msgstr "Aus"
 
@@ -6050,6 +6050,10 @@ msgid "Put the panel away when you click the canvas or pick another tool. The Ag
 msgstr "Das Bedienfeld ausblenden, wenn du auf die Arbeitsfläche klickst oder ein anderes Werkzeug wählst. Die Agent-Schaltfläche holt es zurück, mit einem Punkt, wenn es eine Antwort gibt."
 
 #: src/studio/dock.rs
+msgid "Notify When Done"
+msgstr "Nach Abschluss benachrichtigen"
+
+#: src/studio/dock.rs
 msgid "List in Sewing Order"
 msgstr "In Stickreihenfolge auflisten"
 
@@ -9041,6 +9045,50 @@ msgstr "Vollbildmodus"
 msgid "Bring All to Front"
 msgstr "Alle nach vorne bringen"
 
+#: src/studio/notify.rs
+msgid "App Icon"
+msgstr "App-Symbol"
+
+#: src/studio/notify.rs
+msgid "Banner"
+msgstr "Banner"
+
+#: src/studio/notify.rs
+msgid "{agent} finished"
+msgstr "{agent} ist fertig"
+
+#: src/studio/notify.rs
+msgid "Ready in {doc}"
+msgstr "Bereit in {doc}"
+
+#: src/studio/notify.rs
+msgid "Ready in ZigZag"
+msgstr "Bereit in ZigZag"
+
+#: src/studio/notify.rs
+msgid "{agent} has a question"
+msgstr "{agent} hat eine Frage"
+
+#: src/studio/notify.rs
+msgid "Waiting for your choice in {doc}"
+msgstr "Wartet auf Ihre Auswahl in {doc}"
+
+#: src/studio/notify.rs
+msgid "Waiting for your choice in ZigZag"
+msgstr "Wartet auf Ihre Auswahl in ZigZag"
+
+#: src/studio/notify.rs
+msgid "{agent} stopped with an error"
+msgstr "{agent} wurde mit einem Fehler angehalten"
+
+#: src/studio/notify.rs
+msgid "Check the Agent panel in {doc}"
+msgstr "Prüfen Sie das Agent-Bedienfeld in {doc}"
+
+#: src/studio/notify.rs
+msgid "Check the Agent panel in ZigZag"
+msgstr "Prüfen Sie das Agent-Bedienfeld in ZigZag"
+
 #: src/studio/palettes.rs
 msgid "{brand} Colors"
 msgstr "{brand}-Farben"
@@ -10599,6 +10647,14 @@ msgstr "Aufwand"
 #: src/studio/settings.rs
 msgid "Default is what the agent uses on its own. A change applies from the next message. Each agent keeps its own."
 msgstr "Standard ist, was der Agent von sich aus verwendet. Eine Änderung gilt ab der nächsten Nachricht. Jeder Agent behält seine eigene."
+
+#: src/studio/settings.rs
+msgid "Notify"
+msgstr "Mitteilung"
+
+#: src/studio/settings.rs
+msgid "When an agent finishes while ZigZag is in the background."
+msgstr "Wenn ein Agent fertig ist, während ZigZag im Hintergrund läuft."
 
 #: src/studio/settings.rs
 msgid "Prompts"

@@ -1423,7 +1423,7 @@ msgstr "ক্রস-স্টিচ"
 msgid "Manual"
 msgstr "ম্যানুয়াল"
 
-#: src/studio/dock.rs src/studio/mcp_chip.rs src/studio/remote.rs src/studio/settings.rs src/studio/simplify.rs src/studio/widgets.rs
+#: src/studio/dock.rs src/studio/mcp_chip.rs src/studio/notify.rs src/studio/remote.rs src/studio/settings.rs src/studio/simplify.rs src/studio/widgets.rs
 msgid "Off"
 msgstr "বন্ধ"
 
@@ -6052,6 +6052,10 @@ msgid "Put the panel away when you click the canvas or pick another tool. The Ag
 msgstr "ক্যানভাসে ক্লিক করলে বা অন্য টুল নিলে প্যানেল সরে যায়। এজেন্ট বাটনে ফিরে আসে; উত্তর এলে তাতে ডট দেখায়।"
 
 #: src/studio/dock.rs
+msgid "Notify When Done"
+msgstr "কাজ শেষ হলে জানান"
+
+#: src/studio/dock.rs
 msgid "List in Sewing Order"
 msgstr "সেলাইয়ের ক্রমে তালিকা"
 
@@ -9043,6 +9047,50 @@ msgstr "ফুল স্ক্রিন করুন"
 msgid "Bring All to Front"
 msgstr "সব সামনে আনুন"
 
+#: src/studio/notify.rs
+msgid "App Icon"
+msgstr "অ্যাপ আইকন"
+
+#: src/studio/notify.rs
+msgid "Banner"
+msgstr "ব্যানার"
+
+#: src/studio/notify.rs
+msgid "{agent} finished"
+msgstr "{agent} কাজ শেষ করেছে"
+
+#: src/studio/notify.rs
+msgid "Ready in {doc}"
+msgstr "{doc}-এ প্রস্তুত"
+
+#: src/studio/notify.rs
+msgid "Ready in ZigZag"
+msgstr "ZigZag-এ প্রস্তুত"
+
+#: src/studio/notify.rs
+msgid "{agent} has a question"
+msgstr "{agent}-এর একটি প্রশ্ন আছে"
+
+#: src/studio/notify.rs
+msgid "Waiting for your choice in {doc}"
+msgstr "{doc}-এ আপনার পছন্দের অপেক্ষায়"
+
+#: src/studio/notify.rs
+msgid "Waiting for your choice in ZigZag"
+msgstr "ZigZag-এ আপনার পছন্দের অপেক্ষায়"
+
+#: src/studio/notify.rs
+msgid "{agent} stopped with an error"
+msgstr "ত্রুটির কারণে {agent} থেমে গেছে"
+
+#: src/studio/notify.rs
+msgid "Check the Agent panel in {doc}"
+msgstr "{doc}-এ এজেন্ট প্যানেল দেখুন"
+
+#: src/studio/notify.rs
+msgid "Check the Agent panel in ZigZag"
+msgstr "ZigZag-এ এজেন্ট প্যানেল দেখুন"
+
 #: src/studio/palettes.rs
 msgid "{brand} Colors"
 msgstr "{brand} রং"
@@ -10601,6 +10649,14 @@ msgstr "ভাবনার মাত্রা"
 #: src/studio/settings.rs
 msgid "Default is what the agent uses on its own. A change applies from the next message. Each agent keeps its own."
 msgstr "ডিফল্টে এজেন্ট নিজের মাত্রাই ব্যবহার করে। বদল পরের মেসেজ থেকে খাটে। প্রতিটি এজেন্টের মাত্রা আলাদা থাকে।"
+
+#: src/studio/settings.rs
+msgid "Notify"
+msgstr "বিজ্ঞপ্তি"
+
+#: src/studio/settings.rs
+msgid "When an agent finishes while ZigZag is in the background."
+msgstr "ZigZag ব্যাকগ্রাউন্ডে থাকাকালীন কোনো এজেন্ট কাজ শেষ করলে।"
 
 #: src/studio/settings.rs
 msgid "Prompts"

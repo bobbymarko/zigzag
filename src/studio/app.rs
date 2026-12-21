@@ -273,6 +273,9 @@ impl Studio {
         // (Before the tabs come back: a kept plan is found by the limits
         // it was made under, which are among these.)
         s.prefs = crate::settings::Prefs::load();
+        if s.prefs.agent_notify == crate::notify::AgentNotify::Banner {
+            crate::notify::prepare_banners();
+        }
         s.start_with(&paths, select, reopen);
         // What a later launch hands over wakes the window to open it.
         if let Some(i) = &inbox {
@@ -2162,6 +2165,11 @@ impl eframe::App for Studio {
         }
         self.keep_remote(ctx);
         let calls_done = self.handle_mcp(Some(ctx));
+        // Keep polling an active agent turn even while ZigZag is hidden or
+        // minimized so background completion notifications fire promptly.
+        if self.agent_needs_tick() {
+            self.agent_tick(ctx);
+        }
         self.rehearse_poll(ctx);
         self.rehearse_ahead();
         // (A call that waits on the window: looked at again soon, drawn

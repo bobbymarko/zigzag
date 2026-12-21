@@ -74,6 +74,7 @@ mod machines;
 mod mcp;
 mod mcp_chip;
 mod native_menu;
+mod notify;
 mod open_documents;
 mod palettes;
 mod path_edit;

@@ -1423,7 +1423,7 @@ msgstr "十字绣"
 msgid "Manual"
 msgstr "手动"
 
-#: src/studio/dock.rs src/studio/mcp_chip.rs src/studio/remote.rs src/studio/settings.rs src/studio/simplify.rs src/studio/widgets.rs
+#: src/studio/dock.rs src/studio/mcp_chip.rs src/studio/notify.rs src/studio/remote.rs src/studio/settings.rs src/studio/simplify.rs src/studio/widgets.rs
 msgid "Off"
 msgstr "关"
 
@@ -5972,6 +5972,10 @@ msgid "Put the panel away when you click the canvas or pick another tool. The Ag
 msgstr "点按画布或选择其他工具时收起面板。“智能体”按钮可将其调出，有回复时会显示一个圆点。"
 
 #: src/studio/dock.rs
+msgid "Notify When Done"
+msgstr "完成时通知"
+
+#: src/studio/dock.rs
 msgid "List in Sewing Order"
 msgstr "按刺绣顺序列出"
 
@@ -8933,6 +8937,50 @@ msgstr "进入全屏幕"
 msgid "Bring All to Front"
 msgstr "前置全部窗口"
 
+#: src/studio/notify.rs
+msgid "App Icon"
+msgstr "应用图标"
+
+#: src/studio/notify.rs
+msgid "Banner"
+msgstr "横幅"
+
+#: src/studio/notify.rs
+msgid "{agent} finished"
+msgstr "{agent} 已完成"
+
+#: src/studio/notify.rs
+msgid "Ready in {doc}"
+msgstr "已在 {doc} 中就绪"
+
+#: src/studio/notify.rs
+msgid "Ready in ZigZag"
+msgstr "已在 ZigZag 中就绪"
+
+#: src/studio/notify.rs
+msgid "{agent} has a question"
+msgstr "{agent} 有一个问题"
+
+#: src/studio/notify.rs
+msgid "Waiting for your choice in {doc}"
+msgstr "正在 {doc} 中等待你的选择"
+
+#: src/studio/notify.rs
+msgid "Waiting for your choice in ZigZag"
+msgstr "正在 ZigZag 中等待你的选择"
+
+#: src/studio/notify.rs
+msgid "{agent} stopped with an error"
+msgstr "{agent} 因错误已停止"
+
+#: src/studio/notify.rs
+msgid "Check the Agent panel in {doc}"
+msgstr "请查看 {doc} 中的智能体面板"
+
+#: src/studio/notify.rs
+msgid "Check the Agent panel in ZigZag"
+msgstr "请查看 ZigZag 中的智能体面板"
+
 #: src/studio/palettes.rs
 msgid "{brand} Colors"
 msgstr "{brand} 颜色"
@@ -10467,6 +10515,14 @@ msgstr "思考程度"
 #: src/studio/settings.rs
 msgid "Default is what the agent uses on its own. A change applies from the next message. Each agent keeps its own."
 msgstr "“默认”是智能体自己的设定。更改从下一条消息开始生效。每个智能体各自保留设定。"
+
+#: src/studio/settings.rs
+msgid "Notify"
+msgstr "通知"
+
+#: src/studio/settings.rs
+msgid "When an agent finishes while ZigZag is in the background."
+msgstr "当 ZigZag 处于后台且智能体完成任务时。"
 
 #: src/studio/settings.rs
 msgid "Prompts"

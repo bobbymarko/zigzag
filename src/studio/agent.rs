@@ -642,6 +642,9 @@ pub struct AgentState {
     /// A turn ended while the panel was put away: the tool strip's Agent
     /// button shows a dot until it's opened.
     pub unread: bool,
+    /// Last background notification triggered by `agent_tick` (tests only).
+    #[cfg(test)]
+    pub(crate) last_notice: Option<crate::notify::Delivery>,
     /// A lookup running off the UI thread: (login PATH, what was found).
     lookup: Option<Receiver<(Option<String>, [Option<PathBuf>; AgentKind::COUNT])>>,
     /// The model chosen for each agent (by [`AgentKind::index`]); `None`
@@ -3477,9 +3480,19 @@ impl Studio {
             if done {
                 // (And a note that was waiting for it goes, to it.)
                 self.visit(i, |s| {
+                    s.agent.was_running = false;
+                    if !s.agent_showing() {
+                        s.agent.unread = true;
+                    }
+                    if matches!(s.agent.log.last(), Some(Entry::Error(_))) {
+                        let kind = s.agent.kind;
+                        s.agent.setup.recheck(kind);
+                    }
                     s.end_turn();
                     s.send_queued(ctx);
                     s.send_queued_notes(ctx);
+                    s.agent.was_running = s.agent.running();
+                    s.notify_agent_done(ctx, false);
                 });
             } else {
                 ctx.request_repaint_after(Duration::from_millis(100));
@@ -3502,10 +3515,47 @@ impl Studio {
             self.end_turn();
             self.send_queued(ctx);
             self.send_queued_notes(ctx);
+            if ended {
+                self.notify_agent_done(ctx, stopped);
+            }
         }
         self.agent.was_running = self.agent.running();
         if self.agent.running() {
             ctx.request_repaint_after(Duration::from_millis(100));
+        }
+    }
+
+    /// Whether an agent turn is running or finishing, so `eframe::App::logic`
+    /// keeps polling it even while the window is hidden or minimized.
+    pub(crate) fn agent_needs_tick(&self) -> bool {
+        self.ai() && (self.agent.running() || self.agent.was_running || self.agent_tab().is_some())
+    }
+
+    /// Notify the user that the current tab's agent turn finished while ZigZag
+    /// is in the background.
+    fn notify_agent_done(&mut self, ctx: &egui::Context, stopped: bool) {
+        if self.capture.is_some() {
+            return;
+        }
+        let focused = ctx.input(|i| {
+            i.viewport().focused.unwrap_or(true) && !i.viewport().minimized.unwrap_or(false)
+        });
+        let outcome = crate::notify::outcome_from_log(&self.agent.log);
+        let delivery = crate::notify::agent_notice(
+            self.prefs.agent_notify,
+            focused,
+            stopped,
+            self.agent.running(),
+            self.agent.kind.name(),
+            &self.ed.doc.name,
+            outcome,
+        );
+        if let Some(delivery) = delivery {
+            #[cfg(test)]
+            {
+                self.agent.last_notice = Some(delivery.clone());
+            }
+            crate::notify::send(ctx, delivery);
         }
     }
 
@@ -8183,6 +8233,110 @@ mod tests {
         h.state_mut().agent.stopped = true;
         h.run_steps(2);
         assert_eq!(h.state().agent.setup.signed_in[i], Some(true));
+    }
+
+    #[test]
+    fn agent_panel_menu_switches_notify_mode() {
+        use crate::dock::PanelId;
+        use crate::notify::AgentNotify;
+        use egui_kittest::kittest::Queryable;
+        let mut h = studio();
+        h.state_mut().dock.reveal(PanelId::Agent);
+        h.run_steps(5);
+        assert_eq!(h.state().prefs.agent_notify, AgentNotify::Off);
+        h.get_by_label("Agent menu").click();
+        h.run_steps(4);
+        h.get_by_label("Notify When Done").hover();
+        h.run_steps(4);
+        h.get_by_label("Banner").click();
+        h.run_steps(4);
+        assert_eq!(h.state().prefs.agent_notify, AgentNotify::Banner);
+        h.get_by_label("Agent menu").click();
+        h.run_steps(4);
+        h.get_by_label("Notify When Done").hover();
+        h.run_steps(4);
+        h.get_by_label("App Icon").click();
+        h.run_steps(4);
+        assert_eq!(h.state().prefs.agent_notify, AgentNotify::Icon);
+    }
+
+    #[test]
+    fn agent_tick_notifies_only_when_unfocused_and_turn_finishes() {
+        use crate::notify::{AgentNotify, Delivery, Notice};
+        let mut h = studio();
+        h.state_mut().agent.kind = AgentKind::Claude;
+        h.state_mut().ed.doc.name = "Star Patch".into();
+        h.state_mut().prefs.agent_notify = AgentNotify::Banner;
+
+        // Focused window: finishing a turn does not notify.
+        h.input_mut()
+            .viewports
+            .entry(egui::ViewportId::ROOT)
+            .or_default()
+            .focused = Some(true);
+        h.state_mut().agent.was_running = true;
+        h.state_mut().agent.log = vec![Entry::You("Make a star".into()), Entry::Done("ok".into())];
+        h.run_steps(2);
+        assert_eq!(h.state().agent.last_notice, None);
+
+        // Unfocused window + Banner mode: fires banner with agent & doc name.
+        h.input_mut()
+            .viewports
+            .entry(egui::ViewportId::ROOT)
+            .or_default()
+            .focused = Some(false);
+        h.state_mut().agent.was_running = true;
+        h.run_steps(2);
+        assert_eq!(
+            h.state().agent.last_notice,
+            Some(Delivery::Banner(Notice {
+                title: "Claude Code finished".into(),
+                body: "Ready in Star Patch".into(),
+            }))
+        );
+
+        // Unfocused + user clicked Stop: no notification.
+        h.state_mut().agent.last_notice = None;
+        h.state_mut().agent.was_running = true;
+        h.state_mut().agent.stopped = true;
+        h.state_mut().agent.log.push(Entry::Error("Stopped.".into()));
+        h.run_steps(2);
+        assert_eq!(h.state().agent.last_notice, None);
+
+        // Unfocused + Off mode: no notification.
+        h.state_mut().prefs.agent_notify = AgentNotify::Off;
+        h.state_mut().agent.was_running = true;
+        h.state_mut().agent.log = vec![Entry::You("hi".into()), Entry::Done("ok".into())];
+        h.run_steps(2);
+        assert_eq!(h.state().agent.last_notice, None);
+
+        // Unfocused + App Icon mode: icon-only delivery.
+        h.state_mut().prefs.agent_notify = AgentNotify::Icon;
+        h.state_mut().agent.was_running = true;
+        h.run_steps(2);
+        assert_eq!(h.state().agent.last_notice, Some(Delivery::IconOnly));
+
+        // Unfocused + Banner + pending choices card: question copy.
+        h.state_mut().prefs.agent_notify = AgentNotify::Banner;
+        h.state_mut().agent.last_notice = None;
+        h.state_mut().agent.was_running = true;
+        h.state_mut().agent.log = vec![
+            Entry::You("help".into()),
+            Entry::Choices {
+                title: "Options".into(),
+                question: "Pick one".into(),
+                choices: vec![],
+                applied: None,
+            },
+        ];
+        h.run_steps(2);
+        assert_eq!(
+            h.state().agent.last_notice,
+            Some(Delivery::Banner(Notice {
+                title: "Claude Code has a question".into(),
+                body: "Waiting for your choice in Star Patch".into(),
+            }))
+        );
     }
 
     #[test]
