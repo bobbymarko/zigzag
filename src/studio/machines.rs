@@ -1167,10 +1167,10 @@ mod tests {
         h.run_steps(3);
         h.get_by_label("BAi").click();
         h.run_steps(3);
-        assert!(h.query_by_label("THE MIRROR (15-needle)").is_some());
-        assert!(h.query_by_label("THE VISION (15-needle)").is_some());
-        assert!(h.query_by_label("THE VISION 2-Head (15-needle)").is_some());
-        h.get_by_label("THE VISION (15-needle)").click();
+        assert!(h.query_by_label("The Mirror (15-needle)").is_some());
+        assert!(h.query_by_label("The Vision (15-needle)").is_some());
+        assert!(h.query_by_label("The Vision 2-Head (15-needle)").is_some());
+        h.get_by_label("The Vision (15-needle)").click();
         h.run_steps(4);
         assert_eq!(
             h.state().ed.doc.settings.machine.as_deref(),
@@ -1179,7 +1179,7 @@ mod tests {
         assert_eq!(h.state().hoop_dims(), (500.0, 400.0));
         assert_eq!(
             h.state().hoop_label(),
-            "500 × 400 mm · BAi THE VISION (15-needle)"
+            "500 × 400 mm · BAi The Vision (15-needle)"
         );
     }
 }

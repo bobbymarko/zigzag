@@ -412,20 +412,38 @@ mod tests {
 
     #[test]
     fn bai_profiles_match_their_specs() {
-        for (id, field) in [
-            ("bai-the-vision", (500.0, 400.0)),
-            ("bai-the-vision-2-head", (400.0, 500.0)),
-            ("bai-the-mirror", (500.0, 350.0)),
+        for (id, name, hoops) in [
+            (
+                "bai-the-vision",
+                "BAi The Vision (15-needle)",
+                &[(500.0, 400.0), (390.0, 390.0), (290.0, 290.0)][..],
+            ),
+            (
+                "bai-the-vision-2-head",
+                "BAi The Vision 2-Head (15-needle)",
+                &[(500.0, 400.0), (390.0, 390.0), (290.0, 290.0)][..],
+            ),
+            (
+                "bai-the-mirror",
+                "BAi The Mirror (15-needle)",
+                &[(500.0, 350.0), (290.0, 290.0)][..],
+            ),
         ] {
             let p = builtin_named(id).unwrap();
             assert_eq!(p.brand, "BAi", "{id}");
-            assert_eq!(p.default_hoop, field, "{id}");
+            assert_eq!(p.name, name, "{id}");
+            assert_eq!(p.hoops.as_slice(), hoops, "{id}");
+            assert_eq!(p.default_hoop, hoops[0], "{id}");
             assert_eq!(p.format, Some("dst"), "{id}");
             assert_eq!(p.spm, Some(1200.0), "{id}");
             assert_eq!(p.link, None, "{id}");
             assert!(!p.tested, "{id}");
-            assert!(p.has_hoop((290.0, 290.0)), "{id}");
-            assert!(p.has_hoop((90.0, 90.0)), "{id}");
+            // Round tubular hoops are omitted until circular fields are checked.
+            assert_eq!(
+                smallest_hoop_fitting(&p.hoops, (80.0, 80.0), true),
+                Some((290.0, 290.0)),
+                "{id}"
+            );
         }
     }
 
