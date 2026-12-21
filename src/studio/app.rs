@@ -17,7 +17,8 @@ use zigzag::svg::{Geometry, Shape};
 use zigzag::{i18n::tr, tr, trn};
 
 pub use zigzag::editor::machines::{
-    HOOPS, MIGHTY_HOOP_BRAND, MIGHTY_HOOPS, SPM, mighty_hoop, mighty_hoop_menu_label, standard_hoop,
+    HOOPS, MIGHTY_HOOP_BRAND, MIGHTY_HOOPS, SPM, mighty_hoop_menu_label, mighty_hoop_preset,
+    standard_hoop,
 };
 pub use zigzag::editor::objects::mean_satin_width;
 
@@ -1104,7 +1105,9 @@ impl Studio {
         // 100.04 mm apart sew 100.0 mm apart, and fit the 100 mm hoop.)
         if let Some(hoop) = self.ws.hoop_for_size(zigzag::formats::size_on_grid_mm(b)) {
             self.ed.doc.settings.hoop = hoop;
+            self.ed.doc.settings.hoop_preset = None;
             self.ed.stable.settings.hoop = hoop;
+            self.ed.stable.settings.hoop_preset = None;
         }
     }
 

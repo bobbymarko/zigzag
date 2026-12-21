@@ -104,6 +104,10 @@ pub struct Settings {
     /// The hoop's sewing field, width and height in mm: one of the editor's
     /// standard hoops or any other size.
     pub hoop: (f64, f64),
+    /// Named third-party hoop preset chosen by the user (e.g. a Mighty Hoop
+    /// id), kept as a label so custom hoops of the same size aren't
+    /// mislabeled.
+    pub hoop_preset: Option<String>,
     /// Sew across gaps between objects up to this long (mm) with running
     /// stitches instead of cutting the thread (0: always cut).
     pub connect_mm: f64,
@@ -244,6 +248,7 @@ impl Default for Settings {
             hat_order: false,
             group_colors: true,
             hoop: DEFAULT_HOOP,
+            hoop_preset: None,
             connect_mm: 0.0,
             blend_mm: 0.0,
             over_sewn: false,
@@ -277,6 +282,9 @@ impl Settings {
                 "hoop" => {
                     let old = || OLD_HOOPS.get(v.parse::<usize>().ok()?).copied();
                     s.hoop = parse_hoop(v).or_else(old).unwrap_or(DEFAULT_HOOP);
+                }
+                "hoop_preset" if crate::machine::profile::is_id(v) => {
+                    s.hoop_preset = Some(v.into());
                 }
                 "connect" => s.connect_mm = v.parse().unwrap_or(0.0),
                 "blend" => s.blend_mm = v.parse::<f64>().unwrap_or(0.0).clamp(0.0, BLEND_MM_MOST),
@@ -327,6 +335,13 @@ impl Settings {
             self.hat_order as u8,
             format_hoop(self.hoop)
         );
+        if let Some(p) = self
+            .hoop_preset
+            .as_deref()
+            .filter(|p| crate::machine::profile::is_id(p))
+        {
+            s.push_str(&format!(" hoop_preset={p}"));
+        }
         if !self.group_colors {
             s.push_str(" group=0");
         }
@@ -393,13 +408,23 @@ impl Settings {
     }
 
     /// Whether these settings plan the same stitches as `o`'s: all of them
-    /// but the swatch library, guides and which issues are ignored.
+    /// but the swatch library, guides, hoop preset label and which issues
+    /// are ignored.
     pub fn same_for_plan(&self, o: &Settings) -> bool {
-        if self.ignored == o.ignored && self.guides == o.guides && self.patterns == o.patterns && self.gallery == o.gallery {
+        if self.ignored == o.ignored
+            && self.guides == o.guides
+            && self.patterns == o.patterns
+            && self.gallery == o.gallery
+            && self.hoop_preset == o.hoop_preset
+        {
             return self == o;
         }
         Settings {
-            gallery: o.gallery.clone(), patterns: o.patterns.clone(), guides: o.guides.clone(), ignored: o.ignored.clone(),
+            gallery: o.gallery.clone(),
+            patterns: o.patterns.clone(),
+            guides: o.guides.clone(),
+            ignored: o.ignored.clone(),
+            hoop_preset: o.hoop_preset.clone(),
             ..self.clone()
         } == *o
     }
