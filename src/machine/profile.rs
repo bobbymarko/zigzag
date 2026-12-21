@@ -411,6 +411,25 @@ mod tests {
     }
 
     #[test]
+    fn bai_profiles_match_their_specs() {
+        for (id, field) in [
+            ("bai-the-vision", (500.0, 400.0)),
+            ("bai-the-vision-2-head", (400.0, 500.0)),
+            ("bai-the-mirror", (500.0, 350.0)),
+        ] {
+            let p = builtin_named(id).unwrap();
+            assert_eq!(p.brand, "BAi", "{id}");
+            assert_eq!(p.default_hoop, field, "{id}");
+            assert_eq!(p.format, Some("dst"), "{id}");
+            assert_eq!(p.spm, Some(1200.0), "{id}");
+            assert_eq!(p.link, None, "{id}");
+            assert!(!p.tested, "{id}");
+            assert!(p.has_hoop((290.0, 290.0)), "{id}");
+            assert!(p.has_hoop((90.0, 90.0)), "{id}");
+        }
+    }
+
+    #[test]
     fn a_hoop_allows_only_floating_point_roundoff() {
         let hoops = [(100.0, 100.0)];
         assert_eq!(

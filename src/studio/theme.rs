@@ -238,7 +238,7 @@ fn style_for(p: &Pal, base: &egui::Style) -> egui::Style {
     // (The most a menu or popup is laid out in the first time it's shown,
     // and kept to after: one taller than egui's 400 would have its last
     // rows scrolled out of reach. A window's size is set where it's made.)
-    sp.default_area_size = Vec2::new(600.0, 720.0);
+    sp.default_area_size = Vec2::new(600.0, 760.0);
     sp.menu_margin = Margin::same(space::XS as i8 + 2);
     sp.window_margin = pad();
     sp.icon_width = 14.0;

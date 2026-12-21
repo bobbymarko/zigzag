@@ -326,7 +326,7 @@ impl Studio {
                 // (Tall enough that, the brands folded, Machine Settings at
                 // the end is in reach without scrolling; within the theme's
                 // `default_area_size`, or its last rows are cut off.)
-                .height(700.0)
+                .height(740.0)
                 // (Opening a brand doesn't close the list: choosing does.)
                 .close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside)
                 .show_value(ui, |ui| {
@@ -1148,5 +1148,38 @@ mod tests {
         h.get_by_label("Let agents connect").click();
         h.run_steps(3);
         assert_eq!(h.state().prefs.agent_port(), None);
+    }
+
+    #[test]
+    fn bai_machines_are_selectable_in_the_document_panel() {
+        use egui_kittest::Harness;
+        use egui_kittest::kittest::Queryable;
+        let mut h = Harness::builder()
+            .with_size(Vec2::new(1400.0, 1500.0))
+            .build_ui_state(
+                |ui, s: &mut Studio| s.frame(ui),
+                Studio::with_file(None, None),
+            );
+        crate::theme::install_look(&h.ctx);
+        h.run_steps(4);
+
+        h.get_by_label("Machine").click();
+        h.run_steps(3);
+        h.get_by_label("BAi").click();
+        h.run_steps(3);
+        assert!(h.query_by_label("THE MIRROR (15-needle)").is_some());
+        assert!(h.query_by_label("THE VISION (15-needle)").is_some());
+        assert!(h.query_by_label("THE VISION 2-Head (15-needle)").is_some());
+        h.get_by_label("THE VISION (15-needle)").click();
+        h.run_steps(4);
+        assert_eq!(
+            h.state().ed.doc.settings.machine.as_deref(),
+            Some("bai-the-vision")
+        );
+        assert_eq!(h.state().hoop_dims(), (500.0, 400.0));
+        assert_eq!(
+            h.state().hoop_label(),
+            "500 × 400 mm · BAi THE VISION (15-needle)"
+        );
     }
 }
