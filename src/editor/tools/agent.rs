@@ -4385,6 +4385,7 @@ impl Workspace {
                 "hoop must be width by height in mm, each side 10 to 1000 (e.g. 150x220); the standard hoops are {}",
                 HOOPS.iter().map(|h| h.0).collect::<Vec<_>>().join(", ")
             ))?;
+            s.hoop_preset = None;
         }
         if let Some(v) = args.get("remove_overlaps") {
             s.remove_overlaps = v.as_bool().ok_or("remove_overlaps must be true or false")?;

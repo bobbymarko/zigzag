@@ -239,6 +239,7 @@ impl Profile {
         s.machine = Some(self.id.clone());
         if !(keep_hoop && self.has_hoop(s.hoop)) {
             s.hoop = self.default_hoop;
+            s.hoop_preset = None;
         }
         s.min_stitch_mm = match self.min_stitch_mm {
             Some(mm) => mm,

@@ -7909,9 +7909,11 @@ impl Studio {
                         }))
                         .width(ui.available_width().min(170.0))
                         .truncate()
-                        .height(400.0)
+                        .height(520.0)
+                        .close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside)
                         .show_value(ui, |ui| {
                             let hoops = self.hoop_menu();
+                            let preset = self.ed.doc.settings.hoop_preset.clone();
                             let listed = hoops
                                 .iter()
                                 .position(|x| zigzag::machine::profile::same_hoop(x.0, here));
@@ -7919,11 +7921,21 @@ impl Studio {
                                 if *rule {
                                     ui.separator();
                                 }
-                                let on = !custom && listed == Some(k);
+                                let on = !custom && preset.is_none() && listed == Some(k);
                                 if ui.selectable_label(on, name).clicked() {
                                     self.ed.doc.settings.hoop = *size;
+                                    self.ed.doc.settings.hoop_preset = None;
                                     self.hoop_custom = false;
+                                    ui.close();
                                 }
+                            }
+                            ui.separator();
+                            if let Some((preset_id, size)) =
+                                self.mighty_hoop_menu(ui, here, preset.as_deref(), custom)
+                            {
+                                self.ed.doc.settings.hoop = size;
+                                self.ed.doc.settings.hoop_preset = Some(preset_id.into());
+                                self.hoop_custom = false;
                             }
                             ui.separator();
                             if ui
@@ -7934,6 +7946,8 @@ impl Studio {
                                 .clicked()
                             {
                                 self.hoop_custom = true;
+                                self.ed.doc.settings.hoop_preset = None;
+                                ui.close();
                             }
                         })
                         .response
@@ -7942,23 +7956,29 @@ impl Studio {
                 if custom {
                     // The sewing field of any other frame, width by height.
                     fm.row(tr("Size"), |ui, lid| {
+                        let mut edited = false;
                         let (w, h) = &mut self.ed.doc.settings.hoop;
                         let side = zigzag::document::HOOP_SIDE_MM;
-                        {
+                        edited |= {
                             let field = crate::units::field_mm(ui, w, side.clone(), 1.0);
                             theme::number(ui, field)
                         }
                             .labelled_by(lid)
-                            .on_hover_text(tr("Width of the hoop's sewing field"));
+                            .on_hover_text(tr("Width of the hoop's sewing field"))
+                            .changed();
                         ui.label("×");
-                        {
+                        let hr = {
                             let field = crate::units::field_mm(ui, h, side, 1.0);
                             theme::number(ui, field)
                         }
-                            .on_hover_text(tr("Height of the hoop's sewing field"))
-                            .widget_info(|| {
-                                egui::WidgetInfo::labeled(egui::Role::SpinButton, true, tr("Hoop height"))
-                            });
+                        .on_hover_text(tr("Height of the hoop's sewing field"));
+                        edited |= hr.changed();
+                        hr.widget_info(|| {
+                            egui::WidgetInfo::labeled(egui::Role::SpinButton, true, tr("Hoop height"))
+                        });
+                        if edited {
+                            self.ed.doc.settings.hoop_preset = None;
+                        }
                     });
                 }
             }
