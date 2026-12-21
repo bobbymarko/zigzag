@@ -446,6 +446,47 @@ pub const HOOPS: [(&str, &str, f64, f64); 10] = [
     ("240x360", "9.5×14 in (240 × 360 mm)", 240.0, 360.0),
 ];
 
+/// The brand label for Mighty Hoop magnetic frames in the Hoop menu.
+pub const MIGHTY_HOOP_BRAND: &str = "Mighty Hoop";
+
+/// HoopMaster Mighty Hoop magnetic frames, smallest sewing field first.
+/// Dimensions are HoopMaster's published actual sewing areas (mm), which
+/// leave clearance inside the magnetic rim for the presser foot; exact
+/// sewing fields vary slightly by machine brand and bracket.
+/// (id, label, width mm, height mm).
+pub const MIGHTY_HOOPS: [(&str, &str, f64, f64); 30] = [
+    ("83x83", "83 × 83 mm · Mighty Hoop 4.25″", 83.0, 83.0),
+    ("91x91", "91 × 91 mm · Mighty Hoop 4.375″ ⌀", 91.0, 91.0),
+    ("82x132", "82 × 132 mm · Mighty Hoop 4×6″", 82.0, 132.0),
+    ("205x56", "205 × 56 mm · Mighty Hoop 9×3″", 205.0, 56.0),
+    ("115x115", "115 × 115 mm · Mighty Hoop 5.5″", 115.0, 115.0),
+    ("285x63", "285 × 63 mm · Mighty Hoop 12×3.25″", 285.0, 63.0),
+    ("205x88", "205 × 88 mm · Mighty Hoop 9×4.25″", 205.0, 88.0),
+    ("145x145", "145 × 145 mm · Mighty Hoop 6.5″", 145.0, 145.0),
+    ("205x113", "205 × 113 mm · Mighty Hoop 9×5″", 205.0, 113.0),
+    ("107x243", "107 × 243 mm · Mighty Hoop 5×10″", 107.0, 243.0),
+    ("138x189", "138 × 189 mm · Mighty Hoop 6.25×8.25″", 138.0, 189.0),
+    ("205x132", "205 × 132 mm · Mighty Hoop 9×6″", 205.0, 132.0),
+    ("165x165", "165 × 165 mm · Mighty Hoop 7.25″", 165.0, 165.0),
+    ("88x310", "88 × 310 mm · Mighty Hoop 4.25×13″", 88.0, 310.0),
+    ("88x386", "88 × 386 mm · Mighty Hoop 4.25×16″", 88.0, 386.0),
+    ("193x213", "193 × 213 mm · Mighty Hoop 8×9″", 193.0, 213.0),
+    ("170x259", "170 × 259 mm · Mighty Hoop 7.5×11″", 170.0, 259.0),
+    ("225x225", "225 × 225 mm · Mighty Hoop 10×10″", 225.0, 225.0),
+    ("174x305", "174 × 305 mm · Mighty Hoop 8×13″", 174.0, 305.0),
+    ("305x174", "305 × 174 mm · Mighty Hoop 13×8″", 305.0, 174.0),
+    ("254x305", "254 × 305 mm · Mighty Hoop 11×13″", 254.0, 305.0),
+    ("291x268", "291 × 268 mm · Mighty Hoop 12×11″", 291.0, 268.0),
+    ("235x387", "235 × 387 mm · Mighty Hoop 10×16″", 235.0, 387.0),
+    ("421x256", "421 × 256 mm · Mighty Hoop 17×11″", 421.0, 256.0),
+    ("234x463", "234 × 463 mm · Mighty Hoop 10×19″", 234.0, 463.0),
+    ("298x380", "298 × 380 mm · Mighty Hoop 12.5×15.75″", 298.0, 380.0),
+    ("380x298", "380 × 298 mm · Mighty Hoop 15.75×12.5″", 380.0, 298.0),
+    ("305x381", "305 × 381 mm · Mighty Hoop 13×16″", 305.0, 381.0),
+    ("356x382", "356 × 382 mm · Mighty Hoop 14×16″", 356.0, 382.0),
+    ("418x401", "418 × 401 mm · Mighty Hoop 17×16″", 418.0, 401.0),
+];
+
 /// The hoop for a design `size` mm (width, height) as it sits: the
 /// smallest of `hoops` it fits, else the largest. `None` if there are none.
 pub fn hoop_to_fit(hoops: &[(f64, f64)], size: (f64, f64)) -> Option<(f64, f64)> {
@@ -464,6 +505,34 @@ fn a_design_gets_the_smallest_hoop_it_fits_as_it_sits() {
     assert_eq!(hoop_to_fit(&[], (10.0, 10.0)), None);
 }
 
+#[cfg(test)]
+#[test]
+fn mighty_hoops_are_well_formed_and_distinct() {
+    for (i, &(id, label, w, h)) in MIGHTY_HOOPS.iter().enumerate() {
+        assert_eq!(
+            crate::document::parse_hoop(id),
+            Some((w, h)),
+            "mighty hoop id {id} matches its dimensions"
+        );
+        assert!(
+            standard_hoop((w, h)).is_none(),
+            "mighty hoop {id} doesn't collide with standard HOOPS"
+        );
+        assert_eq!(mighty_hoop((w, h)).map(|x| x.0), Some(id));
+        assert!(label.contains(MIGHTY_HOOP_BRAND), "{label}");
+        assert!(
+            !mighty_hoop_menu_label(label, w, h).contains(MIGHTY_HOOP_BRAND),
+            "group entries omit the repeated brand name: {label}"
+        );
+        for &(other_id, _, ow, oh) in &MIGHTY_HOOPS[i + 1..] {
+            assert!(
+                !profile::same_hoop((w, h), (ow, oh)),
+                "duplicate mighty hoop size: {id} vs {other_id}"
+            );
+        }
+    }
+}
+
 /// Show the actual sewing field in the chosen unit. Keep any model name
 /// after the size. The catalog's nominal sizes remain stable for file and API use.
 pub fn display_hoop(label: &str, w: f64, h: f64) -> String {
@@ -474,11 +543,39 @@ pub fn display_hoop(label: &str, w: f64, h: f64) -> String {
     }
 }
 
+/// Label for a Mighty Hoop inside the collapsible Mighty Hoop group:
+/// the sewing field in the chosen unit, then the nominal hoop size without
+/// repeating the brand name.
+pub fn mighty_hoop_menu_label(label: &str, w: f64, h: f64) -> String {
+    let size = super::units::fmt_size(w * 10.0, h * 10.0);
+    match label.split_once('·') {
+        Some((_, model)) => {
+            let short = model
+                .trim()
+                .strip_prefix(MIGHTY_HOOP_BRAND)
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+                .unwrap_or_else(|| model.trim());
+            format!("{size} · {short}")
+        }
+        None => size,
+    }
+}
+
 /// The standard hoop of this size, if it is one.
 pub fn standard_hoop(
     (w, h): (f64, f64),
 ) -> Option<&'static (&'static str, &'static str, f64, f64)> {
     HOOPS
+        .iter()
+        .find(|x| (x.2 - w).abs() < 0.005 && (x.3 - h).abs() < 0.005)
+}
+
+/// The Mighty Hoop of this size, if it is one.
+pub fn mighty_hoop(
+    (w, h): (f64, f64),
+) -> Option<&'static (&'static str, &'static str, f64, f64)> {
+    MIGHTY_HOOPS
         .iter()
         .find(|x| (x.2 - w).abs() < 0.005 && (x.3 - h).abs() < 0.005)
 }
@@ -516,9 +613,9 @@ impl Workspace {
     }
 
     /// The hoop's name: a standard hoop's, one of the machine's by its
-    /// size and the machine, or a custom one's size. In English (it's
-    /// written into the worksheet), or `shown`: in the interface's
-    /// language, for the canvas.
+    /// size and the machine, a Mighty Hoop's, or a custom one's size. In
+    /// English (it's written into the worksheet), or `shown`: in the
+    /// interface's language, for the canvas.
     pub fn hoop_label(&self, ed: &Editor, shown: bool) -> String {
         let (w, h) = ed.doc.settings.hoop;
         let size = || super::units::fmt_size(w * 10.0, h * 10.0);
@@ -526,7 +623,11 @@ impl Workspace {
             (Some(x), _) if shown => display_hoop(x.1, w, h),
             (Some(x), _) => x.1.to_string(),
             (None, Some(p)) if p.has_hoop((w, h)) => format!("{} · {}", size(), p.name),
-            _ => format!("{} · {}", if shown { tr("Custom") } else { "Custom" }, size()),
+            _ => match mighty_hoop((w, h)) {
+                Some(x) if shown => display_hoop(x.1, w, h),
+                Some(x) => x.1.to_string(),
+                None => format!("{} · {}", if shown { tr("Custom") } else { "Custom" }, size()),
+            },
         }
     }
 }

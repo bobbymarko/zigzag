@@ -16,7 +16,9 @@ use zigzag::params::{Kind, Params};
 use zigzag::svg::{Geometry, Shape};
 use zigzag::{i18n::tr, tr, trn};
 
-pub use zigzag::editor::machines::{HOOPS, SPM, standard_hoop};
+pub use zigzag::editor::machines::{
+    HOOPS, MIGHTY_HOOP_BRAND, MIGHTY_HOOPS, SPM, mighty_hoop, mighty_hoop_menu_label, standard_hoop,
+};
 pub use zigzag::editor::objects::mean_satin_width;
 
 pub use zigzag::editor::{Connection, History, SatinInfo};

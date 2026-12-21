@@ -7909,7 +7909,8 @@ impl Studio {
                         }))
                         .width(ui.available_width().min(170.0))
                         .truncate()
-                        .height(400.0)
+                        .height(520.0)
+                        .close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside)
                         .show_value(ui, |ui| {
                             let hoops = self.hoop_menu();
                             let listed = hoops
@@ -7923,7 +7924,13 @@ impl Studio {
                                 if ui.selectable_label(on, name).clicked() {
                                     self.ed.doc.settings.hoop = *size;
                                     self.hoop_custom = false;
+                                    ui.close();
                                 }
+                            }
+                            ui.separator();
+                            if let Some(size) = self.mighty_hoop_menu(ui, here, custom) {
+                                self.ed.doc.settings.hoop = size;
+                                self.hoop_custom = false;
                             }
                             ui.separator();
                             if ui
@@ -7934,6 +7941,7 @@ impl Studio {
                                 .clicked()
                             {
                                 self.hoop_custom = true;
+                                ui.close();
                             }
                         })
                         .response

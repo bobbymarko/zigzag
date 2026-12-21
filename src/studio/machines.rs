@@ -3,7 +3,10 @@
 //! copies its settings into the document and makes it the machine new
 //! documents start with.
 
-use crate::app::{HOOPS, Studio, standard_hoop};
+use crate::app::{
+    HOOPS, MIGHTY_HOOP_BRAND, MIGHTY_HOOPS, Studio, mighty_hoop, mighty_hoop_menu_label,
+    standard_hoop,
+};
 pub use zigzag::editor::machines::{Machines, YOURS};
 use crate::theme::Form;
 use eframe::egui;
@@ -117,9 +120,9 @@ pub fn brand_shown(brand: &str) -> &str {
 
 
 
-/// A hoop's name in menus: a standard hoop's, or its size.
+/// A hoop's name in menus: a standard hoop's, a Mighty Hoop's, or its size.
 pub(crate) fn hoop_name((w, h): (f64, f64)) -> String {
-    match standard_hoop((w, h)) {
+    match standard_hoop((w, h)).or_else(|| mighty_hoop((w, h))) {
         Some(x) => zigzag::editor::machines::display_hoop(x.1, w, h),
         None => crate::units::fmt_size(w * 10.0, h * 10.0),
     }
@@ -463,8 +466,9 @@ impl Studio {
         picked
     }
 
-    /// The menu label for `here` if it matches the document's machine or a
-    /// standard hoop (without allocating the whole hoop menu every frame).
+    /// The menu label for `here` if it matches the document's machine, a
+    /// standard hoop, or a Mighty Hoop (without allocating the whole hoop
+    /// menu every frame).
     pub(crate) fn hoop_selected_label(&self, here: (f64, f64)) -> Option<String> {
         let machine = self.machine();
         if let Some(&h) = machine
@@ -476,8 +480,47 @@ impl Studio {
         }
         HOOPS
             .iter()
+            .chain(MIGHTY_HOOPS.iter())
             .find(|h| zigzag::machine::profile::same_hoop((h.2, h.3), here))
-            .map(|h| hoop_name((h.2,h.3)))
+            .map(|h| hoop_name((h.2, h.3)))
+    }
+
+    /// Collapsible Mighty Hoop section inside the Document panel's Hoop menu.
+    /// Returns the chosen hoop's sewing field (mm) when clicked.
+    pub(crate) fn mighty_hoop_menu(
+        &self,
+        ui: &mut egui::Ui,
+        here: (f64, f64),
+        custom: bool,
+    ) -> Option<(f64, f64)> {
+        let open_id = egui::Id::unique("hoop-mighty-open");
+        let mut is_open: bool = ui.data_mut(|d| {
+            *d.get_temp_mut_or_insert_with(open_id, || !custom && mighty_hoop(here).is_some())
+        });
+        if brand_row(ui, MIGHTY_HOOP_BRAND, is_open, false) {
+            is_open = !is_open;
+        }
+        ui.data_mut(|d| d.insert_temp(open_id, is_open));
+        if !is_open {
+            return None;
+        }
+        let mut picked = None;
+        for h in &MIGHTY_HOOPS {
+            let size = (h.2, h.3);
+            let on = !custom && zigzag::machine::profile::same_hoop(size, here);
+            let label = mighty_hoop_menu_label(h.1, h.2, h.3);
+            let clicked = ui
+                .horizontal(|ui| {
+                    ui.add_space(BRAND_INDENT);
+                    ui.selectable_label(on, label).clicked()
+                })
+                .inner;
+            if clicked {
+                picked = Some(size);
+                ui.close();
+            }
+        }
+        picked
     }
 
     /// The Document panel's Hoop menu entries: the machine's hoops (if the
@@ -1148,5 +1191,33 @@ mod tests {
         h.get_by_label("Let agents connect").click();
         h.run_steps(3);
         assert_eq!(h.state().prefs.agent_port(), None);
+    }
+
+    #[test]
+    fn mighty_hoops_are_selectable_in_the_document_panel() {
+        use egui_kittest::Harness;
+        use egui_kittest::kittest::Queryable;
+        let mut h = Harness::builder()
+            .with_size(Vec2::new(1400.0, 1500.0))
+            .build_ui_state(
+                |ui, s: &mut Studio| s.frame(ui),
+                Studio::with_file(None, None),
+            );
+        crate::theme::install_look(&h.ctx);
+        h.run_steps(4);
+
+        h.get_by_label("Hoop").click();
+        h.run_steps(3);
+        assert!(h.query_by_label("115 × 115 mm · 5.5″").is_none(), "collapsed at first");
+        h.get_by_label("Mighty Hoop").click();
+        h.run_steps(3);
+        h.get_by_label("115 × 115 mm · 5.5″").scroll_to_me();
+        h.run_steps(20);
+        h.get_by_label("115 × 115 mm · 5.5″").click();
+        h.run_steps(4);
+        assert_eq!(h.state().hoop_dims(), (115.0, 115.0));
+        assert!(!h.state().hoop_custom);
+        assert_eq!(h.state().hoop_label(), "115 × 115 mm · Mighty Hoop 5.5″");
+        assert!(h.query_by_label("Hoop height").is_none(), "not custom");
     }
 }
