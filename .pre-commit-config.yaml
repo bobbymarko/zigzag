@@ -48,3 +48,13 @@ repos:
         args: ["--locked", "--workspace"]
         types_or: [rust, toml]
         pass_filenames: false
+
+      - id: cargo-test-gui
+        stages: [manual]
+        name: cargo test --features gui
+        description: Run the full test suite including editor/GUI and translation checks.
+        entry: cargo test
+        language: system
+        args: ["--locked", "--features", "gui"]
+        files: '\.(rs|toml|po|pot)$'
+        pass_filenames: false

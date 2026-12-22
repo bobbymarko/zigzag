@@ -71,6 +71,8 @@ request. (A first contribution's run waits for one of us to start it.)
 If you use [pre-commit](https://pre-commit.com/), run `pre-commit install` to
 check staged files and run the workspace tests on Rust or TOML changes.
 To try the checks without installing a Git hook, run `pre-commit run`.
+To run the full test suite including the editor and translation checks, run
+`pre-commit run cargo-test-gui --hook-stage manual --all-files`.
 Workspace formatting and strict lint checks can report issues outside your
 change. Run them separately with `pre-commit run cargo-fmt --hook-stage manual --all-files`
 or `pre-commit run cargo-clippy --hook-stage manual --all-files`.
