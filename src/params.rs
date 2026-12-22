@@ -36,6 +36,8 @@
 //!   rings=J    contour fill's rings: joined by a stitch (sewn) or each tied off
 //!              (cut). Unset: whichever the way between them allows
 //!   from=F     contour spiral: starts at the edge or the center
+//!   open=1     contour fill whose rows leave what's beneath them whole, near as
+//!              they are (an older design's open rows; past 1.5 mm they always do)
 //!   bends=B    how a contour's even rows go past a corner into the shape: round or
 //!              sharp. Unset: round one sharper than square (for rings, only if
 //!              `rings` is set)
@@ -482,6 +484,9 @@ pub struct Params {
     pub rows: Option<Rows>,
     /// Contour fill: what the thread does between its rings.
     pub rings: Option<RingJoin>,
+    /// Contour fill: its rows let what's beneath them show, near as they are
+    /// (see [`Params::contour_opens`]).
+    pub open: Option<bool>,
     /// How a contour's even rows go past a corner into the shape (see
     /// [`crate::design::contour_bends`]).
     pub bends: Option<Bends>,
@@ -787,6 +792,9 @@ pub mod defaults {
     pub const CONTOUR_SPACING_MM: std::ops::RangeInclusive<f64> = 0.25..=20.0;
     /// The furthest apart they are and still cover the cloth.
     pub const CONTOUR_COVERS: f64 = 1.5;
+    /// The nearest rows an older design's open contour could have were
+    /// 0.5 mm apart.
+    pub const CONTOUR_OPEN_LEAST: f64 = 0.499;
     /// About the furthest apart rings are that the planner joins unasked.
     pub const CONTOUR_JOINED: f64 = 4.0;
     pub const BLANKET_SPACING: f64 = 2.5;
@@ -888,6 +896,7 @@ impl Params {
             follow,
             rows,
             rings,
+            open,
             bends,
             middle,
             join_at,
@@ -969,6 +978,7 @@ impl Params {
         follow.hash(h);
         rows.hash(h);
         rings.hash(h);
+        open.hash(h);
         bends.hash(h);
         middle.map(|(x, y)| (fbits(x), fbits(y))).hash(h);
         hopt_f64(*join_at, h);
@@ -1152,18 +1162,22 @@ impl Params {
     }
     /// How a contour's rings are joined: as it's set, or as the planner
     /// comes to on its own, which sews a stitch between two that are near
-    /// enough and cuts the thread for two that aren't.
+    /// enough and cuts the thread for two that aren't. (Told where to join
+    /// them, it joins them.)
     pub fn contour_rings(&self) -> RingJoin {
-        self.rings.unwrap_or(if self.contour_spacing() <= defaults::CONTOUR_JOINED {
+        self.rings.unwrap_or(if self.contour_spacing() <= defaults::CONTOUR_JOINED || self.join_at.is_some() {
             RingJoin::Sewn
         } else {
             RingJoin::Cut
         })
     }
     /// A contour whose rows are too far apart to cover the cloth: what's
-    /// beneath it shows, and is left whole.
+    /// beneath it shows, and is left whole. (Open rows in older designs could
+    /// be nearer than that: they stay open, unless they're brought nearer
+    /// than those ever were.)
     pub fn contour_opens(&self) -> bool {
-        self.contour_spacing() > defaults::CONTOUR_COVERS
+        let least = if self.open == Some(true) { defaults::CONTOUR_OPEN_LEAST } else { defaults::CONTOUR_COVERS };
+        self.contour_spacing() > least
     }
     /// A filled shape's ripple as the contour it is: rows round the outline
     /// or a spiral of them from the edge, at a ripple's own spacing. (Only
@@ -1179,6 +1193,9 @@ impl Params {
                 self.kind = Some(Kind::Contour);
             }
             self.spacing = Some(self.ripple_spacing());
+            if !self.contour_opens() {
+                self.open = Some(true);
+            }
             if self.spiral == Some(true) {
                 self.follow = self.follow.or(Some(Follow::Shape));
                 self.from = self.from.or(Some(crate::stitch::couching::Start::Edge));
@@ -1604,6 +1621,7 @@ impl Params {
             follow: child.follow.or(self.follow),
             rows: child.rows.or(self.rows),
             rings: child.rings.or(self.rings),
+            open: child.open.or(self.open),
             bends: child.bends.or(self.bends),
             // (An object's own: places on it, not on its group.)
             middle: child.middle,
@@ -1787,6 +1805,7 @@ impl Params {
             "follow" => self.follow = Follow::parse(v),
             "rows" => self.rows = Rows::parse(v),
             "rings" => self.rings = RingJoin::parse(v),
+            "open" => self.open = flag,
             "bends" => self.bends = Bends::parse(v),
             "middle" => {
                 self.middle = v.split_once(':').and_then(|(x, y)| {
@@ -1915,6 +1934,9 @@ impl Params {
         }
         if let Some(r) = self.rings {
             t.push(format!("rings={}", r.name()));
+        }
+        if let Some(open) = self.open {
+            t.push(format!("open={}", u8::from(open)));
         }
         if let Some(b) = self.bends {
             t.push(format!("bends={}", b.name()));
@@ -2476,6 +2498,7 @@ mod tests {
             follow: Some(Follow::Circle),
             rows: Some(Rows::Flexible),
             rings: Some(RingJoin::Cut),
+            open: Some(true),
             bends: Some(Bends::Round),
             middle: Some((12.5, -3.25)),
             join_at: Some(0.75),
@@ -2513,6 +2536,12 @@ mod tests {
         let p = read("ripple");
         assert_eq!((p.kind, p.spacing, p.rings), (Some(Kind::Contour), Some(2.5), Some(RingJoin::Sewn)));
         assert_eq!(p.contour_follow(), Follow::Shape);
+        assert_eq!(p.open, None, "it's open by its spacing");
+        // Near enough to pass for a solid one, it stays open.
+        let near = read("ripple s=1");
+        assert!(near.contour_opens() && !read("contour s=1").contour_opens());
+        assert_eq!(Params::parse(&near.tokens().join("_")), near);
+        assert!(!Params { spacing: None, ..near }.contour_opens(), "put back to a solid one's");
         // Too far apart to have been joined: as the planner finds.
         assert_eq!(read("ripple s=6").rings, None);
         // Its spiral followed the outline, inward.

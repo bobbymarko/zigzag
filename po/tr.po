@@ -6483,24 +6483,6 @@ msgstr "Sıralar her yerde aynı aralıktadır"
 msgid "Each row is a smaller copy of the outline, closer together where the shape is narrow. A shape without one clear middle, like an H, gets even rows."
 msgstr "Her sıra dış hattın daha küçük bir kopyasıdır; şeklin dar olduğu yerde sıklaşır. H gibi belirgin bir ortası olmayan şekil eşit sıralar alır."
 
-#: src/studio/dock.rs
-msgctxt "rows"
-msgid "Round"
-msgstr "Yuvarlak"
-
-#: src/studio/dock.rs
-msgctxt "rows"
-msgid "Sharp"
-msgstr "Keskin"
-
-#: src/studio/dock.rs
-msgid "The rows go round inner corners in a curve, like at the top of a heart"
-msgstr "Sıralar iç köşeleri bir kalbin üstündeki gibi eğriyle döner"
-
-#: src/studio/dock.rs
-msgid "The rows keep inner corners sharp. A spiral may divide there, a heart into two."
-msgstr "Sıralar iç köşeleri keskin tutar. Sarmal orada bölünebilir, kalpte ikiye."
-
 #: src/studio/dock.rs src/studio/rehearse.rs src/studio/sew.rs
 msgid "Start"
 msgstr "Başlat"
@@ -6541,6 +6523,28 @@ msgid "Each ring is tied off and cut, so nothing shows between them. Takes longe
 msgstr "Her halka sabitlenip kesilir, aralarında hiçbir şey görünmez. İşlemesi daha uzun sürer."
 
 #: src/studio/dock.rs
+msgid "Distance between the rows"
+msgstr "Sıralar arası mesafe"
+
+#: src/studio/dock.rs
+msgctxt "rows"
+msgid "Round"
+msgstr "Yuvarlak"
+
+#: src/studio/dock.rs
+msgctxt "rows"
+msgid "Sharp"
+msgstr "Keskin"
+
+#: src/studio/dock.rs
+msgid "The rows go round inner corners in a curve, like at the top of a heart"
+msgstr "Sıralar iç köşeleri bir kalbin üstündeki gibi eğriyle döner"
+
+#: src/studio/dock.rs
+msgid "The rows keep inner corners sharp. A spiral may divide there, a heart into two."
+msgstr "Sıralar iç köşeleri keskin tutar. Sarmal orada bölünebilir, kalpte ikiye."
+
+#: src/studio/dock.rs
 msgid "Join at"
 msgstr "Birleşim yeri"
 
@@ -6563,10 +6567,6 @@ msgstr "Daireler şeklin ortası çevresinde döner"
 #: src/studio/dock.rs
 msgid "Drag the marker in the shape to where the circles should have their center"
 msgstr "Şeklin içindeki işareti dairelerin merkezinin olacağı yere sürükleyin"
-
-#: src/studio/dock.rs
-msgid "Distance between the rows"
-msgstr "Sıralar arası mesafe"
 
 #: src/studio/dock.rs
 msgid "Distance between prongs"

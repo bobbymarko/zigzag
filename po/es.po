@@ -6483,24 +6483,6 @@ msgstr "Las filas están a la misma distancia en todas partes"
 msgid "Each row is a smaller copy of the outline, closer together where the shape is narrow. A shape without one clear middle, like an H, gets even rows."
 msgstr "Cada fila es una copia más pequeña del contorno, más juntas donde la forma es estrecha. Una forma sin un centro claro, como una H, recibe filas uniformes."
 
-#: src/studio/dock.rs
-msgctxt "rows"
-msgid "Round"
-msgstr "Redondas"
-
-#: src/studio/dock.rs
-msgctxt "rows"
-msgid "Sharp"
-msgstr "Agudas"
-
-#: src/studio/dock.rs
-msgid "The rows go round inner corners in a curve, like at the top of a heart"
-msgstr "Las filas rodean las esquinas interiores en curva, como en lo alto de un corazón"
-
-#: src/studio/dock.rs
-msgid "The rows keep inner corners sharp. A spiral may divide there, a heart into two."
-msgstr "Las filas mantienen agudas las esquinas interiores. Una espiral puede dividirse ahí, un corazón en dos."
-
 #: src/studio/dock.rs src/studio/rehearse.rs src/studio/sew.rs
 msgid "Start"
 msgstr "Iniciar"
@@ -6541,6 +6523,28 @@ msgid "Each ring is tied off and cut, so nothing shows between them. Takes longe
 msgstr "Cada anillo se remata y se corta, así no se ve nada entre ellos. Tarda más en bordarse."
 
 #: src/studio/dock.rs
+msgid "Distance between the rows"
+msgstr "Distancia entre las filas"
+
+#: src/studio/dock.rs
+msgctxt "rows"
+msgid "Round"
+msgstr "Redondas"
+
+#: src/studio/dock.rs
+msgctxt "rows"
+msgid "Sharp"
+msgstr "Agudas"
+
+#: src/studio/dock.rs
+msgid "The rows go round inner corners in a curve, like at the top of a heart"
+msgstr "Las filas rodean las esquinas interiores en curva, como en lo alto de un corazón"
+
+#: src/studio/dock.rs
+msgid "The rows keep inner corners sharp. A spiral may divide there, a heart into two."
+msgstr "Las filas mantienen agudas las esquinas interiores. Una espiral puede dividirse ahí, un corazón en dos."
+
+#: src/studio/dock.rs
 msgid "Join at"
 msgstr "Unir en"
 
@@ -6563,10 +6567,6 @@ msgstr "Los círculos giran alrededor del centro de la forma"
 #: src/studio/dock.rs
 msgid "Drag the marker in the shape to where the circles should have their center"
 msgstr "Arrastra el marcador de la forma hasta donde deba estar el centro de los círculos"
-
-#: src/studio/dock.rs
-msgid "Distance between the rows"
-msgstr "Distancia entre las filas"
 
 #: src/studio/dock.rs
 msgid "Distance between prongs"

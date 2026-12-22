@@ -6402,24 +6402,6 @@ msgstr "줄 간격이 어디서나 같습니다"
 msgid "Each row is a smaller copy of the outline, closer together where the shape is narrow. A shape without one clear middle, like an H, gets even rows."
 msgstr "각 줄은 윤곽을 줄인 모양이며 도형이 좁은 곳에서 더 촘촘합니다. H처럼 뚜렷한 가운데가 없는 도형은 균일한 줄이 됩니다."
 
-#: src/studio/dock.rs
-msgctxt "rows"
-msgid "Round"
-msgstr "둥글게"
-
-#: src/studio/dock.rs
-msgctxt "rows"
-msgid "Sharp"
-msgstr "뾰족하게"
-
-#: src/studio/dock.rs
-msgid "The rows go round inner corners in a curve, like at the top of a heart"
-msgstr "하트 위쪽처럼 안쪽 모서리를 줄이 곡선으로 돕니다"
-
-#: src/studio/dock.rs
-msgid "The rows keep inner corners sharp. A spiral may divide there, a heart into two."
-msgstr "줄이 안쪽 모서리를 뾰족하게 유지합니다. 나선이 그곳에서 나뉠 수 있으며 하트는 둘이 됩니다."
-
 #: src/studio/dock.rs src/studio/rehearse.rs src/studio/sew.rs
 msgid "Start"
 msgstr "시작"
@@ -6460,6 +6442,28 @@ msgid "Each ring is tied off and cut, so nothing shows between them. Takes longe
 msgstr "고리마다 매듭짓고 잘라 사이에 아무것도 보이지 않습니다. 수놓는 시간이 더 걸립니다."
 
 #: src/studio/dock.rs
+msgid "Distance between the rows"
+msgstr "줄 사이의 거리"
+
+#: src/studio/dock.rs
+msgctxt "rows"
+msgid "Round"
+msgstr "둥글게"
+
+#: src/studio/dock.rs
+msgctxt "rows"
+msgid "Sharp"
+msgstr "뾰족하게"
+
+#: src/studio/dock.rs
+msgid "The rows go round inner corners in a curve, like at the top of a heart"
+msgstr "하트 위쪽처럼 안쪽 모서리를 줄이 곡선으로 돕니다"
+
+#: src/studio/dock.rs
+msgid "The rows keep inner corners sharp. A spiral may divide there, a heart into two."
+msgstr "줄이 안쪽 모서리를 뾰족하게 유지합니다. 나선이 그곳에서 나뉠 수 있으며 하트는 둘이 됩니다."
+
+#: src/studio/dock.rs
 msgid "Join at"
 msgstr "연결 위치"
 
@@ -6482,10 +6486,6 @@ msgstr "원이 도형의 가운데를 중심으로 돕니다"
 #: src/studio/dock.rs
 msgid "Drag the marker in the shape to where the circles should have their center"
 msgstr "도형 안의 표시를 원의 중심이 될 곳으로 끄세요"
-
-#: src/studio/dock.rs
-msgid "Distance between the rows"
-msgstr "줄 사이의 거리"
 
 #: src/studio/dock.rs
 msgid "Distance between prongs"

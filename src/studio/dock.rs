@@ -7153,24 +7153,6 @@ impl Studio {
                                 pr.rows = Some(rows);
                             }
                         });
-                        if !pr.contour_flexible() {
-                            use zigzag::stitch::contour::Bends;
-                            fm.row(tr("Corners"), |ui, _| {
-                                let mut bends = bends;
-                                if mixed_choice(&mixed, Setting::Bends, |many| theme::segmented_tips_of(
-                                    ui,
-                                    "contour-bends",
-                                    &mut bends,
-                                    &[(Bends::Round, trc("rows", "Round")), (Bends::Sharp, trc("rows", "Sharp"))],
-                                    &[
-                                        tr("The rows go round inner corners in a curve, like at the top of a heart"),
-                                        tr("The rows keep inner corners sharp. A spiral may divide there, a heart into two."),
-                                    ],
-                                    many)) {
-                                    pr.bends = Some(bends);
-                                }
-                            });
-                        }
                     }
                     if spiral {
                         fm.row(tr("Start"), |ui, _| {
@@ -7205,44 +7187,6 @@ impl Studio {
                             }
                         });
                     }
-                    if placed && !spiral && pr.contour_rings() == RingJoin::Sewn {
-                        fm.row(tr("Join at"), |ui, _| {
-                            let mut set = pr.join_at.is_some() || joining;
-                            if theme::segmented_tips_of(
-                                ui,
-                                "contour-join-at",
-                                &mut set,
-                                &[(false, tr("Auto")), (true, tr("Custom"))],
-                                &[
-                                    tr("Each ring is joined to the next where they're close together"),
-                                    tr("Click on the outline where the rings should be joined (drag the marker to move it)"),
-                                ],
-                                false,
-                            ) {
-                                pr.join_at = None;
-                                place = Some((crate::view_tools::Marker::Join, set));
-                            }
-                        });
-                    }
-                    if placed && pr.contour_follow() == Follow::Circle {
-                        fm.row(tr("Center"), |ui, _| {
-                            let mut set = pr.middle.is_some();
-                            if theme::segmented_tips_of(
-                                ui,
-                                "contour-middle",
-                                &mut set,
-                                &[(false, tr("Auto")), (true, tr("Custom"))],
-                                &[
-                                    tr("The circles go round the middle of the shape"),
-                                    tr("Drag the marker in the shape to where the circles should have their center"),
-                                ],
-                                false,
-                            ) {
-                                pr.middle = middle.filter(|_| set);
-                                place = Some((crate::view_tools::Marker::Middle, set));
-                            }
-                        });
-                    }
                     let many = mixed.has(Setting::Spacing);
                     let (r, set) = theme::spread_row_of(
                         fm,
@@ -7259,6 +7203,69 @@ impl Studio {
                         pr.spacing = mixed.unset(defaults::CONTOUR_SPACING);
                     }
                     mixed.set(Setting::Spacing, set);
+                }
+                if pr.contour_follow() == Follow::Shape
+                    && !pr.contour_flexible()
+                    && fm.advanced(pr.bends.is_some() || mixed.has(Setting::Bends))
+                {
+                    use zigzag::stitch::contour::Bends;
+                    fm.row(tr("Corners"), |ui, _| {
+                        let mut bends = bends;
+                        if mixed_choice(&mixed, Setting::Bends, |many| theme::segmented_tips_of(
+                            ui,
+                            "contour-bends",
+                            &mut bends,
+                            &[(Bends::Round, trc("rows", "Round")), (Bends::Sharp, trc("rows", "Sharp"))],
+                            &[
+                                tr("The rows go round inner corners in a curve, like at the top of a heart"),
+                                tr("The rows keep inner corners sharp. A spiral may divide there, a heart into two."),
+                            ],
+                            many)) {
+                            pr.bends = Some(bends);
+                        }
+                    });
+                }
+                if placed
+                    && pr.spiral != Some(true)
+                    && pr.contour_rings() == RingJoin::Sewn
+                    && fm.advanced(pr.join_at.is_some() || joining)
+                {
+                    fm.row(tr("Join at"), |ui, _| {
+                        let mut set = pr.join_at.is_some() || joining;
+                        if theme::segmented_tips_of(
+                            ui,
+                            "contour-join-at",
+                            &mut set,
+                            &[(false, tr("Auto")), (true, tr("Custom"))],
+                            &[
+                                tr("Each ring is joined to the next where they're close together"),
+                                tr("Click on the outline where the rings should be joined (drag the marker to move it)"),
+                            ],
+                            false,
+                        ) {
+                            pr.join_at = None;
+                            place = Some((crate::view_tools::Marker::Join, set));
+                        }
+                    });
+                }
+                if placed && pr.contour_follow() == Follow::Circle && fm.advanced(pr.middle.is_some()) {
+                    fm.row(tr("Center"), |ui, _| {
+                        let mut set = pr.middle.is_some();
+                        if theme::segmented_tips_of(
+                            ui,
+                            "contour-middle",
+                            &mut set,
+                            &[(false, tr("Auto")), (true, tr("Custom"))],
+                            &[
+                                tr("The circles go round the middle of the shape"),
+                                tr("Drag the marker in the shape to where the circles should have their center"),
+                            ],
+                            false,
+                        ) {
+                            pr.middle = middle.filter(|_| set);
+                            place = Some((crate::view_tools::Marker::Middle, set));
+                        }
+                    });
                 }
                 if fm.advanced(pr.len.is_some() || mixed.has(Setting::Len)) {
                     set_row(
@@ -14401,6 +14408,19 @@ mod tests {
         assert!(h.query_by_label("Ripple").is_none() && h.query_by_label("Solid").is_none());
         assert_eq!((of(&h, 0).kind, of(&h, 0).spacing), (Some(Kind::Contour), Some(3.0)));
         assert!(["Contour", "Rings", "Even", "Sewn"].iter().all(|l| lit(&h, l)));
+        // The few rows most need are there; the rest are advanced ones: put
+        // away, they're there once they're set (an older design's corners
+        // are).
+        assert!(["Corners", "Join at"].iter().all(|l| h.query_by_label(l).is_some()));
+        h.state_mut().prefs.advanced = false;
+        h.run_steps(3);
+        assert!(["Follow", "Style", "Rows", "Join", "Spacing"].iter().all(|l| h.query_all_by_label(l).next().is_some()));
+        assert!(h.query_by_label("Corners").is_some() && h.query_by_label("Join at").is_none());
+        h.state_mut().ed.doc.shapes[0].params.bends = None;
+        h.run_steps(3);
+        assert!(h.query_by_label("Corners").is_none());
+        h.state_mut().prefs.advanced = true;
+        h.run_steps(3);
         // Contour again from its key changes nothing.
         let undo = h.state().ed.undo.len();
         h.state_mut().run_action(Action::Kind(Kind::Contour));

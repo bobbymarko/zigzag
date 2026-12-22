@@ -6483,24 +6483,6 @@ msgstr "पंक्तियों के बीच हर जगह समा�
 msgid "Each row is a smaller copy of the outline, closer together where the shape is narrow. A shape without one clear middle, like an H, gets even rows."
 msgstr "हर पंक्ति रूपरेखा की छोटी प्रति है, जो आकृति के सँकरे हिस्से में पास-पास होती है। H जैसी आकृति, जिसका कोई साफ़ केंद्र नहीं, समान पंक्तियाँ पाती है।"
 
-#: src/studio/dock.rs
-msgctxt "rows"
-msgid "Round"
-msgstr "गोल"
-
-#: src/studio/dock.rs
-msgctxt "rows"
-msgid "Sharp"
-msgstr "नुकीले"
-
-#: src/studio/dock.rs
-msgid "The rows go round inner corners in a curve, like at the top of a heart"
-msgstr "पंक्तियाँ भीतरी कोनों के चारों ओर मोड़ लेकर जाती हैं, जैसे दिल के ऊपर"
-
-#: src/studio/dock.rs
-msgid "The rows keep inner corners sharp. A spiral may divide there, a heart into two."
-msgstr "पंक्तियाँ भीतरी कोने नुकीले रखती हैं। सर्पिल वहाँ बँट सकता है, दिल दो में।"
-
 #: src/studio/dock.rs src/studio/rehearse.rs src/studio/sew.rs
 msgid "Start"
 msgstr "शुरू करें"
@@ -6541,6 +6523,28 @@ msgid "Each ring is tied off and cut, so nothing shows between them. Takes longe
 msgstr "हर छल्ला बाँधकर काटा जाता है, इसलिए बीच में कुछ नहीं दिखता। कढ़ाई में ज़्यादा समय लगता है।"
 
 #: src/studio/dock.rs
+msgid "Distance between the rows"
+msgstr "लाइनों के बीच की दूरी"
+
+#: src/studio/dock.rs
+msgctxt "rows"
+msgid "Round"
+msgstr "गोल"
+
+#: src/studio/dock.rs
+msgctxt "rows"
+msgid "Sharp"
+msgstr "नुकीले"
+
+#: src/studio/dock.rs
+msgid "The rows go round inner corners in a curve, like at the top of a heart"
+msgstr "पंक्तियाँ भीतरी कोनों के चारों ओर मोड़ लेकर जाती हैं, जैसे दिल के ऊपर"
+
+#: src/studio/dock.rs
+msgid "The rows keep inner corners sharp. A spiral may divide there, a heart into two."
+msgstr "पंक्तियाँ भीतरी कोने नुकीले रखती हैं। सर्पिल वहाँ बँट सकता है, दिल दो में।"
+
+#: src/studio/dock.rs
 msgid "Join at"
 msgstr "जोड़ की जगह"
 
@@ -6563,10 +6567,6 @@ msgstr "वृत्त आकृति के बीच के चारों 
 #: src/studio/dock.rs
 msgid "Drag the marker in the shape to where the circles should have their center"
 msgstr "आकृति में निशान को वहाँ खींचें जहाँ वृत्तों का केंद्र होना चाहिए"
-
-#: src/studio/dock.rs
-msgid "Distance between the rows"
-msgstr "लाइनों के बीच की दूरी"
 
 #: src/studio/dock.rs
 msgid "Distance between prongs"

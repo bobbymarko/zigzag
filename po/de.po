@@ -6481,24 +6481,6 @@ msgstr "Die Reihen haben überall den gleichen Abstand"
 msgid "Each row is a smaller copy of the outline, closer together where the shape is narrow. A shape without one clear middle, like an H, gets even rows."
 msgstr "Jede Reihe ist eine kleinere Kopie des Umrisses, dichter beisammen, wo die Form schmal ist. Eine Form ohne klare Mitte, etwa ein H, bekommt gleichmäßige Reihen."
 
-#: src/studio/dock.rs
-msgctxt "rows"
-msgid "Round"
-msgstr "Rund"
-
-#: src/studio/dock.rs
-msgctxt "rows"
-msgid "Sharp"
-msgstr "Spitz"
-
-#: src/studio/dock.rs
-msgid "The rows go round inner corners in a curve, like at the top of a heart"
-msgstr "Die Reihen gehen in einem Bogen um Innenecken, wie oben an einem Herz"
-
-#: src/studio/dock.rs
-msgid "The rows keep inner corners sharp. A spiral may divide there, a heart into two."
-msgstr "Die Reihen behalten spitze Innenecken. Eine Spirale kann sich dort teilen, ein Herz in zwei."
-
 #: src/studio/dock.rs src/studio/rehearse.rs src/studio/sew.rs
 msgid "Start"
 msgstr "Start"
@@ -6539,6 +6521,28 @@ msgid "Each ring is tied off and cut, so nothing shows between them. Takes longe
 msgstr "Jeder Ring wird vernäht und abgeschnitten, sodass dazwischen nichts zu sehen ist. Das Sticken dauert länger."
 
 #: src/studio/dock.rs
+msgid "Distance between the rows"
+msgstr "Abstand zwischen den Reihen"
+
+#: src/studio/dock.rs
+msgctxt "rows"
+msgid "Round"
+msgstr "Rund"
+
+#: src/studio/dock.rs
+msgctxt "rows"
+msgid "Sharp"
+msgstr "Spitz"
+
+#: src/studio/dock.rs
+msgid "The rows go round inner corners in a curve, like at the top of a heart"
+msgstr "Die Reihen gehen in einem Bogen um Innenecken, wie oben an einem Herz"
+
+#: src/studio/dock.rs
+msgid "The rows keep inner corners sharp. A spiral may divide there, a heart into two."
+msgstr "Die Reihen behalten spitze Innenecken. Eine Spirale kann sich dort teilen, ein Herz in zwei."
+
+#: src/studio/dock.rs
 msgid "Join at"
 msgstr "Übergang bei"
 
@@ -6561,10 +6565,6 @@ msgstr "Die Kreise laufen um die Mitte der Form"
 #: src/studio/dock.rs
 msgid "Drag the marker in the shape to where the circles should have their center"
 msgstr "Ziehe die Markierung in der Form dorthin, wo die Mitte der Kreise liegen soll"
-
-#: src/studio/dock.rs
-msgid "Distance between the rows"
-msgstr "Abstand zwischen den Reihen"
 
 #: src/studio/dock.rs
 msgid "Distance between prongs"

@@ -6809,24 +6809,6 @@ msgstr "Відстань між рядами всюди однакова"
 msgid "Each row is a smaller copy of the outline, closer together where the shape is narrow. A shape without one clear middle, like an H, gets even rows."
 msgstr "Кожен ряд — менша копія контуру, щільніше там, де фігура вузька. Фігура без чіткої середини, як-от H, має рівномірні ряди."
 
-#: src/studio/dock.rs
-msgctxt "rows"
-msgid "Round"
-msgstr "Округлі"
-
-#: src/studio/dock.rs
-msgctxt "rows"
-msgid "Sharp"
-msgstr "Гострі"
-
-#: src/studio/dock.rs
-msgid "The rows go round inner corners in a curve, like at the top of a heart"
-msgstr "Ряди огинають внутрішні кути дугою, як угорі серця"
-
-#: src/studio/dock.rs
-msgid "The rows keep inner corners sharp. A spiral may divide there, a heart into two."
-msgstr "Ряди зберігають внутрішні кути гострими. Спіраль може там поділитися, у серці на дві."
-
 #: src/studio/dock.rs src/studio/rehearse.rs src/studio/sew.rs
 msgid "Start"
 msgstr "Почати"
@@ -6867,6 +6849,28 @@ msgid "Each ring is tied off and cut, so nothing shows between them. Takes longe
 msgstr "Кожне кільце закріплюється й обрізається, тож між ними нічого не видно. Вишивання триває довше."
 
 #: src/studio/dock.rs
+msgid "Distance between the rows"
+msgstr "Крок між рядами"
+
+#: src/studio/dock.rs
+msgctxt "rows"
+msgid "Round"
+msgstr "Округлі"
+
+#: src/studio/dock.rs
+msgctxt "rows"
+msgid "Sharp"
+msgstr "Гострі"
+
+#: src/studio/dock.rs
+msgid "The rows go round inner corners in a curve, like at the top of a heart"
+msgstr "Ряди огинають внутрішні кути дугою, як угорі серця"
+
+#: src/studio/dock.rs
+msgid "The rows keep inner corners sharp. A spiral may divide there, a heart into two."
+msgstr "Ряди зберігають внутрішні кути гострими. Спіраль може там поділитися, у серці на дві."
+
+#: src/studio/dock.rs
 msgid "Join at"
 msgstr "Перехід у"
 
@@ -6889,10 +6893,6 @@ msgstr "Кола йдуть навколо середини фігури"
 #: src/studio/dock.rs
 msgid "Drag the marker in the shape to where the circles should have their center"
 msgstr "Перетягніть позначку у фігурі туди, де має бути центр кіл"
-
-#: src/studio/dock.rs
-msgid "Distance between the rows"
-msgstr "Крок між рядами"
 
 #: src/studio/dock.rs
 msgid "Distance between prongs"

@@ -3515,6 +3515,9 @@ impl Workspace {
                         .join(", ")
                 ));
             }
+            if !matches!(k, Kind::Contour | Kind::Skip) {
+                p.open = None;
+            }
             p.kind = Some(k);
         }
         if let Some(v) = num("angle")? {

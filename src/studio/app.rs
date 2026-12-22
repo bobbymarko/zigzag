@@ -1754,8 +1754,11 @@ impl Studio {
                         .then(|| p.stitch_style());
                     // (An open contour's rows are far too wide apart for any
                     // other stitch.)
-                    if kind != Kind::Skip && p.stitch_style() == Kind::Contour && p.contour_opens() {
-                        p.spacing = None;
+                    if kind != Kind::Skip && p.stitch_style() == Kind::Contour {
+                        if p.contour_opens() {
+                            p.spacing = None;
+                        }
+                        p.open = None;
                     }
                     p.kind = Some(kind);
                     if kind == Kind::Contour {

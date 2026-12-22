@@ -6480,24 +6480,6 @@ msgstr ""
 msgid "Each row is a smaller copy of the outline, closer together where the shape is narrow. A shape without one clear middle, like an H, gets even rows."
 msgstr ""
 
-#: src/studio/dock.rs
-msgctxt "rows"
-msgid "Round"
-msgstr ""
-
-#: src/studio/dock.rs
-msgctxt "rows"
-msgid "Sharp"
-msgstr ""
-
-#: src/studio/dock.rs
-msgid "The rows go round inner corners in a curve, like at the top of a heart"
-msgstr ""
-
-#: src/studio/dock.rs
-msgid "The rows keep inner corners sharp. A spiral may divide there, a heart into two."
-msgstr ""
-
 #: src/studio/dock.rs src/studio/rehearse.rs src/studio/sew.rs
 msgid "Start"
 msgstr ""
@@ -6538,6 +6520,28 @@ msgid "Each ring is tied off and cut, so nothing shows between them. Takes longe
 msgstr ""
 
 #: src/studio/dock.rs
+msgid "Distance between the rows"
+msgstr ""
+
+#: src/studio/dock.rs
+msgctxt "rows"
+msgid "Round"
+msgstr ""
+
+#: src/studio/dock.rs
+msgctxt "rows"
+msgid "Sharp"
+msgstr ""
+
+#: src/studio/dock.rs
+msgid "The rows go round inner corners in a curve, like at the top of a heart"
+msgstr ""
+
+#: src/studio/dock.rs
+msgid "The rows keep inner corners sharp. A spiral may divide there, a heart into two."
+msgstr ""
+
+#: src/studio/dock.rs
 msgid "Join at"
 msgstr ""
 
@@ -6559,10 +6563,6 @@ msgstr ""
 
 #: src/studio/dock.rs
 msgid "Drag the marker in the shape to where the circles should have their center"
-msgstr ""
-
-#: src/studio/dock.rs
-msgid "Distance between the rows"
 msgstr ""
 
 #: src/studio/dock.rs

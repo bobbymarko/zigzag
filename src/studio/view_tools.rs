@@ -443,6 +443,16 @@ mod tests {
             let was = zigzag::design::contour_middle(&shape(&h)).unwrap();
             let to = was + P::new(40.0, -25.0);
             let (a, b) = (on_screen(&h, was), on_screen(&h, to));
+            // Not set, there's no marker to catch a drag of the object.
+            let shown = |h: &egui_kittest::Harness<'_, Studio>| {
+                let s = h.state();
+                s.ws.marker_positions(&s.ed, rect).iter().any(|(m, _)| *m == Marker::Middle)
+            };
+            assert!(!shown(&h), "{tool:?}");
+            let set = zigzag::design::contour_middle_from(&shape(&h), was);
+            h.state_mut().ed.doc.shapes[sun].params.middle = Some(set);
+            h.run_steps(2);
+            assert!(shown(&h), "{tool:?}");
             drag(&mut h, a, b);
             let now = zigzag::design::contour_middle(&shape(&h)).unwrap();
             assert!(shape(&h).params.middle.is_some() && now.dist(to) < 6.0, "{tool:?}: {now:?}, not {to:?}");

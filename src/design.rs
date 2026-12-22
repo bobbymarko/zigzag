@@ -3300,8 +3300,8 @@ fn contour_fill(rings: &[Polyline], rule: FillRule, shape: &Shape, opt: &PlanOpt
     // the way from one part to another; between open ones it'd show.
     let open = sp > opt.max_jump_no_trim;
     let mut links = RowLinks {
-        rings: p.rings.filter(|_| !spiral).unwrap_or(RingJoin::Sewn),
-        apart: open || (!spiral && p.rings == Some(RingJoin::Cut)),
+        rings: if spiral { RingJoin::Sewn } else { p.contour_rings() },
+        apart: open || (!spiral && p.contour_rings() == RingJoin::Cut),
         in_order: false,
         lined_up: false,
         begin: None,
@@ -4154,6 +4154,8 @@ fn shape_runs(
 fn hash_fill_cover(p: &crate::params::Params, h: &mut impl std::hash::Hasher) {
     use std::hash::Hash;
     p.fill_opens().hash(h);
+    // (A contour's rows cover or not by how far apart they are.)
+    (p.kind == Some(Kind::Contour) && p.contour_opens()).hash(h);
     let t = p.fill_texture();
     if t.feathers_inside() {
         t.feather_mm.to_bits().hash(h);
@@ -5907,7 +5909,7 @@ fn plan_shown(name: &str, shapes: &[Shape], opt: &PlanOptions, cache: &mut PlanC
             k.hash(&mut h);
             let kind = s.params.kind.unwrap_or(Kind::Fill);
             kind.hash(&mut h);
-            if kind == Kind::Fill {
+            if matches!(kind, Kind::Fill | Kind::Contour) {
                 hash_fill_cover(&s.params, &mut h);
             }
             if kind == Kind::Satin {
@@ -11850,6 +11852,20 @@ mod tests {
         let whole = |d: &Design| {
             d.blocks.iter().flat_map(|b| &b.runs).filter(|r| r.pts[0].dist(*r.pts.last().unwrap()) < 1.0).count()
         };
+        // Unsaid, rings this far apart are cut whichever way they go (as
+        // the panel says they are), unless they're told where to join.
+        assert!(with(None, None).trim_count() > 0);
+        let circles = with(None, Some(Follow::Circle));
+        assert_eq!(circles.trim_count(), with(Some(RingJoin::Cut), Some(Follow::Circle)).trim_count());
+        let mut s = shape(fill(sq(0.0, 0.0, 600.0)), Kind::Contour, [0, 0, 0]);
+        (s.params.spacing, s.params.rows) = (Some(8.0), Some(contour::Rows::Flexible));
+        let unsaid = plan("t", &[s.clone()], &PlanOptions::default()).trim_count();
+        s.params.rings = Some(RingJoin::Cut);
+        assert_eq!(unsaid, plan("t", &[s.clone()], &PlanOptions::default()).trim_count());
+        assert!(unsaid >= 2, "{unsaid}");
+        (s.params.rings, s.params.join_at) = (None, Some(0.1));
+        assert_eq!(s.params.contour_rings(), RingJoin::Sewn);
+        assert_eq!(plan("t", &[s], &PlanOptions::default()).trim_count(), 0);
         // Four of them, and one that's left only in the corners.
         let cut = with(Some(RingJoin::Cut), Some(Follow::Circle));
         assert_eq!((whole(&cut), cut.trim_count()), (4, 7));
@@ -12043,6 +12059,34 @@ mod tests {
             s.params.follow = Some(Follow::Circle);
         });
         assert!(on > 8 && inside == 0, "{on} {inside}");
+    }
+
+    /// Whether a contour hides what's under it goes by its spacing, or by
+    /// what it was in an older design, and is worked out again when that
+    /// changes.
+    #[test]
+    fn a_contour_covers_by_its_spacing_unless_it_was_open() {
+        let opt = PlanOptions::default();
+        let under = shape(fill(sq(0.0, 0.0, 300.0)), Kind::Fill, [200, 0, 0]);
+        let whole = plan("t", std::slice::from_ref(&under), &opt).per_shape[0];
+        let mut over = shape(fill(sq(100.0, 100.0, 100.0)), Kind::Contour, [0, 0, 200]);
+        let mut cache = PlanCache::default();
+        for (spacing, open) in [(1.0, false), (3.0, true), (1.0, false)] {
+            over.params.spacing = Some(spacing);
+            let pair = [under.clone(), over.clone()];
+            let d = plan_cached("t", &pair, &opt, &mut cache);
+            assert_eq!(d.per_shape[0] == whole, open, "{spacing}");
+            assert_eq!(d.per_shape, plan("t", &pair, &opt).per_shape, "{spacing}");
+        }
+        // An older design's open rows as near as that: nothing's cut away
+        // under them, nor they for what's on top.
+        for id in ["ripple s=1", "ripple s=0.5", "ripple s=1.5 spiral"] {
+            over.params = Params::parse(id).ripple_as_contour();
+            let alone = plan("t", std::slice::from_ref(&over), &opt).per_shape[0];
+            let top = shape(fill(sq(130.0, 130.0, 40.0)), Kind::Fill, [0, 200, 0]);
+            assert_eq!(plan("t", &[under.clone(), over.clone()], &opt).per_shape[0], whole, "{id}");
+            assert_eq!(plan("t", &[over.clone(), top], &opt).per_shape[0], alone, "{id}");
+        }
     }
 
     #[test]

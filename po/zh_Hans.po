@@ -6402,24 +6402,6 @@ msgstr "各行之间的距离处处相同"
 msgid "Each row is a smaller copy of the outline, closer together where the shape is narrow. A shape without one clear middle, like an H, gets even rows."
 msgstr "每一行都是缩小的轮廓，形状窄的地方更密。像 H 这样没有明确中心的形状会使用均匀的行。"
 
-#: src/studio/dock.rs
-msgctxt "rows"
-msgid "Round"
-msgstr "圆角"
-
-#: src/studio/dock.rs
-msgctxt "rows"
-msgid "Sharp"
-msgstr "尖角"
-
-#: src/studio/dock.rs
-msgid "The rows go round inner corners in a curve, like at the top of a heart"
-msgstr "各行以曲线绕过内角，例如心形的顶部"
-
-#: src/studio/dock.rs
-msgid "The rows keep inner corners sharp. A spiral may divide there, a heart into two."
-msgstr "各行保持内角尖锐。螺旋可能在此分开，心形会分成两个。"
-
 #: src/studio/dock.rs src/studio/rehearse.rs src/studio/sew.rs
 msgid "Start"
 msgstr "开始"
@@ -6460,6 +6442,28 @@ msgid "Each ring is tied off and cut, so nothing shows between them. Takes longe
 msgstr "每个环都收针并剪断，环与环之间不留线迹。刺绣时间更长。"
 
 #: src/studio/dock.rs
+msgid "Distance between the rows"
+msgstr "行之间的距离"
+
+#: src/studio/dock.rs
+msgctxt "rows"
+msgid "Round"
+msgstr "圆角"
+
+#: src/studio/dock.rs
+msgctxt "rows"
+msgid "Sharp"
+msgstr "尖角"
+
+#: src/studio/dock.rs
+msgid "The rows go round inner corners in a curve, like at the top of a heart"
+msgstr "各行以曲线绕过内角，例如心形的顶部"
+
+#: src/studio/dock.rs
+msgid "The rows keep inner corners sharp. A spiral may divide there, a heart into two."
+msgstr "各行保持内角尖锐。螺旋可能在此分开，心形会分成两个。"
+
+#: src/studio/dock.rs
 msgid "Join at"
 msgstr "连接位置"
 
@@ -6482,10 +6486,6 @@ msgstr "圆形围绕形状的中间"
 #: src/studio/dock.rs
 msgid "Drag the marker in the shape to where the circles should have their center"
 msgstr "将形状内的标记拖到圆心应在的位置"
-
-#: src/studio/dock.rs
-msgid "Distance between the rows"
-msgstr "行之间的距离"
 
 #: src/studio/dock.rs
 msgid "Distance between prongs"

@@ -6402,24 +6402,6 @@ msgstr "Các hàng cách đều nhau ở mọi nơi"
 msgid "Each row is a smaller copy of the outline, closer together where the shape is narrow. A shape without one clear middle, like an H, gets even rows."
 msgstr "Mỗi hàng là bản thu nhỏ của đường viền, sát nhau hơn ở chỗ hình hẹp. Hình không có tâm rõ ràng, như chữ H, sẽ có các hàng đều."
 
-#: src/studio/dock.rs
-msgctxt "rows"
-msgid "Round"
-msgstr "Tròn"
-
-#: src/studio/dock.rs
-msgctxt "rows"
-msgid "Sharp"
-msgstr "Nhọn"
-
-#: src/studio/dock.rs
-msgid "The rows go round inner corners in a curve, like at the top of a heart"
-msgstr "Các hàng lượn cong quanh góc trong, như ở đỉnh hình trái tim"
-
-#: src/studio/dock.rs
-msgid "The rows keep inner corners sharp. A spiral may divide there, a heart into two."
-msgstr "Các hàng giữ góc trong nhọn. Đường xoắn ốc có thể tách ra ở đó, trái tim thành hai."
-
 #: src/studio/dock.rs src/studio/rehearse.rs src/studio/sew.rs
 msgid "Start"
 msgstr "Bắt đầu"
@@ -6460,6 +6442,28 @@ msgid "Each ring is tied off and cut, so nothing shows between them. Takes longe
 msgstr "Mỗi vòng được khóa mũi và cắt chỉ nên không có gì lộ ra ở giữa. Thêu lâu hơn."
 
 #: src/studio/dock.rs
+msgid "Distance between the rows"
+msgstr "Khoảng cách giữa các hàng"
+
+#: src/studio/dock.rs
+msgctxt "rows"
+msgid "Round"
+msgstr "Tròn"
+
+#: src/studio/dock.rs
+msgctxt "rows"
+msgid "Sharp"
+msgstr "Nhọn"
+
+#: src/studio/dock.rs
+msgid "The rows go round inner corners in a curve, like at the top of a heart"
+msgstr "Các hàng lượn cong quanh góc trong, như ở đỉnh hình trái tim"
+
+#: src/studio/dock.rs
+msgid "The rows keep inner corners sharp. A spiral may divide there, a heart into two."
+msgstr "Các hàng giữ góc trong nhọn. Đường xoắn ốc có thể tách ra ở đó, trái tim thành hai."
+
+#: src/studio/dock.rs
 msgid "Join at"
 msgstr "Nối tại"
 
@@ -6482,10 +6486,6 @@ msgstr "Các vòng tròn đi quanh giữa hình"
 #: src/studio/dock.rs
 msgid "Drag the marker in the shape to where the circles should have their center"
 msgstr "Kéo điểm đánh dấu trong hình đến nơi đặt tâm các vòng tròn"
-
-#: src/studio/dock.rs
-msgid "Distance between the rows"
-msgstr "Khoảng cách giữa các hàng"
 
 #: src/studio/dock.rs
 msgid "Distance between prongs"

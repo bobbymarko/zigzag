@@ -50,15 +50,16 @@
 - A contour spiral that follows the shape no longer comes out messy in the
   middle of a star. Where a shape's rows part, as in an H, each part gets
   its own spiral with nothing sewn between them.
-- Contours in designs you already have sew as before, but for spirals set to
-  Open, which get these fixes. Agents can set `contour_follow`,
-  `contour_rows`, `contour_rings`, `contour_start`, `contour_corners`,
-  `contour_join_mm` and
+- Solid contours in designs you already have sew as before. Ones set to
+  **Open** keep their rows and what's beneath them, with fewer stitches
+  round curves, and their spirals get these fixes.
+- Among the panel's advanced settings, **Corners** says whether a contour's
+  rows go round inner corners, like the top of a heart, in a curve or stay
+  **Sharp**. **Join at** is where its rings are joined and **Center** what
+  its circles go round: set either to **Custom** and drag its marker.
+- Agents can set `contour_follow`, `contour_rows`, `contour_rings`,
+  `contour_start`, `contour_corners`, `contour_join_mm` and
   `contour_center_mm`.
-- **Corners** says whether a contour's rows go round inner corners, like the
-  top of a heart, in a curve or stay **Sharp**.
-- Choose where a contour's rings are joined (**Join at**) and what its
-  circles go round (**Center**): set either to **Custom** and drag its marker.
 
 ## 0.1.27 — 2026-12-21
 
