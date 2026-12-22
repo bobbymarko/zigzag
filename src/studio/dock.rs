@@ -6680,28 +6680,6 @@ impl Studio {
         // The thread color is picked from the swatch in the tool strip.
         let f = self.ed.doc.settings.fabric();
         theme::section_break(ui);
-        let mut coverage = None;
-
-        // Some solid, some open: one of them for all, before the rest of
-        // their settings, whose usual values differ.
-        if current == Kind::Contour {
-            let open = |j: usize| self.ed.doc.shapes[j].params.stitch_style() == Kind::Ripple;
-            if subjects.iter().any(|&j| open(j) != open(i)) {
-                let now = open(i);
-                theme::basic_form(ui, "coverage-form", subjects.len(), how, &mut |fm: &mut Form| {
-                    if fm.basic() {
-                        coverage_row(fm, now, true, &mut coverage);
-                    }
-                });
-                if let Some(open) = coverage {
-                    self.set_coverage(&subjects, open);
-                }
-                let left_out = self.sewing_rows(ui, &sewn, how);
-                let more = self.prefs.compact || left_out > 0 || how == (Advanced::Folded { open: true });
-                self.show_more(ui, "stitch", how, more);
-                return;
-            }
-        }
 
         if current == Kind::Motif && self.pattern_controls(ui, &subjects) {
             return;
@@ -6784,6 +6762,13 @@ impl Studio {
                 (self.ed.doc.shapes[j].params.satin_edges() != [0.; 2]) != first
             });
         }
+        // (A contour's own points: one object's at a time.)
+        let placed = count == 1 && self.subjects().len() == 1;
+        let middle = design::contour_middle(&self.ed.doc.shapes[i])
+            .map(|at| design::contour_middle_from(&self.ed.doc.shapes[i], at));
+        let bends = design::contour_bends(&self.ed.doc.shapes[i]);
+        let joining = self.ws.view_tools.marker_pick == Some(crate::view_tools::Marker::Join);
+        let mut place: Option<(crate::view_tools::Marker, bool)> = None;
         let pr = &mut self.ed.doc.shapes[i].params;
         let warnings = if matches!(current, Kind::Fill | Kind::Motif) && !mixed.has(Setting::Motif) {
             design::shape_motif(pr).map(|m| {
@@ -7122,31 +7107,158 @@ impl Studio {
                 }
                 underlay_rows(fm, &mixed, pr, &f, underlay_id, Some(satin_width));
             }
+            // (A filled shape's ripple is read as the contour it is.)
             Kind::Contour => {
+                use zigzag::stitch::contour::{Follow, RingJoin, Rows};
+                use zigzag::stitch::couching::Start;
                 if fm.basic() {
-                    coverage_row(fm, false, false, &mut coverage);
+                    fm.row(tr("Follow"), |ui, _| {
+                        let mut follow = pr.contour_follow();
+                        if mixed_choice(&mixed, Setting::Follow, |many| theme::segmented_tips_of(
+                            ui,
+                            "contour-follow",
+                            &mut follow,
+                            &[(Follow::Shape, tr("Shape")), (Follow::Circle, tr("Circle"))],
+                            &[
+                                tr("The rows follow the shape's outline"),
+                                tr("The rows go round in circles, cut off at the outline"),
+                            ],
+                            many)) {
+                            pr.follow = Some(follow);
+                        }
+                    });
+                    let mut spiral = pr.spiral == Some(true);
                     fm.row(tr("Style"), |ui, _| {
-                        let mut spiral = pr.spiral == Some(true);
                         if mixed_choice(&mixed, Setting::Spiral, |many| theme::segmented_of(
                             ui,
                             "contour-style",
                             &mut spiral,
                             &[(false, tr("Rings")), (true, tr("Spiral"))], many)) {
-                            pr.spiral = spiral.then_some(true);
+                            pr.set_spiral(spiral);
                         }
                     });
-                    set_row(
+                    if pr.contour_follow() == Follow::Shape {
+                        fm.row(tr("Rows"), |ui, _| {
+                            let mut rows = if pr.contour_flexible() { Rows::Flexible } else { Rows::Even };
+                            if mixed_choice(&mixed, Setting::Rows, |many| theme::segmented_tips_of(
+                                ui,
+                                "contour-rows",
+                                &mut rows,
+                                &[(Rows::Even, tr("Even")), (Rows::Flexible, tr("Flexible"))],
+                                &[
+                                    tr("The rows are the same distance apart everywhere"),
+                                    tr("Each row is a smaller copy of the outline, closer together where the shape is narrow. A shape without one clear middle, like an H, gets even rows."),
+                                ],
+                                many)) {
+                                pr.rows = Some(rows);
+                            }
+                        });
+                        if !pr.contour_flexible() {
+                            use zigzag::stitch::contour::Bends;
+                            fm.row(tr("Corners"), |ui, _| {
+                                let mut bends = bends;
+                                if mixed_choice(&mixed, Setting::Bends, |many| theme::segmented_tips_of(
+                                    ui,
+                                    "contour-bends",
+                                    &mut bends,
+                                    &[(Bends::Round, trc("rows", "Round")), (Bends::Sharp, trc("rows", "Sharp"))],
+                                    &[
+                                        tr("The rows go round inner corners in a curve, like at the top of a heart"),
+                                        tr("The rows keep inner corners sharp. A spiral may divide there, a heart into two."),
+                                    ],
+                                    many)) {
+                                    pr.bends = Some(bends);
+                                }
+                            });
+                        }
+                    }
+                    if spiral {
+                        fm.row(tr("Start"), |ui, _| {
+                            let mut center = pr.contour_from_center();
+                            if mixed_choice(&mixed, Setting::From, |many| theme::segmented_tips_of(
+                                ui,
+                                "contour-from",
+                                &mut center,
+                                &[(true, tr("Center")), (false, tr("Edge"))],
+                                &[
+                                    tr("Starts in the middle and winds outward"),
+                                    tr("Starts at the outline and winds inward"),
+                                ],
+                                many)) {
+                                pr.from = Some(if center { Start::Center } else { Start::Edge });
+                            }
+                        });
+                    } else {
+                        fm.row(trc("rings", "Join"), |ui, _| {
+                            let mut join = pr.contour_rings();
+                            if mixed_choice(&mixed, Setting::Rings, |many| theme::segmented_tips_of(
+                                ui,
+                                "contour-join",
+                                &mut join,
+                                &[(RingJoin::Sewn, trc("rings", "Sewn")), (RingJoin::Cut, trc("rings", "Cut"))],
+                                &[
+                                    tr("A short stitch leads from each ring to the next"),
+                                    tr("Each ring is tied off and cut, so nothing shows between them. Takes longer to sew."),
+                                ],
+                                many)) {
+                                pr.rings = Some(join);
+                            }
+                        });
+                    }
+                    if placed && !spiral && pr.contour_rings() == RingJoin::Sewn {
+                        fm.row(tr("Join at"), |ui, _| {
+                            let mut set = pr.join_at.is_some() || joining;
+                            if theme::segmented_tips_of(
+                                ui,
+                                "contour-join-at",
+                                &mut set,
+                                &[(false, tr("Auto")), (true, tr("Custom"))],
+                                &[
+                                    tr("Each ring is joined to the next where they're close together"),
+                                    tr("Click on the outline where the rings should be joined (drag the marker to move it)"),
+                                ],
+                                false,
+                            ) {
+                                pr.join_at = None;
+                                place = Some((crate::view_tools::Marker::Join, set));
+                            }
+                        });
+                    }
+                    if placed && pr.contour_follow() == Follow::Circle {
+                        fm.row(tr("Center"), |ui, _| {
+                            let mut set = pr.middle.is_some();
+                            if theme::segmented_tips_of(
+                                ui,
+                                "contour-middle",
+                                &mut set,
+                                &[(false, tr("Auto")), (true, tr("Custom"))],
+                                &[
+                                    tr("The circles go round the middle of the shape"),
+                                    tr("Drag the marker in the shape to where the circles should have their center"),
+                                ],
+                                false,
+                            ) {
+                                pr.middle = middle.filter(|_| set);
+                                place = Some((crate::view_tools::Marker::Middle, set));
+                            }
+                        });
+                    }
+                    let many = mixed.has(Setting::Spacing);
+                    let (r, set) = theme::spread_row_of(
                         fm,
-                        &mixed,
-                        Setting::Spacing,
                         tr("Spacing"),
                         &mut pr.spacing,
                         defaults::CONTOUR_SPACING,
-                        0.25..=1.5,
+                        defaults::CONTOUR_SPACING_MM,
                         " mm",
                         0.05,
-                        tr("Distance between the outline-following rows"),
+                        tr("Distance between the rows"),
+                        many,
                     );
+                    if r.changed() && pr.spacing.is_none() {
+                        pr.spacing = mixed.unset(defaults::CONTOUR_SPACING);
+                    }
+                    mixed.set(Setting::Spacing, set);
                 }
                 if fm.advanced(pr.len.is_some() || mixed.has(Setting::Len)) {
                     set_row(
@@ -7444,7 +7556,7 @@ impl Studio {
                     );
                 }
             }
-            Kind::Ripple if rail_ripple => {
+            Kind::Ripple => {
                 if fm.basic() {
                     set_row(fm, &mixed, Setting::RippleRows, tr("Rows"), &mut pr.ripple_lines,
                         8., 2.0..=100., "", 1., tr("Includes both edges."));
@@ -7457,47 +7569,6 @@ impl Studio {
                     });
                     set_row(fm, &mixed, Setting::Len, tr("Length"), &mut pr.len,
                         f.run_len, 1.0..=5., " mm", 0.1, tr("Running stitch length"));
-                }
-            }
-            Kind::Ripple => {
-                if fm.basic() {
-                    coverage_row(fm, true, false, &mut coverage);
-                    fm.row(tr("Style"), |ui, _| {
-                        let mut spiral = pr.spiral == Some(true);
-                        if mixed_choice(&mixed, Setting::Spiral, |many| theme::segmented_of(
-                            ui,
-                            "ripple-style",
-                            &mut spiral,
-                            &[(false, tr("Rings")), (true, tr("Spiral"))], many)) {
-                            pr.spiral = spiral.then_some(true);
-                        }
-                    });
-                    set_row(
-                        fm,
-                        &mixed,
-                        Setting::Spacing,
-                        tr("Spacing"),
-                        &mut pr.spacing,
-                        defaults::RIPPLE_SPACING,
-                        0.5..=6.0,
-                        " mm",
-                        0.1,
-                        tr("Distance between the rows"),
-                    );
-                }
-                if fm.advanced(pr.len.is_some() || mixed.has(Setting::Len)) {
-                    set_row(
-                        fm,
-                        &mixed,
-                        Setting::Len,
-                        tr("Length"),
-                        &mut pr.len,
-                        f.run_len,
-                        1.0..=5.0,
-                        " mm",
-                        0.1,
-                        "",
-                    );
                 }
             }
             Kind::Cross => {
@@ -7633,10 +7704,6 @@ impl Studio {
         if count == 1 {
             self.dock_ui.satin_edge = satin.preview;
         }
-        if let Some(open) = coverage {
-            self.set_coverage(&subjects, open);
-            return;
-        }
         if let Some(at) = pick_thread {
             let owner = self.thread_pair().and_then(|(fill, edge)| {
                 (edge == Some(i)).then_some(self.ed.doc.shapes[fill].uid)
@@ -7681,6 +7748,15 @@ impl Studio {
             for &j in &subjects {
                 self.ed.doc.shapes[j].params.set_fill_texture(texture);
             }
+        }
+        if let Some((m, set)) = place {
+            use crate::view_tools::Marker;
+            self.ws.view_tools.marker_pick = (set && m == Marker::Join).then_some(m);
+            self.ws.status = match m {
+                _ if !set => String::new(),
+                Marker::Join => tr("Click on the object's outline where its rings should be joined. Esc cancels.").into(),
+                _ => tr("Drag the marker to move the center.").into(),
+            };
         }
         if matches!(laying, Some(RowsChoice::Straight)) {
             for j in std::iter::once(i).chain(self.sewn_alike(i)) {
@@ -8041,6 +8117,8 @@ impl Studio {
             match m {
                 Marker::Start => pr.start = None,
                 Marker::End => pr.end = None,
+                Marker::Join => pr.join_at = None,
+                Marker::Middle => pr.middle = None,
             }
             pr.agent_set = None;
         }
@@ -8109,6 +8187,8 @@ impl Studio {
                     Marker::End => {
                         tr("Click on the object's outline where it should finish. Esc cancels.")
                     }
+                    // (From their own rows.)
+                    Marker::Join | Marker::Middle => "",
                 }
                 .into();
             }
@@ -14296,10 +14376,11 @@ mod tests {
     }
 
     #[test]
-    fn open_contour_is_contour_with_its_coverage_open() {
+    fn a_contours_rows_are_what_the_panel_says() {
         use crate::commands::Action;
         use egui_kittest::kittest::{NodeT, Queryable};
-        let svg = r##"<svg xmlns="http://www.w3.org/2000/svg" width="70mm" height="40mm" viewBox="0 0 70 40"><rect id="a_ripple_s=3" x="5" y="5" width="25" height="25" fill="#00d66c"/><rect id="b_contour" x="35" y="5" width="25" height="25" fill="#00d66c"/><path id="c" d="M5 35H50" stroke="#000" fill="none"/></svg>"##;
+        use zigzag::stitch::contour::{Follow, RingJoin, Rows};
+        let svg = r##"<svg xmlns="http://www.w3.org/2000/svg" width="70mm" height="40mm" viewBox="0 0 70 40"><rect id="a_ripple_s=3" x="5" y="5" width="25" height="25" fill="#00d66c"/><rect id="b_contour_spiral" x="35" y="5" width="25" height="25" fill="#00d66c"/><path id="c" d="M5 35H50" stroke="#000" fill="none"/></svg>"##;
         let doc = zigzag::document::Document::from_svg(svg, "rows", None).unwrap();
         let mut h = Harness::builder()
             .with_size(Vec2::new(1400.0, 1000.0))
@@ -14307,43 +14388,59 @@ mod tests {
         h.state_mut().set_document(doc);
         h.state_mut().select_index(Some(0));
         h.run_steps(4);
-        let kinds = |h: &Harness<'_, Studio>| -> Vec<_> {
-            h.state().ed.doc.shapes.iter().take(2).map(|s| s.params.kind).collect()
-        };
+        let of = |h: &Harness<'_, Studio>, i: usize| h.state().ed.doc.shapes[i].params.clone();
         let lit = |h: &Harness<'_, Studio>, l: &str| {
             h.query_all_by_label(l).any(|n| n.accesskit_node().toggled() == Some(egui::accesskit::Toggled::True)
                 || n.accesskit_node().is_selected() == Some(true))
         };
-        // An older design's ripple: Contour, its Coverage Open, as it was.
-        assert!(h.query_by_label("Ripple").is_none());
-        assert!(lit(&h, "Contour") && lit(&h, "Open"));
-        assert_eq!(h.state().ed.doc.shapes[0].params.spacing, Some(3.0));
-        assert_eq!(h.state().action_checked(Action::Kind(Kind::Contour)), Some(true));
+        let pick = |h: &mut Harness<'_, Studio>, l: &str| {
+            h.get_by_label(l).click();
+            h.run_steps(3);
+        };
+        // An older design's ripple is a contour, its rows as they were.
+        assert!(h.query_by_label("Ripple").is_none() && h.query_by_label("Solid").is_none());
+        assert_eq!((of(&h, 0).kind, of(&h, 0).spacing), (Some(Kind::Contour), Some(3.0)));
+        assert!(["Contour", "Rings", "Even", "Sewn"].iter().all(|l| lit(&h, l)));
         // Contour again from its key changes nothing.
         let undo = h.state().ed.undo.len();
         h.state_mut().run_action(Action::Kind(Kind::Contour));
-        assert_eq!((kinds(&h)[0], h.state().ed.undo.len()), (Some(Kind::Ripple), undo));
-        // Solid: at a solid fill's own spacing, in one step.
-        h.get_by_label("Solid").click();
-        h.run_steps(3);
-        assert_eq!(kinds(&h)[0], Some(Kind::Contour));
-        assert_eq!(h.state().ed.doc.shapes[0].params.spacing, None);
-        assert_eq!(h.state().ed.undo.len(), undo + 1);
-        h.get_by_label("Open").click();
-        h.run_steps(3);
-        assert_eq!(kinds(&h)[0], Some(Kind::Ripple));
-        // One open, one solid: both Contour, and one Coverage for the two.
+        assert_eq!(h.state().ed.undo.len(), undo);
+        // Rings are joined, spirals begin somewhere, and only what follows
+        // the shape has rows of one sort or the other.
+        pick(&mut h, "Cut");
+        assert_eq!(of(&h, 0).rings, Some(RingJoin::Cut));
+        pick(&mut h, "Flexible");
+        assert_eq!(of(&h, 0).rows, Some(Rows::Flexible));
+        pick(&mut h, "Spiral");
+        assert_eq!((of(&h, 0).spiral, of(&h, 0).contour_follow()), (Some(true), Follow::Shape));
+        assert!(h.query_by_label("Cut").is_none() && lit(&h, "Flexible"));
+        assert!(of(&h, 0).contour_from_center());
+        pick(&mut h, "Edge");
+        assert!(!of(&h, 0).contour_from_center());
+        pick(&mut h, "Circle");
+        assert_eq!(of(&h, 0).follow, Some(Follow::Circle));
+        assert!(h.query_by_label("Flexible").is_none());
+        assert_eq!(of(&h, 0).spacing, Some(3.0));
+        // An older design's spiral goes round in circles, and as rings
+        // still does.
+        h.state_mut().select_index(Some(1));
+        h.run_steps(4);
+        assert!(["Circle", "Spiral", "Center"].iter().all(|l| lit(&h, l)));
+        pick(&mut h, "Rings");
+        assert_eq!((of(&h, 1).spiral, of(&h, 1).contour_follow()), (None, Follow::Circle));
+        // Several: one is chosen for all, and what each goes round is its own.
+        pick(&mut h, "Shape");
         h.state_mut().set_selection(&[0, 1]);
         h.run_steps(4);
-        assert!(lit(&h, "Contour") && !lit(&h, "Open") && !lit(&h, "Solid"));
-        assert!(h.query_by_label("Reset to Defaults").is_none());
-        h.get_by_label("Open").click();
-        h.run_steps(3);
-        assert_eq!(kinds(&h), [Some(Kind::Ripple); 2]);
-        assert!(lit(&h, "Open"));
-        // A line can't be either; what's copied from one still goes onto a fill.
+        assert!(!lit(&h, "Shape") && !lit(&h, "Circle") && !lit(&h, "Rings") && !lit(&h, "Spiral"));
+        pick(&mut h, "Rings");
+        assert_eq!([0, 1].map(|i| of(&h, i).spiral), [None; 2]);
+        assert_eq!([0, 1].map(|i| of(&h, i).contour_follow()), [Follow::Circle, Follow::Shape]);
+        // Rows this far apart are no spacing for another stitch.
+        h.state_mut().select_index(Some(0));
+        h.state_mut().run_action(Action::Kind(Kind::Fill));
+        assert_eq!((of(&h, 0).kind, of(&h, 0).spacing), (Some(Kind::Fill), None));
         assert!(!zigzag::editor::objects::takes_kind(&h.state().ed.doc.shapes[2], Kind::Ripple));
-        assert!(zigzag::editor::objects::takes_kind(&h.state().ed.doc.shapes[1], Kind::Ripple));
         // (Three rows of four, with the Stitch panel wide enough for four.)
         assert_eq!(crate::widgets::ALL_KINDS.iter().filter(|&&k| k != Kind::Skip).count(), 12);
     }
@@ -18375,19 +18472,6 @@ fn set_row(
     r.hovered() || r.dragged()
 }
 
-/// Whether one was chosen for setting `s` of everything selected, by
-/// `choose`, given whether they've different ones (see [`Mixed`]).
-/// A Contour's rows: close enough to cover the cloth, or open ones that let
-/// it show. `set`: the one picked.
-fn coverage_row(fm: &mut Form, open: bool, many: bool, set: &mut Option<bool>) {
-    fm.row(tr("Coverage"), |ui, _| {
-        let mut v = open;
-        if theme::segmented_of(ui, "contour-coverage", &mut v, &[(false, tr("Solid")), (true, trc("coverage", "Open"))], many) {
-            *set = Some(v);
-        }
-    });
-}
-
 
 /// The Angle row Fill has (and couching in zigzag rows): a slider, the
 /// value, and the Row Shape menu, how the rows are laid now (`laid`).
@@ -18451,6 +18535,8 @@ fn angle_row(fm: &mut Form, pr: &mut Params, mixed: &Mixed, laid: Option<Laid>) 
     chosen
 }
 
+/// Whether one was chosen for setting `s` of everything selected, by
+/// `choose`, given whether they've different ones (see [`Mixed`]).
 fn mixed_choice(mixed: &Mixed, s: Setting, choose: impl FnOnce(bool) -> bool) -> bool {
     let chosen = choose(mixed.has(s));
     mixed.set(s, chosen);

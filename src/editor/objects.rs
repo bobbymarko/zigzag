@@ -27,14 +27,14 @@ pub const ALL_KINDS: [Kind; 13] = [
     Kind::Skip,
 ];
 
-/// The stitch type `k` is offered as, wherever they're listed: Ripple is
-/// Contour with its Coverage set to Open.
+/// The stitch type `k` is offered as, wherever they're listed: on a filled
+/// shape, Ripple is Contour (see [`Params::ripple_as_contour`]).
 pub fn offered_as(k: Kind) -> Kind {
     if k == Kind::Ripple { Kind::Contour } else { k }
 }
 
-/// Open contour on filled shapes and rows between rails on strokes
-/// share a saved kind, but have different controls.
+/// The stitch type `s` is shown as: rows between two lines are Ripple, and
+/// a filled shape's are Contour.
 pub fn shown_kind(s: &Shape) -> Kind {
     let k = s.params.stitch_style();
     if matches!(s.geometry, Geometry::Stroke { .. }) { k } else { offered_as(k) }
@@ -89,7 +89,7 @@ pub fn give_settings(shape: &mut Shape, src: &Params) {
         .kind
         .filter(|&k| takes_kind(shape, k))
         .or(own.kind);
-    shape.params = Params {
+    let given = Params {
         kind,
         thread: own.thread,
         order: own.order,
@@ -110,8 +110,13 @@ pub fn give_settings(shape: &mut Shape, src: &Params) {
         hide: own.hide,
         // (Drawn across this shape, where it is: another's wouldn't fit.)
         guide: own.guide,
+        middle: own.middle,
+        join_at: own.join_at,
         ..src.clone()
     };
+    // (Copied from a ripple between lines, say.)
+    let filled = matches!(shape.geometry, Geometry::Fill { .. });
+    shape.params = if filled { given.ripple_as_contour() } else { given };
 }
 
 /// The box round an object's points.

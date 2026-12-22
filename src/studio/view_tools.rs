@@ -422,6 +422,53 @@ mod tests {
     }
 
     #[test]
+    fn a_contours_center_and_joins_are_placed_and_dragged() {
+        use zigzag::params::Kind;
+        use zigzag::stitch::contour::{Follow, RingJoin};
+        for tool in [Tool::Select, Tool::Direct] {
+            let mut h = studio(Some("badge.svg"));
+            h.set_size(Vec2::new(1400.0, 1000.0));
+            let sun = h.state().ed.names.iter().position(|n| n == "sun").unwrap();
+            h.state_mut().set_selection(&[sun]);
+            {
+                let s = h.state_mut();
+                let p = &mut s.ed.doc.shapes[sun].params;
+                (p.kind, p.follow, p.rings, p.spacing) = (Some(Kind::Contour), Some(Follow::Circle), Some(RingJoin::Sewn), Some(3.0));
+                s.set_tool(tool);
+            }
+            h.run_steps(3);
+            let rect = h.state().ws.canvas_rect;
+            let shape = |h: &egui_kittest::Harness<'_, Studio>| h.state().ed.doc.shapes[sun].clone();
+            let on_screen = |h: &egui_kittest::Harness<'_, Studio>, p: P| h.state().ws.view.to_screen(rect, p);
+            let was = zigzag::design::contour_middle(&shape(&h)).unwrap();
+            let to = was + P::new(40.0, -25.0);
+            let (a, b) = (on_screen(&h, was), on_screen(&h, to));
+            drag(&mut h, a, b);
+            let now = zigzag::design::contour_middle(&shape(&h)).unwrap();
+            assert!(shape(&h).params.middle.is_some() && now.dist(to) < 6.0, "{tool:?}: {now:?}, not {to:?}");
+            // It goes where the object goes.
+            h.state_mut().ed.doc.transform(&[sun], [1.0, 0.0, 0.0, 1.0, 30.0, 0.0]).unwrap();
+            let moved = zigzag::design::contour_middle(&shape(&h)).unwrap();
+            assert!(moved.dist(now + P::new(30.0, 0.0)) < 1.0, "{moved:?}");
+            // The joins: Custom, a click on the outline, and a drag along it.
+            h.run_steps(3);
+            h.state_mut().ws.view_tools.marker_pick = Some(Marker::Join);
+            let bounds = crate::app::shape_bounds(&shape(&h));
+            let (left, right) = (P::new(bounds.min.x, bounds.center().y), P::new(bounds.max.x, bounds.center().y));
+            let (l, r) = (on_screen(&h, left), on_screen(&h, right));
+            click_at(&mut h, l);
+            h.run_steps(2);
+            let at = |h: &egui_kittest::Harness<'_, Studio>| {
+                let s = shape(h);
+                zigzag::design::outline_at(&s.geometry, s.params.join_at.expect("placed")).unwrap()
+            };
+            assert!(at(&h).dist(left) < 6.0, "{tool:?}: {:?}", at(&h));
+            drag(&mut h, l, r);
+            assert!(at(&h).dist(right) < 6.0, "{tool:?}: {:?}", at(&h));
+        }
+    }
+
+    #[test]
     fn start_and_end_markers_are_placed_and_dragged() {
         let mut h = studio(Some("badge.svg"));
         // (Tall enough for the advanced Stitch panel's last rows, with its Inset row, to show Start.)
@@ -621,7 +668,6 @@ mod tests {
         for (label, kind) in [
             ("Meander", Kind::Meander),
             ("Contour", Kind::Contour),
-            ("Open", Kind::Ripple),
             ("Cross-stitch", Kind::Cross),
             ("Tartan", Kind::Tartan),
         ] {

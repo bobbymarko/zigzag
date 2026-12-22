@@ -1238,6 +1238,10 @@ impl Document {
         if let Some(line) = crate::design::fill_line_path(&self.shapes[i]) {
             p.guide = crate::design::fill_line_from(&line, P::default());
         }
+        if let Some((x, y)) = p.middle {
+            let o = self.shapes[i].origin * 0.1;
+            p.middle = Some((x + o.x, y + o.y));
+        }
         p
     }
 
@@ -1250,6 +1254,10 @@ impl Document {
                 q.x = r(q.x - s.origin.x / 10.0);
                 q.y = r(q.y - s.origin.y / 10.0);
             }
+        }
+        if let Some((x, y)) = &mut params.middle {
+            *x = ((*x - s.origin.x / 10.0) * 100.0).round() / 100.0;
+            *y = ((*y - s.origin.y / 10.0) * 100.0).round() / 100.0;
         }
         s.color = color;
         s.params = params;

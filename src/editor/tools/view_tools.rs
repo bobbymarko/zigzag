@@ -6,6 +6,7 @@ use crate::geom::P;
 use crate::editor::Editor;
 use crate::editor::overlay::{Mark, Overlay};
 use crate::editor::workspace::Workspace;
+use crate::stitch::contour::{Follow, RingJoin};
 use crate::i18n::tr;
 use crate::tr;
 use epaint::{Color32, Stroke};
@@ -23,11 +24,37 @@ pub enum PenMode {
     Manual,
 }
 
-/// An object's start or end point (see `Params::start`).
+/// A point of an object's, placed and dragged on the canvas: its start or
+/// end (see `Params::start`), or a contour's.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Marker {
     Start,
     End,
+    /// Where on the outline a contour's rings are joined
+    /// (`Params::join_at`).
+    Join,
+    /// What a contour's circles go round (`Params::middle`): shown wherever
+    /// it is, set or not.
+    Middle,
+}
+
+/// Give the object the marker `m` where `at` (design units) is, or on its
+/// outline nearest there. False: it has no outline.
+fn put_marker(s: &mut crate::svg::Shape, m: Marker, at: P) -> bool {
+    if m == Marker::Middle {
+        s.params.middle = Some(crate::design::contour_middle_from(s, at));
+        return true;
+    }
+    let Some(t) = crate::design::outline_param(&s.geometry, at) else {
+        return false;
+    };
+    match m {
+        Marker::Start => s.params.start = Some(t),
+        Marker::End => s.params.end = Some(t),
+        Marker::Join => s.params.join_at = Some(t),
+        Marker::Middle => {}
+    }
+    true
 }
 
 pub struct ViewTools {
@@ -142,18 +169,26 @@ impl Workspace {
             return Vec::new();
         };
         let s = &ed.doc.shapes[i];
-        [(Marker::Start, s.params.start), (Marker::End, s.params.end)]
+        let p = &s.params;
+        let contour = p.kind == Some(crate::params::Kind::Contour) && matches!(s.geometry, crate::svg::Geometry::Fill { .. });
+        let joined = contour && p.spiral != Some(true) && p.contour_rings() == RingJoin::Sewn;
+        let middle = (contour && p.contour_follow() == Follow::Circle)
+            .then(|| crate::design::contour_middle(s))
+            .flatten()
+            .map(|at| (Marker::Middle, self.view.to_screen(rect, at)));
+        [(Marker::Start, p.start), (Marker::End, p.end), (Marker::Join, p.join_at.filter(|_| joined))]
             .into_iter()
             .filter_map(|(m, t)| {
                 let p = crate::design::outline_at(&s.geometry, t?)?;
                 Some((m, self.view.to_screen(rect, p)))
             })
+            .chain(middle)
             .collect()
     }
 
-    /// The selected object's start and end markers: placed by a click after
-    /// the Stitch panel's Start or End button, and dragged along the
-    /// object's outline. True while the pointer is busy with one (the
+    /// The selected object's markers: placed by a click after the Stitch
+    /// panel's button for one, and dragged (along the object's outline, but
+    /// a contour's middle, which goes anywhere). True while the pointer is busy with one (the
     /// Select tool then leaves it alone).
     pub fn markers_canvas(
         &mut self,
@@ -167,9 +202,7 @@ impl Workspace {
             return false;
         };
         let view = self.view;
-        let at = |pos: Option<Pos2>, s: &crate::svg::Shape| {
-            crate::design::outline_param(&s.geometry, view.to_design(rect, pos?))
-        };
+        let at = |pos: Option<Pos2>| pos.map(|pos| view.to_design(rect, pos));
         if let Some(m) = self.view_tools.marker_pick {
             if input.escape {
                 self.view_tools.marker_pick = None;
@@ -180,24 +213,28 @@ impl Workspace {
             if input.clicked() || input.drag_started_by(crate::editor::input::Button::Primary) {
                 let pos = input.press_origin
                     .or(input.interact_pointer_pos());
-                let t = at(pos, &ed.doc.shapes[i]);
-                let pr = &mut ed.doc.shapes[i].params;
-                match m {
-                    Marker::Start => pr.start = t,
-                    Marker::End => pr.end = t,
+                if let Some(q) = at(pos) {
+                    put_marker(&mut ed.doc.shapes[i], m, q);
                 }
                 self.view_tools.marker_pick = None;
                 self.status = match m {
                     Marker::Start => tr("Sewing starts there. Drag the marker to move it.").into(),
                     Marker::End => tr("Sewing ends there. Drag the marker to move it.").into(),
+                    Marker::Join => tr("The rings are joined as near there as they can be. Drag the marker to move it.").into(),
+                    Marker::Middle => tr("Drag the marker to move the center.").into(),
                 };
             }
             return true;
         }
-        if self.tool != Tool::Select {
+        if !matches!(self.tool, Tool::Select | Tool::Direct) {
             return false;
         }
-        let positions = self.marker_positions(ed, rect);
+        let mut positions = self.marker_positions(ed, rect);
+        if self.tool == Tool::Direct {
+            // (A start or end may lie on a point of the outline, which that
+            // tool is there to move.)
+            positions.retain(|(m, _)| matches!(m, Marker::Join | Marker::Middle));
+        }
         let reach = self.grab_radius(8.0);
         let hit = |pos: Option<Pos2>| {
             let pos = pos?;
@@ -213,11 +250,8 @@ impl Workspace {
         }
         if let Some(m) = self.view_tools.marker_drag {
             if input.dragged_by(crate::editor::input::Button::Primary) {
-                let t = at(input.interact_pointer_pos(), &ed.doc.shapes[i]);
-                let pr = &mut ed.doc.shapes[i].params;
-                match m {
-                    Marker::Start => pr.start = t.or(pr.start),
-                    Marker::End => pr.end = t.or(pr.end),
+                if let Some(q) = at(input.interact_pointer_pos()) {
+                    put_marker(&mut ed.doc.shapes[i], m, q);
                 }
                 self.system_cursor = Some(crate::editor::workspace::SystemCursor::Grabbing);
                 self.repaint = true;
@@ -234,13 +268,23 @@ impl Workspace {
         false
     }
 
-    /// Draw the selected object's start and end markers (and, while one is
+    /// Draw the selected object's markers (and, while one is
     /// being placed, where it would land).
     pub fn draw_markers(&self, ed: &Editor, overlay: &mut Overlay, rect: Rect) {
         let p = self.look;
         let mut dot = |m: Marker, s: Pos2, ghost: bool| {
             let c = marker_color(m, &p);
             let c = if ghost { c.gamma_multiply(0.5) } else { c };
+            if m == Marker::Middle {
+                // A cross in a ring: what the circles go round.
+                for (width, ink) in [(4.0, Color32::WHITE), (1.5, c)] {
+                    overlay.circle_stroke(s, 5.5, Stroke::new(width, ink));
+                    for d in [Vec2::new(9.0, 0.0), Vec2::new(0.0, 9.0)] {
+                        overlay.line_segment([s - d, s + d], Stroke::new(width, ink));
+                    }
+                }
+                return;
+            }
             overlay.circle_filled(s, 5.5, Color32::WHITE);
             overlay.circle_filled(s, 4.0, c);
             if m == Marker::End {
@@ -342,11 +386,13 @@ impl Workspace {
     }
 }
 
-/// The start marker's green, the end marker's red.
+/// The start marker's green, the end marker's red, a contour's own in the
+/// accent color.
 pub fn marker_color(m: Marker, look: &crate::editor::overlay::Look) -> Color32 {
     match m {
         Marker::Start => Color32::from_rgb(52, 199, 89),
         Marker::End => look.error,
+        Marker::Join | Marker::Middle => look.accent,
     }
 }
 

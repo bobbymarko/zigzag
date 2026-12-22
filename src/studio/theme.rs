@@ -1036,7 +1036,7 @@ pub fn slider_home(
     step: f64,
     home: f64,
 ) -> (Response, bool) {
-    home_of(ui, v, mixed, range, step, home, egui::SliderClamping::Always)
+    home_of(ui, v, mixed, range, (step, false), home, egui::SliderClamping::Always)
 }
 
 fn reset_joins_id() -> egui::Id {
@@ -1059,7 +1059,21 @@ pub fn slider_home_past(
     step: f64,
     home: f64,
 ) -> (Response, bool) {
-    home_of(ui, v, false, range, step, home, egui::SliderClamping::Edits)
+    home_of(ui, v, false, range, (step, false), home, egui::SliderClamping::Edits)
+}
+
+/// `v` on a step of a slider whose values are spread (see
+/// [`spread_row_of`]): `step` at the small end, 0.1 past 2 and 0.5 past 6.
+fn spread_step(v: f64, step: f64, spread: bool) -> f64 {
+    if !spread {
+        return v;
+    }
+    let step = step_at(v, step);
+    (v / step).round() * step
+}
+
+fn step_at(v: f64, step: f64) -> f64 {
+    if v < 2.0 { step } else if v < 6.0 { step.max(0.1) } else { step.max(0.5) }
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -1068,7 +1082,7 @@ fn home_of(
     v: &mut f64,
     mixed: bool,
     range: std::ops::RangeInclusive<f64>,
-    step: f64,
+    (step, spread): (f64, bool),
     home: f64,
     clamping: egui::SliderClamping,
 ) -> (Response, bool) {
@@ -1085,7 +1099,9 @@ fn home_of(
     };
     let height = ui.text_style_height(&egui::TextStyle::Body).max(ui.spacing().interact_size.y);
     let travel = (ui.spacing().slider_width - 2.0 * inset(height)).max(1.0);
-    let near = if within { f64::from(CATCH / travel) * (hi - lo) } else { 0.0 };
+    // (How far along the bar a value is, 0 to 1.)
+    let along = move |v: f64| if spread { (v / lo).ln() / (hi / lo).ln() } else { (v - lo) / (hi - lo) };
+    let near = if within { f64::from(CATCH / travel) } else { 0.0 };
     // (Only while it's this one that's held: its id, as it last was. The
     // slider goes over its value whenever it's shown.)
     let key = ui.next_auto_id().with("slider-home");
@@ -1094,12 +1110,24 @@ fn home_of(
     });
     let slider = egui::Slider::from_get_set(range, |to| {
         if let Some(to) = to {
-            *v = if held && (to - home).abs() <= near { home } else { to };
+            *v = if held && (along(to) - along(home)).abs() <= near {
+                home
+            } else {
+                let on = spread_step(to, step, spread);
+                // (An arrow key moves it less than a step: a whole one then.)
+                if spread && !held && on == *v && (to - *v).abs() > 1e-6 * v.abs() {
+                    spread_step(*v + (to - *v).signum() * step_at(*v, step), step, spread)
+                } else {
+                    on
+                }
+            };
         }
         *v
     })
+    .logarithmic(spread)
     .clamping(clamping);
-    let mut r = bar(ui, slider, mixed, step);
+    // (A spread one's steps are its own: see `spread_step`.)
+    let mut r = bar(ui, slider, mixed, if spread { 0.0 } else { step });
     ui.data_mut(|d| d.insert_temp(key, r.id));
     // (By where the pointer is: both clicks can come in one slow frame,
     // which no drag starts or stops in.)
@@ -1130,7 +1158,7 @@ fn home_of(
     if off && within {
         let inset = inset(r.rect.height());
         let at = |v: f64| {
-            let t = ((v - lo) / (hi - lo)).clamp(0.0, 1.0) as f32;
+            let t = along(v).clamp(0.0, 1.0) as f32;
             egui::lerp(r.rect.left() + inset..=r.rect.right() - inset, t)
         };
         // (Not over the handle, which is all but on it.)
@@ -2165,6 +2193,39 @@ pub fn value_row_of(
     tip: &str,
     mixed: bool,
 ) -> (Response, bool) {
+    row_of(f, label, value, default, range, suffix, (step, false), tip, mixed)
+}
+
+/// [`value_row_of`] for a value with a wide range, whose small ones differ
+/// as much as its large ones do: as far along the slider from 0.5 to 1 as
+/// from 5 to 10.
+#[allow(clippy::too_many_arguments)]
+pub fn spread_row_of(
+    f: &mut Form,
+    label: &str,
+    value: &mut Option<f64>,
+    default: f64,
+    range: std::ops::RangeInclusive<f64>,
+    suffix: &str,
+    step: f64,
+    tip: &str,
+    mixed: bool,
+) -> (Response, bool) {
+    row_of(f, label, value, default, range, suffix, (step, true), tip, mixed)
+}
+
+#[allow(clippy::too_many_arguments)]
+fn row_of(
+    f: &mut Form,
+    label: &str,
+    value: &mut Option<f64>,
+    default: f64,
+    range: std::ops::RangeInclusive<f64>,
+    suffix: &str,
+    (step, spread): (f64, bool),
+    tip: &str,
+    mixed: bool,
+) -> (Response, bool) {
     f.row(label, |ui, lid| {
         let usual = (default / step).round() * step;
         let shown = value.unwrap_or(usual);
@@ -2180,7 +2241,8 @@ pub fn value_row_of(
         } else {
             slider_w(ui, 100.0, if suffix.len() > 2 { UNIT_W } else { 0.0 })
         };
-        let (r, back) = slider_home(ui, &mut v, mixed, range.clone(), step, usual);
+        let (r, back) = 
+            home_of(ui, &mut v, mixed, range.clone(), (step, spread), usual, egui::SliderClamping::Always);
         let r = r.labelled_by(lid);
         let r = if tip.is_empty() {
             r

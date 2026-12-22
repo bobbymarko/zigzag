@@ -444,7 +444,11 @@ impl Workspace {
         // (A satin's stitch directions, before the outline they end on.)
         let guide_busy =
             !space && !bracket_busy && !on_line && !lent && self.satin_guide_direct(ed, input, rect, tol);
-        if self.tool == Tool::Direct && !space && !bracket_busy && !on_line && !lent && !guide_busy {
+        // (A contour's own markers, before the outline's points too.)
+        let direct = self.tool == Tool::Direct;
+        let direct_marker =
+            direct && !space && !bracket_busy && !guide_busy && self.markers_canvas(ed, input, rect);
+        if direct && !space && !bracket_busy && !on_line && !lent && !guide_busy && !direct_marker {
             let mods = crate::editor::tools::layout::DragMods {
                 shift,
                 alt,
@@ -471,7 +475,7 @@ impl Workspace {
             self.point_tool_canvas(ed, input, overlay, rect, tol, alt);
         }
         let marker_busy =
-            bracket_busy || guide_busy || (!space && self.markers_canvas(ed, input, rect));
+            bracket_busy || guide_busy || direct_marker || (!space && !direct && self.markers_canvas(ed, input, rect));
         if self.tool == Tool::Rotate && !space && !marker_busy {
             let mods = crate::editor::tools::layout::DragMods {
                 shift,

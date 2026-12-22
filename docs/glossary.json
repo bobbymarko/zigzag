@@ -29,8 +29,8 @@
       "key": "C",
       "name": "Contour Fill",
       "sample": "glossary/contour.zzplan",
-      "summary": "Rows that follow the outline in, as rings or one spiral.",
-      "use_for": "Round shapes, and fills that should follow their shape. Set Coverage to Open for light, spaced-out rows."
+      "summary": "Rows that follow the outline in or go round in circles, as rings or a spiral.",
+      "use_for": "Round shapes, and fills that should follow their shape. Raise Spacing for light, open rows."
     },
     {
       "id": "blanket",

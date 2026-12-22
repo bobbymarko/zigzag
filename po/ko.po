@@ -3777,6 +3777,14 @@ msgid "Sewing ends there. Drag the marker to move it."
 msgstr "여기서 수놓기가 끝납니다. 마커를 드래그하여 이동합니다."
 
 #: src/editor/tools/view_tools.rs
+msgid "The rings are joined as near there as they can be. Drag the marker to move it."
+msgstr "고리가 그곳에 최대한 가깝게 연결됩니다. 표시를 끌어 옮기세요."
+
+#: src/editor/tools/view_tools.rs src/studio/dock.rs
+msgid "Drag the marker to move the center."
+msgstr "표시를 끌어 중심을 옮기세요."
+
+#: src/editor/tools/view_tools.rs
 msgid "D  {distance}\nAngle  {angle}°\nW  {width}    H  {height}"
 msgstr "D  {distance}\n각도  {angle}°\nW  {width}    H  {height}"
 
@@ -6342,6 +6350,26 @@ msgstr "지그재그 사이의 거리(설정하지 않으면 폭에 따라 자�
 msgid "Extra width per side; satins pull in narrower than drawn"
 msgstr "한쪽당 추가 폭. 새틴은 그린 것보다 좁게 당겨집니다"
 
+#: src/studio/dock.rs
+msgid "Follow"
+msgstr "따라가기"
+
+#: src/studio/dock.rs src/studio/template_ui.rs
+msgid "Shape"
+msgstr "모양"
+
+#: src/studio/dock.rs
+msgid "Circle"
+msgstr "원"
+
+#: src/studio/dock.rs
+msgid "The rows follow the shape's outline"
+msgstr "줄이 도형의 윤곽을 따라갑니다"
+
+#: src/studio/dock.rs
+msgid "The rows go round in circles, cut off at the outline"
+msgstr "줄이 원을 그리며 윤곽에서 잘립니다"
+
 #: src/studio/dock.rs src/studio/font_explorer.rs src/studio/lettering.rs
 msgid "Style"
 msgstr "스타일"
@@ -6355,8 +6383,109 @@ msgid "Spiral"
 msgstr "나선"
 
 #: src/studio/dock.rs
-msgid "Distance between the outline-following rows"
-msgstr "윤곽을 따르는 줄 사이의 거리"
+msgid "Rows"
+msgstr "행 수"
+
+#: src/studio/dock.rs
+msgid "Even"
+msgstr "균등"
+
+#: src/studio/dock.rs
+msgid "Flexible"
+msgstr "유동"
+
+#: src/studio/dock.rs
+msgid "The rows are the same distance apart everywhere"
+msgstr "줄 간격이 어디서나 같습니다"
+
+#: src/studio/dock.rs
+msgid "Each row is a smaller copy of the outline, closer together where the shape is narrow. A shape without one clear middle, like an H, gets even rows."
+msgstr "각 줄은 윤곽을 줄인 모양이며 도형이 좁은 곳에서 더 촘촘합니다. H처럼 뚜렷한 가운데가 없는 도형은 균일한 줄이 됩니다."
+
+#: src/studio/dock.rs
+msgctxt "rows"
+msgid "Round"
+msgstr "둥글게"
+
+#: src/studio/dock.rs
+msgctxt "rows"
+msgid "Sharp"
+msgstr "뾰족하게"
+
+#: src/studio/dock.rs
+msgid "The rows go round inner corners in a curve, like at the top of a heart"
+msgstr "하트 위쪽처럼 안쪽 모서리를 줄이 곡선으로 돕니다"
+
+#: src/studio/dock.rs
+msgid "The rows keep inner corners sharp. A spiral may divide there, a heart into two."
+msgstr "줄이 안쪽 모서리를 뾰족하게 유지합니다. 나선이 그곳에서 나뉠 수 있으며 하트는 둘이 됩니다."
+
+#: src/studio/dock.rs src/studio/rehearse.rs src/studio/sew.rs
+msgid "Start"
+msgstr "시작"
+
+#: src/studio/dock.rs
+msgid "Edge"
+msgstr "가장자리"
+
+#: src/studio/dock.rs
+msgid "Starts in the middle and winds outward"
+msgstr "가운데에서 시작해 바깥쪽으로 감깁니다"
+
+#: src/studio/dock.rs
+msgid "Starts at the outline and winds inward"
+msgstr "윤곽에서 시작해 안쪽으로 감깁니다"
+
+#: src/studio/dock.rs
+msgctxt "rings"
+msgid "Join"
+msgstr "연결"
+
+#: src/studio/dock.rs
+msgctxt "rings"
+msgid "Sewn"
+msgstr "박음"
+
+#: src/studio/dock.rs
+msgctxt "rings"
+msgid "Cut"
+msgstr "자름"
+
+#: src/studio/dock.rs
+msgid "A short stitch leads from each ring to the next"
+msgstr "짧은 땀이 각 고리에서 다음 고리로 이어집니다"
+
+#: src/studio/dock.rs
+msgid "Each ring is tied off and cut, so nothing shows between them. Takes longer to sew."
+msgstr "고리마다 매듭짓고 잘라 사이에 아무것도 보이지 않습니다. 수놓는 시간이 더 걸립니다."
+
+#: src/studio/dock.rs
+msgid "Join at"
+msgstr "연결 위치"
+
+#: src/studio/dock.rs src/studio/trace_ui/controls.rs
+msgid "Auto"
+msgstr "자동"
+
+#: src/studio/dock.rs
+msgid "Each ring is joined to the next where they're close together"
+msgstr "고리가 서로 가까운 곳에서 다음 고리로 이어집니다"
+
+#: src/studio/dock.rs
+msgid "Click on the outline where the rings should be joined (drag the marker to move it)"
+msgstr "윤곽에서 고리를 연결할 곳을 클릭하세요(표시를 끌어 옮길 수 있음)"
+
+#: src/studio/dock.rs
+msgid "The circles go round the middle of the shape"
+msgstr "원이 도형의 가운데를 중심으로 돕니다"
+
+#: src/studio/dock.rs
+msgid "Drag the marker in the shape to where the circles should have their center"
+msgstr "도형 안의 표시를 원의 중심이 될 곳으로 끄세요"
+
+#: src/studio/dock.rs
+msgid "Distance between the rows"
+msgstr "줄 사이의 거리"
 
 #: src/studio/dock.rs
 msgid "Distance between prongs"
@@ -6369,10 +6498,6 @@ msgstr "갈래"
 #: src/studio/dock.rs
 msgid "Prong length"
 msgstr "갈래 길이"
-
-#: src/studio/dock.rs src/studio/template_ui.rs
-msgid "Shape"
-msgstr "모양"
 
 #: src/studio/dock.rs
 msgid "Couches one line of yarn round the shape's outline"
@@ -6394,29 +6519,9 @@ msgstr "실이 윤곽을 따라 빙글빙글 돕니다"
 msgid "The yarn goes back and forth in straight rows"
 msgstr "실이 곧은 줄로 왔다 갔다 합니다"
 
-#: src/studio/dock.rs src/studio/rehearse.rs src/studio/sew.rs
-msgid "Start"
-msgstr "시작"
-
-#: src/studio/dock.rs
-msgid "Edge"
-msgstr "가장자리"
-
-#: src/studio/dock.rs
-msgid "Starts at the outline and winds inward"
-msgstr "윤곽에서 시작해 안쪽으로 감깁니다"
-
-#: src/studio/dock.rs
-msgid "Starts in the middle and winds outward"
-msgstr "가운데에서 시작해 바깥쪽으로 감깁니다"
-
 #: src/studio/dock.rs
 msgid "The corner the first row starts in, as the rows are turned by the angle"
 msgstr "첫 줄이 시작하는 모서리(각도로 돌린 줄 기준)"
-
-#: src/studio/dock.rs src/studio/trace_ui/controls.rs
-msgid "Auto"
-msgstr "자동"
 
 #: src/studio/dock.rs
 msgid "Top left"
@@ -6515,20 +6620,12 @@ msgid "How close the wandering line comes to itself"
 msgstr "구불거리는 선이 자기 자신에 얼마나 가까이 오는지"
 
 #: src/studio/dock.rs
-msgid "Rows"
-msgstr "행 수"
-
-#: src/studio/dock.rs
 msgid "Includes both edges."
 msgstr "양쪽 가장자리를 포함합니다."
 
 #: src/studio/dock.rs
 msgid "Running stitch length"
 msgstr "러닝 스티치 길이"
-
-#: src/studio/dock.rs
-msgid "Distance between the rows"
-msgstr "줄 사이의 거리"
 
 #: src/studio/dock.rs
 msgid "Cell"
@@ -6569,6 +6666,10 @@ msgstr "횟수"
 #: src/studio/dock.rs
 msgid "This object won't be stitched."
 msgstr "이 오브젝트는 수놓지 않습니다."
+
+#: src/studio/dock.rs
+msgid "Click on the object's outline where its rings should be joined. Esc cancels."
+msgstr "개체의 윤곽에서 고리를 연결할 곳을 클릭하세요. Esc로 취소합니다."
 
 #: src/studio/dock.rs
 msgid "Back to the fabric's defaults for this stitch type"
@@ -6843,10 +6944,6 @@ msgid "Stitches"
 msgstr "스티치"
 
 #: src/studio/dock.rs
-msgid "Even"
-msgstr "균등"
-
-#: src/studio/dock.rs
 msgid "Each step along the column is shared between the stitch over and the stitch back, so both slant the same. Off: one stitch goes straight across and the next takes the whole step."
 msgstr "열을 따라 나아가는 각 걸음을 가는 땀과 돌아오는 땀이 나누어 가지므로 둘 다 같은 각도로 기웁니다. 끄면 한 땀은 똑바로 가로지르고 다음 땀이 걸음 전체를 맡습니다."
 
@@ -6967,19 +7064,6 @@ msgstr "밑땀 패스의 땀 길이"
 #: src/studio/dock.rs
 msgid "Angle of the underlay rows relative to the top fill; 90° runs across it"
 msgstr "윗채우기에 대한 밑땀 줄의 각도(90°는 직각으로 교차)"
-
-#: src/studio/dock.rs
-msgid "Coverage"
-msgstr "덮임"
-
-#: src/studio/dock.rs
-msgid "Solid"
-msgstr "촘촘"
-
-#: src/studio/dock.rs
-msgctxt "coverage"
-msgid "Open"
-msgstr "성김"
 
 #: src/studio/dock.rs
 msgid "Or drag across the shape with the Fill Angle tool (G)"
@@ -12817,8 +12901,8 @@ msgid "Rows between two open lines."
 msgstr "두 열린 선 사이에 행을 만듭니다."
 
 #: src/studio/widgets.rs
-msgid "Contour fill: rows that follow the outline inward, like ripples, or a spiral out from the center. Good for organic shapes. (C)"
-msgstr "윤곽 채우기: 물결처럼 윤곽선을 따라 안쪽으로 들어가는 줄, 또는 중앙에서 바깥으로 도는 나선. 유기적인 모양에 좋습니다. (C)"
+msgid "Contour fill: rows that follow the outline inward or go round in circles, as rings or a spiral. Good for organic shapes. (C)"
+msgstr "윤곽 채우기: 윤곽을 따라 안쪽으로 가거나 원을 그리는 줄을 고리나 나선으로 수놓습니다. 유기적인 모양에 좋습니다. (C)"
 
 #: src/studio/widgets.rs
 msgid "Blanket (E-stitch) edge: a line with prongs into the shape. Classic appliqué and patch edge. (B)"

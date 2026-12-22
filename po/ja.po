@@ -3777,6 +3777,14 @@ msgid "Sewing ends there. Drag the marker to move it."
 msgstr "ここで縫い終わります。マーカーをドラッグして移動できます。"
 
 #: src/editor/tools/view_tools.rs
+msgid "The rings are joined as near there as they can be. Drag the marker to move it."
+msgstr "リングはその位置のできるだけ近くでつながります。マーカーをドラッグして移動します。"
+
+#: src/editor/tools/view_tools.rs src/studio/dock.rs
+msgid "Drag the marker to move the center."
+msgstr "マーカーをドラッグして中心を移動します。"
+
+#: src/editor/tools/view_tools.rs
 msgid "D  {distance}\nAngle  {angle}°\nW  {width}    H  {height}"
 msgstr "距離  {distance}\n角度  {angle}°\nW  {width}    H  {height}"
 
@@ -6342,6 +6350,26 @@ msgstr "ジグザグの間隔（設定しない限り幅に合わせて自動調
 msgid "Extra width per side; satins pull in narrower than drawn"
 msgstr "片側ごとの追加幅。サテンは描いたより細く縮みます"
 
+#: src/studio/dock.rs
+msgid "Follow"
+msgstr "沿う形"
+
+#: src/studio/dock.rs src/studio/template_ui.rs
+msgid "Shape"
+msgstr "形状"
+
+#: src/studio/dock.rs
+msgid "Circle"
+msgstr "円"
+
+#: src/studio/dock.rs
+msgid "The rows follow the shape's outline"
+msgstr "列が図形の輪郭に沿います"
+
+#: src/studio/dock.rs
+msgid "The rows go round in circles, cut off at the outline"
+msgstr "列が円を描き、輪郭で切れます"
+
 #: src/studio/dock.rs src/studio/font_explorer.rs src/studio/lettering.rs
 msgid "Style"
 msgstr "スタイル"
@@ -6355,8 +6383,109 @@ msgid "Spiral"
 msgstr "スパイラル"
 
 #: src/studio/dock.rs
-msgid "Distance between the outline-following rows"
-msgstr "輪郭に沿う列の間隔"
+msgid "Rows"
+msgstr "列数"
+
+#: src/studio/dock.rs
+msgid "Even"
+msgstr "均等"
+
+#: src/studio/dock.rs
+msgid "Flexible"
+msgstr "可変"
+
+#: src/studio/dock.rs
+msgid "The rows are the same distance apart everywhere"
+msgstr "列の間隔がどこでも同じです"
+
+#: src/studio/dock.rs
+msgid "Each row is a smaller copy of the outline, closer together where the shape is narrow. A shape without one clear middle, like an H, gets even rows."
+msgstr "各列が輪郭を小さくした形になり、図形の細い所では間隔が狭くなります。H のようにはっきりした中心がない図形は均等な列になります。"
+
+#: src/studio/dock.rs
+msgctxt "rows"
+msgid "Round"
+msgstr "丸く"
+
+#: src/studio/dock.rs
+msgctxt "rows"
+msgid "Sharp"
+msgstr "鋭く"
+
+#: src/studio/dock.rs
+msgid "The rows go round inner corners in a curve, like at the top of a heart"
+msgstr "ハートの上部のような内側の角を、列が曲線で回ります"
+
+#: src/studio/dock.rs
+msgid "The rows keep inner corners sharp. A spiral may divide there, a heart into two."
+msgstr "列が内側の角を鋭いまま保ちます。スパイラルはそこで分かれることがあり、ハートでは二つになります。"
+
+#: src/studio/dock.rs src/studio/rehearse.rs src/studio/sew.rs
+msgid "Start"
+msgstr "スタート"
+
+#: src/studio/dock.rs
+msgid "Edge"
+msgstr "外周"
+
+#: src/studio/dock.rs
+msgid "Starts in the middle and winds outward"
+msgstr "中心から始まり外側へ巻いていきます"
+
+#: src/studio/dock.rs
+msgid "Starts at the outline and winds inward"
+msgstr "輪郭から始まり内側へ巻いていきます"
+
+#: src/studio/dock.rs
+msgctxt "rings"
+msgid "Join"
+msgstr "つなぎ"
+
+#: src/studio/dock.rs
+msgctxt "rings"
+msgid "Sewn"
+msgstr "縫う"
+
+#: src/studio/dock.rs
+msgctxt "rings"
+msgid "Cut"
+msgstr "切る"
+
+#: src/studio/dock.rs
+msgid "A short stitch leads from each ring to the next"
+msgstr "短いステッチで次のリングへ進みます"
+
+#: src/studio/dock.rs
+msgid "Each ring is tied off and cut, so nothing shows between them. Takes longer to sew."
+msgstr "リングごとに糸を止めて切るので、間に糸が見えません。縫う時間は長くなります。"
+
+#: src/studio/dock.rs
+msgid "Join at"
+msgstr "つなぐ位置"
+
+#: src/studio/dock.rs src/studio/trace_ui/controls.rs
+msgid "Auto"
+msgstr "自動"
+
+#: src/studio/dock.rs
+msgid "Each ring is joined to the next where they're close together"
+msgstr "リングどうしが近い所で次へつなぎます"
+
+#: src/studio/dock.rs
+msgid "Click on the outline where the rings should be joined (drag the marker to move it)"
+msgstr "リングをつなぐ位置を輪郭上でクリックします（マーカーをドラッグして移動）"
+
+#: src/studio/dock.rs
+msgid "The circles go round the middle of the shape"
+msgstr "円は図形の中央を中心に回ります"
+
+#: src/studio/dock.rs
+msgid "Drag the marker in the shape to where the circles should have their center"
+msgstr "図形内のマーカーを円の中心にしたい位置へドラッグします"
+
+#: src/studio/dock.rs
+msgid "Distance between the rows"
+msgstr "列の間隔"
 
 #: src/studio/dock.rs
 msgid "Distance between prongs"
@@ -6369,10 +6498,6 @@ msgstr "突起"
 #: src/studio/dock.rs
 msgid "Prong length"
 msgstr "突起の長さ"
-
-#: src/studio/dock.rs src/studio/template_ui.rs
-msgid "Shape"
-msgstr "形状"
 
 #: src/studio/dock.rs
 msgid "Couches one line of yarn round the shape's outline"
@@ -6394,29 +6519,9 @@ msgstr "糸が輪郭に沿ってぐるぐる回ります"
 msgid "The yarn goes back and forth in straight rows"
 msgstr "糸がまっすぐな列で行き来します"
 
-#: src/studio/dock.rs src/studio/rehearse.rs src/studio/sew.rs
-msgid "Start"
-msgstr "スタート"
-
-#: src/studio/dock.rs
-msgid "Edge"
-msgstr "外周"
-
-#: src/studio/dock.rs
-msgid "Starts at the outline and winds inward"
-msgstr "輪郭から始まり内側へ巻いていきます"
-
-#: src/studio/dock.rs
-msgid "Starts in the middle and winds outward"
-msgstr "中心から始まり外側へ巻いていきます"
-
 #: src/studio/dock.rs
 msgid "The corner the first row starts in, as the rows are turned by the angle"
 msgstr "最初の列が始まる角(角度で回した列に対して)"
-
-#: src/studio/dock.rs src/studio/trace_ui/controls.rs
-msgid "Auto"
-msgstr "自動"
 
 #: src/studio/dock.rs
 msgid "Top left"
@@ -6515,20 +6620,12 @@ msgid "How close the wandering line comes to itself"
 msgstr "蛇行する線がどこまで自身に近づくか"
 
 #: src/studio/dock.rs
-msgid "Rows"
-msgstr "列数"
-
-#: src/studio/dock.rs
 msgid "Includes both edges."
 msgstr "両端を含みます。"
 
 #: src/studio/dock.rs
 msgid "Running stitch length"
 msgstr "ランニングステッチの長さ"
-
-#: src/studio/dock.rs
-msgid "Distance between the rows"
-msgstr "列の間隔"
 
 #: src/studio/dock.rs
 msgid "Cell"
@@ -6569,6 +6666,10 @@ msgstr "往復回数"
 #: src/studio/dock.rs
 msgid "This object won't be stitched."
 msgstr "このオブジェクトは縫いません。"
+
+#: src/studio/dock.rs
+msgid "Click on the object's outline where its rings should be joined. Esc cancels."
+msgstr "オブジェクトの輪郭で、リングをつなぐ位置をクリックします。Esc で取り消します。"
 
 #: src/studio/dock.rs
 msgid "Back to the fabric's defaults for this stitch type"
@@ -6843,10 +6944,6 @@ msgid "Stitches"
 msgstr "ステッチ"
 
 #: src/studio/dock.rs
-msgid "Even"
-msgstr "均等"
-
-#: src/studio/dock.rs
 msgid "Each step along the column is shared between the stitch over and the stitch back, so both slant the same. Off: one stitch goes straight across and the next takes the whole step."
 msgstr "コラムに沿った各送りを往きと復りの針目で分け合い、両方を同じ傾きにします。オフ：1 針はまっすぐ横切り、次の針で送り全体を進みます。"
 
@@ -6967,19 +7064,6 @@ msgstr "下縫いパスのステッチ長"
 #: src/studio/dock.rs
 msgid "Angle of the underlay rows relative to the top fill; 90° runs across it"
 msgstr "上縫いに対する下縫い列の角度（90°で直交）"
-
-#: src/studio/dock.rs
-msgid "Coverage"
-msgstr "密度感"
-
-#: src/studio/dock.rs
-msgid "Solid"
-msgstr "密"
-
-#: src/studio/dock.rs
-msgctxt "coverage"
-msgid "Open"
-msgstr "粗い"
 
 #: src/studio/dock.rs
 msgid "Or drag across the shape with the Fill Angle tool (G)"
@@ -12817,8 +12901,8 @@ msgid "Rows between two open lines."
 msgstr "閉じていない 2 本の線の間に列を作ります。"
 
 #: src/studio/widgets.rs
-msgid "Contour fill: rows that follow the outline inward, like ripples, or a spiral out from the center. Good for organic shapes. (C)"
-msgstr "輪郭フィル：波紋のように輪郭に沿って内側へ向かう列、または中心から外へのスパイラル。有機的な形に適しています。（C）"
+msgid "Contour fill: rows that follow the outline inward or go round in circles, as rings or a spiral. Good for organic shapes. (C)"
+msgstr "輪郭塗り：輪郭に沿って内側へ進む列、または円を描く列を、リングかスパイラルで縫います。有機的な形に向いています。(C)"
 
 #: src/studio/widgets.rs
 msgid "Blanket (E-stitch) edge: a line with prongs into the shape. Classic appliqué and patch edge. (B)"

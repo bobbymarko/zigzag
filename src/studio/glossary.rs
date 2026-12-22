@@ -629,8 +629,8 @@ pub fn stitch(k: Kind) -> StitchEntry {
         Kind::Contour | Kind::Ripple => (
             "Contour Fill",
             "C",
-            "Rows that follow the outline in, as rings or one spiral.",
-            "Round shapes, and fills that should follow their shape. Set Coverage to Open for light, spaced-out rows.",
+            "Rows that follow the outline in or go round in circles, as rings or a spiral.",
+            "Round shapes, and fills that should follow their shape. Raise Spacing for light, open rows.",
         ),
         Kind::Blanket => (
             "Blanket",

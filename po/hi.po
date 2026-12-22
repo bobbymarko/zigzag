@@ -3825,6 +3825,14 @@ msgid "Sewing ends there. Drag the marker to move it."
 msgstr "सिलाई यहाँ खत्म होती है। बदलने के लिए मार्कर ड्रैग करें।"
 
 #: src/editor/tools/view_tools.rs
+msgid "The rings are joined as near there as they can be. Drag the marker to move it."
+msgstr "छल्ले वहाँ के जितना हो सके पास जुड़ते हैं। हटाने के लिए निशान खींचें।"
+
+#: src/editor/tools/view_tools.rs src/studio/dock.rs
+msgid "Drag the marker to move the center."
+msgstr "केंद्र हटाने के लिए निशान खींचें।"
+
+#: src/editor/tools/view_tools.rs
 msgid "D  {distance}\nAngle  {angle}°\nW  {width}    H  {height}"
 msgstr "दूरी  {distance}\nएंगल  {angle}°\nचौ  {width}    ऊँ  {height}"
 
@@ -6423,6 +6431,26 @@ msgstr "ज़िगज़ैग के बीच की दूरी (सेट
 msgid "Extra width per side; satins pull in narrower than drawn"
 msgstr "हर तरफ़ अतिरिक्त चौड़ाई; साटन सिलने पर ड्रॉइंग से पतला हो जाता है"
 
+#: src/studio/dock.rs
+msgid "Follow"
+msgstr "अनुसरण"
+
+#: src/studio/dock.rs src/studio/template_ui.rs
+msgid "Shape"
+msgstr "शेप"
+
+#: src/studio/dock.rs
+msgid "Circle"
+msgstr "वृत्त"
+
+#: src/studio/dock.rs
+msgid "The rows follow the shape's outline"
+msgstr "पंक्तियाँ आकृति की रूपरेखा के साथ चलती हैं"
+
+#: src/studio/dock.rs
+msgid "The rows go round in circles, cut off at the outline"
+msgstr "पंक्तियाँ वृत्तों में घूमती हैं और रूपरेखा पर कट जाती हैं"
+
 #: src/studio/dock.rs src/studio/font_explorer.rs src/studio/lettering.rs
 msgid "Style"
 msgstr "स्टाइल"
@@ -6436,8 +6464,109 @@ msgid "Spiral"
 msgstr "स्पाइरल"
 
 #: src/studio/dock.rs
-msgid "Distance between the outline-following rows"
-msgstr "आउटलाइन के साथ चलने वाली लाइनों के बीच की दूरी"
+msgid "Rows"
+msgstr "पंक्तियाँ"
+
+#: src/studio/dock.rs
+msgid "Even"
+msgstr "बराबर"
+
+#: src/studio/dock.rs
+msgid "Flexible"
+msgstr "लचीली"
+
+#: src/studio/dock.rs
+msgid "The rows are the same distance apart everywhere"
+msgstr "पंक्तियों के बीच हर जगह समान दूरी रहती है"
+
+#: src/studio/dock.rs
+msgid "Each row is a smaller copy of the outline, closer together where the shape is narrow. A shape without one clear middle, like an H, gets even rows."
+msgstr "हर पंक्ति रूपरेखा की छोटी प्रति है, जो आकृति के सँकरे हिस्से में पास-पास होती है। H जैसी आकृति, जिसका कोई साफ़ केंद्र नहीं, समान पंक्तियाँ पाती है।"
+
+#: src/studio/dock.rs
+msgctxt "rows"
+msgid "Round"
+msgstr "गोल"
+
+#: src/studio/dock.rs
+msgctxt "rows"
+msgid "Sharp"
+msgstr "नुकीले"
+
+#: src/studio/dock.rs
+msgid "The rows go round inner corners in a curve, like at the top of a heart"
+msgstr "पंक्तियाँ भीतरी कोनों के चारों ओर मोड़ लेकर जाती हैं, जैसे दिल के ऊपर"
+
+#: src/studio/dock.rs
+msgid "The rows keep inner corners sharp. A spiral may divide there, a heart into two."
+msgstr "पंक्तियाँ भीतरी कोने नुकीले रखती हैं। सर्पिल वहाँ बँट सकता है, दिल दो में।"
+
+#: src/studio/dock.rs src/studio/rehearse.rs src/studio/sew.rs
+msgid "Start"
+msgstr "शुरू करें"
+
+#: src/studio/dock.rs
+msgid "Edge"
+msgstr "किनारा"
+
+#: src/studio/dock.rs
+msgid "Starts in the middle and winds outward"
+msgstr "बीच से शुरू होकर बाहर की ओर घूमता है"
+
+#: src/studio/dock.rs
+msgid "Starts at the outline and winds inward"
+msgstr "आउटलाइन से शुरू होकर अंदर की ओर घूमता है"
+
+#: src/studio/dock.rs
+msgctxt "rings"
+msgid "Join"
+msgstr "जोड़"
+
+#: src/studio/dock.rs
+msgctxt "rings"
+msgid "Sewn"
+msgstr "सिला"
+
+#: src/studio/dock.rs
+msgctxt "rings"
+msgid "Cut"
+msgstr "कटा"
+
+#: src/studio/dock.rs
+msgid "A short stitch leads from each ring to the next"
+msgstr "एक छोटा टाँका हर छल्ले से अगले तक जाता है"
+
+#: src/studio/dock.rs
+msgid "Each ring is tied off and cut, so nothing shows between them. Takes longer to sew."
+msgstr "हर छल्ला बाँधकर काटा जाता है, इसलिए बीच में कुछ नहीं दिखता। कढ़ाई में ज़्यादा समय लगता है।"
+
+#: src/studio/dock.rs
+msgid "Join at"
+msgstr "जोड़ की जगह"
+
+#: src/studio/dock.rs src/studio/trace_ui/controls.rs
+msgid "Auto"
+msgstr "ऑटो"
+
+#: src/studio/dock.rs
+msgid "Each ring is joined to the next where they're close together"
+msgstr "हर छल्ला अगले से वहाँ जुड़ता है जहाँ वे पास हों"
+
+#: src/studio/dock.rs
+msgid "Click on the outline where the rings should be joined (drag the marker to move it)"
+msgstr "रूपरेखा पर वहाँ क्लिक करें जहाँ छल्ले जुड़ने चाहिए (निशान खींचकर हटाएँ)"
+
+#: src/studio/dock.rs
+msgid "The circles go round the middle of the shape"
+msgstr "वृत्त आकृति के बीच के चारों ओर घूमते हैं"
+
+#: src/studio/dock.rs
+msgid "Drag the marker in the shape to where the circles should have their center"
+msgstr "आकृति में निशान को वहाँ खींचें जहाँ वृत्तों का केंद्र होना चाहिए"
+
+#: src/studio/dock.rs
+msgid "Distance between the rows"
+msgstr "लाइनों के बीच की दूरी"
 
 #: src/studio/dock.rs
 msgid "Distance between prongs"
@@ -6450,10 +6579,6 @@ msgstr "काँटा"
 #: src/studio/dock.rs
 msgid "Prong length"
 msgstr "काँटे की लंबाई"
-
-#: src/studio/dock.rs src/studio/template_ui.rs
-msgid "Shape"
-msgstr "शेप"
 
 #: src/studio/dock.rs
 msgid "Couches one line of yarn round the shape's outline"
@@ -6475,29 +6600,9 @@ msgstr "धागा आउटलाइन के साथ गोल-गोल 
 msgid "The yarn goes back and forth in straight rows"
 msgstr "धागा सीधी पंक्तियों में आगे-पीछे चलता है"
 
-#: src/studio/dock.rs src/studio/rehearse.rs src/studio/sew.rs
-msgid "Start"
-msgstr "शुरू करें"
-
-#: src/studio/dock.rs
-msgid "Edge"
-msgstr "किनारा"
-
-#: src/studio/dock.rs
-msgid "Starts at the outline and winds inward"
-msgstr "आउटलाइन से शुरू होकर अंदर की ओर घूमता है"
-
-#: src/studio/dock.rs
-msgid "Starts in the middle and winds outward"
-msgstr "बीच से शुरू होकर बाहर की ओर घूमता है"
-
 #: src/studio/dock.rs
 msgid "The corner the first row starts in, as the rows are turned by the angle"
 msgstr "वह कोना जहाँ पहली पंक्ति शुरू होती है, कोण के अनुसार पंक्तियाँ घुमाने के बाद"
-
-#: src/studio/dock.rs src/studio/trace_ui/controls.rs
-msgid "Auto"
-msgstr "ऑटो"
 
 #: src/studio/dock.rs
 msgid "Top left"
@@ -6596,20 +6701,12 @@ msgid "How close the wandering line comes to itself"
 msgstr "घूमती लाइन अपने कितने पास आए"
 
 #: src/studio/dock.rs
-msgid "Rows"
-msgstr "पंक्तियाँ"
-
-#: src/studio/dock.rs
 msgid "Includes both edges."
 msgstr "दोनों किनारे शामिल हैं।"
 
 #: src/studio/dock.rs
 msgid "Running stitch length"
 msgstr "रनिंग टाँके की लंबाई"
-
-#: src/studio/dock.rs
-msgid "Distance between the rows"
-msgstr "लाइनों के बीच की दूरी"
 
 #: src/studio/dock.rs
 msgid "Cell"
@@ -6650,6 +6747,10 @@ msgstr "पास"
 #: src/studio/dock.rs
 msgid "This object won't be stitched."
 msgstr "यह ऑब्जेक्ट नहीं सिलेगा।"
+
+#: src/studio/dock.rs
+msgid "Click on the object's outline where its rings should be joined. Esc cancels."
+msgstr "वस्तु की रूपरेखा पर वहाँ क्लिक करें जहाँ उसके छल्ले जुड़ने चाहिए। Esc से रद्द करें।"
 
 #: src/studio/dock.rs
 msgid "Back to the fabric's defaults for this stitch type"
@@ -6927,10 +7028,6 @@ msgid "Stitches"
 msgstr "स्टिच"
 
 #: src/studio/dock.rs
-msgid "Even"
-msgstr "बराबर"
-
-#: src/studio/dock.rs
 msgid "Each step along the column is shared between the stitch over and the stitch back, so both slant the same. Off: one stitch goes straight across and the next takes the whole step."
 msgstr "कॉलम का हर स्टेप जाने और लौटने वाले स्टिच में बँटता है, इसलिए दोनों बराबर तिरछे रहते हैं। बंद होने पर: एक स्टिच सीधा आर-पार जाता है और अगला पूरा स्टेप लेता है।"
 
@@ -7051,19 +7148,6 @@ msgstr "नीचे के टाँकों के पास की टाँ
 #: src/studio/dock.rs
 msgid "Angle of the underlay rows relative to the top fill; 90° runs across it"
 msgstr "ऊपरी भराव के सापेक्ष नीचे के टाँकों की पंक्तियों का कोण; 90° इसके आर-पार चलता है"
-
-#: src/studio/dock.rs
-msgid "Coverage"
-msgstr "कवरेज"
-
-#: src/studio/dock.rs
-msgid "Solid"
-msgstr "ठोस"
-
-#: src/studio/dock.rs
-msgctxt "coverage"
-msgid "Open"
-msgstr "खुला"
 
 #: src/studio/dock.rs
 msgid "Or drag across the shape with the Fill Angle tool (G)"
@@ -12960,8 +13044,8 @@ msgid "Rows between two open lines."
 msgstr "दो खुली रेखाओं के बीच पंक्तियाँ।"
 
 #: src/studio/widgets.rs
-msgid "Contour fill: rows that follow the outline inward, like ripples, or a spiral out from the center. Good for organic shapes. (C)"
-msgstr "कंटूर फ़िल: आउटलाइन के साथ अंदर की ओर चलती लाइनें, लहरों की तरह, या बीच से बाहर जाता स्पाइरल। फूल-पत्ती जैसी शेप के लिए अच्छा। (C)"
+msgid "Contour fill: rows that follow the outline inward or go round in circles, as rings or a spiral. Good for organic shapes. (C)"
+msgstr "कंटूर भराई: पंक्तियाँ जो रूपरेखा के साथ अंदर जाती हैं या वृत्तों में घूमती हैं, छल्लों या सर्पिल के रूप में। प्राकृतिक आकृतियों के लिए अच्छी। (C)"
 
 #: src/studio/widgets.rs
 msgid "Blanket (E-stitch) edge: a line with prongs into the shape. Classic appliqué and patch edge. (B)"

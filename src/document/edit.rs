@@ -362,6 +362,13 @@ impl Document {
             .filter(|s| affected.contains(s.id.as_str()))
             .filter_map(|s| Some((s.uid, s.params.guide.clone()?)))
             .collect();
+        // (And what a contour's circles go round.)
+        let middles: Vec<(usize, (f64, f64))> = self
+            .shapes
+            .iter()
+            .filter(|s| affected.contains(s.id.as_str()))
+            .filter_map(|s| Some((s.uid, s.params.middle?)))
+            .collect();
         // A path with live corners that's stretched (scaled unevenly) keeps
         // its corners round, as a rounded rectangle does in Illustrator and
         // VectorCraft: once its element is stretched like any other, its
@@ -454,6 +461,12 @@ impl Document {
                 if (b - a).abs() > 0.05 {
                     s.params.angle = Some(b);
                 }
+            }
+        }
+        for (uid, (x, y)) in middles {
+            if let Some(s) = self.shapes.iter_mut().find(|s| s.uid == uid) {
+                let q = affine_apply([m[0], m[1], m[2], m[3], 0.0, 0.0], P::new(x, y));
+                s.params.middle = Some(((q.x * 100.0).round() / 100.0, (q.y * 100.0).round() / 100.0));
             }
         }
         for (uid, line) in lines {

@@ -1,7 +1,7 @@
 //! Decorative fills, after Ink/Stitch's: meander (a wandering line),
-//! ripple (concentric running-stitch rows, far apart), cross-stitch (a grid
-//! of X's) and tartan (stripes). Each returns polylines in design units
-//! (0.1 mm); the planner joins and routes them.
+//! cross-stitch (a grid of X's) and tartan (stripes), and ripple rows
+//! between two lines. Each returns polylines in design units (0.1 mm); the
+//! planner joins and routes them.
 
 use crate::geom::{FillRule, P, Polyline, point_inside, segment_inside};
 
@@ -250,65 +250,6 @@ pub fn between_rails(
     }
     if reverse { run.reverse(); }
     Some(run)
-}
-
-/// Ripple: running-stitch rows `spacing` apart that follow the outline
-/// inward, like contour fill but open (`spacing` is 1 mm and up) and
-/// joined into one continuous spiral when `spiral` is set. Returns the
-/// rows outside in.
-pub fn ripple(
-    rings: &[Polyline],
-    rule: FillRule,
-    spacing: f64,
-    len: f64,
-    spiral: bool,
-) -> Vec<Polyline> {
-    let mut levels: Vec<Vec<Polyline>> = Vec::new();
-    let mut d = spacing * 0.5;
-    for _ in 0..500 {
-        let level: Vec<Polyline> = crate::boolean::offset(rings, rule, -d)
-            .into_iter()
-            .filter(|r| r.len() >= 3 && crate::boolean::ring_area(r) > spacing * spacing)
-            .map(|mut r| {
-                if r.first() != r.last() {
-                    r.push(r[0]);
-                }
-                crate::geom::resample_keep_corners(&r, len)
-            })
-            .collect();
-        if level.is_empty() {
-            break;
-        }
-        levels.push(level);
-        d += spacing;
-    }
-    if !spiral {
-        return levels.into_iter().flatten().collect();
-    }
-    // One spiral: each ring blended into the next so the line never
-    // closes. Only when every level is a single ring; otherwise the rings
-    // stay separate and the planner joins them.
-    if levels.iter().any(|l| l.len() != 1) {
-        return levels.into_iter().flatten().collect();
-    }
-    let mut out: Polyline = Vec::new();
-    for pair in levels.windows(2) {
-        let (a, b) = (&pair[0][0], &pair[1][0]);
-        let n = a.len().max(2);
-        for (i, p) in a.iter().enumerate() {
-            let t = i as f64 / (n - 1) as f64;
-            // The matching point on the inner ring, by fraction of its length.
-            let q = b[((t * (b.len() - 1) as f64).round() as usize).min(b.len() - 1)];
-            out.push(p.lerp(q, t));
-        }
-    }
-    if let Some(last) = levels.last() {
-        out.extend(last[0].iter().copied());
-    }
-    if out.len() < 2 {
-        return Vec::new();
-    }
-    vec![out]
 }
 
 /// Cross-stitch: an X in every `cell`-sized square whose center is inside
@@ -597,18 +538,6 @@ mod tests {
         assert_eq!(run.last(), Some(&P::new(100., 80.)));
         assert!(run.contains(&P::new(0., 40.)));
         assert!(run.windows(2).all(|p| p[0].dist(p[1]) <= 20.01));
-    }
-
-    #[test]
-    fn ripple_rows_are_spaced_and_a_spiral_is_one_line() {
-        let rings = sq(200.0);
-        let rows = ripple(&rings, FillRule::NonZero, 20.0, 25.0, false);
-        assert!(rows.len() >= 4 && rows.len() <= 6, "{}", rows.len());
-        assert!(all_inside(&rows, 200.0));
-        let sp = ripple(&rings, FillRule::NonZero, 20.0, 25.0, true);
-        assert_eq!(sp.len(), 1, "one continuous line");
-        assert!(all_inside(&sp, 200.0));
-        assert!(sp[0].len() > 40);
     }
 
     #[test]

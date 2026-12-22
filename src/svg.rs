@@ -1622,6 +1622,10 @@ fn push<'a>(
     if params.kind == Some(Kind::Skip) && id.is_empty() {
         return None;
     }
+    let params = match geometry {
+        Geometry::Fill { .. } => params.ripple_as_contour(),
+        Geometry::Stroke { .. } => params,
+    };
     out.push(Shape {
         id: id.to_string(),
         part,

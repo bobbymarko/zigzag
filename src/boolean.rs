@@ -244,11 +244,24 @@ impl Outline {
 
     /// [`offset`] of the shape.
     pub fn offset(&self, d: f64) -> Vec<Polyline> {
+        self.joined(d, LineJoin::Miter(SHARPEST))
+    }
+
+    /// [`offset`] of the shape, all but the very sharpest corners whole.
+    pub fn offset_sharp(&self, d: f64) -> Vec<Polyline> {
+        self.joined(d, LineJoin::Miter(0.1))
+    }
+
+    /// [`offset_round`] of the shape.
+    pub fn offset_round(&self, d: f64) -> Vec<Polyline> {
+        self.joined(d, LineJoin::Round(ARC))
+    }
+
+    fn joined(&self, d: f64, join: LineJoin<f64>) -> Vec<Polyline> {
         if d.abs() < 1e-9 {
             return from_shapes(self.0.clone());
         }
-        let style = OutlineStyle::new(d).line_join(LineJoin::Miter(SHARPEST));
-        from_shapes(self.0.outline(&style))
+        from_shapes(self.0.outline(&OutlineStyle::new(d).line_join(join)))
     }
 }
 
@@ -261,11 +274,7 @@ const ARC: f64 = 0.2;
 
 /// Like [`offset`], with round joins (arcs in steps of [`ARC`]).
 pub fn offset_round(rings: &[Polyline], r: FillRule, d: f64) -> Vec<Polyline> {
-    if d.abs() < 1e-9 {
-        return from_shapes(normalized(rings, r));
-    }
-    let style = OutlineStyle::new(d).line_join(LineJoin::Round(ARC));
-    from_shapes(normalized(rings, r).outline(&style))
+    Outline::new(rings, r).offset_round(d)
 }
 
 /// Area covered by stroking `lines` with `width` (round-ish joins, butt caps).

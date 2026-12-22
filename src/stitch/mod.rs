@@ -1,5 +1,6 @@
 pub mod cat;
 pub mod columns;
+pub mod contour;
 pub mod couching;
 pub mod fill;
 pub mod motif;

@@ -3777,6 +3777,14 @@ msgid "Sewing ends there. Drag the marker to move it."
 msgstr "Kết thúc thêu ở đó. Kéo dấu để dời."
 
 #: src/editor/tools/view_tools.rs
+msgid "The rings are joined as near there as they can be. Drag the marker to move it."
+msgstr "Các vòng nối nhau gần đó nhất có thể. Kéo điểm đánh dấu để di chuyển."
+
+#: src/editor/tools/view_tools.rs src/studio/dock.rs
+msgid "Drag the marker to move the center."
+msgstr "Kéo điểm đánh dấu để di chuyển tâm."
+
+#: src/editor/tools/view_tools.rs
 msgid "D  {distance}\nAngle  {angle}°\nW  {width}    H  {height}"
 msgstr "K/c  {distance}\nGóc  {angle}°\nR  {width}    C  {height}"
 
@@ -6342,6 +6350,26 @@ msgstr "Khoảng cách giữa các mũi zích zắc (tự chỉnh theo bề rộ
 msgid "Extra width per side; satins pull in narrower than drawn"
 msgstr "Phần rộng thêm mỗi bên; satin thêu ra hẹp hơn hình vẽ"
 
+#: src/studio/dock.rs
+msgid "Follow"
+msgstr "Theo"
+
+#: src/studio/dock.rs src/studio/template_ui.rs
+msgid "Shape"
+msgstr "Hình"
+
+#: src/studio/dock.rs
+msgid "Circle"
+msgstr "Hình tròn"
+
+#: src/studio/dock.rs
+msgid "The rows follow the shape's outline"
+msgstr "Các hàng đi theo đường viền của hình"
+
+#: src/studio/dock.rs
+msgid "The rows go round in circles, cut off at the outline"
+msgstr "Các hàng đi theo vòng tròn, cắt tại đường viền"
+
 #: src/studio/dock.rs src/studio/font_explorer.rs src/studio/lettering.rs
 msgid "Style"
 msgstr "Kiểu"
@@ -6355,8 +6383,109 @@ msgid "Spiral"
 msgstr "Xoắn ốc"
 
 #: src/studio/dock.rs
-msgid "Distance between the outline-following rows"
-msgstr "Khoảng cách giữa các hàng chạy theo viền"
+msgid "Rows"
+msgstr "Số hàng"
+
+#: src/studio/dock.rs
+msgid "Even"
+msgstr "Đều"
+
+#: src/studio/dock.rs
+msgid "Flexible"
+msgstr "Linh hoạt"
+
+#: src/studio/dock.rs
+msgid "The rows are the same distance apart everywhere"
+msgstr "Các hàng cách đều nhau ở mọi nơi"
+
+#: src/studio/dock.rs
+msgid "Each row is a smaller copy of the outline, closer together where the shape is narrow. A shape without one clear middle, like an H, gets even rows."
+msgstr "Mỗi hàng là bản thu nhỏ của đường viền, sát nhau hơn ở chỗ hình hẹp. Hình không có tâm rõ ràng, như chữ H, sẽ có các hàng đều."
+
+#: src/studio/dock.rs
+msgctxt "rows"
+msgid "Round"
+msgstr "Tròn"
+
+#: src/studio/dock.rs
+msgctxt "rows"
+msgid "Sharp"
+msgstr "Nhọn"
+
+#: src/studio/dock.rs
+msgid "The rows go round inner corners in a curve, like at the top of a heart"
+msgstr "Các hàng lượn cong quanh góc trong, như ở đỉnh hình trái tim"
+
+#: src/studio/dock.rs
+msgid "The rows keep inner corners sharp. A spiral may divide there, a heart into two."
+msgstr "Các hàng giữ góc trong nhọn. Đường xoắn ốc có thể tách ra ở đó, trái tim thành hai."
+
+#: src/studio/dock.rs src/studio/rehearse.rs src/studio/sew.rs
+msgid "Start"
+msgstr "Bắt đầu"
+
+#: src/studio/dock.rs
+msgid "Edge"
+msgstr "Mép"
+
+#: src/studio/dock.rs
+msgid "Starts in the middle and winds outward"
+msgstr "Bắt đầu từ giữa và cuộn ra ngoài"
+
+#: src/studio/dock.rs
+msgid "Starts at the outline and winds inward"
+msgstr "Bắt đầu từ viền và cuộn vào trong"
+
+#: src/studio/dock.rs
+msgctxt "rings"
+msgid "Join"
+msgstr "Nối"
+
+#: src/studio/dock.rs
+msgctxt "rings"
+msgid "Sewn"
+msgstr "May"
+
+#: src/studio/dock.rs
+msgctxt "rings"
+msgid "Cut"
+msgstr "Cắt"
+
+#: src/studio/dock.rs
+msgid "A short stitch leads from each ring to the next"
+msgstr "Một mũi ngắn dẫn từ mỗi vòng sang vòng kế tiếp"
+
+#: src/studio/dock.rs
+msgid "Each ring is tied off and cut, so nothing shows between them. Takes longer to sew."
+msgstr "Mỗi vòng được khóa mũi và cắt chỉ nên không có gì lộ ra ở giữa. Thêu lâu hơn."
+
+#: src/studio/dock.rs
+msgid "Join at"
+msgstr "Nối tại"
+
+#: src/studio/dock.rs src/studio/trace_ui/controls.rs
+msgid "Auto"
+msgstr "Tự động"
+
+#: src/studio/dock.rs
+msgid "Each ring is joined to the next where they're close together"
+msgstr "Mỗi vòng nối sang vòng kế tiếp ở chỗ chúng gần nhau"
+
+#: src/studio/dock.rs
+msgid "Click on the outline where the rings should be joined (drag the marker to move it)"
+msgstr "Bấm vào đường viền tại nơi các vòng nối nhau (kéo điểm đánh dấu để di chuyển)"
+
+#: src/studio/dock.rs
+msgid "The circles go round the middle of the shape"
+msgstr "Các vòng tròn đi quanh giữa hình"
+
+#: src/studio/dock.rs
+msgid "Drag the marker in the shape to where the circles should have their center"
+msgstr "Kéo điểm đánh dấu trong hình đến nơi đặt tâm các vòng tròn"
+
+#: src/studio/dock.rs
+msgid "Distance between the rows"
+msgstr "Khoảng cách giữa các hàng"
 
 #: src/studio/dock.rs
 msgid "Distance between prongs"
@@ -6369,10 +6498,6 @@ msgstr "Chân mũi"
 #: src/studio/dock.rs
 msgid "Prong length"
 msgstr "Chiều dài chân mũi"
-
-#: src/studio/dock.rs src/studio/template_ui.rs
-msgid "Shape"
-msgstr "Hình"
 
 #: src/studio/dock.rs
 msgid "Couches one line of yarn round the shape's outline"
@@ -6394,29 +6519,9 @@ msgstr "Sợi đi vòng quanh theo viền"
 msgid "The yarn goes back and forth in straight rows"
 msgstr "Sợi đi qua lại theo các hàng thẳng"
 
-#: src/studio/dock.rs src/studio/rehearse.rs src/studio/sew.rs
-msgid "Start"
-msgstr "Bắt đầu"
-
-#: src/studio/dock.rs
-msgid "Edge"
-msgstr "Mép"
-
-#: src/studio/dock.rs
-msgid "Starts at the outline and winds inward"
-msgstr "Bắt đầu từ viền và cuộn vào trong"
-
-#: src/studio/dock.rs
-msgid "Starts in the middle and winds outward"
-msgstr "Bắt đầu từ giữa và cuộn ra ngoài"
-
 #: src/studio/dock.rs
 msgid "The corner the first row starts in, as the rows are turned by the angle"
 msgstr "Góc mà hàng đầu tiên bắt đầu, sau khi xoay các hàng theo góc"
-
-#: src/studio/dock.rs src/studio/trace_ui/controls.rs
-msgid "Auto"
-msgstr "Tự động"
 
 #: src/studio/dock.rs
 msgid "Top left"
@@ -6515,20 +6620,12 @@ msgid "How close the wandering line comes to itself"
 msgstr "Đường ngoằn ngoèo chạy gần chính nó đến mức nào"
 
 #: src/studio/dock.rs
-msgid "Rows"
-msgstr "Số hàng"
-
-#: src/studio/dock.rs
 msgid "Includes both edges."
 msgstr "Tính cả hai mép."
 
 #: src/studio/dock.rs
 msgid "Running stitch length"
 msgstr "Chiều dài mũi chạy"
-
-#: src/studio/dock.rs
-msgid "Distance between the rows"
-msgstr "Khoảng cách giữa các hàng"
 
 #: src/studio/dock.rs
 msgid "Cell"
@@ -6569,6 +6666,10 @@ msgstr "Số lượt"
 #: src/studio/dock.rs
 msgid "This object won't be stitched."
 msgstr "Đối tượng này sẽ không được thêu."
+
+#: src/studio/dock.rs
+msgid "Click on the object's outline where its rings should be joined. Esc cancels."
+msgstr "Bấm vào đường viền của đối tượng tại nơi các vòng nối nhau. Esc để hủy."
 
 #: src/studio/dock.rs
 msgid "Back to the fabric's defaults for this stitch type"
@@ -6843,10 +6944,6 @@ msgid "Stitches"
 msgstr "Mũi"
 
 #: src/studio/dock.rs
-msgid "Even"
-msgstr "Đều"
-
-#: src/studio/dock.rs
 msgid "Each step along the column is shared between the stitch over and the stitch back, so both slant the same. Off: one stitch goes straight across and the next takes the whole step."
 msgstr "Mỗi bước dọc cột được chia cho mũi đi và mũi về, nên cả hai nghiêng như nhau. Tắt: một mũi đi thẳng ngang, mũi sau đi hết cả bước."
 
@@ -6967,19 +7064,6 @@ msgstr "Độ dài mũi thêu của các lượt lớp lót"
 #: src/studio/dock.rs
 msgid "Angle of the underlay rows relative to the top fill; 90° runs across it"
 msgstr "Góc của các hàng lớp lót so với phần tô trên cùng; 90° chạy vuông góc"
-
-#: src/studio/dock.rs
-msgid "Coverage"
-msgstr "Độ phủ"
-
-#: src/studio/dock.rs
-msgid "Solid"
-msgstr "Kín"
-
-#: src/studio/dock.rs
-msgctxt "coverage"
-msgid "Open"
-msgstr "Thưa"
 
 #: src/studio/dock.rs
 msgid "Or drag across the shape with the Fill Angle tool (G)"
@@ -12817,8 +12901,8 @@ msgid "Rows between two open lines."
 msgstr "Các hàng giữa hai đường hở."
 
 #: src/studio/widgets.rs
-msgid "Contour fill: rows that follow the outline inward, like ripples, or a spiral out from the center. Good for organic shapes. (C)"
-msgstr "Phủ theo viền: các hàng chạy theo viền dần vào trong, như gợn nước, hoặc xoắn ốc từ giữa ra. Hợp với hình tự nhiên. (C)"
+msgid "Contour fill: rows that follow the outline inward or go round in circles, as rings or a spiral. Good for organic shapes. (C)"
+msgstr "Tô theo viền: các hàng đi theo đường viền vào trong hoặc theo vòng tròn, dạng vòng hoặc xoắn ốc. Hợp với hình tự nhiên. (C)"
 
 #: src/studio/widgets.rs
 msgid "Blanket (E-stitch) edge: a line with prongs into the shape. Classic appliqué and patch edge. (B)"

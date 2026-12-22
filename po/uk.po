@@ -3979,6 +3979,14 @@ msgstr "Точка початку вишивання. Перетягніть м�
 msgid "Sewing ends there. Drag the marker to move it."
 msgstr "Точка завершення вишивання. Перетягніть маркер, щоб змінити її розташування."
 
+#: src/editor/tools/view_tools.rs
+msgid "The rings are joined as near there as they can be. Drag the marker to move it."
+msgstr "Кільця з’єднуються якомога ближче до цього місця. Перетягніть позначку, щоб перемістити її."
+
+#: src/editor/tools/view_tools.rs src/studio/dock.rs
+msgid "Drag the marker to move the center."
+msgstr "Перетягніть позначку, щоб перемістити центр."
+
 #, python-brace-format
 #: src/editor/tools/view_tools.rs
 msgid "D  {distance}\nAngle  {angle}°\nW  {width}    H  {height}"
@@ -6749,6 +6757,26 @@ msgstr "Відстань між зигзагами (автоматично за�
 msgid "Extra width per side; satins pull in narrower than drawn"
 msgstr "Додаткова ширина з кожного боку; сатин стягується й стає вужчим, ніж намальовано"
 
+#: src/studio/dock.rs
+msgid "Follow"
+msgstr "Форма"
+
+#: src/studio/dock.rs src/studio/template_ui.rs
+msgid "Shape"
+msgstr "Фігура"
+
+#: src/studio/dock.rs
+msgid "Circle"
+msgstr "Коло"
+
+#: src/studio/dock.rs
+msgid "The rows follow the shape's outline"
+msgstr "Ряди йдуть за контуром фігури"
+
+#: src/studio/dock.rs
+msgid "The rows go round in circles, cut off at the outline"
+msgstr "Ряди йдуть колами, обрізаними по контуру"
+
 #: src/studio/dock.rs src/studio/font_explorer.rs src/studio/lettering.rs
 msgid "Style"
 msgstr "Стиль"
@@ -6762,8 +6790,109 @@ msgid "Spiral"
 msgstr "Спіраль"
 
 #: src/studio/dock.rs
-msgid "Distance between the outline-following rows"
-msgstr "Крок між рядами, що повторюють контур"
+msgid "Rows"
+msgstr "Ряди"
+
+#: src/studio/dock.rs
+msgid "Even"
+msgstr "Рівномірно"
+
+#: src/studio/dock.rs
+msgid "Flexible"
+msgstr "Гнучкі"
+
+#: src/studio/dock.rs
+msgid "The rows are the same distance apart everywhere"
+msgstr "Відстань між рядами всюди однакова"
+
+#: src/studio/dock.rs
+msgid "Each row is a smaller copy of the outline, closer together where the shape is narrow. A shape without one clear middle, like an H, gets even rows."
+msgstr "Кожен ряд — менша копія контуру, щільніше там, де фігура вузька. Фігура без чіткої середини, як-от H, має рівномірні ряди."
+
+#: src/studio/dock.rs
+msgctxt "rows"
+msgid "Round"
+msgstr "Округлі"
+
+#: src/studio/dock.rs
+msgctxt "rows"
+msgid "Sharp"
+msgstr "Гострі"
+
+#: src/studio/dock.rs
+msgid "The rows go round inner corners in a curve, like at the top of a heart"
+msgstr "Ряди огинають внутрішні кути дугою, як угорі серця"
+
+#: src/studio/dock.rs
+msgid "The rows keep inner corners sharp. A spiral may divide there, a heart into two."
+msgstr "Ряди зберігають внутрішні кути гострими. Спіраль може там поділитися, у серці на дві."
+
+#: src/studio/dock.rs src/studio/rehearse.rs src/studio/sew.rs
+msgid "Start"
+msgstr "Почати"
+
+#: src/studio/dock.rs
+msgid "Edge"
+msgstr "Край"
+
+#: src/studio/dock.rs
+msgid "Starts in the middle and winds outward"
+msgstr "Починає з середини і закручується назовні"
+
+#: src/studio/dock.rs
+msgid "Starts at the outline and winds inward"
+msgstr "Починає від контуру і закручується всередину"
+
+#: src/studio/dock.rs
+msgctxt "rings"
+msgid "Join"
+msgstr "Перехід"
+
+#: src/studio/dock.rs
+msgctxt "rings"
+msgid "Sewn"
+msgstr "Шитий"
+
+#: src/studio/dock.rs
+msgctxt "rings"
+msgid "Cut"
+msgstr "Обрізка"
+
+#: src/studio/dock.rs
+msgid "A short stitch leads from each ring to the next"
+msgstr "Короткий стібок веде від кожного кільця до наступного"
+
+#: src/studio/dock.rs
+msgid "Each ring is tied off and cut, so nothing shows between them. Takes longer to sew."
+msgstr "Кожне кільце закріплюється й обрізається, тож між ними нічого не видно. Вишивання триває довше."
+
+#: src/studio/dock.rs
+msgid "Join at"
+msgstr "Перехід у"
+
+#: src/studio/dock.rs src/studio/trace_ui/controls.rs
+msgid "Auto"
+msgstr "Авто"
+
+#: src/studio/dock.rs
+msgid "Each ring is joined to the next where they're close together"
+msgstr "Кожне кільце переходить у наступне там, де вони поруч"
+
+#: src/studio/dock.rs
+msgid "Click on the outline where the rings should be joined (drag the marker to move it)"
+msgstr "Клацніть контур там, де кільця мають з’єднуватися (перетягніть позначку, щоб перемістити її)"
+
+#: src/studio/dock.rs
+msgid "The circles go round the middle of the shape"
+msgstr "Кола йдуть навколо середини фігури"
+
+#: src/studio/dock.rs
+msgid "Drag the marker in the shape to where the circles should have their center"
+msgstr "Перетягніть позначку у фігурі туди, де має бути центр кіл"
+
+#: src/studio/dock.rs
+msgid "Distance between the rows"
+msgstr "Крок між рядами"
 
 #: src/studio/dock.rs
 msgid "Distance between prongs"
@@ -6776,10 +6905,6 @@ msgstr "Зубець"
 #: src/studio/dock.rs
 msgid "Prong length"
 msgstr "Довжина зубця"
-
-#: src/studio/dock.rs src/studio/template_ui.rs
-msgid "Shape"
-msgstr "Фігура"
 
 #: src/studio/dock.rs
 msgid "Couches one line of yarn round the shape's outline"
@@ -6801,29 +6926,9 @@ msgstr "Пряжа йде по колу, слідуючи контуру"
 msgid "The yarn goes back and forth in straight rows"
 msgstr "Пряжа йде вперед і назад прямими рядами"
 
-#: src/studio/dock.rs src/studio/rehearse.rs src/studio/sew.rs
-msgid "Start"
-msgstr "Почати"
-
-#: src/studio/dock.rs
-msgid "Edge"
-msgstr "Край"
-
-#: src/studio/dock.rs
-msgid "Starts at the outline and winds inward"
-msgstr "Починає від контуру і закручується всередину"
-
-#: src/studio/dock.rs
-msgid "Starts in the middle and winds outward"
-msgstr "Починає з середини і закручується назовні"
-
 #: src/studio/dock.rs
 msgid "The corner the first row starts in, as the rows are turned by the angle"
 msgstr "Кут, з якого починається перший ряд, після повороту рядів на кут"
-
-#: src/studio/dock.rs src/studio/trace_ui/controls.rs
-msgid "Auto"
-msgstr "Авто"
 
 #: src/studio/dock.rs
 msgid "Top left"
@@ -6922,20 +7027,12 @@ msgid "How close the wandering line comes to itself"
 msgstr "Відстань між сусідніми ділянками звивистої лінії"
 
 #: src/studio/dock.rs
-msgid "Rows"
-msgstr "Ряди"
-
-#: src/studio/dock.rs
 msgid "Includes both edges."
 msgstr "Включно з обома краями."
 
 #: src/studio/dock.rs
 msgid "Running stitch length"
 msgstr "Довжина прямого стібка"
-
-#: src/studio/dock.rs
-msgid "Distance between the rows"
-msgstr "Крок між рядами"
 
 #: src/studio/dock.rs
 msgid "Cell"
@@ -6976,6 +7073,10 @@ msgstr "Проходи"
 #: src/studio/dock.rs
 msgid "This object won't be stitched."
 msgstr "Цей об’єкт не буде вишито."
+
+#: src/studio/dock.rs
+msgid "Click on the object's outline where its rings should be joined. Esc cancels."
+msgstr "Клацніть контур об’єкта там, де його кільця мають з’єднуватися. Esc скасовує."
 
 #: src/studio/dock.rs
 msgid "Back to the fabric's defaults for this stitch type"
@@ -7259,10 +7360,6 @@ msgid "Stitches"
 msgstr "Стібки"
 
 #: src/studio/dock.rs
-msgid "Even"
-msgstr "Рівномірно"
-
-#: src/studio/dock.rs
 msgid "Each step along the column is shared between the stitch over and the stitch back, so both slant the same. Off: one stitch goes straight across and the next takes the whole step."
 msgstr "Кожен крок уздовж колонки рівномірно розподіляється між прямим і зворотним стібками, забезпечуючи однаковий кут нахилу. Якщо вимкнено, один стібок проходить перпендикулярно до колонки, а наступний зміщується на повний крок."
 
@@ -7383,19 +7480,6 @@ msgstr "Довжина стібка проходів настилу"
 #: src/studio/dock.rs
 msgid "Angle of the underlay rows relative to the top fill; 90° runs across it"
 msgstr "Кут рядів настилу відносно верхньої заливки; 90° проходить упоперек"
-
-#: src/studio/dock.rs
-msgid "Coverage"
-msgstr "Покриття"
-
-#: src/studio/dock.rs
-msgid "Solid"
-msgstr "Суцільне"
-
-#: src/studio/dock.rs
-msgctxt "coverage"
-msgid "Open"
-msgstr "Розріджене"
 
 #: src/studio/dock.rs
 msgid "Or drag across the shape with the Fill Angle tool (G)"
@@ -13642,8 +13726,8 @@ msgid "Rows between two open lines."
 msgstr "Ряди між двома незамкненими лініями."
 
 #: src/studio/widgets.rs
-msgid "Contour fill: rows that follow the outline inward, like ripples, or a spiral out from the center. Good for organic shapes. (C)"
-msgstr "Контурне заповнення: ряди стібків, що повторюють контур від країв до центру, наче хвилі, або утворюють спіраль від центру до країв. Добре підходить для органічних форм. (C)"
+msgid "Contour fill: rows that follow the outline inward or go round in circles, as rings or a spiral. Good for organic shapes. (C)"
+msgstr "Контурна заливка: ряди, що йдуть за контуром усередину або колами, кільцями чи спіраллю. Добре для органічних форм. (C)"
 
 #: src/studio/widgets.rs
 msgid "Blanket (E-stitch) edge: a line with prongs into the shape. Classic appliqué and patch edge. (B)"

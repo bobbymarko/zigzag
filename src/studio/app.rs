@@ -1705,9 +1705,6 @@ impl Studio {
                 let s = &self.ed.doc.shapes[i];
                 (self.ed.doc.trace_id(i).is_none() || (s.photo.is_some() && kind == Kind::Manual))
                     && s.params.stitch_style() != kind && zigzag::editor::objects::takes_kind(s, kind)
-                    // (Open contour is Contour already: its Coverage
-                    // makes it solid.)
-                    && !(kind == Kind::Contour && s.params.stitch_style() == Kind::Ripple)
             })
             .collect();
         if idx.is_empty() {
@@ -1755,7 +1752,15 @@ impl Studio {
                     let p = &mut d.shapes[i].params;
                     p.resume_fill = (kind == Kind::Skip && filled)
                         .then(|| p.stitch_style());
+                    // (An open contour's rows are far too wide apart for any
+                    // other stitch.)
+                    if kind != Kind::Skip && p.stitch_style() == Kind::Contour && p.contour_opens() {
+                        p.spacing = None;
+                    }
                     p.kind = Some(kind);
+                    if kind == Kind::Contour {
+                        p.rings.get_or_insert(zigzag::stitch::contour::RingJoin::Sewn);
+                    }
                     if kind == Kind::Fill {
                         p.clear_pattern();
                     } else if kind == Kind::Motif && p.motif.is_none() {
@@ -1789,32 +1794,6 @@ impl Studio {
             self.ws.satin_guides=Default::default();
             if self.ws.tool==Tool::Angle {self.set_tool(Tool::Select);}
         }
-    }
-
-    /// The Coverage of those of the objects `of` sewn as Contour: open rows
-    /// (Ripple, in the file) or solid ones. Each starts at its own usual
-    /// spacing: a solid fill's rows aren't open, nor an open one's solid.
-    pub(crate) fn set_coverage(&mut self, of: &[usize], open: bool) {
-        let kind = if open { Kind::Ripple } else { Kind::Contour };
-        let idx: Vec<usize> = of
-            .iter()
-            .copied()
-            .filter(|&i| {
-                let now = self.ed.doc.shapes[i].params.stitch_style();
-                self.ed.doc.trace_id(i).is_none() && now != kind && shown_kind(&self.ed.doc.shapes[i]) == Kind::Contour
-            })
-            .collect();
-        if idx.is_empty() {
-            return;
-        }
-        let _ = self.structural(|d| {
-            for i in idx {
-                let p = &mut d.shapes[i].params;
-                p.kind = Some(kind);
-                p.spacing = None;
-            }
-            Ok(())
-        });
     }
 
     pub(crate) fn sewn_alike(&self, i: usize) -> Vec<usize> {
@@ -4276,6 +4255,10 @@ pub(crate) enum Setting {
     Lean,
     Even,
     Spiral,
+    Follow,
+    Rows,
+    Bends,
+    Rings,
     Sequence,
     From,
     Back,
@@ -4313,7 +4296,7 @@ pub(crate) enum Setting {
 }
 
 impl Setting {
-    pub(crate) const ALL: [Setting; 49] = [
+    pub(crate) const ALL: [Setting; 53] = [
         Setting::Angle,
         Setting::Spacing,
         Setting::Len,
@@ -4329,6 +4312,10 @@ impl Setting {
         Setting::Lean,
         Setting::Even,
         Setting::Spiral,
+        Setting::Follow,
+        Setting::Rows,
+        Setting::Bends,
+        Setting::Rings,
         Setting::Sequence,
         Setting::From,
         Setting::Back,
@@ -4428,6 +4415,25 @@ impl Setting {
             Setting::Lean => p.satin_lean() != q.satin_lean(),
             Setting::Even => p.satin_even() != q.satin_even(),
             Setting::Spiral => (p.spiral == Some(true)) != (q.spiral == Some(true)),
+            // (A contour's rows: as they're sewn, where both have them.)
+            Setting::Follow => kind == Kind::Contour && p.contour_follow() != q.contour_follow(),
+            Setting::Rows => {
+                let shape = |p: &Params| p.contour_follow() == zigzag::stitch::contour::Follow::Shape;
+                kind == Kind::Contour && shape(p) && shape(q) && p.contour_flexible() != q.contour_flexible()
+            }
+            // (Unsaid, it's the shape's: what's said is all there is to go by.)
+            Setting::Bends => kind == Kind::Contour && p.bends != q.bends,
+            Setting::Rings => {
+                kind == Kind::Contour
+                    && p.spiral != Some(true)
+                    && q.spiral != Some(true)
+                    && p.contour_rings() != q.contour_rings()
+            }
+            Setting::From if kind == Kind::Contour => {
+                p.spiral == Some(true)
+                    && q.spiral == Some(true)
+                    && p.contour_from_center() != q.contour_from_center()
+            }
             // (Couching's way of filling a shape: as it's sewn.)
             Setting::Sequence => {
                 both(&filled) && p.couching_order().sequence != q.couching_order().sequence
@@ -4660,14 +4666,20 @@ pub(crate) fn share_changes_with(
         angle: Angle, spacing: Spacing, len: Len, pull: Pull, underlay_inset: UnderlayInset,
         underlay_spacing: UnderlaySpacing, underlay_len: UnderlayLen, underlay_angle: UnderlayAngle,
         repeats: Repeats,
-        short_stitches: ShortStitches, split: Split, split_random: SplitRandom, lean: Lean, even: Even, spiral: Spiral,
+        short_stitches: ShortStitches, split: Split, split_random: SplitRandom, lean: Lean, even: Even, rows: Rows, rings: Rings,
         edge_a: EdgeA, edge_b: EdgeB, ripple_lines: RippleRows, ripple_reverse: RippleReverse,
-        sequence: Sequence, from: From, back: Back,
+        sequence: Sequence, back: Back,
         style: Style, colors: Colors, sett: Sett, cell: Cell, fade: Fade,
         stagger: Stagger, randomness: Randomness, feather: Feather, feather_side: FeatherSide,
         feather_position: FeatherPosition,
         contrast: Contrast, dark: Sews, no_background: Background, tolerance: Tolerance
     );
+    // (Made a spiral or rings, each goes round what it did.)
+    if now.spiral != was.spiral || set == Some(Setting::Spiral) {
+        p.set_spiral(now.spiral == Some(true));
+    } else {
+        share!(follow: Follow, from: From);
+    }
     // (A line drawn across it for its rows to follow is each one's own;
     // an angle set in its place is all of theirs.)
     if was.guide.is_some() && now.guide.is_none() {
@@ -7172,6 +7184,7 @@ pub(crate) mod tests {
     /// it's the others' too, and nothing else of them changes.
     #[test]
     fn a_mixed_setting_is_set_for_all_and_alone() {
+        use zigzag::stitch::contour::{Follow, RingJoin, Rows};
         let svg = r##"<svg xmlns="http://www.w3.org/2000/svg" width="60mm" height="30mm" viewBox="0 0 60 30">
             <rect id="one" x="5" y="5" width="20" height="3" fill="#c00000"/>
         </svg>"##;
@@ -7229,7 +7242,14 @@ pub(crate) mod tests {
                 Params { short_stitches: Some(!satin.short_stitches_on()), ..satin.clone() },
             ),
             (S::Colors, &satin, Params { colors: Some(vec![[1; 3], [2; 3]]), ..satin.clone() }),
-            (S::Spiral, &of(Kind::Contour), Params { spiral: Some(true), ..of(Kind::Contour) }),
+            (
+                S::Spiral,
+                &of(Kind::Contour),
+                Params { spiral: Some(true), follow: Some(Follow::Shape), ..of(Kind::Contour) },
+            ),
+            (S::Follow, &of(Kind::Contour), Params { follow: Some(Follow::Circle), ..of(Kind::Contour) }),
+            (S::Rows, &of(Kind::Contour), Params { rows: Some(Rows::Flexible), ..of(Kind::Contour) }),
+            (S::Rings, &of(Kind::Contour), Params { rings: Some(RingJoin::Cut), ..of(Kind::Contour) }),
             (S::Repeats, &of(Kind::Run), Params { repeats: Some(3), ..of(Kind::Run) }),
             (S::Cell, &of(Kind::Cross), Params { cell: Some(4.5), ..of(Kind::Cross) }),
             (

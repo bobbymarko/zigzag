@@ -32,7 +32,7 @@ pub fn kind_help(k: Kind, on_filled_shape: bool) -> String {
         (Kind::Skip, _) => tr("Don't stitch this object. (X)"),
         (Kind::Ripple, false) => tr("Rows between two open lines."),
         (Kind::Contour | Kind::Ripple, _) => {
-            tr("Contour fill: rows that follow the outline inward, like ripples, or a spiral out from the center. Good for organic shapes. (C)")
+            tr("Contour fill: rows that follow the outline inward or go round in circles, as rings or a spiral. Good for organic shapes. (C)")
         }
         (Kind::Blanket, true) => {
             tr("Blanket (E-stitch) edge: a line with prongs into the shape. Classic appliqué and patch edge. (B)")
