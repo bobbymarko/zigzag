@@ -69,6 +69,7 @@ mod link;
 mod machine;
 mod machine_export;
 mod machines;
+mod markdown;
 mod mcp;
 mod mcp_chip;
 mod native_menu;

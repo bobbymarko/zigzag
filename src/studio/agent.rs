@@ -5117,7 +5117,7 @@ fn entry(ui: &mut egui::Ui, e: &Entry, time: f64) {
             });
         }
         Entry::Said(t) => {
-            ui.add(egui::Label::new(egui::RichText::new(t).size(PANEL_PT).color(p.text)).wrap());
+            crate::markdown::show(ui, t, PANEL_PT);
         }
         Entry::Tool(name, args, state) => {
             ui.horizontal(|ui| {
