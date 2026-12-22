@@ -6539,6 +6539,7 @@ pub fn tool_batch_steps(a: &mut (impl Agent + ?Sized), args: &Value) -> ToolResu
             "save"
                 | "export"
                 | "export_names"
+                | "export_sizes"
                 | "send_to_skitch"
                 | "send_to_machine"
                 | "resolve_note"

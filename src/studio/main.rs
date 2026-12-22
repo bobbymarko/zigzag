@@ -109,6 +109,7 @@ mod shapes;
 mod shapes_view;
 mod thumbs;
 mod share;
+mod sizes;
 mod support;
 mod simplify;
 mod slash;

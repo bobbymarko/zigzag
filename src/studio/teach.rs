@@ -459,6 +459,7 @@ pub(crate) fn of_files(a: Action) -> bool {
             | PrintWorksheet
             | PrintTemplate
             | ExportNames
+            | ExportSizes
             | ExportTestRegion
             | Share
             | OpenFromCloud

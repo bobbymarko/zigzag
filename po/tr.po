@@ -43,7 +43,7 @@ msgstr "İçe Aktar…"
 msgid "Import Reference Image…"
 msgstr "Referans görseli içe aktar…"
 
-#: src/studio/commands.rs src/studio/library.rs src/studio/personalise.rs src/studio/share.rs src/studio/threads.rs src/studio/update.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/transfer.rs
+#: src/studio/commands.rs src/studio/library.rs src/studio/personalise.rs src/studio/share.rs src/studio/sizes.rs src/studio/threads.rs src/studio/update.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/transfer.rs
 msgid "Close"
 msgstr "Kapat"
 
@@ -118,6 +118,10 @@ msgstr "Tüm Biçimleri Dışa Aktar…"
 #: src/studio/commands.rs
 msgid "Export Names…"
 msgstr "Adları Dışa Aktar…"
+
+#: src/studio/commands.rs
+msgid "Export Sizes…"
+msgstr "Boyutları Dışa Aktar…"
 
 #: src/studio/commands.rs src/studio/template_ui.rs
 msgid "Print"
@@ -4999,7 +5003,7 @@ msgstr "Gezgin’de Göster"
 msgid "Show in Folder"
 msgstr "Klasörde Göster"
 
-#: src/studio/browse.rs src/studio/personalise.rs src/studio/test_region.rs
+#: src/studio/browse.rs src/studio/personalise.rs src/studio/sizes.rs src/studio/test_region.rs
 msgid "{n} stitch"
 msgid_plural "{n} stitches"
 msgstr[0] "{n} dikiş"
@@ -5085,7 +5089,7 @@ msgstr "Bu sınırların dışa aktarıldıkları dosyadaki adı: örneğin dük
 msgid "Check by the limits in a stitch limits file (.json): a shop's, or your own from another computer."
 msgstr "Bir dikiş sınırları dosyasındaki (.json) sınırlarla denetle: bir dükkânın ya da başka bir bilgisayardan kendi dosyanız."
 
-#: src/studio/check_limits.rs src/studio/settings.rs src/studio/test_region.rs
+#: src/studio/check_limits.rs src/studio/settings.rs src/studio/sizes.rs src/studio/test_region.rs
 msgid "Export…"
 msgstr "Dışa Aktar…"
 
@@ -6153,7 +6157,7 @@ msgstr "Yeni adı: {name}."
 msgid "Couldn't rename it: {error}."
 msgstr "Yeniden adlandırılamadı: {error}."
 
-#: src/studio/dock.rs src/studio/personalise.rs src/studio/review.rs src/studio/sew.rs src/studio/wlan.rs
+#: src/studio/dock.rs src/studio/personalise.rs src/studio/review.rs src/studio/sew.rs src/studio/sizes.rs src/studio/wlan.rs
 msgid "Stop"
 msgstr "Dur"
 
@@ -7242,7 +7246,7 @@ msgstr "{file} dışa aktarılamadı: {error}"
 msgid "Exporting every format to {file}…"
 msgstr "Tüm biçimler {file} konumuna aktarılıyor…"
 
-#: src/studio/export_all.rs
+#: src/studio/export_all.rs src/studio/sizes.rs
 msgid "it stopped before it was done"
 msgstr "bitmeden durdu"
 
@@ -8927,7 +8931,7 @@ msgid_plural "{n} replaced"
 msgstr[0] "{n} dosya değiştirildi"
 msgstr[1] "{n} dosya değiştirildi"
 
-#: src/studio/personalise.rs
+#: src/studio/personalise.rs src/studio/sizes.rs
 msgid "{n} couldn't be written"
 msgid_plural "{n} couldn't be written"
 msgstr[0] "{n} yazılamadı"
@@ -8947,7 +8951,7 @@ msgstr "{size} genişlik: kasnaktan ({hoop}) geniş"
 msgid "{size} tall: taller than the hoop ({hoop})"
 msgstr "{size} yükseklik: kasnaktan ({hoop}) yüksek"
 
-#: src/studio/personalise.rs
+#: src/studio/personalise.rs src/studio/sizes.rs
 msgid "Letters {size} tall: under {least}, hard to read"
 msgstr "Harfler {size}: {least} altında, zor okunur"
 
@@ -8987,11 +8991,11 @@ msgid_plural "{n} names"
 msgstr[0] "{n} ad"
 msgstr[1] "{n} ad"
 
-#: src/studio/personalise.rs src/studio/test_region.rs
+#: src/studio/personalise.rs src/studio/sizes.rs src/studio/test_region.rs
 msgid "Format"
 msgstr "Biçim"
 
-#: src/studio/personalise.rs
+#: src/studio/personalise.rs src/studio/sizes.rs
 msgid "Worksheet for each"
 msgstr "Her biri için föy"
 
@@ -9003,7 +9007,7 @@ msgstr "Her dosyanın yanında, başlığı ad olan bir üretim föyü (HTML)"
 msgid "The files go here, each named after its name"
 msgstr "Dosyalar buraya, her biri kendi adıyla kaydedilir"
 
-#: src/studio/personalise.rs
+#: src/studio/personalise.rs src/studio/sizes.rs
 msgid "Exported {n} of {total}"
 msgstr "{total} içinden {n} dışa aktarıldı"
 
@@ -9033,7 +9037,7 @@ msgstr "“{name}” işlenemedi: {error}"
 msgid "Widest: {name}"
 msgstr "En geniş: {name}"
 
-#: src/studio/personalise.rs
+#: src/studio/personalise.rs src/studio/sizes.rs
 msgid "Not written: {error}"
 msgstr "Yazılmadı: {error}"
 
@@ -11150,6 +11154,38 @@ msgstr "{n} dk"
 #: src/studio/simplify.rs
 msgid "{what}: {before} to {after}"
 msgstr "{what}: {before} → {after}"
+
+#: src/studio/sizes.rs
+msgid "Stopped: nothing was written"
+msgstr "Durduruldu: hiçbir şey yazılmadı"
+
+#: src/studio/sizes.rs
+msgid "Exported {n} size"
+msgid_plural "Exported {n} sizes"
+msgstr[0] "{n} boyut dışa aktarıldı"
+msgstr[1] "{n} boyut dışa aktarıldı"
+
+#: src/studio/sizes.rs
+msgid "{n} object keeps its own stitches: they're stretched, not worked out again"
+msgid_plural "{n} objects keep their own stitches: they're stretched, not worked out again"
+msgstr[0] "{n} nesne kendi dikişlerini koruyor: yeniden hesaplanmaz, esnetilir"
+msgstr[1] "{n} nesne kendi dikişlerini koruyor: yeniden hesaplanmaz, esnetilir"
+
+#: src/studio/sizes.rs
+msgid "Export Sizes"
+msgstr "Boyutları Dışa Aktar"
+
+#: src/studio/sizes.rs
+msgid "The design made to fill each hoop you tick, all in one .zip. Its stitches are worked out again for each size, not stretched."
+msgstr "Tasarım, işaretlediğiniz her kasnağa sığdırılır; hepsi tek bir .zip içinde. Dikişler esnetilmez, her boyut için yeniden hesaplanır."
+
+#: src/studio/sizes.rs
+msgid "All Formats"
+msgstr "Tüm Biçimler"
+
+#: src/studio/sizes.rs
+msgid "{name} is already there: export again and choose it to replace it"
+msgstr "{name} zaten var: değiştirmek için yeniden dışa aktarıp onu seçin"
 
 #: src/studio/slash.rs
 msgid "Whatever {agent} uses on its own"

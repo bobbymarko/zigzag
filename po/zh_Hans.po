@@ -43,7 +43,7 @@ msgstr "导入…"
 msgid "Import Reference Image…"
 msgstr "导入参考图像…"
 
-#: src/studio/commands.rs src/studio/library.rs src/studio/personalise.rs src/studio/share.rs src/studio/threads.rs src/studio/update.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/transfer.rs
+#: src/studio/commands.rs src/studio/library.rs src/studio/personalise.rs src/studio/share.rs src/studio/sizes.rs src/studio/threads.rs src/studio/update.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/transfer.rs
 msgid "Close"
 msgstr "关闭"
 
@@ -118,6 +118,10 @@ msgstr "导出所有格式…"
 #: src/studio/commands.rs
 msgid "Export Names…"
 msgstr "导出姓名…"
+
+#: src/studio/commands.rs
+msgid "Export Sizes…"
+msgstr "导出尺寸…"
 
 #: src/studio/commands.rs src/studio/template_ui.rs
 msgid "Print"
@@ -4936,7 +4940,7 @@ msgstr "在资源管理器中显示"
 msgid "Show in Folder"
 msgstr "在文件夹中显示"
 
-#: src/studio/browse.rs src/studio/personalise.rs src/studio/test_region.rs
+#: src/studio/browse.rs src/studio/personalise.rs src/studio/sizes.rs src/studio/test_region.rs
 msgid "{n} stitch"
 msgid_plural "{n} stitches"
 msgstr[0] "{n} 针"
@@ -5019,7 +5023,7 @@ msgstr "这些限制在导出的文件中的名称，例如你店铺的名字。
 msgid "Check by the limits in a stitch limits file (.json): a shop's, or your own from another computer."
 msgstr "按针迹限制文件（.json）中的限制检查：可以是店铺的，也可以是你在另一台电脑上的。"
 
-#: src/studio/check_limits.rs src/studio/settings.rs src/studio/test_region.rs
+#: src/studio/check_limits.rs src/studio/settings.rs src/studio/sizes.rs src/studio/test_region.rs
 msgid "Export…"
 msgstr "导出…"
 
@@ -6077,7 +6081,7 @@ msgstr "已重命名为 {name}。"
 msgid "Couldn't rename it: {error}."
 msgstr "无法重命名：{error}。"
 
-#: src/studio/dock.rs src/studio/personalise.rs src/studio/review.rs src/studio/sew.rs src/studio/wlan.rs
+#: src/studio/dock.rs src/studio/personalise.rs src/studio/review.rs src/studio/sew.rs src/studio/sizes.rs src/studio/wlan.rs
 msgid "Stop"
 msgstr "停止"
 
@@ -7158,7 +7162,7 @@ msgstr "无法导出 {file}：{error}"
 msgid "Exporting every format to {file}…"
 msgstr "正在将所有格式导出到 {file}…"
 
-#: src/studio/export_all.rs
+#: src/studio/export_all.rs src/studio/sizes.rs
 msgid "it stopped before it was done"
 msgstr "未完成就停止了"
 
@@ -8819,7 +8823,7 @@ msgid "{n} replaced"
 msgid_plural "{n} replaced"
 msgstr[0] "已替换 {n} 个"
 
-#: src/studio/personalise.rs
+#: src/studio/personalise.rs src/studio/sizes.rs
 msgid "{n} couldn't be written"
 msgid_plural "{n} couldn't be written"
 msgstr[0] "{n} 个无法写入"
@@ -8837,7 +8841,7 @@ msgstr "宽 {size}：超出绣框（{hoop}）"
 msgid "{size} tall: taller than the hoop ({hoop})"
 msgstr "高 {size}：超出绣框（{hoop}）"
 
-#: src/studio/personalise.rs
+#: src/studio/personalise.rs src/studio/sizes.rs
 msgid "Letters {size} tall: under {least}, hard to read"
 msgstr "字高 {size}：小于 {least}，难以辨认"
 
@@ -8875,11 +8879,11 @@ msgid "{n} name"
 msgid_plural "{n} names"
 msgstr[0] "{n} 个姓名"
 
-#: src/studio/personalise.rs src/studio/test_region.rs
+#: src/studio/personalise.rs src/studio/sizes.rs src/studio/test_region.rs
 msgid "Format"
 msgstr "格式"
 
-#: src/studio/personalise.rs
+#: src/studio/personalise.rs src/studio/sizes.rs
 msgid "Worksheet for each"
 msgstr "每个附工单"
 
@@ -8891,7 +8895,7 @@ msgstr "每个文件旁附一份生产工单（HTML），以姓名为标题"
 msgid "The files go here, each named after its name"
 msgstr "文件存放在这里，各以其姓名命名"
 
-#: src/studio/personalise.rs
+#: src/studio/personalise.rs src/studio/sizes.rs
 msgid "Exported {n} of {total}"
 msgstr "已导出 {n}/{total}"
 
@@ -8920,7 +8924,7 @@ msgstr "无法绣制“{name}”：{error}"
 msgid "Widest: {name}"
 msgstr "最宽：{name}"
 
-#: src/studio/personalise.rs
+#: src/studio/personalise.rs src/studio/sizes.rs
 msgid "Not written: {error}"
 msgstr "未写入：{error}"
 
@@ -11021,6 +11025,36 @@ msgstr "{n} 分钟"
 #: src/studio/simplify.rs
 msgid "{what}: {before} to {after}"
 msgstr "{what}：{before} 到 {after}"
+
+#: src/studio/sizes.rs
+msgid "Stopped: nothing was written"
+msgstr "已停止：未写入任何内容"
+
+#: src/studio/sizes.rs
+msgid "Exported {n} size"
+msgid_plural "Exported {n} sizes"
+msgstr[0] "已导出 {n} 个尺寸"
+
+#: src/studio/sizes.rs
+msgid "{n} object keeps its own stitches: they're stretched, not worked out again"
+msgid_plural "{n} objects keep their own stitches: they're stretched, not worked out again"
+msgstr[0] "{n} 个对象保留自己的针迹：会被拉伸，而不是重新计算"
+
+#: src/studio/sizes.rs
+msgid "Export Sizes"
+msgstr "导出尺寸"
+
+#: src/studio/sizes.rs
+msgid "The design made to fill each hoop you tick, all in one .zip. Its stitches are worked out again for each size, not stretched."
+msgstr "将设计调整到填满每个勾选的绣框，全部放在一个 .zip 中。针迹会按每个尺寸重新计算，而不是拉伸。"
+
+#: src/studio/sizes.rs
+msgid "All Formats"
+msgstr "所有格式"
+
+#: src/studio/sizes.rs
+msgid "{name} is already there: export again and choose it to replace it"
+msgstr "{name} 已存在：如需替换，请重新导出并选择该文件"
 
 #: src/studio/slash.rs
 msgid "Whatever {agent} uses on its own"

@@ -43,7 +43,7 @@ msgstr "Importar…"
 msgid "Import Reference Image…"
 msgstr "Importar imagen de referencia…"
 
-#: src/studio/commands.rs src/studio/library.rs src/studio/personalise.rs src/studio/share.rs src/studio/threads.rs src/studio/update.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/transfer.rs
+#: src/studio/commands.rs src/studio/library.rs src/studio/personalise.rs src/studio/share.rs src/studio/sizes.rs src/studio/threads.rs src/studio/update.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/transfer.rs
 msgid "Close"
 msgstr "Cerrar"
 
@@ -118,6 +118,10 @@ msgstr "Exportar todos los formatos…"
 #: src/studio/commands.rs
 msgid "Export Names…"
 msgstr "Exportar nombres…"
+
+#: src/studio/commands.rs
+msgid "Export Sizes…"
+msgstr "Exportar tamaños…"
 
 #: src/studio/commands.rs src/studio/template_ui.rs
 msgid "Print"
@@ -4999,7 +5003,7 @@ msgstr "Mostrar en el Explorador"
 msgid "Show in Folder"
 msgstr "Mostrar en la carpeta"
 
-#: src/studio/browse.rs src/studio/personalise.rs src/studio/test_region.rs
+#: src/studio/browse.rs src/studio/personalise.rs src/studio/sizes.rs src/studio/test_region.rs
 msgid "{n} stitch"
 msgid_plural "{n} stitches"
 msgstr[0] "{n} puntada"
@@ -5085,7 +5089,7 @@ msgstr "Cómo se llaman estos límites en el archivo al que se exportan: el nomb
 msgid "Check by the limits in a stitch limits file (.json): a shop's, or your own from another computer."
 msgstr "Comprueba con los límites de un archivo de límites de puntada (.json): los de un taller, o los tuyos de otro ordenador."
 
-#: src/studio/check_limits.rs src/studio/settings.rs src/studio/test_region.rs
+#: src/studio/check_limits.rs src/studio/settings.rs src/studio/sizes.rs src/studio/test_region.rs
 msgid "Export…"
 msgstr "Exportar…"
 
@@ -6153,7 +6157,7 @@ msgstr "Renombrado como {name}."
 msgid "Couldn't rename it: {error}."
 msgstr "No se pudo renombrar: {error}."
 
-#: src/studio/dock.rs src/studio/personalise.rs src/studio/review.rs src/studio/sew.rs src/studio/wlan.rs
+#: src/studio/dock.rs src/studio/personalise.rs src/studio/review.rs src/studio/sew.rs src/studio/sizes.rs src/studio/wlan.rs
 msgid "Stop"
 msgstr "Parada"
 
@@ -7242,7 +7246,7 @@ msgstr "No se pudo exportar {file}: {error}"
 msgid "Exporting every format to {file}…"
 msgstr "Exportando todos los formatos a {file}…"
 
-#: src/studio/export_all.rs
+#: src/studio/export_all.rs src/studio/sizes.rs
 msgid "it stopped before it was done"
 msgstr "se detuvo antes de terminar"
 
@@ -8927,7 +8931,7 @@ msgid_plural "{n} replaced"
 msgstr[0] "{n} reemplazado"
 msgstr[1] "{n} reemplazados"
 
-#: src/studio/personalise.rs
+#: src/studio/personalise.rs src/studio/sizes.rs
 msgid "{n} couldn't be written"
 msgid_plural "{n} couldn't be written"
 msgstr[0] "{n} no se pudo escribir"
@@ -8947,7 +8951,7 @@ msgstr "{size} de ancho: más ancho que el bastidor ({hoop})"
 msgid "{size} tall: taller than the hoop ({hoop})"
 msgstr "{size} de alto: más alto que el bastidor ({hoop})"
 
-#: src/studio/personalise.rs
+#: src/studio/personalise.rs src/studio/sizes.rs
 msgid "Letters {size} tall: under {least}, hard to read"
 msgstr "Letras de {size}: menos de {least}, difíciles de leer"
 
@@ -8987,11 +8991,11 @@ msgid_plural "{n} names"
 msgstr[0] "{n} nombre"
 msgstr[1] "{n} nombres"
 
-#: src/studio/personalise.rs src/studio/test_region.rs
+#: src/studio/personalise.rs src/studio/sizes.rs src/studio/test_region.rs
 msgid "Format"
 msgstr "Formato"
 
-#: src/studio/personalise.rs
+#: src/studio/personalise.rs src/studio/sizes.rs
 msgid "Worksheet for each"
 msgstr "Hoja para cada uno"
 
@@ -9003,7 +9007,7 @@ msgstr "Una hoja de producción (HTML) junto a cada archivo, con el nombre como 
 msgid "The files go here, each named after its name"
 msgstr "Los archivos van aquí, cada uno con su nombre"
 
-#: src/studio/personalise.rs
+#: src/studio/personalise.rs src/studio/sizes.rs
 msgid "Exported {n} of {total}"
 msgstr "Exportados {n} de {total}"
 
@@ -9033,7 +9037,7 @@ msgstr "No se pudo bordar «{name}»: {error}"
 msgid "Widest: {name}"
 msgstr "Más ancho: {name}"
 
-#: src/studio/personalise.rs
+#: src/studio/personalise.rs src/studio/sizes.rs
 msgid "Not written: {error}"
 msgstr "No escrito: {error}"
 
@@ -11150,6 +11154,38 @@ msgstr "{n} min"
 #: src/studio/simplify.rs
 msgid "{what}: {before} to {after}"
 msgstr "{what}: de {before} a {after}"
+
+#: src/studio/sizes.rs
+msgid "Stopped: nothing was written"
+msgstr "Detenido: no se escribió nada"
+
+#: src/studio/sizes.rs
+msgid "Exported {n} size"
+msgid_plural "Exported {n} sizes"
+msgstr[0] "{n} tamaño exportado"
+msgstr[1] "{n} tamaños exportados"
+
+#: src/studio/sizes.rs
+msgid "{n} object keeps its own stitches: they're stretched, not worked out again"
+msgid_plural "{n} objects keep their own stitches: they're stretched, not worked out again"
+msgstr[0] "{n} objeto conserva sus propias puntadas: se estiran, no se calculan de nuevo"
+msgstr[1] "{n} objetos conservan sus propias puntadas: se estiran, no se calculan de nuevo"
+
+#: src/studio/sizes.rs
+msgid "Export Sizes"
+msgstr "Exportar tamaños"
+
+#: src/studio/sizes.rs
+msgid "The design made to fill each hoop you tick, all in one .zip. Its stitches are worked out again for each size, not stretched."
+msgstr "El diseño ajustado a cada bastidor que marques, todo en un .zip. Las puntadas se calculan de nuevo para cada tamaño, no se estiran."
+
+#: src/studio/sizes.rs
+msgid "All Formats"
+msgstr "Todos los formatos"
+
+#: src/studio/sizes.rs
+msgid "{name} is already there: export again and choose it to replace it"
+msgstr "{name} ya existe: exporta de nuevo y elígelo para reemplazarlo"
 
 #: src/studio/slash.rs
 msgid "Whatever {agent} uses on its own"

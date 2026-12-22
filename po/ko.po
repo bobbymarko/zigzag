@@ -43,7 +43,7 @@ msgstr "가져오기…"
 msgid "Import Reference Image…"
 msgstr "참조 이미지 가져오기…"
 
-#: src/studio/commands.rs src/studio/library.rs src/studio/personalise.rs src/studio/share.rs src/studio/threads.rs src/studio/update.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/transfer.rs
+#: src/studio/commands.rs src/studio/library.rs src/studio/personalise.rs src/studio/share.rs src/studio/sizes.rs src/studio/threads.rs src/studio/update.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/transfer.rs
 msgid "Close"
 msgstr "닫기"
 
@@ -118,6 +118,10 @@ msgstr "모든 형식 내보내기…"
 #: src/studio/commands.rs
 msgid "Export Names…"
 msgstr "이름 내보내기…"
+
+#: src/studio/commands.rs
+msgid "Export Sizes…"
+msgstr "크기별 내보내기…"
 
 #: src/studio/commands.rs src/studio/template_ui.rs
 msgid "Print"
@@ -4936,7 +4940,7 @@ msgstr "탐색기에서 보기"
 msgid "Show in Folder"
 msgstr "폴더에서 보기"
 
-#: src/studio/browse.rs src/studio/personalise.rs src/studio/test_region.rs
+#: src/studio/browse.rs src/studio/personalise.rs src/studio/sizes.rs src/studio/test_region.rs
 msgid "{n} stitch"
 msgid_plural "{n} stitches"
 msgstr[0] "{n}땀"
@@ -5019,7 +5023,7 @@ msgstr "내보낸 파일에서 이 제한을 부르는 이름입니다. 예: 가
 msgid "Check by the limits in a stitch limits file (.json): a shop's, or your own from another computer."
 msgstr "스티치 제한 파일(.json)의 제한으로 검사합니다: 가게의 파일이나 다른 컴퓨터에서 만든 내 파일."
 
-#: src/studio/check_limits.rs src/studio/settings.rs src/studio/test_region.rs
+#: src/studio/check_limits.rs src/studio/settings.rs src/studio/sizes.rs src/studio/test_region.rs
 msgid "Export…"
 msgstr "내보내기…"
 
@@ -6077,7 +6081,7 @@ msgstr "이름 변경: {name}."
 msgid "Couldn't rename it: {error}."
 msgstr "이름을 변경할 수 없습니다: {error}."
 
-#: src/studio/dock.rs src/studio/personalise.rs src/studio/review.rs src/studio/sew.rs src/studio/wlan.rs
+#: src/studio/dock.rs src/studio/personalise.rs src/studio/review.rs src/studio/sew.rs src/studio/sizes.rs src/studio/wlan.rs
 msgid "Stop"
 msgstr "정지"
 
@@ -7158,7 +7162,7 @@ msgstr "{file}을(를) 내보낼 수 없습니다: {error}"
 msgid "Exporting every format to {file}…"
 msgstr "모든 형식을 {file}(으)로 내보내는 중…"
 
-#: src/studio/export_all.rs
+#: src/studio/export_all.rs src/studio/sizes.rs
 msgid "it stopped before it was done"
 msgstr "끝나기 전에 멈췄습니다"
 
@@ -8819,7 +8823,7 @@ msgid "{n} replaced"
 msgid_plural "{n} replaced"
 msgstr[0] "{n}개 바꿈"
 
-#: src/studio/personalise.rs
+#: src/studio/personalise.rs src/studio/sizes.rs
 msgid "{n} couldn't be written"
 msgid_plural "{n} couldn't be written"
 msgstr[0] "{n}개 쓰지 못함"
@@ -8837,7 +8841,7 @@ msgstr "너비 {size}: 자수틀({hoop})보다 넓음"
 msgid "{size} tall: taller than the hoop ({hoop})"
 msgstr "높이 {size}: 자수틀({hoop})보다 높음"
 
-#: src/studio/personalise.rs
+#: src/studio/personalise.rs src/studio/sizes.rs
 msgid "Letters {size} tall: under {least}, hard to read"
 msgstr "글자 높이 {size}: {least} 미만이라 읽기 어려움"
 
@@ -8875,11 +8879,11 @@ msgid "{n} name"
 msgid_plural "{n} names"
 msgstr[0] "이름 {n}개"
 
-#: src/studio/personalise.rs src/studio/test_region.rs
+#: src/studio/personalise.rs src/studio/sizes.rs src/studio/test_region.rs
 msgid "Format"
 msgstr "형식"
 
-#: src/studio/personalise.rs
+#: src/studio/personalise.rs src/studio/sizes.rs
 msgid "Worksheet for each"
 msgstr "각각 작업 지시서"
 
@@ -8891,7 +8895,7 @@ msgstr "각 파일 옆에 작업 지시서(HTML), 이름을 제목으로"
 msgid "The files go here, each named after its name"
 msgstr "파일은 여기에, 각자의 이름으로 저장됩니다"
 
-#: src/studio/personalise.rs
+#: src/studio/personalise.rs src/studio/sizes.rs
 msgid "Exported {n} of {total}"
 msgstr "{total}개 중 {n}개 내보냄"
 
@@ -8920,7 +8924,7 @@ msgstr "“{name}”을(를) 수놓지 못함: {error}"
 msgid "Widest: {name}"
 msgstr "가장 넓음: {name}"
 
-#: src/studio/personalise.rs
+#: src/studio/personalise.rs src/studio/sizes.rs
 msgid "Not written: {error}"
 msgstr "쓰지 못함: {error}"
 
@@ -11021,6 +11025,36 @@ msgstr "{n}분"
 #: src/studio/simplify.rs
 msgid "{what}: {before} to {after}"
 msgstr "{what}: {before} → {after}"
+
+#: src/studio/sizes.rs
+msgid "Stopped: nothing was written"
+msgstr "정지됨: 아무것도 쓰지 않음"
+
+#: src/studio/sizes.rs
+msgid "Exported {n} size"
+msgid_plural "Exported {n} sizes"
+msgstr[0] "크기 {n}개를 내보냄"
+
+#: src/studio/sizes.rs
+msgid "{n} object keeps its own stitches: they're stretched, not worked out again"
+msgid_plural "{n} objects keep their own stitches: they're stretched, not worked out again"
+msgstr[0] "객체 {n}개는 원래 스티치를 유지합니다: 다시 계산하지 않고 늘립니다"
+
+#: src/studio/sizes.rs
+msgid "Export Sizes"
+msgstr "크기별 내보내기"
+
+#: src/studio/sizes.rs
+msgid "The design made to fill each hoop you tick, all in one .zip. Its stitches are worked out again for each size, not stretched."
+msgstr "선택한 자수틀마다 꽉 차게 맞춘 디자인을 .zip 하나에 담습니다. 스티치는 늘리지 않고 크기마다 다시 계산합니다."
+
+#: src/studio/sizes.rs
+msgid "All Formats"
+msgstr "모든 형식"
+
+#: src/studio/sizes.rs
+msgid "{name} is already there: export again and choose it to replace it"
+msgstr "{name}이(가) 이미 있습니다: 바꾸려면 다시 내보내면서 이 파일을 선택하세요"
 
 #: src/studio/slash.rs
 msgid "Whatever {agent} uses on its own"

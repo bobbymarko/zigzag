@@ -43,7 +43,7 @@ msgstr "読み込む…"
 msgid "Import Reference Image…"
 msgstr "参照画像を読み込む…"
 
-#: src/studio/commands.rs src/studio/library.rs src/studio/personalise.rs src/studio/share.rs src/studio/threads.rs src/studio/update.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/transfer.rs
+#: src/studio/commands.rs src/studio/library.rs src/studio/personalise.rs src/studio/share.rs src/studio/sizes.rs src/studio/threads.rs src/studio/update.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/transfer.rs
 msgid "Close"
 msgstr "閉じる"
 
@@ -118,6 +118,10 @@ msgstr "すべての形式で書き出す…"
 #: src/studio/commands.rs
 msgid "Export Names…"
 msgstr "名前を書き出す…"
+
+#: src/studio/commands.rs
+msgid "Export Sizes…"
+msgstr "サイズ別に書き出す…"
 
 #: src/studio/commands.rs src/studio/template_ui.rs
 msgid "Print"
@@ -4936,7 +4940,7 @@ msgstr "エクスプローラーで表示"
 msgid "Show in Folder"
 msgstr "フォルダで表示"
 
-#: src/studio/browse.rs src/studio/personalise.rs src/studio/test_region.rs
+#: src/studio/browse.rs src/studio/personalise.rs src/studio/sizes.rs src/studio/test_region.rs
 msgid "{n} stitch"
 msgid_plural "{n} stitches"
 msgstr[0] "{n} 針"
@@ -5019,7 +5023,7 @@ msgstr "書き出したファイルでのこの制限の名前。たとえばお
 msgid "Check by the limits in a stitch limits file (.json): a shop's, or your own from another computer."
 msgstr "ステッチ制限ファイル（.json）の制限でチェックします：お店のものや、別のコンピュータで作った自分のもの。"
 
-#: src/studio/check_limits.rs src/studio/settings.rs src/studio/test_region.rs
+#: src/studio/check_limits.rs src/studio/settings.rs src/studio/sizes.rs src/studio/test_region.rs
 msgid "Export…"
 msgstr "書き出す…"
 
@@ -6077,7 +6081,7 @@ msgstr "{name} に名前を変更しました。"
 msgid "Couldn't rename it: {error}."
 msgstr "名前を変更できませんでした：{error}。"
 
-#: src/studio/dock.rs src/studio/personalise.rs src/studio/review.rs src/studio/sew.rs src/studio/wlan.rs
+#: src/studio/dock.rs src/studio/personalise.rs src/studio/review.rs src/studio/sew.rs src/studio/sizes.rs src/studio/wlan.rs
 msgid "Stop"
 msgstr "停止"
 
@@ -7158,7 +7162,7 @@ msgstr "{file} を書き出せませんでした：{error}"
 msgid "Exporting every format to {file}…"
 msgstr "すべての形式を {file} に書き出しています…"
 
-#: src/studio/export_all.rs
+#: src/studio/export_all.rs src/studio/sizes.rs
 msgid "it stopped before it was done"
 msgstr "途中で止まりました"
 
@@ -8819,7 +8823,7 @@ msgid "{n} replaced"
 msgid_plural "{n} replaced"
 msgstr[0] "{n} 個を置き換え"
 
-#: src/studio/personalise.rs
+#: src/studio/personalise.rs src/studio/sizes.rs
 msgid "{n} couldn't be written"
 msgid_plural "{n} couldn't be written"
 msgstr[0] "{n} 件は書き出せませんでした"
@@ -8837,7 +8841,7 @@ msgstr "幅 {size}：刺しゅう枠（{hoop}）より広い"
 msgid "{size} tall: taller than the hoop ({hoop})"
 msgstr "高さ {size}：刺しゅう枠（{hoop}）より高い"
 
-#: src/studio/personalise.rs
+#: src/studio/personalise.rs src/studio/sizes.rs
 msgid "Letters {size} tall: under {least}, hard to read"
 msgstr "文字の高さ {size}：{least} 未満で読みにくい"
 
@@ -8875,11 +8879,11 @@ msgid "{n} name"
 msgid_plural "{n} names"
 msgstr[0] "{n} 件の名前"
 
-#: src/studio/personalise.rs src/studio/test_region.rs
+#: src/studio/personalise.rs src/studio/sizes.rs src/studio/test_region.rs
 msgid "Format"
 msgstr "形式"
 
-#: src/studio/personalise.rs
+#: src/studio/personalise.rs src/studio/sizes.rs
 msgid "Worksheet for each"
 msgstr "それぞれに作業指示書"
 
@@ -8891,7 +8895,7 @@ msgstr "各ファイルの横に作業指示書（HTML）を、名前をタイ�
 msgid "The files go here, each named after its name"
 msgstr "ファイルはここに、それぞれの名前で保存されます"
 
-#: src/studio/personalise.rs
+#: src/studio/personalise.rs src/studio/sizes.rs
 msgid "Exported {n} of {total}"
 msgstr "{total} 件中 {n} 件を書き出しました"
 
@@ -8920,7 +8924,7 @@ msgstr "「{name}」を縫えませんでした：{error}"
 msgid "Widest: {name}"
 msgstr "最も広い：{name}"
 
-#: src/studio/personalise.rs
+#: src/studio/personalise.rs src/studio/sizes.rs
 msgid "Not written: {error}"
 msgstr "書き出せませんでした：{error}"
 
@@ -11021,6 +11025,36 @@ msgstr "{n} 分"
 #: src/studio/simplify.rs
 msgid "{what}: {before} to {after}"
 msgstr "{what}：{before} → {after}"
+
+#: src/studio/sizes.rs
+msgid "Stopped: nothing was written"
+msgstr "停止しました：何も書き出していません"
+
+#: src/studio/sizes.rs
+msgid "Exported {n} size"
+msgid_plural "Exported {n} sizes"
+msgstr[0] "{n} サイズを書き出しました"
+
+#: src/studio/sizes.rs
+msgid "{n} object keeps its own stitches: they're stretched, not worked out again"
+msgid_plural "{n} objects keep their own stitches: they're stretched, not worked out again"
+msgstr[0] "{n} 個のオブジェクトは元のステッチのままです：計算し直さず、引き伸ばします"
+
+#: src/studio/sizes.rs
+msgid "Export Sizes"
+msgstr "サイズ別に書き出す"
+
+#: src/studio/sizes.rs
+msgid "The design made to fill each hoop you tick, all in one .zip. Its stitches are worked out again for each size, not stretched."
+msgstr "チェックした枠ごとに、枠いっぱいのデザインを1つの .zip にまとめます。ステッチは引き伸ばさず、サイズごとに計算し直します。"
+
+#: src/studio/sizes.rs
+msgid "All Formats"
+msgstr "すべての形式"
+
+#: src/studio/sizes.rs
+msgid "{name} is already there: export again and choose it to replace it"
+msgstr "{name} はすでにあります：置き換えるには、もう一度書き出してこのファイルを選んでください"
 
 #: src/studio/slash.rs
 msgid "Whatever {agent} uses on its own"

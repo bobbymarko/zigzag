@@ -11,6 +11,7 @@ zigzag convert logo.svg -o logo.pes -o logo.jef -o preview.png -o sheet.html [--
 zigzag convert old.dst -o old.pes             # machine files convert too
 zigzag convert logo.svg --all -o out/         # every machine format, README.txt, worksheet and preview.png into out/
 zigzag convert logo.svg --all -o logo.zip     # the same in a zip (--no-extras: machine files and README only)
+zigzag convert logo.svg --sizes 100x100,130x180 -o sizes.zip   # the design made to fill each hoop, in every format (--size-format pes: only one)
 zigzag convert logo.png -o logo.pes           # PNG, JPEG, WebP… logos are traced first
 zigzag info logo.svg                     # stats + checks
 zigzag fabrics                           # list presets

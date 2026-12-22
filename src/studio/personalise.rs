@@ -38,9 +38,9 @@ pub(crate) fn formats() -> impl Iterator<Item = &'static str> {
 }
 
 /// Work out on a worker, and how to hear of it.
-struct Job<T> {
-    rx: Receiver<T>,
-    stop: Arc<AtomicBool>,
+pub(crate) struct Job<T> {
+    pub(crate) rx: Receiver<T>,
+    pub(crate) stop: Arc<AtomicBool>,
 }
 
 impl<T> Drop for Job<T> {
@@ -51,7 +51,7 @@ impl<T> Drop for Job<T> {
 
 /// Run `work` on a thread of its own; what it sends comes back to `rx`,
 /// and the window is woken for it.
-fn spawn<T: Send + 'static>(
+pub(crate) fn spawn<T: Send + 'static>(
     ctx: &egui::Context,
     work: impl FnOnce(&(dyn Fn(T) + Sync), &AtomicBool) + Send + 'static,
 ) -> Job<T> {
@@ -59,7 +59,7 @@ fn spawn<T: Send + 'static>(
     let stop = Arc::new(AtomicBool::new(false));
     let (ctx, halt) = (ctx.clone(), stop.clone());
     std::thread::Builder::new()
-        .name("export-names".into())
+        .name("export".into())
         .spawn(move || {
             {
                 let send = |t: T| {

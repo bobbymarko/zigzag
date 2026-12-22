@@ -201,6 +201,7 @@ pub struct Studio {
     pub(crate) rehearsal: crate::rehearse::Rehearsal,
     /// File › Export Names…, while it's open.
     pub(crate) names_window: Option<crate::personalise::NamesWindow>,
+    pub(crate) sizes_window: Option<crate::sizes::SizesWindow>,
     pub(crate) test_region: Option<crate::test_region::TestRegion>,
     /// The stitches as the machine is sewing them, tessellated.
     pub(crate) sew_mesh: std::cell::RefCell<Option<canvas::StitchMesh>>,
@@ -974,6 +975,7 @@ impl Studio {
             wlan: Default::default(),
             rehearsal: Default::default(),
             names_window: None,
+            sizes_window: None,
             test_region: None,
             sew_mesh: Default::default(),
             limited_mesh: Default::default(),
@@ -3006,6 +3008,7 @@ impl Studio {
         self.distort_window(&ctx);
         self.design_window(&ctx);
         self.names_window(&ctx);
+        self.sizes_window(&ctx);
         self.test_region_window(&ctx);
         self.machine_window(&ctx);
         self.rehearsal_window(&ctx);
@@ -3100,6 +3103,7 @@ impl Studio {
             || self.asks_values()
             || self.test_region.is_some()
             || self.names_window.is_some()
+            || self.sizes_window.is_some()
             || self.lettering.explorer.is_some()
             || self.guide_window_open()
     }

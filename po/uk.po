@@ -49,7 +49,7 @@ msgstr "Імпортувати…"
 msgid "Import Reference Image…"
 msgstr "Імпортувати зображення-зразок…"
 
-#: src/studio/commands.rs src/studio/library.rs src/studio/personalise.rs src/studio/share.rs src/studio/threads.rs src/studio/update.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/transfer.rs
+#: src/studio/commands.rs src/studio/library.rs src/studio/personalise.rs src/studio/share.rs src/studio/sizes.rs src/studio/threads.rs src/studio/update.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/transfer.rs
 msgid "Close"
 msgstr "Закрити"
 
@@ -124,6 +124,10 @@ msgstr "Експортувати усі формати…"
 #: src/studio/commands.rs
 msgid "Export Names…"
 msgstr "Назви експортованих файлів…"
+
+#: src/studio/commands.rs
+msgid "Export Sizes…"
+msgstr "Експортувати розміри…"
 
 #: src/studio/commands.rs src/studio/template_ui.rs
 msgid "Print"
@@ -5258,7 +5262,7 @@ msgid "Show in Folder"
 msgstr "Показати в папці"
 
 #, python-brace-format
-#: src/studio/browse.rs src/studio/personalise.rs src/studio/test_region.rs
+#: src/studio/browse.rs src/studio/personalise.rs src/studio/sizes.rs src/studio/test_region.rs
 msgid "{n} stitch"
 msgid_plural "{n} stitches"
 msgstr[0] "Стібків: {n}"
@@ -5353,7 +5357,7 @@ msgstr "Назва цих обмежень у файлі експорту, на�
 msgid "Check by the limits in a stitch limits file (.json): a shop's, or your own from another computer."
 msgstr "Перевіряти за обмеженнями з файлу обмежень стібків (.json): вашої майстерні або власного файлу з іншого комп’ютера."
 
-#: src/studio/check_limits.rs src/studio/settings.rs src/studio/test_region.rs
+#: src/studio/check_limits.rs src/studio/settings.rs src/studio/sizes.rs src/studio/test_region.rs
 msgid "Export…"
 msgstr "Експортувати…"
 
@@ -6467,7 +6471,7 @@ msgstr "Перейменовано на {name}."
 msgid "Couldn't rename it: {error}."
 msgstr "Не вдалося перейменувати: {error}."
 
-#: src/studio/dock.rs src/studio/personalise.rs src/studio/review.rs src/studio/sew.rs src/studio/wlan.rs
+#: src/studio/dock.rs src/studio/personalise.rs src/studio/review.rs src/studio/sew.rs src/studio/sizes.rs src/studio/wlan.rs
 msgid "Stop"
 msgstr "Зупинка"
 
@@ -7576,7 +7580,7 @@ msgstr "Не вдалося експортувати {file}: {error}"
 msgid "Exporting every format to {file}…"
 msgstr "Експорт усіх форматів у {file}…"
 
-#: src/studio/export_all.rs
+#: src/studio/export_all.rs src/studio/sizes.rs
 msgid "it stopped before it was done"
 msgstr "процес зупинився до завершення"
 
@@ -9395,7 +9399,7 @@ msgstr[1] "замінено: {n}"
 msgstr[2] "замінено: {n}"
 
 #, python-brace-format
-#: src/studio/personalise.rs
+#: src/studio/personalise.rs src/studio/sizes.rs
 msgid "{n} couldn't be written"
 msgid_plural "{n} couldn't be written"
 msgstr[0] "Не вдалося записати файлів: {n}"
@@ -9421,7 +9425,7 @@ msgid "{size} tall: taller than the hoop ({hoop})"
 msgstr "Висота {size}: перевищує висоту п’ялець ({hoop})"
 
 #, python-brace-format
-#: src/studio/personalise.rs
+#: src/studio/personalise.rs src/studio/sizes.rs
 msgid "Letters {size} tall: under {least}, hard to read"
 msgstr "Висота літер {size}: менше ніж {least}, що ускладнює читання"
 
@@ -9466,11 +9470,11 @@ msgstr[0] "Імен: {n}"
 msgstr[1] "Імен: {n}"
 msgstr[2] "Імен: {n}"
 
-#: src/studio/personalise.rs src/studio/test_region.rs
+#: src/studio/personalise.rs src/studio/sizes.rs src/studio/test_region.rs
 msgid "Format"
 msgstr "Формат"
 
-#: src/studio/personalise.rs
+#: src/studio/personalise.rs src/studio/sizes.rs
 msgid "Worksheet for each"
 msgstr "Технологічна карта для кожного"
 
@@ -9483,7 +9487,7 @@ msgid "The files go here, each named after its name"
 msgstr "Папка для збереження файлів, кожен із яких матиме назву відповідно до імені"
 
 #, python-brace-format
-#: src/studio/personalise.rs
+#: src/studio/personalise.rs src/studio/sizes.rs
 msgid "Exported {n} of {total}"
 msgstr "Експортовано {n} із {total}"
 
@@ -9517,7 +9521,7 @@ msgid "Widest: {name}"
 msgstr "Найширше ім’я: {name}"
 
 #, python-brace-format
-#: src/studio/personalise.rs
+#: src/studio/personalise.rs src/studio/sizes.rs
 msgid "Not written: {error}"
 msgstr "Не записано: {error}"
 
@@ -11725,6 +11729,40 @@ msgstr "{n} хв"
 #: src/studio/simplify.rs
 msgid "{what}: {before} to {after}"
 msgstr "{what}: {before} → {after}"
+
+#: src/studio/sizes.rs
+msgid "Stopped: nothing was written"
+msgstr "Зупинено: нічого не записано"
+
+#: src/studio/sizes.rs
+msgid "Exported {n} size"
+msgid_plural "Exported {n} sizes"
+msgstr[0] "Експортовано {n} розмір"
+msgstr[1] "Експортовано {n} розміри"
+msgstr[2] "Експортовано {n} розмірів"
+
+#: src/studio/sizes.rs
+msgid "{n} object keeps its own stitches: they're stretched, not worked out again"
+msgid_plural "{n} objects keep their own stitches: they're stretched, not worked out again"
+msgstr[0] "{n} об’єкт зберігає власні стібки: їх розтягнуто, а не обчислено заново"
+msgstr[1] "{n} об’єкти зберігають власні стібки: їх розтягнуто, а не обчислено заново"
+msgstr[2] "{n} об’єктів зберігають власні стібки: їх розтягнуто, а не обчислено заново"
+
+#: src/studio/sizes.rs
+msgid "Export Sizes"
+msgstr "Експортувати розміри"
+
+#: src/studio/sizes.rs
+msgid "The design made to fill each hoop you tick, all in one .zip. Its stitches are worked out again for each size, not stretched."
+msgstr "Дизайн, припасований до кожних позначених п’ялець, усе в одному .zip. Стібки обчислюються заново для кожного розміру, а не розтягуються."
+
+#: src/studio/sizes.rs
+msgid "All Formats"
+msgstr "Усі формати"
+
+#: src/studio/sizes.rs
+msgid "{name} is already there: export again and choose it to replace it"
+msgstr "{name} уже існує: експортуйте ще раз і виберіть його, щоб замінити"
 
 #, python-brace-format
 #: src/studio/slash.rs

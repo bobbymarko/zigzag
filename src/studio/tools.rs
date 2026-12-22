@@ -199,7 +199,7 @@ impl Caller {
 /// Whether an agent elsewhere with `scope` may use the tool `name`. An
 /// allowlist: a new tool stays for agents on this computer until it's
 /// added here. Never, whatever the scope: anything given a path on this
-/// computer (open_file, save, export, export_names, place_file,
+/// computer (open_file, save, export, export_names, export_sizes, place_file,
 /// trace_image, reference_shapes), the machine (send_to_machine,
 /// send_to_skitch, machine_status), the cards that wait for someone at
 /// the window (offer_choices, ask_teach_or_do), and teach and
@@ -822,6 +822,17 @@ pub fn tool_specs() -> Value {
             } }
         }),
         json!({
+            "name": "export_sizes",
+            "description": "The design at several hoops' sizes, as a seller of embroidery files lists it (File › Export Sizes…): for each hoop, the design scaled up or down to fill it (less 2 mm all round) and its stitches worked out again at that size, not stretched. All in one .zip, with a README listing each size and its file, named after the design and the hoop (Rose_130x180.pes). Each size comes back with its scale, what it measures and its warnings: letters under 5 mm tall, and objects that keep stitches of their own (from a machine file, or edited by hand), which are stretched. dry_run answers that alone, without writing anything. The open design isn't changed.",
+            "inputSchema": { "type": "object", "properties": {
+                "hoops": { "type": "array", "items": { "type": "string" }, "description": "Sewing fields, WIDTHxHEIGHT in mm (\"130x180\"). Default: 100x100, 130x180, 160x260 and 200x200." },
+                "path": { "type": "string", "description": "Absolute path of the .zip, or a file name alone (Rose.zip), which goes in the person's exports folder (see export). Required unless dry_run." },
+                "format": { "type": "string", "enum": ["pes", "dst", "exp", "jef", "vp3", "pec", "all"], "description": "Or all: every machine format, each size in a folder of its own. Default: the one the document's machine reads, else pes." },
+                "worksheet": { "type": "boolean", "description": "Also a production worksheet (HTML) for each size. Default false." },
+                "dry_run": { "type": "boolean", "description": "Only say what each size will be. Default false." }
+            } }
+        }),
+        json!({
             "name": "place_file",
             "description": format!(
                 "Place a file in the open design (File › Import…, Illustrator's Place). A machine file ({}) comes in as manual-stitch objects at the size it was digitized (scaling would change its stitch lengths), one per run, in one group named after the file, on top of what's there (sewn last). Move it with transform_objects. An SVG is placed as add_svg places it, and an image is traced with default settings (trace_image has the options).",
@@ -1162,7 +1173,7 @@ pub fn tool_specs() -> Value {
         }
         let destructive = matches!(
             name.as_str(),
-            "delete_object" | "open_file" | "export" | "export_names" | "save"
+            "delete_object" | "open_file" | "export" | "export_names" | "export_sizes" | "save"
         );
         if t.get("annotations").is_none() {
             t["annotations"] = if read_only {
@@ -1439,7 +1450,7 @@ impl Studio {
     fn tool_offer_choices(&mut self, args: &Value) -> Result<ToolResult, String> {
         /// Steps a choice can't have: what reaches outside this document
         /// or its history.
-        const NOT: [&str; 17] = [
+        const NOT: [&str; 18] = [
             "teach",
             "ask_teach_or_do",
             "redo",
@@ -1449,6 +1460,7 @@ impl Studio {
             "save",
             "export",
             "export_names",
+            "export_sizes",
             "send_to_skitch",
             "send_to_machine",
             "undo",
@@ -2322,6 +2334,7 @@ impl Studio {
                 }
             }
             "export_names" => self.tool_export_names(args),
+            "export_sizes" => self.tool_export_sizes(args),
             "send_to_skitch" => self.tool_send_to_skitch(),
             "send_to_machine" => self.tool_send_to_machine(args),
             "machine_status" => Ok(ToolResult::json(
@@ -5778,7 +5791,7 @@ mod tests {
         assert_eq!((read.len(), edit.len()), (15, 53), "{read:?} {edit:?}");
         assert!(read.iter().all(|n| edit.contains(n)));
         for n in [
-            "open_file", "save", "export", "export_names", "place_file", "trace_image",
+            "open_file", "save", "export", "export_names", "export_sizes", "place_file", "trace_image",
             "reference_shapes", "send_to_machine", "send_to_skitch", "machine_status",
             "offer_choices", "ask_teach_or_do", "teach", "make_picture",
         ] {
@@ -5910,6 +5923,7 @@ mod tests {
             ("clean_up", json!({ "dry_run": "true", "tiny_mm": 90 })),
             ("simplify_design", json!({ "dry_run": "true", "threads": 1 })),
             ("export_names", json!({ "dry_run": "true", "names": ["Al"], "folder": folder })),
+            ("export_sizes", json!({ "dry_run": "true", "path": folder.join("sizes.zip") })),
         ] {
             let r = s.run_tool(tool, &args);
             assert!(r.is_error && text(&r).contains("`dry_run` must be true or false"), "{tool}: {}", text(&r));

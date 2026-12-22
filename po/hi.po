@@ -43,7 +43,7 @@ msgstr "इम्पोर्ट करें…"
 msgid "Import Reference Image…"
 msgstr "रेफ़रेंस इमेज इम्पोर्ट करें…"
 
-#: src/studio/commands.rs src/studio/library.rs src/studio/personalise.rs src/studio/share.rs src/studio/threads.rs src/studio/update.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/transfer.rs
+#: src/studio/commands.rs src/studio/library.rs src/studio/personalise.rs src/studio/share.rs src/studio/sizes.rs src/studio/threads.rs src/studio/update.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/transfer.rs
 msgid "Close"
 msgstr "बंद करें"
 
@@ -118,6 +118,10 @@ msgstr "सभी फ़ॉर्मैट में एक्सपोर्ट
 #: src/studio/commands.rs
 msgid "Export Names…"
 msgstr "नाम एक्सपोर्ट करें…"
+
+#: src/studio/commands.rs
+msgid "Export Sizes…"
+msgstr "साइज़ एक्सपोर्ट करें…"
 
 #: src/studio/commands.rs src/studio/template_ui.rs
 msgid "Print"
@@ -4999,7 +5003,7 @@ msgstr "Explorer में दिखाएँ"
 msgid "Show in Folder"
 msgstr "फ़ोल्डर में दिखाएँ"
 
-#: src/studio/browse.rs src/studio/personalise.rs src/studio/test_region.rs
+#: src/studio/browse.rs src/studio/personalise.rs src/studio/sizes.rs src/studio/test_region.rs
 msgid "{n} stitch"
 msgid_plural "{n} stitches"
 msgstr[0] "{n} स्टिच"
@@ -5085,7 +5089,7 @@ msgstr "एक्सपोर्ट की गई फ़ाइल में इ�
 msgid "Check by the limits in a stitch limits file (.json): a shop's, or your own from another computer."
 msgstr "स्टिच लिमिट फ़ाइल (.json) की लिमिट से जाँचें: किसी दुकान की, या दूसरे कंप्यूटर से आपकी अपनी।"
 
-#: src/studio/check_limits.rs src/studio/settings.rs src/studio/test_region.rs
+#: src/studio/check_limits.rs src/studio/settings.rs src/studio/sizes.rs src/studio/test_region.rs
 msgid "Export…"
 msgstr "एक्सपोर्ट करें…"
 
@@ -6153,7 +6157,7 @@ msgstr "नाम बदलकर {name} किया गया।"
 msgid "Couldn't rename it: {error}."
 msgstr "नाम नहीं बदला जा सका: {error}।"
 
-#: src/studio/dock.rs src/studio/personalise.rs src/studio/review.rs src/studio/sew.rs src/studio/wlan.rs
+#: src/studio/dock.rs src/studio/personalise.rs src/studio/review.rs src/studio/sew.rs src/studio/sizes.rs src/studio/wlan.rs
 msgid "Stop"
 msgstr "स्टॉप"
 
@@ -7242,7 +7246,7 @@ msgstr "{file} एक्सपोर्ट नहीं हो सकी: {error
 msgid "Exporting every format to {file}…"
 msgstr "सभी फ़ॉर्मैट {file} में एक्सपोर्ट हो रहे हैं…"
 
-#: src/studio/export_all.rs
+#: src/studio/export_all.rs src/studio/sizes.rs
 msgid "it stopped before it was done"
 msgstr "यह पूरा होने से पहले रुक गया"
 
@@ -8927,7 +8931,7 @@ msgid_plural "{n} replaced"
 msgstr[0] "{n} बदली गई"
 msgstr[1] "{n} बदली गईं"
 
-#: src/studio/personalise.rs
+#: src/studio/personalise.rs src/studio/sizes.rs
 msgid "{n} couldn't be written"
 msgid_plural "{n} couldn't be written"
 msgstr[0] "{n} नहीं बन सकी"
@@ -8947,7 +8951,7 @@ msgstr "{size} चौड़ा: हूप ({hoop}) से ज़्यादा 
 msgid "{size} tall: taller than the hoop ({hoop})"
 msgstr "{size} ऊँचा: हूप ({hoop}) से ज़्यादा ऊँचा"
 
-#: src/studio/personalise.rs
+#: src/studio/personalise.rs src/studio/sizes.rs
 msgid "Letters {size} tall: under {least}, hard to read"
 msgstr "अक्षर {size} ऊँचे: {least} से कम, पढ़ने में मुश्किल"
 
@@ -8987,11 +8991,11 @@ msgid_plural "{n} names"
 msgstr[0] "{n} नाम"
 msgstr[1] "{n} नाम"
 
-#: src/studio/personalise.rs src/studio/test_region.rs
+#: src/studio/personalise.rs src/studio/sizes.rs src/studio/test_region.rs
 msgid "Format"
 msgstr "फ़ॉर्मैट"
 
-#: src/studio/personalise.rs
+#: src/studio/personalise.rs src/studio/sizes.rs
 msgid "Worksheet for each"
 msgstr "हर एक की वर्कशीट"
 
@@ -9003,7 +9007,7 @@ msgstr "हर फ़ाइल के साथ एक प्रोडक्श�
 msgid "The files go here, each named after its name"
 msgstr "फ़ाइलें यहाँ जाती हैं, हर एक अपने नाम से"
 
-#: src/studio/personalise.rs
+#: src/studio/personalise.rs src/studio/sizes.rs
 msgid "Exported {n} of {total}"
 msgstr "{total} में से {n} एक्सपोर्ट हुए"
 
@@ -9033,7 +9037,7 @@ msgstr "“{name}” के स्टिच नहीं बन सके: {erro
 msgid "Widest: {name}"
 msgstr "सबसे चौड़ा: {name}"
 
-#: src/studio/personalise.rs
+#: src/studio/personalise.rs src/studio/sizes.rs
 msgid "Not written: {error}"
 msgstr "नहीं बनी: {error}"
 
@@ -11150,6 +11154,38 @@ msgstr "{n} मिनट"
 #: src/studio/simplify.rs
 msgid "{what}: {before} to {after}"
 msgstr "{what}: {before} से {after}"
+
+#: src/studio/sizes.rs
+msgid "Stopped: nothing was written"
+msgstr "बंद हुआ: कुछ नहीं लिखा गया"
+
+#: src/studio/sizes.rs
+msgid "Exported {n} size"
+msgid_plural "Exported {n} sizes"
+msgstr[0] "{n} साइज़ एक्सपोर्ट हुआ"
+msgstr[1] "{n} साइज़ एक्सपोर्ट हुए"
+
+#: src/studio/sizes.rs
+msgid "{n} object keeps its own stitches: they're stretched, not worked out again"
+msgid_plural "{n} objects keep their own stitches: they're stretched, not worked out again"
+msgstr[0] "{n} ऑब्जेक्ट अपने ही स्टिच रखता है: वे खींचे जाते हैं, फिर से नहीं बनते"
+msgstr[1] "{n} ऑब्जेक्ट अपने ही स्टिच रखते हैं: वे खींचे जाते हैं, फिर से नहीं बनते"
+
+#: src/studio/sizes.rs
+msgid "Export Sizes"
+msgstr "साइज़ एक्सपोर्ट करें"
+
+#: src/studio/sizes.rs
+msgid "The design made to fill each hoop you tick, all in one .zip. Its stitches are worked out again for each size, not stretched."
+msgstr "चुने गए हर हूप में पूरा आने वाला डिज़ाइन, सब एक .zip में। हर साइज़ के लिए स्टिच फिर से बनते हैं, खींचे नहीं जाते।"
+
+#: src/studio/sizes.rs
+msgid "All Formats"
+msgstr "सभी फ़ॉर्मैट"
+
+#: src/studio/sizes.rs
+msgid "{name} is already there: export again and choose it to replace it"
+msgstr "{name} पहले से है: बदलने के लिए फिर से एक्सपोर्ट करें और इसे चुनें"
 
 #: src/studio/slash.rs
 msgid "Whatever {agent} uses on its own"

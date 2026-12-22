@@ -3348,7 +3348,7 @@ pub fn activity(tool: &str) -> &'static str {
         "start_variants" => tr("Setting up versions"),
         "save_variant" => tr("Keeping a version"),
         "show_comparison" => tr("Comparing"),
-        "save" | "export" | "export_names" => tr("Saving"),
+        "save" | "export" | "export_names" | "export_sizes" => tr("Saving"),
         _ => tr("Working"),
     }
 }

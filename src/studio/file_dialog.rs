@@ -61,6 +61,8 @@ pub(crate) enum Then {
     /// names to read.
     NamesFolder,
     NamesList,
+    /// Export Sizes' zip.
+    SizesZip,
     /// A lesson's video: where it's saved.
     LessonVideo,
     /// Settings › Agent › Exports: the folder agents' files go in.
@@ -406,6 +408,7 @@ impl Studio {
                 | Then::LessonVideo
                 | Then::NamesFolder
                 | Then::NamesList
+                | Then::SizesZip
                 | Then::ExportsFolder
                 | Then::BrowseFolder
                 | Then::AddFont
@@ -455,6 +458,7 @@ impl Studio {
             }
             Then::LessonVideo => self.teach_film(path),
             Then::NamesFolder => self.names_folder_chosen(path),
+            Then::SizesZip => self.sizes_zip_chosen(&path),
             Then::BrowseFolder => self.browse_to(path),
             Then::ExportsFolder => {
                 self.prefs.exports_folder = Some(path);

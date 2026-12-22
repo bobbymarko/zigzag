@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### Export
+
+- **File › Export Sizes…** makes a design in several sizes at once. Tick
+  the hoops, and each gets a file with the design made to fill it, all in
+  one .zip with a README. Stitches are worked out again for each size, not
+  stretched. The window says how big each will be and warns about letters
+  too small to read. Agents have `export_sizes`, and the command line has
+  `zigzag convert --sizes`.
+
 ### Lettering
 
 - Satin letters are sewn as fills less often, most of all large serif and

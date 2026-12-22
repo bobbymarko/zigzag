@@ -43,7 +43,7 @@ msgstr "Nhập…"
 msgid "Import Reference Image…"
 msgstr "Nhập ảnh tham chiếu…"
 
-#: src/studio/commands.rs src/studio/library.rs src/studio/personalise.rs src/studio/share.rs src/studio/threads.rs src/studio/update.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/transfer.rs
+#: src/studio/commands.rs src/studio/library.rs src/studio/personalise.rs src/studio/share.rs src/studio/sizes.rs src/studio/threads.rs src/studio/update.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/transfer.rs
 msgid "Close"
 msgstr "Đóng"
 
@@ -118,6 +118,10 @@ msgstr "Xuất mọi định dạng…"
 #: src/studio/commands.rs
 msgid "Export Names…"
 msgstr "Xuất theo tên…"
+
+#: src/studio/commands.rs
+msgid "Export Sizes…"
+msgstr "Xuất theo cỡ…"
 
 #: src/studio/commands.rs src/studio/template_ui.rs
 msgid "Print"
@@ -4936,7 +4940,7 @@ msgstr "Hiện trong Explorer"
 msgid "Show in Folder"
 msgstr "Hiện trong thư mục"
 
-#: src/studio/browse.rs src/studio/personalise.rs src/studio/test_region.rs
+#: src/studio/browse.rs src/studio/personalise.rs src/studio/sizes.rs src/studio/test_region.rs
 msgid "{n} stitch"
 msgid_plural "{n} stitches"
 msgstr[0] "{n} mũi"
@@ -5019,7 +5023,7 @@ msgstr "Tên của bộ giới hạn này trong file được xuất ra: ví d�
 msgid "Check by the limits in a stitch limits file (.json): a shop's, or your own from another computer."
 msgstr "Kiểm tra theo giới hạn trong một file giới hạn mũi (.json): của một xưởng, hoặc của chính bạn từ máy tính khác."
 
-#: src/studio/check_limits.rs src/studio/settings.rs src/studio/test_region.rs
+#: src/studio/check_limits.rs src/studio/settings.rs src/studio/sizes.rs src/studio/test_region.rs
 msgid "Export…"
 msgstr "Xuất…"
 
@@ -6077,7 +6081,7 @@ msgstr "Đã đổi tên thành {name}."
 msgid "Couldn't rename it: {error}."
 msgstr "Không đổi tên được: {error}."
 
-#: src/studio/dock.rs src/studio/personalise.rs src/studio/review.rs src/studio/sew.rs src/studio/wlan.rs
+#: src/studio/dock.rs src/studio/personalise.rs src/studio/review.rs src/studio/sew.rs src/studio/sizes.rs src/studio/wlan.rs
 msgid "Stop"
 msgstr "Dừng"
 
@@ -7158,7 +7162,7 @@ msgstr "Không xuất được {file}: {error}"
 msgid "Exporting every format to {file}…"
 msgstr "Đang xuất mọi định dạng ra {file}…"
 
-#: src/studio/export_all.rs
+#: src/studio/export_all.rs src/studio/sizes.rs
 msgid "it stopped before it was done"
 msgstr "đã dừng trước khi xong"
 
@@ -8819,7 +8823,7 @@ msgid "{n} replaced"
 msgid_plural "{n} replaced"
 msgstr[0] "đã thay {n} file"
 
-#: src/studio/personalise.rs
+#: src/studio/personalise.rs src/studio/sizes.rs
 msgid "{n} couldn't be written"
 msgid_plural "{n} couldn't be written"
 msgstr[0] "{n} không ghi được"
@@ -8837,7 +8841,7 @@ msgstr "Rộng {size}: rộng hơn khung ({hoop})"
 msgid "{size} tall: taller than the hoop ({hoop})"
 msgstr "Cao {size}: cao hơn khung ({hoop})"
 
-#: src/studio/personalise.rs
+#: src/studio/personalise.rs src/studio/sizes.rs
 msgid "Letters {size} tall: under {least}, hard to read"
 msgstr "Chữ cao {size}: dưới {least}, khó đọc"
 
@@ -8875,11 +8879,11 @@ msgid "{n} name"
 msgid_plural "{n} names"
 msgstr[0] "{n} tên"
 
-#: src/studio/personalise.rs src/studio/test_region.rs
+#: src/studio/personalise.rs src/studio/sizes.rs src/studio/test_region.rs
 msgid "Format"
 msgstr "Định dạng"
 
-#: src/studio/personalise.rs
+#: src/studio/personalise.rs src/studio/sizes.rs
 msgid "Worksheet for each"
 msgstr "Phiếu thêu cho từng tên"
 
@@ -8891,7 +8895,7 @@ msgstr "Một phiếu thêu (HTML) bên cạnh mỗi file, lấy tên làm tiêu
 msgid "The files go here, each named after its name"
 msgstr "Các file được lưu vào đây, mỗi file mang tên của nó"
 
-#: src/studio/personalise.rs
+#: src/studio/personalise.rs src/studio/sizes.rs
 msgid "Exported {n} of {total}"
 msgstr "Đã xuất {n} trong {total}"
 
@@ -8920,7 +8924,7 @@ msgstr "Không tạo được mũi cho “{name}”: {error}"
 msgid "Widest: {name}"
 msgstr "Dài nhất: {name}"
 
-#: src/studio/personalise.rs
+#: src/studio/personalise.rs src/studio/sizes.rs
 msgid "Not written: {error}"
 msgstr "Chưa ghi: {error}"
 
@@ -11021,6 +11025,36 @@ msgstr "{n} phút"
 #: src/studio/simplify.rs
 msgid "{what}: {before} to {after}"
 msgstr "{what}: {before} thành {after}"
+
+#: src/studio/sizes.rs
+msgid "Stopped: nothing was written"
+msgstr "Đã dừng: chưa ghi gì"
+
+#: src/studio/sizes.rs
+msgid "Exported {n} size"
+msgid_plural "Exported {n} sizes"
+msgstr[0] "Đã xuất {n} cỡ"
+
+#: src/studio/sizes.rs
+msgid "{n} object keeps its own stitches: they're stretched, not worked out again"
+msgid_plural "{n} objects keep their own stitches: they're stretched, not worked out again"
+msgstr[0] "{n} đối tượng giữ mũi riêng: chúng bị kéo giãn, không được tính lại"
+
+#: src/studio/sizes.rs
+msgid "Export Sizes"
+msgstr "Xuất theo cỡ"
+
+#: src/studio/sizes.rs
+msgid "The design made to fill each hoop you tick, all in one .zip. Its stitches are worked out again for each size, not stretched."
+msgstr "Mẫu được chỉnh vừa từng khung bạn chọn, tất cả trong một file .zip. Mũi được tính lại cho từng cỡ, không bị kéo giãn."
+
+#: src/studio/sizes.rs
+msgid "All Formats"
+msgstr "Mọi định dạng"
+
+#: src/studio/sizes.rs
+msgid "{name} is already there: export again and choose it to replace it"
+msgstr "{name} đã có sẵn: xuất lại và chọn file đó để thay thế"
 
 #: src/studio/slash.rs
 msgid "Whatever {agent} uses on its own"

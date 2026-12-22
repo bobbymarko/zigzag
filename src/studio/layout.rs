@@ -45,7 +45,7 @@ pub(crate) fn native_svg() -> Option<String> {
 }
 
 /// Room left on each side when fitting artwork to the hoop (mm).
-pub const HOOP_MARGIN_MM: f64 = 2.0;
+pub const HOOP_MARGIN_MM: f64 = zigzag::document::sizes::MARGIN_MM;
 
 #[derive(Clone, PartialEq)]
 struct Nudge {

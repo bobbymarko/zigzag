@@ -43,6 +43,9 @@ pub enum Action {
     /// File › Export Names…: one machine file for each name on a list,
     /// set in the design's text (see `personalise`).
     ExportNames,
+    /// The design at the size of each hoop chosen, in one zip (see
+    /// `sizes`).
+    ExportSizes,
     ExportTestRegion,
     /// File › Share…: a page for the design at zigzag.diy.
     Share,
@@ -374,6 +377,7 @@ pub fn menus() -> Vec<(&'static str, Vec<Entry>)> {
                 Item(Action::Share, "Share…", None),
                 Sub("Export", export),
                 Item(Action::ExportNames, "Export Names…", None),
+                Item(Action::ExportSizes, "Export Sizes…", None),
                 Sub(
                     "Print",
                     vec![
@@ -1077,6 +1081,7 @@ impl Studio {
             Action::FixIssues => self.can_auto_fix(),
             Action::Export(_) | Action::ExportTestRegion | Action::PrintWorksheet | Action::PrintTemplate | Action::PlayPause => has_design,
             Action::ExportNames => !self.ed.doc.text_objects().is_empty(),
+            Action::ExportSizes => !self.ed.doc.shapes.is_empty(),
             Action::FindStitch => self.can_find_stitch(),
             Action::PrevStop => has_design && self.player != Some(0),
             Action::NextStop => has_design && self.player.is_some(),
@@ -1209,6 +1214,7 @@ impl Studio {
             Action::FixIssues => self.can_auto_fix(),
             Action::Export(_) | Action::ExportTestRegion | Action::PrintWorksheet | Action::PrintTemplate | Action::PlayPause => has_design,
             Action::ExportNames => !self.ed.doc.text_objects().is_empty(),
+            Action::ExportSizes => !self.ed.doc.shapes.is_empty(),
             Action::FindStitch => self.can_find_stitch(),
             Action::PrevStop => has_design && self.player != Some(0),
             Action::NextStop => has_design && self.player.is_some(),
@@ -1449,6 +1455,7 @@ impl Studio {
             Action::PrintWorksheet => self.print_worksheet(),
             Action::PrintTemplate => self.open_template(),
             Action::ExportNames => self.open_names_window(),
+            Action::ExportSizes => self.open_sizes_window(),
             Action::ExportTestRegion => self.open_test_region(),
             Action::Share => self.open_share(),
             Action::OpenFromCloud => self.open_library(),

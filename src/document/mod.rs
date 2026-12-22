@@ -31,6 +31,7 @@ pub mod patterns;
 mod guides;
 pub use guides::Guide;
 pub mod personalise;
+pub mod sizes;
 pub mod references;
 mod satin_guides;
 mod simplify;

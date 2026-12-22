@@ -486,7 +486,7 @@ impl Document {
 /// a piece of outline (with the pieces above or below it, as an i's dot,
 /// an accent, counted in), punctuation and dots left out (anything under
 /// a third of the tallest letter's height).
-fn smallest_letter_mm(text: &[svg::Shape]) -> Option<f64> {
+pub(super) fn smallest_letter_mm(text: &[svg::Shape]) -> Option<f64> {
     let mut boxes: Vec<Bounds> = Vec::new();
     for s in text {
         match &s.geometry {
@@ -566,7 +566,7 @@ pub struct Batch {
 /// Run `each` over `0..n` on all the cores, `done` told of every result
 /// as it comes (from the thread that made it), until `stop` is set.
 /// Results come back in order.
-fn spread<T: Send>(
+pub(super) fn spread<T: Send>(
     n: usize,
     stop: &AtomicBool,
     each: impl Fn(usize, &mut PlanCache) -> T + Sync,
@@ -688,7 +688,7 @@ pub fn export_names(
     spread(names.len(), stop, one, done)
 }
 
-fn panic_message(e: &Box<dyn std::any::Any + Send>) -> String {
+pub(super) fn panic_message(e: &Box<dyn std::any::Any + Send>) -> String {
     e.downcast_ref::<String>()
         .cloned()
         .or_else(|| e.downcast_ref::<&str>().map(|s| s.to_string()))
