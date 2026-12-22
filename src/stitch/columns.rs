@@ -2307,6 +2307,8 @@ struct Shared {
     ring: std::cell::OnceCell<bool>,
     /// The columns of its skeleton's strokes.
     skeleton: std::cell::OnceCell<Option<(Vec<Rails>, bool)>>,
+    /// The same, read with the shape turned.
+    turned: std::cell::OnceCell<Option<Vec<Rails>>>,
 }
 
 /// [`split`], with columns allowed to end flat or not (`seen.flats`).
@@ -2401,7 +2403,14 @@ fn split_with(comp: &[Polyline], shared: &Shared, seen: &mut Seen) -> Option<Vec
                 Some(was) if off(&columns) > off(&was) + 1 => Some(was),
                 _ => Some(columns),
             },
-            None => cornered.or_else(|| cut(true)),
+            // (And before giving up, its skeleton read with the shape
+            // turned.)
+            None => cornered
+                .or_else(|| cut(true))
+                .or_else(|| {
+                    let read = || super::skeleton::turned_columns(comp);
+                    shared.turned.get_or_init(read).clone()
+                }),
         }
     })()
 }
@@ -3231,6 +3240,45 @@ mod tests {
                 ends.iter().any(|&(a, b)| a.dist(t) < 1.0 || b.dist(t) < 1.0),
                 "no end at the terminal {t:?}"
             );
+        }
+    }
+
+    /// A letter is cut into columns whichever way up it is. Thinned as it
+    /// lay on the pixels alone, this r was three columns at some angles and
+    /// a fill at others. (Yellowtail comes with ZigZag.)
+    #[test]
+    fn a_letter_turned_is_still_columns() {
+        let svg = "<svg xmlns='http://www.w3.org/2000/svg' width='90mm' height='90mm' viewBox='0 0 90 90'>\
+            <text x='30' y='57' font-family='Yellowtail' font-size='32'>r</text></svg>";
+        let doc = crate::document::Document::from_svg(svg, "r", None).unwrap();
+        let crate::svg::Geometry::Fill { rings, rule } = &doc.shapes[0].geometry else {
+            panic!("a filled letter");
+        };
+        let comp = satin::components(rings, *rule).remove(0);
+        for deg in (0..360).step_by(15) {
+            let (sin, cos) = f64::from(deg).to_radians().sin_cos();
+            let turned: Vec<Polyline> = comp
+                .iter()
+                .map(|ring| {
+                    ring.iter()
+                        .map(|&p| p - comp[0][0])
+                        .map(|p| P::new(p.x * cos - p.y * sin, p.x * sin + p.y * cos))
+                        .collect()
+                })
+                .collect();
+            let columns = split(&turned).unwrap_or_else(|| panic!("a fill at {deg} degrees"));
+            let off: usize = columns.iter().map(|r| astray(&turned, r)).sum();
+            assert!(off <= 2, "{off} stitches off the letter at {deg} degrees");
+            let bare = bare_sewn(&turned, &columns);
+            assert!(bare <= 5, "{bare} cells of the letter bare at {deg} degrees");
+            // Between them they're the letter: none of it left out or
+            // sewn twice.
+            let sewn: f64 = columns
+                .iter()
+                .map(|r| area(&r.a.iter().chain(r.b.iter().rev()).copied().collect::<Vec<_>>()).abs())
+                .sum();
+            let whole: f64 = turned.iter().map(|r| area(r)).sum::<f64>().abs();
+            assert!((sewn / whole - 1.0).abs() < 0.1, "{sewn} of {whole} at {deg} degrees");
         }
     }
 

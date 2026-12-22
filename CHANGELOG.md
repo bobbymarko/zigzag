@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Lettering
+
+- Satin letters are sewn as fills less often, most of all large serif and
+  heavy letters that are turned. Some letters, such as a Georgia S at an
+  angle, could be read as strokes one way up but not another.
+
 ### Agent
 
 - Agents are now asked to reply in plain text, so replies in the **Agent**
