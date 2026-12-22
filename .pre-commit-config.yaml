@@ -51,10 +51,10 @@ repos:
 
       - id: cargo-test-gui
         stages: [manual]
-        name: cargo test --features gui
+        name: cargo test --features gui,connect-direct
         description: Run the full test suite including editor/GUI and translation checks.
         entry: cargo test
         language: system
-        args: ["--locked", "--features", "gui"]
+        args: ["--locked", "--features", "gui,connect-direct"]
         files: '\.(rs|toml|po|pot)$'
         pass_filenames: false
