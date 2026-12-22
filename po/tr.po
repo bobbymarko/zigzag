@@ -8503,7 +8503,7 @@ msgstr "Stüdyo --no-mcp ile başlatıldı. Ajanların tuvalde çalışabilmesi 
 msgid "Agents can still work headless, on a document no one sees: zigzag-studio --mcp-stdio."
 msgstr "Ajanlar yine de arayüzsüz, kimsenin görmediği bir belgede çalışabilir: zigzag-studio --mcp-stdio."
 
-#: src/studio/mcp_chip.rs src/studio/rehearse/live.rs src/studio/wlan.rs
+#: src/studio/mcp_chip.rs src/studio/rehearse/live.rs src/studio/wlan.rs src/studio/wlan/connect.rs src/studio/wlan/connect/setup.rs
 msgid "Address"
 msgstr "Adres"
 
@@ -13192,8 +13192,24 @@ msgid "No files on the stick."
 msgstr "Bellekte dosya yok."
 
 #: src/studio/wlan/connect/nearby.rs
-msgid "No stick on this network is showing a code. Connect this computer to the same Wi-Fi as the stick."
-msgstr "Bu ağdaki hiçbir USB bellek kod göstermiyor. Bu bilgisayarı USB bellekle aynı Wi-Fi ağına bağlayın."
+msgid "No stick answered at {address}. Check the address on the stick's screen, under the code, and that this computer is on the same Wi-Fi."
+msgstr "{address} adresinde hiçbir USB bellek yanıt vermedi. USB belleğin ekranında, kodun altındaki adresi ve bu bilgisayarın aynı Wi-Fi ağında olduğunu kontrol edin."
+
+#: src/studio/wlan/connect/nearby.rs
+msgid "Found a stick, but couldn't connect to it. Turn off any VPN, and check that a firewall isn't blocking ZigZag."
+msgstr "Bir USB bellek bulundu ama bağlanılamadı. VPN varsa kapatın ve güvenlik duvarının ZigZag’i engellemediğini kontrol edin."
+
+#: src/studio/wlan/connect/nearby.rs
+msgid "Couldn't find a stick on this network. Check that it's plugged in, and that this computer is on the same Wi-Fi and not a guest network. Turn off any VPN. Or enter the stick's address: it's on its screen, under the code."
+msgstr "Bu ağda USB bellek bulunamadı. Takılı olduğunu ve bu bilgisayarın misafir ağında değil, aynı Wi-Fi ağında olduğunu kontrol edin. VPN varsa kapatın. Ya da USB belleğin adresini girin: ekranında, kodun altında yazar."
+
+#: src/studio/wlan/connect/nearby.rs
+msgid "Found {name}, but it has no code to pair with now. Hold BOOT for two seconds and let go, then enter the new digits here within five minutes. Entering a code on the stick's own page uses it up."
+msgstr "{name} bulundu ama şu anda eşleştirme için geçerli bir kodu yok. BOOT düğmesini iki saniye basılı tutup bırakın, ardından yeni rakamları beş dakika içinde buraya girin. USB belleğin kendi sayfasına girilen kod yeniden kullanılamaz."
+
+#: src/studio/wlan/connect/nearby.rs
+msgid "Also check that ZigZag is on in System Settings › Privacy & Security › Local Network."
+msgstr "Sistem Ayarları › Gizlilik ve Güvenlik › Yerel Ağ bölümünde ZigZag’in açık olduğunu da kontrol edin."
 
 #: src/studio/wlan/connect/nearby.rs
 msgid "More than one stick is showing a code. Pair them one at a time."
@@ -13411,6 +13427,10 @@ msgstr "Bu kodla eşleştirmek için oturum açın veya USB belleğin gösterdi�
 msgid "What is ZigZag Connect?"
 msgstr "ZigZag Connect nedir?"
 
+#: src/studio/wlan.rs src/studio/wlan/connect.rs
+msgid "Local Network Permission"
+msgstr "Yerel Ağ İzni"
+
 #: src/studio/wlan/connect.rs
 msgid "Pair a stick"
 msgstr "USB belleği eşleştir"
@@ -13486,10 +13506,6 @@ msgstr "Zaten gönderiliyor."
 #: src/studio/wlan.rs
 msgid "Instructions"
 msgstr "Talimatlar"
-
-#: src/studio/wlan.rs
-msgid "Local Network Permission"
-msgstr "Yerel Ağ İzni"
 
 #: src/studio/wlan.rs
 msgid "Pick the drive to send to first."

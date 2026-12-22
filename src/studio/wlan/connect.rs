@@ -14,8 +14,8 @@ mod direct {
     pub(super) fn any() -> bool {
         false
     }
-    pub(super) fn pair(_: &str) -> Result<(String, String, String), String> {
-        Err(bad_reply())
+    pub(super) fn pair(_: &str, _: Option<&str>) -> Result<(String, String, String), nearby::Miss> {
+        Err(bad_reply().into())
     }
     pub(super) fn api(_: &str) -> Option<Api> {
         None
@@ -158,6 +158,8 @@ enum Reply {
     Nearby(Vec<Stick>),
     Devices(Vec<Stick>),
     Paired(Stick),
+    /// No stick to pair with, and why.
+    NotFound(nearby::Miss),
     Updating,
 }
 
@@ -248,10 +250,13 @@ impl Login {
         sticks
     }
 
-    fn request(&self, email: &str, code: Option<String>, nearby: &dyn Fn(Vec<Stick>)) -> Result<Reply, String> {
+    fn request(&self, email: &str, code: Option<String>, at: Option<&str>, nearby: &dyn Fn(Vec<Stick>)) -> Result<Reply, String> {
         if let Some(mut code) = code {
             if DIRECT && code.len() == 8 {
-                let (id, name, firmware) = direct::pair(&code)?;
+                let (id, name, firmware) = match direct::pair(&code, at) {
+                    Ok(stick) => stick,
+                    Err(miss) => return Ok(Reply::NotFound(miss)),
+                };
                 let firmware = Some(firmware).filter(|f| !f.is_empty());
                 return Ok(Reply::Paired(Stick { id, name, firmware, online: true, near: true, own: true, ..Default::default() }));
             }
@@ -260,7 +265,10 @@ impl Login {
             }
             let api = cloud::account::session(&self.base, &self.device)?;
             if code.len() == 8 {
-                code = nearby::account_code(&code)?;
+                code = match nearby::account_code(&code, at) {
+                    Ok(code) => code,
+                    Err(miss) => return Ok(Reply::NotFound(miss)),
+                };
             }
             let v = api.json("POST", "/v1/connect/link", &json!({"code": code})).map_err(|e| e.say())?;
             return Stick::read(&v["device"]).map(Reply::Paired);
@@ -296,6 +304,10 @@ pub(super) struct Panel {
     email: String,
     sticks: Vec<Stick>,
     pub(super) code: String,
+    /// The stick's address, asked for once looking hasn't found it.
+    address: Option<String>,
+    /// The last try to pair reached no stick (see `nearby::Miss`).
+    unreached: bool,
     confirm: Option<Install>,
     adding: bool,
     listed: bool,
@@ -375,6 +387,7 @@ impl Panel {
             history.open = false;
         }
         self.code.clear();
+        self.address = None;
         self.confirm = None;
         self.adding = false;
         if self.pairing_machine.is_none() {
@@ -395,10 +408,16 @@ impl Panel {
                 .is_some_and(|until| Instant::now() < until)
     }
 
+    /// The address given for the stick is one, or none is given.
+    fn address_reads(&self) -> bool {
+        self.address.as_deref().is_none_or(|a| a.trim().is_empty() || nearby::address(a).is_some())
+    }
+
     fn start(&mut self, ctx: &egui::Context, login: Login, code: Option<String>) {
         let (asks_status, error) = (code.is_none(), self.error.take());
         let email = self.email.clone();
-        self.run(ctx, move |nearby| login.request(&email, code, nearby));
+        let at = self.address.as_deref().and_then(nearby::address);
+        self.run(ctx, move |nearby| login.request(&email, code, at.as_deref(), nearby));
         self.asks_status = asks_status;
         if asks_status {
             // (What went wrong stays said until the stick answers.)
@@ -415,6 +434,7 @@ impl Panel {
         self.pending = Some(rx);
         self.asks_status = false;
         self.error = None;
+        self.unreached = false;
         let ctx = ctx.clone();
         std::thread::spawn(move || {
             let reply = request(&|local| {
@@ -471,6 +491,16 @@ impl Panel {
                 Err(mpsc::TryRecvError::Empty) => return,
                 Err(_) => Err(bad_reply()),
             };
+            let result = match result {
+                Ok(Reply::NotFound(miss)) => {
+                    if miss.ask_address {
+                        self.address.get_or_insert_default();
+                    }
+                    self.unreached = miss.unreached;
+                    Err(miss.why)
+                }
+                other => other,
+            };
             if !matches!(result, Ok(Reply::Nearby(_))) {
                 self.pending = None;
                 self.refresh = Some(Instant::now() + Duration::from_secs(15));
@@ -493,6 +523,8 @@ impl Panel {
                     ctx.request_repaint();
                     return;
                 }
+                // (Made an error above.)
+                Ok(Reply::NotFound(_)) => {}
                 Ok(Reply::Updating) => {
                     self.refresh = Some(Instant::now() + Duration::from_secs(2));
                 }
@@ -532,6 +564,7 @@ impl Panel {
                     self.sticks.insert(0, stick);
                     self.adding = false;
                     self.code.clear();
+                    self.address = None;
                     self.refresh = Some(Instant::now() + Duration::from_secs(2));
                 }
                 Err(e) => {
@@ -577,19 +610,47 @@ fn settings_title(ui: &mut egui::Ui) {
     ui.add_space(12.);
 }
 
-fn pair_form(ui: &mut egui::Ui, input: &mut String, busy: bool) -> Option<String> {
+/// Where the stick is, once looking for it hasn't found it.
+fn address_field(ui: &mut egui::Ui, address: &mut String, enabled: bool) -> egui::Response {
+    ui.add_enabled(
+        enabled,
+        egui::TextEdit::singleline(address)
+            .id_salt("device-address")
+            .hint_text("192.168.1.23")
+            .char_limit(80)
+            .desired_width(177.0),
+    )
+}
+
+/// The way to the Mac's switch for it, under what it may have caused.
+fn permission_link(ui: &mut egui::Ui, panel: &Panel) {
+    if cfg!(target_os = "macos")
+        && panel.unreached
+        && panel.error.is_some()
+        && super::underlined_on(ui, tr("Local Network Permission"), 0.0)
+    {
+        super::open_local_network();
+    }
+}
+
+fn pair_form(ui: &mut egui::Ui, panel: &mut Panel, busy: bool) -> Option<String> {
     ui.strong(tr("Pair a stick"));
     ui.label(tr("With the screen facing you and the USB plug pointing down, hold BOOT, the button on the left, for two seconds and let go. Then enter the eight digits it shows."));
+    if let Some(address) = &mut panel.address {
+        settings::row(ui, tr("Address"), |ui, label| {
+            address_field(ui, address, !busy).labelled_by(label);
+        });
+    }
     settings::row(ui, tr("Code"), |ui, label| {
         ui.add_enabled(
             !busy,
-            egui::TextEdit::singleline(input)
+            egui::TextEdit::singleline(&mut panel.code)
                 .font(egui::TextStyle::Monospace)
                 .desired_width(110.0),
         )
         .labelled_by(label);
-        let code = pairing_code(input);
-        if crate::dialog::primary(ui, tr("Pair"), !busy && code.is_some()).clicked() {
+        let code = pairing_code(&panel.code);
+        if crate::dialog::primary(ui, tr("Pair"), !busy && code.is_some() && panel.address_reads()).clicked() {
             code
         } else {
             None
@@ -780,6 +841,7 @@ impl Studio {
                     if add.clicked() && panel.pairing_machine.is_none() {
                         panel.adding = !panel.adding;
                         panel.code.clear();
+                        panel.address = None;
                     }
                 }
                 if busy {
@@ -935,11 +997,12 @@ impl Studio {
             && let Some(error) = &panel.error
         {
             ui.colored_label(pal_ui(ui).error, error);
+            permission_link(ui, panel);
         }
         // Offline sticks stay paired. Don't flash an empty form during the first lookup.
         let pair = if panel.adding || (!has_sticks && (panel.listed || panel.error.is_some())) {
             ui.separator();
-            pair_form(ui, &mut panel.code, busy)
+            pair_form(ui, panel, busy)
         } else {
             None
         };
@@ -956,7 +1019,7 @@ impl Studio {
             let email = panel.email.clone();
             panel.run(&ctx, move |nearby| {
                 act(&id)?;
-                login.request(&email, None, nearby)
+                login.request(&email, None, None, nearby)
             });
         } else if let Some(request) = install {
             if let Some(stick) = panel.sticks.iter_mut().find(|s| s.id == request.id) {
@@ -1596,6 +1659,67 @@ mod tests {
     }
 
     #[test]
+    fn a_stick_not_found_is_asked_for_by_its_address() {
+        use egui_kittest::kittest::Queryable;
+        let (mut h, _) = super::super::tests::studio("brother-4x4");
+        let s = h.state_mut();
+        s.account.file().account = Some(crate::account::Account { email: "alex@example.com".into(), device: "unit".into() });
+        s.account.base = Some("http://127.0.0.1:0".into());
+        s.wlan.sim_drives = Some(SimDrives::new());
+        s.wlan.open = true;
+        s.wlan.page = Page::Connect;
+        s.wlan.shown_page = Page::Connect;
+        s.wlan.connect.email = "alex@example.com".into();
+        s.wlan.connect.refresh = Some(Instant::now() + Duration::from_secs(60));
+        h.run_steps(5);
+        h.get_by_label("Set up ZigZag Connect").click();
+        h.run_steps(6);
+        h.get_by_label("Continue to pairing").click();
+        h.run_steps(6);
+        assert!(h.query_by_label("Address").is_none(), "only once it's needed");
+        let (tx, rx) = mpsc::channel();
+        tx.send(Ok(Reply::NotFound(nearby::Miss { why: "Couldn't find it".into(), ask_address: true, unreached: true }))).unwrap();
+        let s = h.state_mut();
+        s.wlan.connect.code = "12345678".into();
+        s.wlan.connect.pending = Some(rx);
+        s.wlan.setup.pairing = true;
+        h.run_steps(6);
+        h.get_by_label("Couldn't find it");
+        // (Only a Mac has the permission, and the link to it.)
+        assert_eq!(h.query_by_label("Local Network Permission").is_some(), cfg!(target_os = "macos"));
+        assert!(h.query_all_by_label("Address").count() > 0);
+        assert_eq!(h.state().wlan.connect.code, "12345678", "the code is kept for the next try");
+        // Every try that reaches nothing says so again, link and all; one
+        // that found the stick has no use for it.
+        for unreached in [true, false, true] {
+            let (tx, rx) = mpsc::channel();
+            tx.send(Ok(Reply::NotFound(nearby::Miss { why: "Still not".into(), ask_address: false, unreached }))).unwrap();
+            let s = h.state_mut();
+            s.wlan.connect.pending = Some(rx);
+            s.wlan.setup.pairing = true;
+            h.run_steps(6);
+            h.get_by_label("Still not");
+            assert_eq!(h.query_by_label("Local Network Permission").is_some(), unreached && cfg!(target_os = "macos"));
+        }
+        assert!(h.state().wlan.connect.address_reads(), "none given: look again");
+        h.state_mut().wlan.connect.address = Some("192.168.1".into());
+        assert!(!h.state().wlan.connect.address_reads());
+        h.state_mut().wlan.connect.address = Some("192.168.1.23".into());
+        assert!(h.state().wlan.connect.address_reads());
+        h.run_steps(4);
+        // The longest of what it says leaves the address and buttons in view.
+        let why = nearby::find(None, &[]).unwrap_err().why;
+        h.state_mut().wlan.connect.error = Some(why.clone());
+        h.run_steps(6);
+        let (said, pair) = (h.get_by_label(&why).rect(), h.get_all_by_label("Pair device").map(|n| n.rect()).max_by(|a, b| a.top().total_cmp(&b.top())).unwrap());
+        let screen = h.ctx.content_rect();
+        assert!(screen.contains_rect(said) && screen.contains_rect(pair) && said.bottom() < pair.top(), "{said:?} {pair:?} {screen:?}");
+        h.get_by_label("Cancel").click();
+        h.run_steps(4);
+        assert_eq!(h.state().wlan.connect.address, None);
+    }
+
+    #[test]
     fn code_and_drive_paths() {
         assert_eq!(pairing_code("abc-23d").as_deref(), Some("ABC23D"));
         assert_eq!(pairing_code("1234 5678").as_deref(), Some("12345678"));
@@ -1677,11 +1801,11 @@ mod tests {
             base,
             device: "unit".into(),
         };
-        let Reply::Paired(paired) = login.request("test@example.com", Some("ABC234".into()), &|_| {}).unwrap() else {
+        let Reply::Paired(paired) = login.request("test@example.com", Some("ABC234".into()), None, &|_| {}).unwrap() else {
             panic!()
         };
         assert_eq!(paired.name, "Desk");
-        let Reply::Devices(sticks) = login.request("test@example.com", None, &|_| {}).unwrap() else {
+        let Reply::Devices(sticks) = login.request("test@example.com", None, None, &|_| {}).unwrap() else {
             panic!()
         };
         assert_eq!(sticks[0].firmware.as_deref(), Some("0.2.7"));

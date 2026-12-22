@@ -8503,7 +8503,7 @@ msgstr "ZigZag को --no-mcp के साथ शुरू किया गय
 msgid "Agents can still work headless, on a document no one sees: zigzag-studio --mcp-stdio."
 msgstr "एजेंट फिर भी बिना विंडो के, न दिखने वाले डॉक्यूमेंट पर काम कर सकते हैं: zigzag-studio --mcp-stdio।"
 
-#: src/studio/mcp_chip.rs src/studio/rehearse/live.rs src/studio/wlan.rs
+#: src/studio/mcp_chip.rs src/studio/rehearse/live.rs src/studio/wlan.rs src/studio/wlan/connect.rs src/studio/wlan/connect/setup.rs
 msgid "Address"
 msgstr "पता"
 
@@ -13192,8 +13192,24 @@ msgid "No files on the stick."
 msgstr "स्टिक पर कोई फ़ाइल नहीं है।"
 
 #: src/studio/wlan/connect/nearby.rs
-msgid "No stick on this network is showing a code. Connect this computer to the same Wi-Fi as the stick."
-msgstr "इस नेटवर्क पर कोई स्टिक कोड नहीं दिखा रही है। इस कंप्यूटर को उसी वाई-फ़ाई से जोड़ें जिससे स्टिक जुड़ी है।"
+msgid "No stick answered at {address}. Check the address on the stick's screen, under the code, and that this computer is on the same Wi-Fi."
+msgstr "{address} पर किसी स्टिक ने जवाब नहीं दिया। स्टिक की स्क्रीन पर कोड के नीचे दिया पता जाँचें और देखें कि यह कंप्यूटर उसी वाई-फ़ाई पर है।"
+
+#: src/studio/wlan/connect/nearby.rs
+msgid "Found a stick, but couldn't connect to it. Turn off any VPN, and check that a firewall isn't blocking ZigZag."
+msgstr "स्टिक मिली, लेकिन उससे कनेक्ट नहीं हो सका। VPN बंद करें और जाँचें कि फ़ायरवॉल ZigZag को रोक तो नहीं रहा।"
+
+#: src/studio/wlan/connect/nearby.rs
+msgid "Couldn't find a stick on this network. Check that it's plugged in, and that this computer is on the same Wi-Fi and not a guest network. Turn off any VPN. Or enter the stick's address: it's on its screen, under the code."
+msgstr "इस नेटवर्क पर कोई स्टिक नहीं मिली। जाँचें कि स्टिक लगी हुई है और यह कंप्यूटर उसी वाई-फ़ाई पर है, गेस्ट नेटवर्क पर नहीं। VPN बंद करें। या स्टिक का पता डालें: वह उसकी स्क्रीन पर कोड के नीचे है।"
+
+#: src/studio/wlan/connect/nearby.rs
+msgid "Found {name}, but it has no code to pair with now. Hold BOOT for two seconds and let go, then enter the new digits here within five minutes. Entering a code on the stick's own page uses it up."
+msgstr "{name} मिली, लेकिन अभी उसके पास जोड़ने के लिए मान्य कोड नहीं है। BOOT को दो सेकंड दबाकर छोड़ें, फिर पाँच मिनट के अंदर नए अंक यहाँ डालें। स्टिक के अपने पेज पर डाला गया कोड दोबारा काम नहीं करता।"
+
+#: src/studio/wlan/connect/nearby.rs
+msgid "Also check that ZigZag is on in System Settings › Privacy & Security › Local Network."
+msgstr "यह भी जाँचें कि System Settings › गोपनीयता और सुरक्षा › स्थानीय नेटवर्क में ZigZag चालू है।"
 
 #: src/studio/wlan/connect/nearby.rs
 msgid "More than one stick is showing a code. Pair them one at a time."
@@ -13411,6 +13427,10 @@ msgstr "इस कोड से पेयर करने के लिए स�
 msgid "What is ZigZag Connect?"
 msgstr "ZigZag Connect क्या है?"
 
+#: src/studio/wlan.rs src/studio/wlan/connect.rs
+msgid "Local Network Permission"
+msgstr "स्थानीय नेटवर्क की अनुमति"
+
 #: src/studio/wlan/connect.rs
 msgid "Pair a stick"
 msgstr "स्टिक पेयर करें"
@@ -13486,10 +13506,6 @@ msgstr "यह पहले से भेजा जा रहा है।"
 #: src/studio/wlan.rs
 msgid "Instructions"
 msgstr "निर्देश"
-
-#: src/studio/wlan.rs
-msgid "Local Network Permission"
-msgstr "स्थानीय नेटवर्क की अनुमति"
 
 #: src/studio/wlan.rs
 msgid "Pick the drive to send to first."

@@ -23,6 +23,15 @@
   panel (Gemini's most of all) aren't full of stray asterisks and other
   Markdown marks.
 
+### ZigZag Connect
+
+- When a stick can't be paired, ZigZag now says why: it found the stick but
+  its code has run out or been used, it found the stick but couldn't
+  connect to it, or it found no stick at all. Each says what to try. On a
+  Mac, a link opens System Settings for the Local Network permission.
+- If ZigZag can't find the stick, you can enter the address on the stick's
+  screen instead.
+
 ### Mac App Store
 
 - ZigZag no longer contains a private macOS call that kept it out of the

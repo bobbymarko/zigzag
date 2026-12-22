@@ -26,23 +26,108 @@ impl net::Http for Out {
     }
 }
 
-/// The account's code for the stick showing `digits`.
+/// The account's code for the stick showing `digits`, at the address `at`
+/// if the person gave one.
 #[cfg_attr(feature = "connect-direct", allow(dead_code))]
-pub(super) fn account_code(digits: &str) -> Result<String, String> {
-    let found = net::discover(Duration::from_millis(1500));
-    let open: Vec<String> = std::thread::scope(|s| {
-        let asked: Vec<_> = found.iter().map(|a| s.spawn(move || net::describe(&Out, a).is_ok_and(|i| i.pairing_open))).collect();
-        found.iter().zip(asked).filter_map(|(a, t)| t.join().unwrap_or(false).then(|| a.clone())).collect()
-    });
-    match open.as_slice() {
-        [one] => ask(&Out, one, digits, Duration::from_secs(1)),
-        [] => Err(none_open()),
-        _ => Err(several_open()),
+pub(super) fn account_code(digits: &str, at: Option<&str>) -> Result<String, Miss> {
+    let (_, address) = find(at, &[])?;
+    Ok(ask(&Out, &address, digits, Duration::from_secs(1))?)
+}
+
+/// Why there's no stick to pair with, in words for the person.
+#[derive(Debug, PartialEq)]
+pub(super) struct Miss {
+    pub(super) why: String,
+    /// It wasn't found by looking: its address, on its screen, may do.
+    pub(super) ask_address: bool,
+    /// Nothing answered: a Mac may be keeping ZigZag from the network.
+    pub(super) unreached: bool,
+}
+
+impl From<String> for Miss {
+    fn from(why: String) -> Self {
+        Self { why, ask_address: false, unreached: false }
     }
 }
 
-pub(super) fn none_open() -> String {
-    tr("No stick on this network is showing a code. Connect this computer to the same Wi-Fi as the stick.").into()
+/// The one stick with a code to pair with, and its address: the one at
+/// `at`, or else of those on this network and the ones paired before
+/// (`known`: each one's ID and the address it had).
+pub(super) fn find(at: Option<&str>, known: &[(String, String)]) -> Result<(net::Info, String), Miss> {
+    let announced = match at {
+        Some(at) => vec![at.to_owned()],
+        // (A test never asks the network.)
+        None if cfg!(test) => Vec::new(),
+        None => net::discover(Duration::from_millis(1500)),
+    };
+    let mut addresses = announced.clone();
+    if at.is_none() {
+        for (_, address) in known {
+            if !addresses.contains(address) {
+                addresses.push(address.clone());
+            }
+        }
+    }
+    let answered: Vec<(net::Info, String)> = std::thread::scope(|s| {
+        let asked: Vec<_> = addresses.iter().map(|a| s.spawn(move || net::describe(&Out, a).ok().map(|i| (i, a.clone())))).collect();
+        asked.into_iter().filter_map(|t| t.join().ok().flatten()).collect()
+    });
+    choose(at, &announced, answered, known)
+}
+
+/// Which of the sticks that `answered` to pair with, or what to say: a
+/// stick that's there with no code is another matter than none at all.
+fn choose(at: Option<&str>, announced: &[String], mut answered: Vec<(net::Info, String)>, known: &[(String, String)]) -> Result<(net::Info, String), Miss> {
+    // (One can be found by its address and by its name.)
+    let mut seen = std::collections::HashSet::new();
+    answered.retain(|(i, _)| seen.insert(i.id.clone()));
+    let (mut open, closed): (Vec<_>, Vec<_>) = answered.into_iter().partition(|(i, _)| i.pairing_open);
+    if open.len() > 1 {
+        return Err(several_open().into());
+    }
+    if let Some(one) = open.pop() {
+        return Ok(one);
+    }
+    // Only sticks paired before: the new one may not have been found.
+    let new: Vec<_> = closed.iter().filter(|(i, _)| !known.iter().any(|(id, _)| *id == i.id)).collect();
+    let ask_address = at.is_none() && new.is_empty();
+    let names = |of: &[&(net::Info, String)]| of.iter().map(|(i, _)| i.name.as_str()).collect::<Vec<_>>().join(", ");
+    let (why, unreached) = if !new.is_empty() {
+        (no_code(&names(&new)), false)
+    } else if announced.iter().any(|a| !closed.iter().any(|(_, c)| c == a)) {
+        let why = match at {
+            Some(at) => with_permission(tr!("No stick answered at {address}. Check the address on the stick's screen, under the code, and that this computer is on the same Wi-Fi.", address = at)),
+            None => with_permission(tr("Found a stick, but couldn't connect to it. Turn off any VPN, and check that a firewall isn't blocking ZigZag.").into()),
+        };
+        (why, true)
+    } else if !closed.is_empty() {
+        (no_code(&names(&closed.iter().collect::<Vec<_>>())), false)
+    } else {
+        (with_permission(tr("Couldn't find a stick on this network. Check that it's plugged in, and that this computer is on the same Wi-Fi and not a guest network. Turn off any VPN. Or enter the stick's address: it's on its screen, under the code.").into()), true)
+    };
+    Err(Miss { why, ask_address, unreached })
+}
+
+fn no_code(name: &str) -> String {
+    tr!("Found {name}, but it has no code to pair with now. Hold BOOT for two seconds and let go, then enter the new digits here within five minutes. Entering a code on the stick's own page uses it up.", name = name)
+}
+
+/// A Mac can keep ZigZag from the network without a word to it.
+fn with_permission(why: String) -> String {
+    let mac = tr("Also check that ZigZag is on in System Settings › Privacy & Security › Local Network.");
+    if cfg!(target_os = "macos") { format!("{why} {mac}") } else { why }
+}
+
+/// A stick's address as typed or pasted: the numbers on its screen, or
+/// its own name on the network, with or without `http://`.
+pub(super) fn address(typed: &str) -> Option<String> {
+    let t = typed.trim().to_ascii_lowercase();
+    let t = t.strip_prefix("http://").unwrap_or(&t);
+    let t = t.strip_suffix('/').unwrap_or(t);
+    let named = t.strip_suffix(".local").is_some_and(|n| {
+        !n.is_empty() && !n.starts_with('-') && n.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-')
+    });
+    (named || t.parse::<std::net::Ipv4Addr>().is_ok()).then(|| t.to_owned())
 }
 
 pub(super) fn several_open() -> String {
@@ -100,6 +185,50 @@ mod tests {
         let stick = Stick(RefCell::new(answers.to_vec()), RefCell::default());
         let r = ask(&stick, "10.0.0.2", "12345678", Duration::ZERO);
         (r, stick.1.into_inner())
+    }
+
+    fn stick(id: &str, address: &str, pairing_open: bool) -> (net::Info, String) {
+        let info = net::Info { id: id.into(), name: format!("stick-{id}"), vendor: String::new(), model: String::new(), firmware: "0.2.23".into(), pairing_open };
+        (info, address.into())
+    }
+
+    #[test]
+    fn a_stick_with_no_code_is_not_a_stick_that_isnt_there() {
+        let at = |a: &[&str]| a.iter().map(|a| a.to_string()).collect::<Vec<_>>();
+        let known = [("old".to_string(), "10.0.0.9".to_string())];
+        // Found, with its code used up or run out.
+        let miss = choose(None, &at(&["10.0.0.2"]), vec![stick("new", "10.0.0.2", false)], &known).unwrap_err();
+        assert!(miss.why.contains("Found stick-new") && !miss.ask_address && !miss.unreached, "{miss:?}");
+        // Nothing at all, and one that's announced but can't be reached.
+        let none = choose(None, &[], vec![], &[]).unwrap_err();
+        assert!(none.why.starts_with("Couldn't find a stick") && none.ask_address && none.unreached, "{none:?}");
+        let silent = choose(None, &at(&["10.0.0.2"]), vec![], &[]).unwrap_err();
+        assert!(silent.why.starts_with("Found a stick, but couldn't connect") && silent.ask_address, "{silent:?}");
+        // Only one paired before: the new one may have been missed.
+        let old = choose(None, &at(&["10.0.0.9"]), vec![stick("old", "10.0.0.9", false)], &known).unwrap_err();
+        assert!(old.why.contains("Found stick-old") && old.ask_address && !old.unreached, "{old:?}");
+        // At an address the person gave.
+        let there = choose(Some("10.0.0.5"), &at(&["10.0.0.5"]), vec![], &known).unwrap_err();
+        assert!(there.why.contains("No stick answered at 10.0.0.5") && there.unreached, "{there:?}");
+    }
+
+    #[test]
+    fn the_one_with_a_code_is_paired_with() {
+        let found = vec![stick("old", "10.0.0.9", false), stick("new", "10.0.0.2", true), stick("new", "new.local", true)];
+        assert_eq!(choose(None, &[], found, &[]).unwrap().1, "10.0.0.2", "one stick found two ways");
+        let two = vec![stick("a", "10.0.0.2", true), stick("b", "10.0.0.3", true)];
+        assert_eq!(choose(None, &[], two, &[]).unwrap_err(), several_open().into());
+    }
+
+    #[test]
+    fn an_address_is_read_as_the_stick_shows_it() {
+        for typed in ["192.168.1.23", " 192.168.1.23 ", "http://192.168.1.23/"] {
+            assert_eq!(address(typed).as_deref(), Some("192.168.1.23"));
+        }
+        assert_eq!(address("ZigZag-Connect-ab12.local").as_deref(), Some("zigzag-connect-ab12.local"));
+        for typed in ["", "192.168.1", "example.com", ".local", "a/b.local", "10.0.0.2:81", "10.0.0.2/x", "https://10.0.0.2"] {
+            assert_eq!(address(typed), None, "{typed}");
+        }
     }
 
     #[test]

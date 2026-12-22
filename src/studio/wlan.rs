@@ -2228,12 +2228,7 @@ impl Studio {
                                     && cfg!(target_os = "macos")
                                     && underlined_on(ui, tr("Local Network Permission"), 0.0)
                                 {
-                                    // (Privacy & Security: macOS has no address
-                                    // for its Local Network page, tried on macOS
-                                    // 26; one that takes this one lands on it.)
-                                    let _ = std::process::Command::new(crate::teach::rehearse::program("open"))
-                                        .arg("x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?Privacy_LocalNetwork")
-                                        .spawn();
+                                    open_local_network();
                                     permission = true;
                                 }
                             });
@@ -2678,6 +2673,15 @@ fn text_format(size: f32, color: Color32) -> egui::TextFormat {
         valign: egui::Align::BOTTOM,
         ..Default::default()
     }
+}
+
+/// The Mac's Local Network switches. (Privacy & Security: macOS has no
+/// address for that page itself, tried on macOS 26; one that takes this
+/// one lands on it.)
+fn open_local_network() {
+    let _ = std::process::Command::new(crate::teach::rehearse::program("open"))
+        .arg("x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?Privacy_LocalNetwork")
+        .spawn();
 }
 
 /// Small underlined text that opens or closes a section (true when

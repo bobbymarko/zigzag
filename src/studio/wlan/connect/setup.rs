@@ -44,7 +44,7 @@ pub(crate) struct Flow {
     wifi_help: bool,
     include_sign_in: bool,
     focus_email: bool,
-    pairing: bool,
+    pub(super) pairing: bool,
     intro_image: Option<egui::TextureHandle>,
 }
 
@@ -73,6 +73,7 @@ impl Studio {
         self.wlan.shown_page = Page::Main;
         self.wlan.slide = None;
         self.wlan.connect.code.clear();
+        self.wlan.connect.address = None;
         self.wlan.connect.error = None;
     }
 
@@ -437,6 +438,18 @@ impl Studio {
         });
         if let Some(error) = &s.error {
             ui.colored_label(p.error, error);
+            permission_link(ui, s);
+        }
+        if let Some(address) = &mut s.address {
+            let changed = ui
+                .horizontal(|ui| {
+                    let label = ui.label(tr("Address"));
+                    address_field(ui, address, !waiting).labelled_by(label.id).changed()
+                })
+                .inner;
+            if changed {
+                s.error = None;
+            }
         }
         theme::hline(ui);
         if waiting {
@@ -459,7 +472,7 @@ impl Studio {
                 } else if dialog::primary(
                     ui,
                     tr("Pair device"),
-                    code.is_some() && self.wlan.connect.pending.is_none(),
+                    code.is_some() && self.wlan.connect.pending.is_none() && self.wlan.connect.address_reads(),
                 )
                 .clicked()
                 {
