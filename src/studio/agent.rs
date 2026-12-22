@@ -1376,17 +1376,24 @@ const TEACHER_PICTURES: &str = "Use a supplied reference first. Only if a pictor
 /// agent can make one (Codex).
 const TEACHER_IMAGES: &str = "Use a supplied reference first. Only if a pictorial lesson needs a new reference, read the design's palette with get_design, then generate one with your image tool. Ask for a flat illustration in solid colors, 4 to 6 of them (the design's threads where it has some, by their hex values), bold simple shapes with clean edges that a hand can draw in a few clicks each, few small details, no gradients, textures, shadows or outlines in a color of their own, the subject alone on a plain white background, in the proportions it's to be sewn at. Save it, and give its absolute path to reference_shapes (with `colors` as many as you asked for) and use the returned reference_drawing plan.";
 
+/// How any agent here writes: the panel shows its words as they are, so
+/// Markdown would leave its marks in them.
+const PLAIN_TEXT: &str = "Write every reply as plain text: the panel shows it exactly as written, so Markdown marks appear as \
+stray symbols. No asterisks for bold, italics or bullets, no # headings, no backticks, no tables, no [text](url) links. \
+Use short paragraphs, and when a list helps, put each item on its own line starting with \"• \" or a number.";
+
 impl AgentKind {
     /// The brief for this agent in `role`: what it's there for, on top of
     /// the tools it's given. The work agent's and the teacher's are two
     /// briefs: neither is told the other's.
     fn brief(self, role: Role) -> String {
-        match (role, self) {
+        let brief = match (role, self) {
             (Role::Teacher, AgentKind::Codex) => format!("{} {TEACHER_IMAGES}", crate::teach::TEACHER_BRIEF),
             (Role::Teacher, _) => format!("{} {TEACHER_PICTURES}", crate::teach::TEACHER_BRIEF),
             (Role::Work, AgentKind::Claude | AgentKind::Antigravity) => BRIEF.to_string(),
             (Role::Work, AgentKind::Codex) => format!("{BRIEF} {IMAGE_BRIEF}"),
-        }
+        };
+        format!("{}\n\n{PLAIN_TEXT}", brief.trim_end())
     }
 }
 
@@ -6688,7 +6695,18 @@ mod tests {
         // Codex can generate images; Claude can't, and isn't told to.
         let codex = AgentKind::Codex.brief(Role::Work);
         assert!(codex.starts_with(BRIEF) && codex.contains("trace_image"));
-        assert_eq!(AgentKind::Claude.brief(Role::Work), BRIEF);
+        let claude = AgentKind::Claude.brief(Role::Work);
+        assert!(claude.starts_with(BRIEF) && !claude.contains(IMAGE_BRIEF));
+    }
+
+    #[test]
+    fn every_agent_is_told_to_write_plain_text() {
+        // The panel shows replies as they're written: Markdown isn't drawn.
+        for kind in AgentKind::ALL {
+            for role in [Role::Work, Role::Teacher] {
+                assert!(kind.brief(role).ends_with(PLAIN_TEXT), "{kind:?} {role:?}");
+            }
+        }
     }
 
     #[test]

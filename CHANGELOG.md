@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Agent
+
+- Agents are now asked to reply in plain text, so replies in the **Agent**
+  panel (Gemini's most of all) aren't full of stray asterisks and other
+  Markdown marks.
+
 ## 0.1.27 — 2026-12-21
 
 ### Gradients
