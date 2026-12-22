@@ -8,6 +8,11 @@
   panel (Gemini's most of all) aren't full of stray asterisks and other
   Markdown marks.
 
+### Mac App Store
+
+- ZigZag no longer contains a private macOS call that kept it out of the
+  Mac App Store. Nothing in the app used it.
+
 ## 0.1.27 — 2026-12-21
 
 ### Gradients
