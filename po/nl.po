@@ -3998,6 +3998,76 @@ msgstr "Het gastaccount dat bij het delen vanaf deze Mac is aangemaakt definitie
 msgid "Delete Permanently"
 msgstr "Definitief verwijderen"
 
+#: src/studio/add_fonts.rs src/studio/fonts.rs
+msgid "Added the font “{name}”."
+msgstr "Lettertype ‘{name}’ toegevoegd."
+
+#: src/studio/add_fonts.rs
+msgid "Added {n} font."
+msgid_plural "Added {n} fonts."
+msgstr[0] "{n} lettertype toegevoegd."
+msgstr[1] "{n} lettertypen toegevoegd."
+
+#: src/studio/add_fonts.rs
+msgid "Couldn't read {n} native BX font (made of shapes, not stitches)."
+msgid_plural "Couldn't read {n} native BX fonts (made of shapes, not stitches)."
+msgstr[0] "Kan {n} native BX-lettertype niet lezen (gemaakt van vormen, niet van steken)."
+msgstr[1] "Kan {n} native BX-lettertypen niet lezen (gemaakt van vormen, niet van steken)."
+
+#: src/studio/add_fonts.rs
+msgid "Couldn't read {n} file as a font: {files}."
+msgid_plural "Couldn't read {n} files as fonts: {files}."
+msgstr[0] "Kan {n} bestand niet als lettertype lezen: {files}."
+msgstr[1] "Kan {n} bestanden niet als lettertype lezen: {files}."
+
+#: src/studio/add_fonts.rs
+msgid "Couldn't add {files}: {error}."
+msgstr "Kan {files} niet toevoegen: {error}."
+
+#: src/studio/add_fonts.rs
+msgid "Left out {n} font with another's name: {files}."
+msgid_plural "Left out {n} fonts with another's name: {files}."
+msgstr[0] "{n} lettertype overgeslagen met de naam van een ander: {files}."
+msgstr[1] "{n} lettertypen overgeslagen met de naam van een ander: {files}."
+
+#: src/studio/add_fonts.rs
+msgid "{n} font was in the font menu already."
+msgid_plural "{n} fonts were in the font menu already."
+msgstr[0] "{n} lettertype stond al in het lettertypemenu."
+msgstr[1] "{n} lettertypen stonden al in het lettertypemenu."
+
+#: src/studio/add_fonts.rs
+msgid "No BX, TTF or OTF fonts in {folder}."
+msgstr "Geen BX-, TTF- of OTF-lettertypen in {folder}."
+
+#: src/studio/add_fonts.rs
+msgid "{files} and {n} more"
+msgstr "{files} en nog {n}"
+
+#: src/studio/add_fonts.rs src/studio/commands.rs
+msgid "Fonts"
+msgstr "Lettertypen"
+
+#: src/studio/add_fonts.rs
+msgid "BX fonts"
+msgstr "BX-lettertypen"
+
+#: src/studio/add_fonts.rs
+msgid "Couldn't add the fonts: {error}"
+msgstr "Kan de lettertypen niet toevoegen: {error}"
+
+#: src/studio/add_fonts.rs src/studio/fonts.rs
+msgid "There's no folder to keep fonts in"
+msgstr "Er is geen map om lettertypen in te bewaren"
+
+#: src/studio/add_fonts.rs
+msgid "Adding fonts…"
+msgstr "Lettertypen worden toegevoegd…"
+
+#: src/studio/add_fonts.rs src/studio/export_all.rs src/studio/sizes.rs
+msgid "it stopped before it was done"
+msgstr "het stopte voordat het klaar was"
+
 #: src/studio/agent.rs
 msgid "in Terminal"
 msgstr "in Terminal"
@@ -5523,10 +5593,6 @@ msgstr "SVG-illustraties"
 #: src/studio/commands.rs
 msgid "Images to trace"
 msgstr "Afbeeldingen om over te trekken"
-
-#: src/studio/commands.rs src/studio/fonts.rs
-msgid "Fonts"
-msgstr "Lettertypen"
 
 #: src/studio/commands.rs
 msgid "{file} isn't there any more."
@@ -7534,10 +7600,6 @@ msgstr "Kan {file} niet exporteren: {error}"
 msgid "Exporting every format to {file}…"
 msgstr "Alle formaten worden naar {file} geëxporteerd…"
 
-#: src/studio/export_all.rs src/studio/sizes.rs
-msgid "it stopped before it was done"
-msgstr "het stopte voordat het klaar was"
-
 #: src/studio/export_all.rs
 msgid "Exported {n} file to {file}"
 msgid_plural "Exported {n} files to {file}"
@@ -7701,10 +7763,6 @@ msgid "Bold Italic"
 msgstr "Vet cursief"
 
 #: src/studio/fonts.rs
-msgid "There's no folder to keep fonts in"
-msgstr "Er is geen map om lettertypen in te bewaren"
-
-#: src/studio/fonts.rs
 msgid "That isn't a font file"
 msgstr "Dat is geen lettertypebestand"
 
@@ -7729,16 +7787,8 @@ msgid "This design's lettering is set in {font}, which isn't installed here and 
 msgstr "De belettering van dit ontwerp staat in {font}, dat hier niet geïnstalleerd is en dat ZigZag niet kan downloaden. Het wordt getoond, en zou worden geborduurd, in een vervangend lettertype. Installeer {font} en open het ontwerp opnieuw om het te zien zoals het gemaakt is."
 
 #: src/studio/fonts.rs
-msgid "BX fonts"
-msgstr "BX-lettertypen"
-
-#: src/studio/fonts.rs
 msgid "{file} is in the font menu already."
 msgstr "{file} staat al in het lettertypemenu."
-
-#: src/studio/fonts.rs
-msgid "Added the font “{name}”."
-msgstr "Lettertype ‘{name}’ toegevoegd."
 
 #: src/studio/fonts.rs
 msgid "Couldn't add the font {file}: {error}"
@@ -8161,8 +8211,16 @@ msgid "Add Fonts"
 msgstr "Lettertypen toevoegen"
 
 #: src/studio/lettering.rs
-msgid "Add a font file: BX, TTF or OTF"
-msgstr "Een lettertypebestand toevoegen: BX, TTF of OTF"
+msgid "Add BX, TTF or OTF fonts: files, or a folder of them"
+msgstr "BX-, TTF- of OTF-lettertypen toevoegen: bestanden of een map"
+
+#: src/studio/lettering.rs
+msgid "Add Files…"
+msgstr "Voeg bestanden toe…"
+
+#: src/studio/lettering.rs
+msgid "Add Folder…"
+msgstr "Voeg map toe…"
 
 #: src/studio/lettering.rs src/studio/shapes.rs
 msgid "Height"

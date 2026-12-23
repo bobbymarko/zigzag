@@ -3949,6 +3949,71 @@ msgstr "要永久删除从此 Mac 共享时创建的访客账户吗？该账户�
 msgid "Delete Permanently"
 msgstr "永久删除"
 
+#: src/studio/add_fonts.rs src/studio/fonts.rs
+msgid "Added the font “{name}”."
+msgstr "已添加字体“{name}”。"
+
+#: src/studio/add_fonts.rs
+msgid "Added {n} font."
+msgid_plural "Added {n} fonts."
+msgstr[0] "已添加 {n} 个字体。"
+
+#: src/studio/add_fonts.rs
+msgid "Couldn't read {n} native BX font (made of shapes, not stitches)."
+msgid_plural "Couldn't read {n} native BX fonts (made of shapes, not stitches)."
+msgstr[0] "无法读取 {n} 个原生 BX 字体（由形状而非针迹组成）。"
+
+#: src/studio/add_fonts.rs
+msgid "Couldn't read {n} file as a font: {files}."
+msgid_plural "Couldn't read {n} files as fonts: {files}."
+msgstr[0] "{n} 个文件无法作为字体读取：{files}。"
+
+#: src/studio/add_fonts.rs
+msgid "Couldn't add {files}: {error}."
+msgstr "无法添加 {files}：{error}。"
+
+#: src/studio/add_fonts.rs
+msgid "Left out {n} font with another's name: {files}."
+msgid_plural "Left out {n} fonts with another's name: {files}."
+msgstr[0] "跳过了 {n} 个与其他字体同名的字体：{files}。"
+
+#: src/studio/add_fonts.rs
+msgid "{n} font was in the font menu already."
+msgid_plural "{n} fonts were in the font menu already."
+msgstr[0] "{n} 个字体已在字体菜单中。"
+
+#: src/studio/add_fonts.rs
+msgid "No BX, TTF or OTF fonts in {folder}."
+msgstr "{folder} 中没有 BX、TTF 或 OTF 字体。"
+
+#: src/studio/add_fonts.rs
+msgid "{files} and {n} more"
+msgstr "{files} 和另外 {n} 个"
+
+#: src/studio/add_fonts.rs src/studio/commands.rs
+msgid "Fonts"
+msgstr "字体"
+
+#: src/studio/add_fonts.rs
+msgid "BX fonts"
+msgstr "BX 字体"
+
+#: src/studio/add_fonts.rs
+msgid "Couldn't add the fonts: {error}"
+msgstr "无法添加字体：{error}"
+
+#: src/studio/add_fonts.rs src/studio/fonts.rs
+msgid "There's no folder to keep fonts in"
+msgstr "没有用于存放字体的文件夹"
+
+#: src/studio/add_fonts.rs
+msgid "Adding fonts…"
+msgstr "正在添加字体…"
+
+#: src/studio/add_fonts.rs src/studio/export_all.rs src/studio/sizes.rs
+msgid "it stopped before it was done"
+msgstr "未完成就停止了"
+
 #: src/studio/agent.rs
 msgid "in Terminal"
 msgstr "在“终端”中"
@@ -5453,10 +5518,6 @@ msgstr "SVG 图稿"
 #: src/studio/commands.rs
 msgid "Images to trace"
 msgstr "要描摹的图像"
-
-#: src/studio/commands.rs src/studio/fonts.rs
-msgid "Fonts"
-msgstr "字体"
 
 #: src/studio/commands.rs
 msgid "{file} isn't there any more."
@@ -7446,10 +7507,6 @@ msgstr "无法导出 {file}：{error}"
 msgid "Exporting every format to {file}…"
 msgstr "正在将所有格式导出到 {file}…"
 
-#: src/studio/export_all.rs src/studio/sizes.rs
-msgid "it stopped before it was done"
-msgstr "未完成就停止了"
-
 #: src/studio/export_all.rs
 msgid "Exported {n} file to {file}"
 msgid_plural "Exported {n} files to {file}"
@@ -7612,10 +7669,6 @@ msgid "Bold Italic"
 msgstr "粗斜体"
 
 #: src/studio/fonts.rs
-msgid "There's no folder to keep fonts in"
-msgstr "没有用于存放字体的文件夹"
-
-#: src/studio/fonts.rs
 msgid "That isn't a font file"
 msgstr "这不是字体文件"
 
@@ -7640,16 +7693,8 @@ msgid "This design's lettering is set in {font}, which isn't installed here and 
 msgstr "此图案的文字使用 {font}，这里未安装，ZigZag 也无法下载。它以替代字体显示，绣出来也会是替代字体。安装 {font} 后重新打开此图案，即可看到原貌。"
 
 #: src/studio/fonts.rs
-msgid "BX fonts"
-msgstr "BX 字体"
-
-#: src/studio/fonts.rs
 msgid "{file} is in the font menu already."
 msgstr "{file} 已在字体菜单中。"
-
-#: src/studio/fonts.rs
-msgid "Added the font “{name}”."
-msgstr "已添加字体“{name}”。"
 
 #: src/studio/fonts.rs
 msgid "Couldn't add the font {file}: {error}"
@@ -8060,8 +8105,16 @@ msgid "Add Fonts"
 msgstr "添加字体"
 
 #: src/studio/lettering.rs
-msgid "Add a font file: BX, TTF or OTF"
-msgstr "添加字体文件：BX、TTF 或 OTF"
+msgid "Add BX, TTF or OTF fonts: files, or a folder of them"
+msgstr "添加 BX、TTF 或 OTF 字体：文件或整个文件夹"
+
+#: src/studio/lettering.rs
+msgid "Add Files…"
+msgstr "添加文件…"
+
+#: src/studio/lettering.rs
+msgid "Add Folder…"
+msgstr "添加文件夹…"
 
 #: src/studio/lettering.rs src/studio/shapes.rs
 msgid "Height"

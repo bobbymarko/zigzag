@@ -3998,6 +3998,76 @@ msgstr "Bu Mac’ten paylaşım yaptığınızda oluşturulan misafir hesabı ka
 msgid "Delete Permanently"
 msgstr "Kalıcı Olarak Sil"
 
+#: src/studio/add_fonts.rs src/studio/fonts.rs
+msgid "Added the font “{name}”."
+msgstr "“{name}” yazı tipi eklendi."
+
+#: src/studio/add_fonts.rs
+msgid "Added {n} font."
+msgid_plural "Added {n} fonts."
+msgstr[0] "{n} yazı tipi eklendi."
+msgstr[1] "{n} yazı tipi eklendi."
+
+#: src/studio/add_fonts.rs
+msgid "Couldn't read {n} native BX font (made of shapes, not stitches)."
+msgid_plural "Couldn't read {n} native BX fonts (made of shapes, not stitches)."
+msgstr[0] "{n} yerel BX yazı tipi okunamadı (dikişlerden değil, şekillerden oluşuyor)."
+msgstr[1] "{n} yerel BX yazı tipi okunamadı (dikişlerden değil, şekillerden oluşuyor)."
+
+#: src/studio/add_fonts.rs
+msgid "Couldn't read {n} file as a font: {files}."
+msgid_plural "Couldn't read {n} files as fonts: {files}."
+msgstr[0] "{n} dosya yazı tipi olarak okunamadı: {files}."
+msgstr[1] "{n} dosya yazı tipi olarak okunamadı: {files}."
+
+#: src/studio/add_fonts.rs
+msgid "Couldn't add {files}: {error}."
+msgstr "{files} eklenemedi: {error}."
+
+#: src/studio/add_fonts.rs
+msgid "Left out {n} font with another's name: {files}."
+msgid_plural "Left out {n} fonts with another's name: {files}."
+msgstr[0] "Adı başka bir yazı tipiyle aynı olan {n} yazı tipi atlandı: {files}."
+msgstr[1] "Adı başka bir yazı tipiyle aynı olan {n} yazı tipi atlandı: {files}."
+
+#: src/studio/add_fonts.rs
+msgid "{n} font was in the font menu already."
+msgid_plural "{n} fonts were in the font menu already."
+msgstr[0] "{n} yazı tipi zaten yazı tipi menüsündeydi."
+msgstr[1] "{n} yazı tipi zaten yazı tipi menüsündeydi."
+
+#: src/studio/add_fonts.rs
+msgid "No BX, TTF or OTF fonts in {folder}."
+msgstr "{folder} içinde BX, TTF veya OTF yazı tipi yok."
+
+#: src/studio/add_fonts.rs
+msgid "{files} and {n} more"
+msgstr "{files} ve {n} tane daha"
+
+#: src/studio/add_fonts.rs src/studio/commands.rs
+msgid "Fonts"
+msgstr "Yazı tipleri"
+
+#: src/studio/add_fonts.rs
+msgid "BX fonts"
+msgstr "BX yazı tipleri"
+
+#: src/studio/add_fonts.rs
+msgid "Couldn't add the fonts: {error}"
+msgstr "Yazı tipleri eklenemedi: {error}"
+
+#: src/studio/add_fonts.rs src/studio/fonts.rs
+msgid "There's no folder to keep fonts in"
+msgstr "Yazı tiplerini saklayacak klasör yok"
+
+#: src/studio/add_fonts.rs
+msgid "Adding fonts…"
+msgstr "Yazı tipleri ekleniyor…"
+
+#: src/studio/add_fonts.rs src/studio/export_all.rs src/studio/sizes.rs
+msgid "it stopped before it was done"
+msgstr "bitmeden durdu"
+
 #: src/studio/agent.rs
 msgid "in Terminal"
 msgstr "Terminal’de"
@@ -5523,10 +5593,6 @@ msgstr "SVG çizimi"
 #: src/studio/commands.rs
 msgid "Images to trace"
 msgstr "İzi çıkarılacak görseller"
-
-#: src/studio/commands.rs src/studio/fonts.rs
-msgid "Fonts"
-msgstr "Yazı tipleri"
 
 #: src/studio/commands.rs
 msgid "{file} isn't there any more."
@@ -7534,10 +7600,6 @@ msgstr "{file} dışa aktarılamadı: {error}"
 msgid "Exporting every format to {file}…"
 msgstr "Tüm biçimler {file} konumuna aktarılıyor…"
 
-#: src/studio/export_all.rs src/studio/sizes.rs
-msgid "it stopped before it was done"
-msgstr "bitmeden durdu"
-
 #: src/studio/export_all.rs
 msgid "Exported {n} file to {file}"
 msgid_plural "Exported {n} files to {file}"
@@ -7701,10 +7763,6 @@ msgid "Bold Italic"
 msgstr "Kalın italik"
 
 #: src/studio/fonts.rs
-msgid "There's no folder to keep fonts in"
-msgstr "Yazı tiplerini saklayacak klasör yok"
-
-#: src/studio/fonts.rs
 msgid "That isn't a font file"
 msgstr "Bu bir yazı tipi dosyası değil"
 
@@ -7729,16 +7787,8 @@ msgid "This design's lettering is set in {font}, which isn't installed here and 
 msgstr "Bu tasarımın yazısı {font} ile dizilmiş; bu yazı tipi burada yüklü değil ve ZigZag’ın indirebileceği bir yazı tipi değil. Yerine geçen bir yazı tipiyle gösterilir ve öyle dikilir. Tasarımı yapıldığı gibi görmek için {font} yazı tipini yükleyin ve tasarımı yeniden açın."
 
 #: src/studio/fonts.rs
-msgid "BX fonts"
-msgstr "BX yazı tipleri"
-
-#: src/studio/fonts.rs
 msgid "{file} is in the font menu already."
 msgstr "{file} zaten yazı tipi menüsünde."
-
-#: src/studio/fonts.rs
-msgid "Added the font “{name}”."
-msgstr "“{name}” yazı tipi eklendi."
 
 #: src/studio/fonts.rs
 msgid "Couldn't add the font {file}: {error}"
@@ -8161,8 +8211,16 @@ msgid "Add Fonts"
 msgstr "Yazı tipi ekle"
 
 #: src/studio/lettering.rs
-msgid "Add a font file: BX, TTF or OTF"
-msgstr "Yazı tipi dosyası ekle: BX, TTF veya OTF"
+msgid "Add BX, TTF or OTF fonts: files, or a folder of them"
+msgstr "BX, TTF veya OTF yazı tipi ekle: dosyalar ya da bir klasör"
+
+#: src/studio/lettering.rs
+msgid "Add Files…"
+msgstr "Dosya Ekle…"
+
+#: src/studio/lettering.rs
+msgid "Add Folder…"
+msgstr "Klasör Ekle…"
 
 #: src/studio/lettering.rs src/studio/shapes.rs
 msgid "Height"

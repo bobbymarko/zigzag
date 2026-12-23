@@ -3998,6 +3998,76 @@ msgstr "Eliminare definitivamente l’account ospite creato durante la condivisi
 msgid "Delete Permanently"
 msgstr "Elimina definitivamente"
 
+#: src/studio/add_fonts.rs src/studio/fonts.rs
+msgid "Added the font “{name}”."
+msgstr "Font «{name}» aggiunto."
+
+#: src/studio/add_fonts.rs
+msgid "Added {n} font."
+msgid_plural "Added {n} fonts."
+msgstr[0] "{n} font aggiunto."
+msgstr[1] "{n} font aggiunti."
+
+#: src/studio/add_fonts.rs
+msgid "Couldn't read {n} native BX font (made of shapes, not stitches)."
+msgid_plural "Couldn't read {n} native BX fonts (made of shapes, not stitches)."
+msgstr[0] "Impossibile leggere {n} font BX nativo (fatto di forme, non di punti)."
+msgstr[1] "Impossibile leggere {n} font BX nativi (fatti di forme, non di punti)."
+
+#: src/studio/add_fonts.rs
+msgid "Couldn't read {n} file as a font: {files}."
+msgid_plural "Couldn't read {n} files as fonts: {files}."
+msgstr[0] "Impossibile leggere {n} file come font: {files}."
+msgstr[1] "Impossibile leggere {n} file come font: {files}."
+
+#: src/studio/add_fonts.rs
+msgid "Couldn't add {files}: {error}."
+msgstr "Impossibile aggiungere {files}: {error}."
+
+#: src/studio/add_fonts.rs
+msgid "Left out {n} font with another's name: {files}."
+msgid_plural "Left out {n} fonts with another's name: {files}."
+msgstr[0] "{n} font escluso perché ha il nome di un altro: {files}."
+msgstr[1] "{n} font esclusi perché hanno il nome di un altro: {files}."
+
+#: src/studio/add_fonts.rs
+msgid "{n} font was in the font menu already."
+msgid_plural "{n} fonts were in the font menu already."
+msgstr[0] "{n} font era già nel menu dei font."
+msgstr[1] "{n} font erano già nel menu dei font."
+
+#: src/studio/add_fonts.rs
+msgid "No BX, TTF or OTF fonts in {folder}."
+msgstr "Nessun font BX, TTF o OTF in {folder}."
+
+#: src/studio/add_fonts.rs
+msgid "{files} and {n} more"
+msgstr "{files} e altri {n}"
+
+#: src/studio/add_fonts.rs src/studio/commands.rs
+msgid "Fonts"
+msgstr "Font"
+
+#: src/studio/add_fonts.rs
+msgid "BX fonts"
+msgstr "Font BX"
+
+#: src/studio/add_fonts.rs
+msgid "Couldn't add the fonts: {error}"
+msgstr "Impossibile aggiungere i font: {error}"
+
+#: src/studio/add_fonts.rs src/studio/fonts.rs
+msgid "There's no folder to keep fonts in"
+msgstr "Non c'è una cartella in cui tenere i font"
+
+#: src/studio/add_fonts.rs
+msgid "Adding fonts…"
+msgstr "Aggiunta dei font…"
+
+#: src/studio/add_fonts.rs src/studio/export_all.rs src/studio/sizes.rs
+msgid "it stopped before it was done"
+msgstr "si è fermato prima di finire"
+
 #: src/studio/agent.rs
 msgid "in Terminal"
 msgstr "nel Terminale"
@@ -5523,10 +5593,6 @@ msgstr "Grafica SVG"
 #: src/studio/commands.rs
 msgid "Images to trace"
 msgstr "Immagini da ricalcare"
-
-#: src/studio/commands.rs src/studio/fonts.rs
-msgid "Fonts"
-msgstr "Font"
 
 #: src/studio/commands.rs
 msgid "{file} isn't there any more."
@@ -7534,10 +7600,6 @@ msgstr "Impossibile esportare {file}: {error}"
 msgid "Exporting every format to {file}…"
 msgstr "Esportazione di tutti i formati in {file}…"
 
-#: src/studio/export_all.rs src/studio/sizes.rs
-msgid "it stopped before it was done"
-msgstr "si è fermato prima di finire"
-
 #: src/studio/export_all.rs
 msgid "Exported {n} file to {file}"
 msgid_plural "Exported {n} files to {file}"
@@ -7701,10 +7763,6 @@ msgid "Bold Italic"
 msgstr "Grassetto corsivo"
 
 #: src/studio/fonts.rs
-msgid "There's no folder to keep fonts in"
-msgstr "Non c'è una cartella in cui tenere i font"
-
-#: src/studio/fonts.rs
 msgid "That isn't a font file"
 msgstr "Non è un file di font"
 
@@ -7729,16 +7787,8 @@ msgid "This design's lettering is set in {font}, which isn't installed here and 
 msgstr "Le scritte di questo disegno usano {font}, che non è installato qui e che ZigZag non può scaricare. Vengono mostrate, e verrebbero ricamate, in un font sostitutivo. Installa {font} e riapri il disegno per vederlo com'era."
 
 #: src/studio/fonts.rs
-msgid "BX fonts"
-msgstr "Font BX"
-
-#: src/studio/fonts.rs
 msgid "{file} is in the font menu already."
 msgstr "{file} è già nel menu dei font."
-
-#: src/studio/fonts.rs
-msgid "Added the font “{name}”."
-msgstr "Font «{name}» aggiunto."
 
 #: src/studio/fonts.rs
 msgid "Couldn't add the font {file}: {error}"
@@ -8161,8 +8211,16 @@ msgid "Add Fonts"
 msgstr "Aggiungi font"
 
 #: src/studio/lettering.rs
-msgid "Add a font file: BX, TTF or OTF"
-msgstr "Aggiungi un file di font: BX, TTF o OTF"
+msgid "Add BX, TTF or OTF fonts: files, or a folder of them"
+msgstr "Aggiungi font BX, TTF o OTF: file o una cartella"
+
+#: src/studio/lettering.rs
+msgid "Add Files…"
+msgstr "Aggiungi file…"
+
+#: src/studio/lettering.rs
+msgid "Add Folder…"
+msgstr "Aggiungi cartella…"
 
 #: src/studio/lettering.rs src/studio/shapes.rs
 msgid "Height"

@@ -10,6 +10,7 @@ use zigzag_studio_ui::{canvas_input, icons, theme, units, widgets};
 
 mod about;
 mod account;
+mod add_fonts;
 mod agent;
 mod agent_setup;
 mod agent_log;

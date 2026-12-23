@@ -6638,6 +6638,7 @@ version = "0.1.27"
 dependencies = [
  "anyhow",
  "base64",
+ "bzip2",
  "clap",
  "eframe",
  "egui_kittest",

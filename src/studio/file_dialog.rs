@@ -69,8 +69,8 @@ pub(crate) enum Then {
     ExportsFolder,
     /// File › Browse…: the folder to look in.
     BrowseFolder,
-    /// The font menu's Add Fonts: a font file.
-    AddFont,
+    /// The font menu's Add Fonts: font files, or folders of them.
+    AddFonts,
     /// Settings › Checks: a stitch limits file to read, or where to write
     /// one.
     ImportLimits,
@@ -109,6 +109,8 @@ pub(crate) struct Request {
     save: bool,
     /// A folder to choose, not a file.
     folder: bool,
+    /// More than one can be chosen (to open, not to save).
+    several: bool,
     filters: Vec<(String, Vec<String>)>,
     file_name: Option<String>,
     directory: Option<PathBuf>,
@@ -119,6 +121,7 @@ impl Request {
         Self {
             save: false,
             folder: false,
+            several: false,
             filters: Vec::new(),
             file_name: None,
             directory: None,
@@ -140,6 +143,12 @@ impl Request {
         }
     }
 
+    /// Several files (or folders) can be chosen at once.
+    pub fn several(mut self) -> Self {
+        self.several = true;
+        self
+    }
+
     pub fn filter(mut self, name: impl Into<String>, exts: &[&str]) -> Self {
         self.filters
             .push((name.into(), exts.iter().map(|e| e.to_string()).collect()));
@@ -157,8 +166,8 @@ impl Request {
     }
 
     /// The blocking dialog, owned by `parent` (Windows only: see the module
-    /// notes).
-    fn run(self, parent: &eframe::Frame) -> Option<PathBuf> {
+    /// notes). What was chosen: nothing, if it was cancelled.
+    fn run(self, parent: &eframe::Frame) -> Vec<PathBuf> {
         #[cfg(windows)]
         let _centring = window_of(parent).and_then(centre::Centring::over);
         let mut d = rfd::FileDialog::new().set_parent(parent);
@@ -171,13 +180,18 @@ impl Request {
         if let Some(dir) = &self.directory {
             d = d.set_directory(dir);
         }
-        if self.folder {
+        if self.several {
+            let chosen = if self.folder { d.pick_folders() } else { d.pick_files() };
+            return chosen.unwrap_or_default();
+        }
+        let chosen = if self.folder {
             d.pick_folder()
         } else if self.save {
             d.save_file()
         } else {
             d.pick_file()
-        }
+        };
+        chosen.into_iter().collect()
     }
 
     /// A panel answered later: a sheet on the window, or the desktop's
@@ -196,8 +210,15 @@ impl Request {
         if let Some(dir) = &self.directory {
             d = d.set_directory(dir);
         }
-        let path = |h: Option<rfd::FileHandle>| h.map(|h| h.path().to_path_buf());
-        if self.folder {
+        let path = |h: Option<rfd::FileHandle>| h.iter().map(|h| h.path().to_path_buf()).collect();
+        let paths = |h: Option<Vec<rfd::FileHandle>>| h.iter().flatten().map(|h| h.path().to_path_buf()).collect();
+        if self.several && self.folder {
+            let f = d.pick_folders();
+            Box::pin(async move { paths(f.await) })
+        } else if self.several {
+            let f = d.pick_files();
+            Box::pin(async move { paths(f.await) })
+        } else if self.folder {
             let f = d.pick_folder();
             Box::pin(async move { path(f.await) })
         } else if self.save {
@@ -219,7 +240,8 @@ fn window_of(frame: &eframe::Frame) -> Option<windows_sys::Win32::Foundation::HW
     }
 }
 
-type Waiting = Pin<Box<dyn Future<Output = Option<PathBuf>>>>;
+/// What was chosen, once it is: nothing, if it was cancelled.
+type Waiting = Pin<Box<dyn Future<Output = Vec<PathBuf>>>>;
 
 /// A panel on screen, or one answered and not yet acted on.
 pub(crate) struct Pending {
@@ -308,7 +330,7 @@ impl Studio {
         let mut waiting = match answer {
             Answer::Asked(req) => match window {
                 Some(window) if SHOWN == Shown::Blocking => {
-                    return self.file_chosen(then, req.run(window), status);
+                    return self.files_chosen(then, req.run(window), status);
                 }
                 Some(window) => req.begin(Some(window)),
                 None => {
@@ -321,7 +343,7 @@ impl Studio {
         };
         let waker = Waker::from(Arc::new(Repaint(self.egui_ctx.clone())));
         match waiting.as_mut().poll(&mut Context::from_waker(&waker)) {
-            Poll::Ready(path) => self.file_chosen(then, path, status),
+            Poll::Ready(paths) => self.files_chosen(then, paths, status),
             Poll::Pending => {
                 let answer = Answer::Waiting(waiting);
                 self.file_dialog = Some(Pending { then, answer, status });
@@ -365,6 +387,16 @@ impl Studio {
         }
     }
 
+    /// The panel closed, with what was chosen in it (several, where the
+    /// request says so).
+    fn files_chosen(&mut self, then: Then, mut paths: Vec<PathBuf>, status: Option<String>) {
+        if then == Then::AddFonts && paths.len() > 1 {
+            self.chooser_closed(status);
+            return self.add_fonts(paths);
+        }
+        self.file_chosen(then, paths.pop(), status);
+    }
+
     /// The panel closed, with a path or without.
     pub(crate) fn file_chosen(&mut self, then: Then, path: Option<PathBuf>, status: Option<String>) {
         // (A file is opened, placed or saved in the person's own design;
@@ -377,7 +409,7 @@ impl Studio {
                 Then::LessonVideo
                     | Then::ExportsFolder
                     | Then::BrowseFolder
-                    | Then::AddFont
+                    | Then::AddFonts
                     | Then::ImportPattern
                     | Then::ImportLimits
                     | Then::ExportLimits
@@ -411,7 +443,7 @@ impl Studio {
                 | Then::SizesZip
                 | Then::ExportsFolder
                 | Then::BrowseFolder
-                | Then::AddFont
+                | Then::AddFonts
                 | Then::ImportPattern
                 | Then::ImportLimits
                 | Then::ExportLimits
@@ -427,7 +459,7 @@ impl Studio {
             Then::Open => self.load(&path),
             Then::Place => self.place_svg(&path),
             Then::ImportReference => self.import_reference(path),
-            Then::AddFont => self.add_font_file(&path),
+            Then::AddFonts => self.add_fonts(vec![path]),
             Then::SaveAs { tab, after } => {
                 // The picker may have outlived the tab. Never save a
                 // different design to its destination or close that tab.
@@ -558,7 +590,7 @@ mod tests {
     #[test]
     fn a_cancelled_chooser_leaves_no_trace() {
         let mut s = choosing();
-        s.file_dialog.as_mut().unwrap().answer = Answer::Waiting(Box::pin(std::future::ready(None)));
+        s.file_dialog.as_mut().unwrap().answer = Answer::Waiting(Box::pin(std::future::ready(Vec::new())));
         s.poll_file_dialog(None);
         assert!(!s.file_dialog_open());
         assert_eq!(s.ws.status, "Before.");

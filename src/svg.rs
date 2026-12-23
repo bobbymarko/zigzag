@@ -332,7 +332,21 @@ pub fn bundled_font_dir() -> Option<std::path::PathBuf> {
 
 /// Every font file (TTF, OTF, TTC) in `dir` and the folders in it, sorted.
 pub fn font_files(dir: &std::path::Path) -> Vec<std::path::PathBuf> {
-    fn walk(dir: &std::path::Path, depth: usize, out: &mut Vec<std::path::PathBuf>) {
+    files_in(dir, &|p| {
+        p.extension()
+            .and_then(|e| e.to_str())
+            .is_some_and(|e| matches!(e.to_ascii_lowercase().as_str(), "ttf" | "otf" | "ttc"))
+    })
+}
+
+/// The files `wanted` in `dir` and the folders in it, sorted.
+pub fn files_in(dir: &std::path::Path, wanted: &dyn Fn(&std::path::Path) -> bool) -> Vec<std::path::PathBuf> {
+    fn walk(
+        dir: &std::path::Path,
+        depth: usize,
+        wanted: &dyn Fn(&std::path::Path) -> bool,
+        out: &mut Vec<std::path::PathBuf>,
+    ) {
         if depth > 16 {
             return;
         }
@@ -343,22 +357,18 @@ pub fn font_files(dir: &std::path::Path) -> Vec<std::path::PathBuf> {
         entries.sort();
         for p in entries {
             if p.is_dir() {
-                // (A linked font file is read; a linked folder isn't
-                // followed, as it can lead back up the tree.)
+                // (A linked file is read; a linked folder isn't followed,
+                // as it can lead back up the tree.)
                 if !p.is_symlink() {
-                    walk(&p, depth + 1, out);
+                    walk(&p, depth + 1, wanted, out);
                 }
-            } else if p
-                .extension()
-                .and_then(|e| e.to_str())
-                .is_some_and(|e| matches!(e.to_ascii_lowercase().as_str(), "ttf" | "otf" | "ttc"))
-            {
+            } else if wanted(&p) {
                 out.push(p);
             }
         }
     }
     let mut out = Vec::new();
-    walk(dir, 0, &mut out);
+    walk(dir, 0, wanted, &mut out);
     out
 }
 
@@ -727,22 +737,27 @@ fn fonts_cell() -> &'static std::sync::RwLock<Option<std::sync::Arc<usvg::fontdb
 /// keep the fonts they were parsed with; anything parsed after sees these.
 /// Returns how many faces were added (a file can hold several).
 pub fn add_fonts(files: &[std::path::PathBuf]) -> usize {
+    // Read before the list of fonts is locked: hundreds of files take a
+    // while, and the window looks at its fonts every frame.
+    let mut new = usvg::fontdb::Database::new();
+    for f in files {
+        // A file that isn't a font adds nothing (fontdb logs it).
+        let _ = new.load_font_file(f);
+    }
     // (The system's, loaded first if they weren't yet.)
     fontdb();
-    // Held from reading the fonts there are to putting the longer list
+    if new.is_empty() {
+        return 0;
+    }
+    // Held from looking at the fonts there are to putting the longer list
     // back, so two calls at once don't each drop the other's.
     let mut cell = fonts_cell().write().unwrap_or_else(|e| e.into_inner());
     let mut db = cell.as_deref().cloned().unwrap_or_default();
-    let before = db.len();
-    for f in files {
-        // A file that isn't a font adds nothing (fontdb logs it).
-        let _ = db.load_font_file(f);
+    for face in new.faces() {
+        db.push_face_info(face.clone());
     }
-    let added = db.len() - before;
-    if added > 0 {
-        *cell = Some(std::sync::Arc::new(db));
-    }
-    added
+    *cell = Some(std::sync::Arc::new(db));
+    new.len()
 }
 
 /// Make a font usable for lettering from its bytes: the web build, which

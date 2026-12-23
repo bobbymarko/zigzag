@@ -44,6 +44,24 @@ const MAX_LETTERS: usize = 10_000;
 const MAX_POINTS: usize = 1_000_000;
 const MAX_UNPACKED: usize = 256 << 20;
 
+/// Why the kind of BX font made of shapes isn't read (see [`is_native`]).
+#[derive(Debug)]
+struct Native(&'static str);
+
+impl std::fmt::Display for Native {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{} (a native BX font, made of shapes, can't be read)", self.0)
+    }
+}
+
+impl std::error::Error for Native {}
+
+/// Whether a BX font couldn't be read because it's a native one, made of
+/// shapes, not a damaged file.
+pub fn is_native(e: &anyhow::Error) -> bool {
+    e.downcast_ref::<Native>().is_some()
+}
+
 /// One letter: its stitches, where its baseline is and how wide it is.
 #[derive(Clone, Debug)]
 pub struct Glyph {
@@ -116,7 +134,7 @@ impl BxFont {
         let unpacked = unpack(data)?;
         let mut glyphs = read_letters(&unpacked)?;
         if glyphs.is_empty() {
-            bail!("no letters (a native BX font, made of shapes, can't be read)");
+            bail!(Native("no letters"));
         }
         let cap = cap_height(&glyphs);
         // (Nothing to measure a size by: not a font to type with.)
@@ -268,7 +286,7 @@ fn unpack(d: &[u8]) -> Result<Vec<u8>> {
         }
         return Ok(out);
     }
-    bail!("its letters aren't there (a native BX font, made of shapes, can't be read)")
+    bail!(Native("its letters aren't there"))
 }
 
 const JUMP: u32 = 2;
@@ -640,27 +658,7 @@ fn put(w: &mut Fonts, font: BxFont) -> Arc<BxFont> {
 
 /// The BX files in `dir` and the folders in it, sorted.
 pub fn font_files(dir: &std::path::Path) -> Vec<std::path::PathBuf> {
-    fn walk(dir: &std::path::Path, depth: usize, out: &mut Vec<std::path::PathBuf>) {
-        if depth > 16 {
-            return;
-        }
-        let Ok(rd) = std::fs::read_dir(dir) else {
-            return;
-        };
-        let mut entries: Vec<std::path::PathBuf> = rd.flatten().map(|e| e.path()).collect();
-        entries.sort();
-        for p in entries {
-            // (A linked folder isn't followed: it could lead back up.)
-            if p.is_dir() && !p.is_symlink() {
-                walk(&p, depth + 1, out);
-            } else if is_bx(&p) {
-                out.push(p);
-            }
-        }
-    }
-    let mut out = Vec::new();
-    walk(dir, 0, &mut out);
-    out
+    crate::svg::files_in(dir, &is_bx)
 }
 
 /// Whether a file is named as a BX font.
@@ -682,10 +680,21 @@ pub fn add_font(path: &std::path::Path) -> Result<Arc<BxFont>> {
 }
 
 /// Let lettering use the ones in these files that can be read (an app's
-/// kept fonts, at launch).
+/// kept fonts, at launch). They're read on several threads: a folder added
+/// whole can leave hundreds, and the window waits for them.
 pub fn use_fonts(files: &[std::path::PathBuf]) {
-    for f in files {
-        let _ = add_font(f);
+    let threads = std::thread::available_parallelism().map_or(1, |n| n.get().min(8));
+    let each = files.len().div_ceil(threads).max(1);
+    let read: Vec<BxFont> = std::thread::scope(|s| {
+        let parts: Vec<_> = files
+            .chunks(each)
+            .map(|part| s.spawn(move || part.iter().filter_map(|f| BxFont::open(f).ok()).collect::<Vec<_>>()))
+            .collect();
+        parts.into_iter().flat_map(|p| p.join().unwrap_or_default()).collect()
+    });
+    // (In the files' order: of two with one name, the last is used.)
+    for font in read {
+        insert_font(font);
     }
 }
 

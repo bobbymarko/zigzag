@@ -3949,6 +3949,71 @@ msgstr "この Mac から共有したときに作成されたゲストアカウ�
 msgid "Delete Permanently"
 msgstr "完全に削除"
 
+#: src/studio/add_fonts.rs src/studio/fonts.rs
+msgid "Added the font “{name}”."
+msgstr "フォント「{name}」を追加しました。"
+
+#: src/studio/add_fonts.rs
+msgid "Added {n} font."
+msgid_plural "Added {n} fonts."
+msgstr[0] "{n} 個のフォントを追加しました。"
+
+#: src/studio/add_fonts.rs
+msgid "Couldn't read {n} native BX font (made of shapes, not stitches)."
+msgid_plural "Couldn't read {n} native BX fonts (made of shapes, not stitches)."
+msgstr[0] "ネイティブBXフォント {n} 個を読み込めませんでした（ステッチではなくシェイプで作られています）。"
+
+#: src/studio/add_fonts.rs
+msgid "Couldn't read {n} file as a font: {files}."
+msgid_plural "Couldn't read {n} files as fonts: {files}."
+msgstr[0] "{n} 個のファイルをフォントとして読み込めませんでした：{files}。"
+
+#: src/studio/add_fonts.rs
+msgid "Couldn't add {files}: {error}."
+msgstr "{files} を追加できませんでした：{error}。"
+
+#: src/studio/add_fonts.rs
+msgid "Left out {n} font with another's name: {files}."
+msgid_plural "Left out {n} fonts with another's name: {files}."
+msgstr[0] "ほかと同じ名前のフォント {n} 個を除外しました：{files}。"
+
+#: src/studio/add_fonts.rs
+msgid "{n} font was in the font menu already."
+msgid_plural "{n} fonts were in the font menu already."
+msgstr[0] "{n} 個のフォントはすでにフォントメニューにあります。"
+
+#: src/studio/add_fonts.rs
+msgid "No BX, TTF or OTF fonts in {folder}."
+msgstr "{folder} にBX、TTF、OTFフォントはありません。"
+
+#: src/studio/add_fonts.rs
+msgid "{files} and {n} more"
+msgstr "{files} ほか {n} 件"
+
+#: src/studio/add_fonts.rs src/studio/commands.rs
+msgid "Fonts"
+msgstr "フォント"
+
+#: src/studio/add_fonts.rs
+msgid "BX fonts"
+msgstr "BXフォント"
+
+#: src/studio/add_fonts.rs
+msgid "Couldn't add the fonts: {error}"
+msgstr "フォントを追加できませんでした：{error}"
+
+#: src/studio/add_fonts.rs src/studio/fonts.rs
+msgid "There's no folder to keep fonts in"
+msgstr "フォントを保存するフォルダーがありません"
+
+#: src/studio/add_fonts.rs
+msgid "Adding fonts…"
+msgstr "フォントを追加中…"
+
+#: src/studio/add_fonts.rs src/studio/export_all.rs src/studio/sizes.rs
+msgid "it stopped before it was done"
+msgstr "途中で止まりました"
+
 #: src/studio/agent.rs
 msgid "in Terminal"
 msgstr "ターミナルで"
@@ -5453,10 +5518,6 @@ msgstr "SVG アートワーク"
 #: src/studio/commands.rs
 msgid "Images to trace"
 msgstr "トレースする画像"
-
-#: src/studio/commands.rs src/studio/fonts.rs
-msgid "Fonts"
-msgstr "フォント"
 
 #: src/studio/commands.rs
 msgid "{file} isn't there any more."
@@ -7446,10 +7507,6 @@ msgstr "{file} を書き出せませんでした：{error}"
 msgid "Exporting every format to {file}…"
 msgstr "すべての形式を {file} に書き出しています…"
 
-#: src/studio/export_all.rs src/studio/sizes.rs
-msgid "it stopped before it was done"
-msgstr "途中で止まりました"
-
 #: src/studio/export_all.rs
 msgid "Exported {n} file to {file}"
 msgid_plural "Exported {n} files to {file}"
@@ -7612,10 +7669,6 @@ msgid "Bold Italic"
 msgstr "太字斜体"
 
 #: src/studio/fonts.rs
-msgid "There's no folder to keep fonts in"
-msgstr "フォントを保存するフォルダーがありません"
-
-#: src/studio/fonts.rs
 msgid "That isn't a font file"
 msgstr "フォントファイルではありません"
 
@@ -7640,16 +7693,8 @@ msgid "This design's lettering is set in {font}, which isn't installed here and 
 msgstr "このデザインの文字は {font} で組まれていますが、ここにはインストールされておらず、ZigZag でダウンロードできるフォントでもありません。代替フォントで表示され、そのまま縫うと代替フォントで縫われます。作成時のとおりに見るには、{font} をインストールしてデザインを開き直してください。"
 
 #: src/studio/fonts.rs
-msgid "BX fonts"
-msgstr "BXフォント"
-
-#: src/studio/fonts.rs
 msgid "{file} is in the font menu already."
 msgstr "{file} はすでにフォントメニューにあります。"
-
-#: src/studio/fonts.rs
-msgid "Added the font “{name}”."
-msgstr "フォント「{name}」を追加しました。"
 
 #: src/studio/fonts.rs
 msgid "Couldn't add the font {file}: {error}"
@@ -8060,8 +8105,16 @@ msgid "Add Fonts"
 msgstr "フォントを追加"
 
 #: src/studio/lettering.rs
-msgid "Add a font file: BX, TTF or OTF"
-msgstr "フォントファイルを追加：BX、TTF、OTF"
+msgid "Add BX, TTF or OTF fonts: files, or a folder of them"
+msgstr "BX、TTF、OTFフォントを追加：ファイルまたはフォルダ"
+
+#: src/studio/lettering.rs
+msgid "Add Files…"
+msgstr "ファイルを追加…"
+
+#: src/studio/lettering.rs
+msgid "Add Folder…"
+msgstr "フォルダを追加…"
 
 #: src/studio/lettering.rs src/studio/shapes.rs
 msgid "Height"

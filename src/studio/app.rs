@@ -129,6 +129,8 @@ pub struct Studio {
     /// Fonts beyond the computer's: the catalogue, downloads, and the
     /// lettering waiting on them.
     pub(crate) font_store: crate::fonts::FontStore,
+    /// Many fonts being added at once (see `add_fonts`).
+    pub(crate) adding_fonts: Option<crate::add_fonts::Adding>,
     /// The thread charts the Threads panel names threads by.
     pub(crate) brand: crate::threads::Brand,
     pub(crate) dock: crate::dock::DockState,
@@ -951,6 +953,7 @@ impl Studio {
             snap_memo: None,
             lettering: Default::default(),
             font_store: crate::fonts::font_store(),
+            adding_fonts: None,
             brand: Default::default(),
             dock: Default::default(),
             dock_saved: Default::default(),
@@ -2670,9 +2673,12 @@ impl Studio {
         for l in &r.links {
             crate::link::open(l);
         }
-        for f in &r.files {
+        let (fonts, designs): (Vec<PathBuf>, Vec<PathBuf>) =
+            r.files.iter().cloned().partition(|f| crate::fonts::is_addable(f));
+        for f in &designs {
             self.load(f);
         }
+        self.add_fonts(fonts);
         if !r.files.is_empty()
             && let Some(i) = r.select.filter(|&i| i < self.ed.doc.shapes.len())
         {
@@ -2782,7 +2788,7 @@ impl Studio {
         };
         let (fonts_dropped, files_dropped): (Vec<PathBuf>, Vec<PathBuf>) = dropped
             .into_iter()
-            .partition(|p| crate::fonts::is_addable(p));
+            .partition(|p| crate::fonts::is_addable(p) || p.is_dir());
         // Load any dropped design first so images dropped alongside it onto
         // the Agent panel attach to the newly opened tab.
         if let Some(p) = files_dropped
@@ -2796,9 +2802,7 @@ impl Studio {
                 self.load(&p);
             }
         }
-        for p in fonts_dropped {
-            self.add_font_file(&p);
-        }
+        self.add_fonts(fonts_dropped);
         if !images_to_attach.is_empty() {
             for p in images_to_attach {
                 if !self.attach_file(&p) {
@@ -2821,6 +2825,7 @@ impl Studio {
             self.apply_history(h);
         }
         self.tick_fonts(&ctx);
+        self.poll_adding_fonts();
         self.take_plan();
         crate::profile::mark("input");
         // (A file opened, or a tab come to the front, set up for another

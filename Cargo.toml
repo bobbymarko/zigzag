@@ -135,6 +135,7 @@ raw-window-handle = { version = "0.6", optional = true }
 winresource.workspace = true
 
 [dev-dependencies]
+bzip2 = "0.6"
 clap.workspace = true
 epaint.workspace = true
 egui_kittest = "0.37"

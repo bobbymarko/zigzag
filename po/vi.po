@@ -3949,6 +3949,71 @@ msgstr "Xóa vĩnh viễn tài khoản khách được tạo khi bạn chia sẻ
 msgid "Delete Permanently"
 msgstr "Xóa vĩnh viễn"
 
+#: src/studio/add_fonts.rs src/studio/fonts.rs
+msgid "Added the font “{name}”."
+msgstr "Đã thêm phông “{name}”."
+
+#: src/studio/add_fonts.rs
+msgid "Added {n} font."
+msgid_plural "Added {n} fonts."
+msgstr[0] "Đã thêm {n} phông."
+
+#: src/studio/add_fonts.rs
+msgid "Couldn't read {n} native BX font (made of shapes, not stitches)."
+msgid_plural "Couldn't read {n} native BX fonts (made of shapes, not stitches)."
+msgstr[0] "Không đọc được {n} phông BX gốc (tạo từ hình, không phải từ mũi)."
+
+#: src/studio/add_fonts.rs
+msgid "Couldn't read {n} file as a font: {files}."
+msgid_plural "Couldn't read {n} files as fonts: {files}."
+msgstr[0] "Không đọc được {n} file dưới dạng phông: {files}."
+
+#: src/studio/add_fonts.rs
+msgid "Couldn't add {files}: {error}."
+msgstr "Không thêm được {files}: {error}."
+
+#: src/studio/add_fonts.rs
+msgid "Left out {n} font with another's name: {files}."
+msgid_plural "Left out {n} fonts with another's name: {files}."
+msgstr[0] "Đã bỏ qua {n} phông trùng tên với phông khác: {files}."
+
+#: src/studio/add_fonts.rs
+msgid "{n} font was in the font menu already."
+msgid_plural "{n} fonts were in the font menu already."
+msgstr[0] "{n} phông đã có sẵn trong menu phông."
+
+#: src/studio/add_fonts.rs
+msgid "No BX, TTF or OTF fonts in {folder}."
+msgstr "Không có phông BX, TTF hoặc OTF trong {folder}."
+
+#: src/studio/add_fonts.rs
+msgid "{files} and {n} more"
+msgstr "{files} và {n} mục nữa"
+
+#: src/studio/add_fonts.rs src/studio/commands.rs
+msgid "Fonts"
+msgstr "Phông chữ"
+
+#: src/studio/add_fonts.rs
+msgid "BX fonts"
+msgstr "Phông BX"
+
+#: src/studio/add_fonts.rs
+msgid "Couldn't add the fonts: {error}"
+msgstr "Không thêm được phông: {error}"
+
+#: src/studio/add_fonts.rs src/studio/fonts.rs
+msgid "There's no folder to keep fonts in"
+msgstr "Không có thư mục để lưu phông chữ"
+
+#: src/studio/add_fonts.rs
+msgid "Adding fonts…"
+msgstr "Đang thêm phông…"
+
+#: src/studio/add_fonts.rs src/studio/export_all.rs src/studio/sizes.rs
+msgid "it stopped before it was done"
+msgstr "đã dừng trước khi xong"
+
 #: src/studio/agent.rs
 msgid "in Terminal"
 msgstr "trong Terminal"
@@ -5453,10 +5518,6 @@ msgstr "Hình SVG"
 #: src/studio/commands.rs
 msgid "Images to trace"
 msgstr "Ảnh để dò nét"
-
-#: src/studio/commands.rs src/studio/fonts.rs
-msgid "Fonts"
-msgstr "Phông chữ"
 
 #: src/studio/commands.rs
 msgid "{file} isn't there any more."
@@ -7446,10 +7507,6 @@ msgstr "Không xuất được {file}: {error}"
 msgid "Exporting every format to {file}…"
 msgstr "Đang xuất mọi định dạng ra {file}…"
 
-#: src/studio/export_all.rs src/studio/sizes.rs
-msgid "it stopped before it was done"
-msgstr "đã dừng trước khi xong"
-
 #: src/studio/export_all.rs
 msgid "Exported {n} file to {file}"
 msgid_plural "Exported {n} files to {file}"
@@ -7612,10 +7669,6 @@ msgid "Bold Italic"
 msgstr "Đậm nghiêng"
 
 #: src/studio/fonts.rs
-msgid "There's no folder to keep fonts in"
-msgstr "Không có thư mục để lưu phông chữ"
-
-#: src/studio/fonts.rs
 msgid "That isn't a font file"
 msgstr "Đó không phải file phông chữ"
 
@@ -7640,16 +7693,8 @@ msgid "This design's lettering is set in {font}, which isn't installed here and 
 msgstr "Chữ trong mẫu này dùng {font}, phông chưa cài ở đây và ZigZag không tải về được. Chữ đang hiện, và sẽ thêu, bằng phông thay thế. Cài {font} rồi mở lại mẫu để thấy đúng như lúc làm."
 
 #: src/studio/fonts.rs
-msgid "BX fonts"
-msgstr "Phông BX"
-
-#: src/studio/fonts.rs
 msgid "{file} is in the font menu already."
 msgstr "{file} đã có trong menu phông."
-
-#: src/studio/fonts.rs
-msgid "Added the font “{name}”."
-msgstr "Đã thêm phông “{name}”."
 
 #: src/studio/fonts.rs
 msgid "Couldn't add the font {file}: {error}"
@@ -8060,8 +8105,16 @@ msgid "Add Fonts"
 msgstr "Thêm phông"
 
 #: src/studio/lettering.rs
-msgid "Add a font file: BX, TTF or OTF"
-msgstr "Thêm file phông: BX, TTF hoặc OTF"
+msgid "Add BX, TTF or OTF fonts: files, or a folder of them"
+msgstr "Thêm phông BX, TTF hoặc OTF: các file hoặc một thư mục"
+
+#: src/studio/lettering.rs
+msgid "Add Files…"
+msgstr "Thêm file…"
+
+#: src/studio/lettering.rs
+msgid "Add Folder…"
+msgstr "Thêm thư mục…"
 
 #: src/studio/lettering.rs src/studio/shapes.rs
 msgid "Height"

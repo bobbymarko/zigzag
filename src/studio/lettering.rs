@@ -435,17 +435,17 @@ pub(crate) fn font_list(
     changed
 }
 
-/// Where the lettering form says Add Fonts was clicked (it has no studio
-/// to ask with: see [`add_font_asked`]).
-const ADD_FONT: &str = "lettering-add-font";
+/// Where the lettering form says what was picked in Add Fonts' menu (it
+/// has no studio to ask with: see [`add_fonts_asked`]).
+const ADD_FONTS: &str = "lettering-add-fonts";
 
-/// Whether Add Fonts was clicked in a lettering form this frame (it's
+/// What was picked in Add Fonts' menu in a lettering form this frame (it's
 /// asked once).
-fn add_font_asked(ctx: &egui::Context) -> bool {
-    ctx.data_mut(|d| d.remove_temp::<bool>(egui::Id::unique(ADD_FONT))).unwrap_or(false)
+fn add_fonts_asked(ctx: &egui::Context) -> Option<crate::add_fonts::From> {
+    ctx.data_mut(|d| d.remove_temp(egui::Id::unique(ADD_FONTS)))
 }
 
-/// Where the Lettering panel says Separate Letters was clicked (as [`ADD_FONT`]).
+/// Where the Lettering panel says Separate Letters was clicked (as [`ADD_FONTS`]).
 const BY_LETTER: &str = "lettering-direction-by-letter";
 
 /// How far a BX font's letters may be scaled from the size they were
@@ -782,15 +782,19 @@ impl Studio {
                     {
                         crate::font_explorer::request(ui, panel.map(|(_, (_, uid))| uid));
                     }
-                    // Add Fonts: a BX font (Embrilliance's), or an outline
-                    // font's file. (The studio asks which: see
-                    // `add_font_asked`.)
-                    if crate::theme::icon_control(ui, crate::icons::Icon::Plus, tr("Add Fonts"), false, 22.0)
-                        .on_hover_text(tr("Add a font file: BX, TTF or OTF"))
-                        .clicked()
-                    {
-                        ui.ctx().data_mut(|d| d.insert_temp(egui::Id::unique(ADD_FONT), true));
-                    }
+                    // Add Fonts: BX fonts (Embrilliance's) and outline
+                    // fonts, their files or a folder of them. (The studio
+                    // asks which: see `add_fonts_asked`.)
+                    let add = crate::theme::icon_control(ui, crate::icons::Icon::Plus, tr("Add Fonts"), false, 22.0)
+                        .on_hover_text(tr("Add BX, TTF or OTF fonts: files, or a folder of them"));
+                    egui::Popup::menu(&add).show(|ui| {
+                        use crate::add_fonts::From;
+                        for (label, from) in [(tr("Add Files…"), From::Files), (tr("Add Folder…"), From::Folder)] {
+                            if ui.button(label).clicked() {
+                                ui.ctx().data_mut(|d| d.insert_temp(egui::Id::unique(ADD_FONTS), from));
+                            }
+                        }
+                    });
                 });
                 let bx_font = zigzag::formats::bx::font(&spec.font);
                 fm.row(tr("Style"), |ui, _| {
@@ -2012,14 +2016,16 @@ impl Studio {
         let mut add = false;
         let mut cancel = false;
         let mut picked = false;
-        let mut add_font = false;
+        let mut add_fonts = None;
+        // (Esc closes a menu that's open in the window, not the window.)
+        let menu_open = egui::Popup::is_any_open(ctx);
         use crate::dialog;
         let id = egui::Id::unique("add-text");
         dialog::show(ctx, id, dialog::Place::Top, |ui| {
             ui.set_width(360.0);
             dialog::heading(ui, tr("Add Text"));
             picked |= Self::text_fields(ui, &mut spec, &fonts, &mut filter, "new-text", None, &[], false).0;
-            add_font |= add_font_asked(ui.ctx());
+            add_fonts = add_fonts_asked(ui.ctx());
             dialog::buttons(ui, |ui| {
                 let ok = !spec.text.trim().is_empty();
                 // (Enter in the text itself is a new line: there,
@@ -2029,11 +2035,11 @@ impl Studio {
                 add = dialog::primary(ui, tr("Add to Design"), ok).clicked()
                     || (ok && if in_text { command } else { dialog::enter(ui) });
                 cancel = dialog::secondary(ui, tr("Cancel")).clicked()
-                    || ui.input(|i| i.key_pressed(egui::Key::Escape));
+                    || (!menu_open && ui.input(|i| i.key_pressed(egui::Key::Escape)));
             });
         });
-        if add_font {
-            self.ask_add_font();
+        if let Some(from) = add_fonts {
+            self.ask_add_fonts(from);
         }
         self.lettering.font_filter = filter;
         // A font from the catalogue starts downloading as it's picked, not
@@ -2076,8 +2082,8 @@ impl Studio {
         let directs = matches!(self.ed.doc.shapes[index].params.kind, Some(Kind::Satin | Kind::Fill));
         let (commit, more) =
             Self::text_fields(ui, &mut spec, &fonts, &mut filter, "edit-text", Some((how, of)), &pairs, directs);
-        if add_font_asked(ui.ctx()) {
-            self.ask_add_font();
+        if let Some(from) = add_fonts_asked(ui.ctx()) {
+            self.ask_add_fonts(from);
         }
         self.show_more(ui, "lettering", how, more);
         if ui.ctx().data_mut(|d| d.remove_temp::<bool>(egui::Id::unique(BY_LETTER))).unwrap_or(false) {
@@ -2887,8 +2893,16 @@ mod tests {
         h.run_steps(2);
         h.state_mut().run_action(crate::commands::Action::AddText);
         h.run_steps(2);
-        // (Not clicked here: what it adds is kept in the settings folder.
-        // See `fonts`' tests for that.)
+        // Its menu: files, or a folder of them. Esc puts the menu away, and
+        // the window stays. (Neither is picked here: a file dialog opens.
+        // See `add_fonts`' tests.)
+        h.get_by_label("Add Fonts").click();
+        h.run_steps(3);
+        assert!(h.query_by_label("Add Files…").is_some() && h.query_by_label("Add Folder…").is_some());
+        h.key_press(egui::Key::Escape);
+        h.run_steps(3);
+        assert!(h.query_by_label("Add Folder…").is_none());
+        assert!(h.state().lettering.new.is_some());
         let add = h.get_by_label("Add Fonts").rect();
         let font = h.get_by_label("Font").rect();
         assert!(add.left() >= font.left(), "{add:?} {font:?}");

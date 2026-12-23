@@ -3998,6 +3998,76 @@ msgstr "Supprimer définitivement le compte invité créé lors d’un partage d
 msgid "Delete Permanently"
 msgstr "Supprimer définitivement"
 
+#: src/studio/add_fonts.rs src/studio/fonts.rs
+msgid "Added the font “{name}”."
+msgstr "Police « {name} » ajoutée."
+
+#: src/studio/add_fonts.rs
+msgid "Added {n} font."
+msgid_plural "Added {n} fonts."
+msgstr[0] "{n} police ajoutée."
+msgstr[1] "{n} polices ajoutées."
+
+#: src/studio/add_fonts.rs
+msgid "Couldn't read {n} native BX font (made of shapes, not stitches)."
+msgid_plural "Couldn't read {n} native BX fonts (made of shapes, not stitches)."
+msgstr[0] "Impossible de lire {n} police BX native (faite de formes, pas de points)."
+msgstr[1] "Impossible de lire {n} polices BX natives (faites de formes, pas de points)."
+
+#: src/studio/add_fonts.rs
+msgid "Couldn't read {n} file as a font: {files}."
+msgid_plural "Couldn't read {n} files as fonts: {files}."
+msgstr[0] "Impossible de lire {n} fichier comme police : {files}."
+msgstr[1] "Impossible de lire {n} fichiers comme polices : {files}."
+
+#: src/studio/add_fonts.rs
+msgid "Couldn't add {files}: {error}."
+msgstr "Impossible d'ajouter {files} : {error}."
+
+#: src/studio/add_fonts.rs
+msgid "Left out {n} font with another's name: {files}."
+msgid_plural "Left out {n} fonts with another's name: {files}."
+msgstr[0] "{n} police laissée de côté, car elle porte le nom d'une autre : {files}."
+msgstr[1] "{n} polices laissées de côté, car elles portent le nom d'une autre : {files}."
+
+#: src/studio/add_fonts.rs
+msgid "{n} font was in the font menu already."
+msgid_plural "{n} fonts were in the font menu already."
+msgstr[0] "{n} police était déjà dans le menu des polices."
+msgstr[1] "{n} polices étaient déjà dans le menu des polices."
+
+#: src/studio/add_fonts.rs
+msgid "No BX, TTF or OTF fonts in {folder}."
+msgstr "Aucune police BX, TTF ou OTF dans {folder}."
+
+#: src/studio/add_fonts.rs
+msgid "{files} and {n} more"
+msgstr "{files} et {n} de plus"
+
+#: src/studio/add_fonts.rs src/studio/commands.rs
+msgid "Fonts"
+msgstr "Polices"
+
+#: src/studio/add_fonts.rs
+msgid "BX fonts"
+msgstr "Polices BX"
+
+#: src/studio/add_fonts.rs
+msgid "Couldn't add the fonts: {error}"
+msgstr "Impossible d'ajouter les polices : {error}"
+
+#: src/studio/add_fonts.rs src/studio/fonts.rs
+msgid "There's no folder to keep fonts in"
+msgstr "Aucun dossier où garder les polices"
+
+#: src/studio/add_fonts.rs
+msgid "Adding fonts…"
+msgstr "Ajout des polices…"
+
+#: src/studio/add_fonts.rs src/studio/export_all.rs src/studio/sizes.rs
+msgid "it stopped before it was done"
+msgstr "l'export s'est arrêté avant la fin"
+
 #: src/studio/agent.rs
 msgid "in Terminal"
 msgstr "dans Terminal"
@@ -5523,10 +5593,6 @@ msgstr "Illustrations SVG"
 #: src/studio/commands.rs
 msgid "Images to trace"
 msgstr "Images à vectoriser"
-
-#: src/studio/commands.rs src/studio/fonts.rs
-msgid "Fonts"
-msgstr "Polices"
 
 #: src/studio/commands.rs
 msgid "{file} isn't there any more."
@@ -7534,10 +7600,6 @@ msgstr "Impossible d’exporter {file} : {error}"
 msgid "Exporting every format to {file}…"
 msgstr "Export de tous les formats vers {file}…"
 
-#: src/studio/export_all.rs src/studio/sizes.rs
-msgid "it stopped before it was done"
-msgstr "l'export s'est arrêté avant la fin"
-
 #: src/studio/export_all.rs
 msgid "Exported {n} file to {file}"
 msgid_plural "Exported {n} files to {file}"
@@ -7701,10 +7763,6 @@ msgid "Bold Italic"
 msgstr "Gras italique"
 
 #: src/studio/fonts.rs
-msgid "There's no folder to keep fonts in"
-msgstr "Aucun dossier où garder les polices"
-
-#: src/studio/fonts.rs
 msgid "That isn't a font file"
 msgstr "Ce n'est pas un fichier de police"
 
@@ -7729,16 +7787,8 @@ msgid "This design's lettering is set in {font}, which isn't installed here and 
 msgstr "Le lettrage de ce dessin est en {font}, qui n’est pas installée ici et que ZigZag ne peut pas télécharger. Il est affiché, et serait brodé, dans une police de remplacement. Installez {font} et rouvrez le dessin pour le voir tel qu’il a été créé."
 
 #: src/studio/fonts.rs
-msgid "BX fonts"
-msgstr "Polices BX"
-
-#: src/studio/fonts.rs
 msgid "{file} is in the font menu already."
 msgstr "{file} est déjà dans le menu des polices."
-
-#: src/studio/fonts.rs
-msgid "Added the font “{name}”."
-msgstr "Police « {name} » ajoutée."
 
 #: src/studio/fonts.rs
 msgid "Couldn't add the font {file}: {error}"
@@ -8161,8 +8211,16 @@ msgid "Add Fonts"
 msgstr "Ajouter des polices"
 
 #: src/studio/lettering.rs
-msgid "Add a font file: BX, TTF or OTF"
-msgstr "Ajouter un fichier de police : BX, TTF ou OTF"
+msgid "Add BX, TTF or OTF fonts: files, or a folder of them"
+msgstr "Ajouter des polices BX, TTF ou OTF : des fichiers ou un dossier"
+
+#: src/studio/lettering.rs
+msgid "Add Files…"
+msgstr "Ajouter des fichiers…"
+
+#: src/studio/lettering.rs
+msgid "Add Folder…"
+msgstr "Ajouter un dossier…"
 
 #: src/studio/lettering.rs src/studio/shapes.rs
 msgid "Height"
