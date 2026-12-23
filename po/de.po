@@ -6809,26 +6809,10 @@ msgid "Sew with the couching foot \"Y\" and the yarn threaded through it, at 350
 msgstr "Mit dem Couching-Stickfuß „Y“ und dem durchgefädelten Garn sticken, mit 350 Stichen pro Minute. Die Maschine hält vor jeder Linie an."
 
 #: src/studio/dock.rs
-msgid "Sews the outline on the appliqué fabric alone, then the machine stops to cut the piece out (Break Apart Appliqué)."
-msgstr "Stickt nur den Umriss auf den Applikationsstoff, dann hält die Maschine zum Ausschneiden des Stücks an (Applikation zerlegen)."
-
-#: src/studio/dock.rs
-msgid "Sews the placement line alone, then the machine stops (Break Apart Appliqué)."
-msgstr "Stickt nur die Platzierungslinie, dann hält die Maschine an (Applikation zerlegen)."
-
-#: src/studio/dock.rs
-msgid "Sews the tack-down alone, then the machine stops (Break Apart Appliqué)."
-msgstr "Stickt nur das Heften, dann hält die Maschine an (Applikation zerlegen)."
-
-#: src/studio/dock.rs
-msgid "Sews the cover alone (Break Apart Appliqué)."
-msgstr "Stickt nur die Abdeckung (Applikation zerlegen)."
-
-#: src/studio/dock.rs
 msgid "Steps"
 msgstr "Schritte"
 
-#: src/studio/dock.rs
+#: src/studio/dock.rs src/studio/widgets.rs
 msgid "Appliqué material"
 msgstr "Applikationsstoff"
 
@@ -6860,7 +6844,7 @@ msgstr "V-Stich"
 msgid "The stitch over the fabric's raw edge. Satin: a dense column. E stitch and V stitch: a line along the edge with prongs into the piece, which hold it down themselves, so there is no tack-down."
 msgstr "Der Stich über der offenen Stoffkante. Satin: eine dichte Raupe. E-Stich und V-Stich: eine Linie entlang der Kante mit Zacken ins Stück, die es selbst festhalten, also ohne Heftstich."
 
-#: src/studio/dock.rs
+#: src/studio/dock.rs src/studio/widgets.rs
 msgid "Tack-down"
 msgstr "Heftstich"
 
@@ -6880,7 +6864,7 @@ msgstr "Wie weit die Zacken ins Stück reichen"
 msgid "How far apart the prongs are along the edge"
 msgstr "Wie weit die Zacken entlang der Kante auseinanderliegen"
 
-#: src/studio/dock.rs
+#: src/studio/dock.rs src/studio/widgets.rs
 msgid "Cover"
 msgstr "Abdeckung"
 
@@ -13310,6 +13294,10 @@ msgstr "{name} bedeckt eine Fläche und braucht daher eine gefüllte Form. Diese
 #: src/studio/widgets.rs
 msgid "Multiple"
 msgstr "Mehrere"
+
+#: src/studio/widgets.rs
+msgid "Placement line"
+msgstr "Platzierungslinie"
 
 #: src/studio/widgets.rs
 msgid "Rows of stitches covering an area wider than ~{width}."

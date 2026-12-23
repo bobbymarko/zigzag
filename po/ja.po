@@ -6725,26 +6725,10 @@ msgid "Sew with the couching foot \"Y\" and the yarn threaded through it, at 350
 msgstr "カウチング押さえ「Y」に毛糸を通し、毎分350針で刺しゅうします。線ごとに、その前でミシンが止まります。"
 
 #: src/studio/dock.rs
-msgid "Sews the outline on the appliqué fabric alone, then the machine stops to cut the piece out (Break Apart Appliqué)."
-msgstr "アップリケ布に輪郭だけを縫い、布片を切り抜けるようミシンが停止します（アップリケを分解）。"
-
-#: src/studio/dock.rs
-msgid "Sews the placement line alone, then the machine stops (Break Apart Appliqué)."
-msgstr "配置線だけを縫い、その後ミシンが止まります（アップリケを分解）。"
-
-#: src/studio/dock.rs
-msgid "Sews the tack-down alone, then the machine stops (Break Apart Appliqué)."
-msgstr "仮止めだけを縫い、その後ミシンが止まります（アップリケを分解）。"
-
-#: src/studio/dock.rs
-msgid "Sews the cover alone (Break Apart Appliqué)."
-msgstr "カバーだけを縫います（アップリケを分解）。"
-
-#: src/studio/dock.rs
 msgid "Steps"
 msgstr "工程"
 
-#: src/studio/dock.rs
+#: src/studio/dock.rs src/studio/widgets.rs
 msgid "Appliqué material"
 msgstr "アップリケ布"
 
@@ -6776,7 +6760,7 @@ msgstr "Vステッチ"
 msgid "The stitch over the fabric's raw edge. Satin: a dense column. E stitch and V stitch: a line along the edge with prongs into the piece, which hold it down themselves, so there is no tack-down."
 msgstr "布の切り端を覆うステッチ。サテン：密な柱。EステッチとVステッチ：縁に沿った線と、布片の内側へ伸びる爪。爪が布片を押さえるので、押さえ縫いはありません。"
 
-#: src/studio/dock.rs
+#: src/studio/dock.rs src/studio/widgets.rs
 msgid "Tack-down"
 msgstr "押さえ縫い"
 
@@ -6796,7 +6780,7 @@ msgstr "爪が布片の内側へ届く長さ"
 msgid "How far apart the prongs are along the edge"
 msgstr "縁に沿った爪の間隔"
 
-#: src/studio/dock.rs
+#: src/studio/dock.rs src/studio/widgets.rs
 msgid "Cover"
 msgstr "カバー"
 
@@ -13164,6 +13148,10 @@ msgstr "{name} は面を覆うため、塗りつぶしたシェイプが必要�
 #: src/studio/widgets.rs
 msgid "Multiple"
 msgstr "複数"
+
+#: src/studio/widgets.rs
+msgid "Placement line"
+msgstr "配置線"
 
 #: src/studio/widgets.rs
 msgid "Rows of stitches covering an area wider than ~{width}."

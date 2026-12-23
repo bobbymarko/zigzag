@@ -6725,26 +6725,10 @@ msgid "Sew with the couching foot \"Y\" and the yarn threaded through it, at 350
 msgstr "카우칭 노루발 \"Y\"에 털실을 끼우고 분당 350땀으로 수를 놓으세요. 선마다 시작 전에 기계가 멈춥니다."
 
 #: src/studio/dock.rs
-msgid "Sews the outline on the appliqué fabric alone, then the machine stops to cut the piece out (Break Apart Appliqué)."
-msgstr "아플리케 원단에 윤곽선만 박고, 조각을 오려 낼 수 있게 기계가 멈춥니다(아플리케 분리)."
-
-#: src/studio/dock.rs
-msgid "Sews the placement line alone, then the machine stops (Break Apart Appliqué)."
-msgstr "배치선만 박은 뒤 기계가 멈춥니다(아플리케 분리)."
-
-#: src/studio/dock.rs
-msgid "Sews the tack-down alone, then the machine stops (Break Apart Appliqué)."
-msgstr "가봉만 박은 뒤 기계가 멈춥니다(아플리케 분리)."
-
-#: src/studio/dock.rs
-msgid "Sews the cover alone (Break Apart Appliqué)."
-msgstr "덮개만 박습니다(아플리케 분리)."
-
-#: src/studio/dock.rs
 msgid "Steps"
 msgstr "단계"
 
-#: src/studio/dock.rs
+#: src/studio/dock.rs src/studio/widgets.rs
 msgid "Appliqué material"
 msgstr "아플리케 원단"
 
@@ -6776,7 +6760,7 @@ msgstr "V 스티치"
 msgid "The stitch over the fabric's raw edge. Satin: a dense column. E stitch and V stitch: a line along the edge with prongs into the piece, which hold it down themselves, so there is no tack-down."
 msgstr "원단의 잘린 가장자리를 덮는 스티치. 새틴: 촘촘한 기둥. E 스티치와 V 스티치: 가장자리를 따라가는 선과 조각 안쪽으로 들어가는 갈래로, 스스로 조각을 고정하므로 고정 스티치가 없습니다."
 
-#: src/studio/dock.rs
+#: src/studio/dock.rs src/studio/widgets.rs
 msgid "Tack-down"
 msgstr "고정 스티치"
 
@@ -6796,7 +6780,7 @@ msgstr "갈래가 조각 안쪽으로 들어가는 길이"
 msgid "How far apart the prongs are along the edge"
 msgstr "가장자리를 따라 갈래 사이의 간격"
 
-#: src/studio/dock.rs
+#: src/studio/dock.rs src/studio/widgets.rs
 msgid "Cover"
 msgstr "덮개"
 
@@ -13164,6 +13148,10 @@ msgstr "{name}: 영역을 덮는 방식이라 채운 모양이 필요합니다. 
 #: src/studio/widgets.rs
 msgid "Multiple"
 msgstr "여러 개"
+
+#: src/studio/widgets.rs
+msgid "Placement line"
+msgstr "배치선"
 
 #: src/studio/widgets.rs
 msgid "Rows of stitches covering an area wider than ~{width}."

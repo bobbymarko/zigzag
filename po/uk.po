@@ -7142,26 +7142,10 @@ msgid "Sew with the couching foot \"Y\" and the yarn threaded through it, at 350
 msgstr "Вишивайте з лапкою для пришивання пряжі «Y», протягнувши пряжу крізь неї, на швидкості 350 стібків за хвилину. Машина зупиняється перед кожною лінією."
 
 #: src/studio/dock.rs
-msgid "Sews the outline on the appliqué fabric alone, then the machine stops to cut the piece out (Break Apart Appliqué)."
-msgstr "Вишивається лише контур на тканині аплікації, потім машина зупиняється, щоб вирізати шматок (Розділити аплікацію)."
-
-#: src/studio/dock.rs
-msgid "Sews the placement line alone, then the machine stops (Break Apart Appliqué)."
-msgstr "Вишивається лише лінія розміщення, після чого машина зупиняється (Розділити аплікацію)."
-
-#: src/studio/dock.rs
-msgid "Sews the tack-down alone, then the machine stops (Break Apart Appliqué)."
-msgstr "Вишивається лише закріплення, після чого машина зупиняється (Розділити аплікацію)."
-
-#: src/studio/dock.rs
-msgid "Sews the cover alone (Break Apart Appliqué)."
-msgstr "Вишивається лише верхній шар (Розділити аплікацію)."
-
-#: src/studio/dock.rs
 msgid "Steps"
 msgstr "Етапи"
 
-#: src/studio/dock.rs
+#: src/studio/dock.rs src/studio/widgets.rs
 msgid "Appliqué material"
 msgstr "Тканина аплікації"
 
@@ -7193,7 +7177,7 @@ msgstr "V-стібок"
 msgid "The stitch over the fabric's raw edge. Satin: a dense column. E stitch and V stitch: a line along the edge with prongs into the piece, which hold it down themselves, so there is no tack-down."
 msgstr "Стібок по необробленому краю тканини. Атлас: щільна колонка. E-стібок і V-стібок: лінія вздовж краю із зубцями всередину шматка, які самі його тримають, тож закріплення немає."
 
-#: src/studio/dock.rs
+#: src/studio/dock.rs src/studio/widgets.rs
 msgid "Tack-down"
 msgstr "Закріплення"
 
@@ -7213,7 +7197,7 @@ msgstr "Наскільки зубці заходять у шматок"
 msgid "How far apart the prongs are along the edge"
 msgstr "Відстань між зубцями вздовж краю"
 
-#: src/studio/dock.rs
+#: src/studio/dock.rs src/studio/widgets.rs
 msgid "Cover"
 msgstr "Покриття"
 
@@ -14000,6 +13984,10 @@ msgstr "Для типу стібків «{name}» потрібна фігура 
 #: src/studio/widgets.rs
 msgid "Multiple"
 msgstr "Кілька"
+
+#: src/studio/widgets.rs
+msgid "Placement line"
+msgstr "Лінія розміщення"
 
 #: src/studio/widgets.rs
 msgid "Rows of stitches covering an area wider than ~{width}."

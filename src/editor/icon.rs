@@ -601,6 +601,47 @@ pub fn draw_kind(out: &mut Overlay, r: Rect, k: crate::params::Kind, c: Color32,
     }
 }
 
+/// One step of an appliqué (see [`crate::params::AppliqueStep`]), each its
+/// own picture of the piece's edge: the line sewn on the appliqué fabric to
+/// cut it out by, the line alone, the zigzag that holds the piece, and the
+/// thick edge that covers it.
+pub fn draw_step(out: &mut Overlay, r: Rect, step: crate::params::AppliqueStep, c: Color32, pixels_per_point: f32) {
+    use crate::params::AppliqueStep;
+    let p = &Pen::new(out);
+    let s = kind_stroke(pixels_per_point, c);
+    let cloth = c.gamma_multiply(0.35);
+    let dashed = |r: Rect| {
+        let around = [r.left_top(), r.right_top(), r.right_bottom(), r.left_bottom(), r.left_top()];
+        // (Whole dashes to a side, so every corner has one.)
+        let unit = r.width() / 5.0;
+        p.add(Shape::dashed_line(&around, s, unit, unit));
+    };
+    match step {
+        AppliqueStep::Material => {
+            p.rect_filled(r, 2.0, cloth);
+            dashed(r.shrink(r.width() * 0.24));
+        }
+        AppliqueStep::Placement => dashed(r.shrink(s.width / 2.0 + 0.5)),
+        AppliqueStep::TackDown => {
+            // The piece, and a zigzag over its edge.
+            let edge = r.top() + r.height() * 0.42;
+            p.rect_filled(Rect::from_min_max(Pos2::new(r.left(), edge), r.max), 0.0, cloth);
+            let (left, wide) = (r.left() + s.width / 2.0, r.width() - s.width);
+            let pts: Vec<Pos2> = (0..5)
+                .map(|k| {
+                    let way = if k % 2 == 0 { 1.0 } else { -1.0 };
+                    Pos2::new(left + wide * k as f32 / 4.0, edge + way * r.height() * 0.27)
+                })
+                .collect();
+            p.add(Shape::line(pts, s));
+        }
+        AppliqueStep::Cover => {
+            p.rect_filled(r.shrink(2.0), 0.0, cloth);
+            p.rect_stroke(r, 3.0, Stroke::new(r.width() * 0.25, c), epaint::StrokeKind::Inside);
+        }
+    }
+}
+
 /// The line a stitch type's picture is drawn with: whole pixels wide,
 /// like the other icons' lines.
 pub fn kind_stroke(pixels_per_point: f32, c: Color32) -> Stroke {

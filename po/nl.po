@@ -6811,26 +6811,10 @@ msgid "Sew with the couching foot \"Y\" and the yarn threaded through it, at 350
 msgstr "Borduur met de couchingvoet \"Y\" en het garen erdoor geregen, op 350 steken per minuut. De machine stopt voor elke lijn."
 
 #: src/studio/dock.rs
-msgid "Sews the outline on the appliqué fabric alone, then the machine stops to cut the piece out (Break Apart Appliqué)."
-msgstr "Borduurt alleen de omtrek op de applicatiestof, waarna de machine stopt om het stuk uit te knippen (Applicatie opsplitsen)."
-
-#: src/studio/dock.rs
-msgid "Sews the placement line alone, then the machine stops (Break Apart Appliqué)."
-msgstr "Borduurt alleen de plaatsingslijn, daarna stopt de machine (Applicatie opsplitsen)."
-
-#: src/studio/dock.rs
-msgid "Sews the tack-down alone, then the machine stops (Break Apart Appliqué)."
-msgstr "Borduurt alleen de rijgsteek, daarna stopt de machine (Applicatie opsplitsen)."
-
-#: src/studio/dock.rs
-msgid "Sews the cover alone (Break Apart Appliqué)."
-msgstr "Borduurt alleen de dekrand (Applicatie opsplitsen)."
-
-#: src/studio/dock.rs
 msgid "Steps"
 msgstr "Stappen"
 
-#: src/studio/dock.rs
+#: src/studio/dock.rs src/studio/widgets.rs
 msgid "Appliqué material"
 msgstr "Applicatiestof"
 
@@ -6862,7 +6846,7 @@ msgstr "V-steek"
 msgid "The stitch over the fabric's raw edge. Satin: a dense column. E stitch and V stitch: a line along the edge with prongs into the piece, which hold it down themselves, so there is no tack-down."
 msgstr "De steek over de rafelrand van de stof. Satijn: een dichte kolom. E-steek en V-steek: een lijn langs de rand met tanden in het stuk, die het zelf vastzetten, dus zonder vastzetsteek."
 
-#: src/studio/dock.rs
+#: src/studio/dock.rs src/studio/widgets.rs
 msgid "Tack-down"
 msgstr "Vastzetsteek"
 
@@ -6882,7 +6866,7 @@ msgstr "Hoe ver de tanden het stuk in reiken"
 msgid "How far apart the prongs are along the edge"
 msgstr "Hoe ver de tanden langs de rand uit elkaar staan"
 
-#: src/studio/dock.rs
+#: src/studio/dock.rs src/studio/widgets.rs
 msgid "Cover"
 msgstr "Dekking"
 
@@ -13312,6 +13296,10 @@ msgstr "{name} bedekt een vlak, dus er is een gevulde vorm nodig. Dit object is 
 #: src/studio/widgets.rs
 msgid "Multiple"
 msgstr "Meerdere"
+
+#: src/studio/widgets.rs
+msgid "Placement line"
+msgstr "Plaatsingslijn"
 
 #: src/studio/widgets.rs
 msgid "Rows of stitches covering an area wider than ~{width}."

@@ -3466,12 +3466,28 @@ impl Studio {
         let n = self.ed.doc.shapes.len();
         let runs = &self.dock_ui.seq_runs;
         let mut rows = Vec::new();
-        for (k, run) in runs.iter().enumerate() {
+        // An appliqué's steps in one thread are under one bar, numbered as a
+        // whole appliqué's is (1–4), rather than the same thread again for
+        // each step: the stops between them are marked on their rows.
+        let steps = |r: &SeqRun| {
+            r.at.is_some() && r.members.iter().all(|&i| self.ed.doc.shapes[i].params.step.is_some())
+        };
+        let mut bars: Vec<SeqRun> = Vec::with_capacity(runs.len());
+        for run in runs {
+            match bars.last_mut() {
+                Some(b) if run.stop && b.color == run.color && steps(b) && steps(run) => {
+                    b.at = b.at.zip(run.at).map(|((a, _), (_, z))| (a, z));
+                    b.members.extend(&run.members);
+                }
+                _ => bars.push(run.clone()),
+            }
+        }
+        for (k, run) in bars.iter().enumerate() {
             let members = &run.members;
             let id = self.ed.doc.shapes[members[0]].uid.to_string();
             let open = !self.dock_ui.closed_blocks.contains(&id);
             // What's listed after the block: the next one's first object.
-            let after = runs.get(k + 1).map_or(n, |r| r.members[0]);
+            let after = bars.get(k + 1).map_or(n, |r| r.members[0]);
             rows.push(ObjRow::Group {
                 id,
                 depth: 0,
@@ -4666,6 +4682,11 @@ impl Studio {
                         Sense::click_and_drag(),
                     );
                     let label = self.ed.names.get(i).cloned().unwrap_or_default();
+                    // A step of an appliqué broken apart: its row says which
+                    // step, in words and in its own picture. (Which shape's
+                    // it is, its outline beside that shows.)
+                    let step = self.ed.doc.shapes[i].params.step.filter(|_| kind == Kind::Applique);
+                    let shown = crate::widgets::step_row_name(&label, step);
                     let selected = all_sel.contains(&i);
                     // Dragged over: above this layer, or below it.
                     if let Some(q) = over.filter(|q| rect.contains(*q)) {
@@ -4738,7 +4759,7 @@ impl Studio {
                         if self.ed.doc.edited_by_hand(i) && kind != Kind::Skip {
                             r.on_hover_text(tr!("{kind}: stitches edited by hand", kind = kind_label(kind)))
                         } else {
-                            r.on_hover_text(kind_label(kind))
+                            r.on_hover_text(step.map_or_else(|| kind_label(kind), crate::widgets::step_label))
                         }
                     });
                     let kind_open = kind_place.as_ref().is_some_and(|r| {
@@ -4835,6 +4856,8 @@ impl Studio {
                                 icon,
                                 if selected { fg } else { crate::stitch_edit::EDITED_BLUE },
                             );
+                        } else if let Some(step) = step {
+                            crate::widgets::draw_step_icon(painter, icon, step, if on_kind { fg } else { fg2 });
                         } else {
                             draw_kind_icon(painter, icon, kind, if on_kind { fg } else { fg2 });
                         }
@@ -5129,7 +5152,7 @@ impl Studio {
                             renamed = Some(keep.then(|| (RenameOf::Object(uid), text.clone())));
                         }
                     } else {
-                        cut = row_name(painter, name_rect, &label, name_color) && cols.compact;
+                        cut = row_name(painter, name_rect, shown, name_color) && cols.compact;
                     }
                     // A double-click on the name itself renames it (as in
                     // Illustrator's Layers). One click only selects, however
@@ -6679,7 +6702,13 @@ impl Studio {
         }
         // The thread color is picked from the swatch in the tool strip.
         let f = self.ed.doc.settings.fabric();
-        theme::section_break(ui);
+        // (An appliqué's step before its cover has no settings here: one
+        // line under the stitch types, not two with nothing between.)
+        let bare = current == Kind::Applique
+            && steps_alike.flatten().is_some_and(|s| s != zigzag::params::AppliqueStep::Cover);
+        if !bare {
+            theme::section_break(ui);
+        }
 
         if current == Kind::Motif && self.pattern_controls(ui, &subjects) {
             return;
@@ -7464,31 +7493,10 @@ impl Studio {
                 }
             }
             Kind::Applique => {
-                // (One step of an appliqué broken apart: what it sews, and
-                // the cover's settings only on the cover.)
-                use zigzag::params::AppliqueStep;
-                if let Some(step) = steps_alike.flatten() {
-                    let said = match step {
-                        AppliqueStep::Material => tr(
-                            "Sews the outline on the appliqué fabric alone, then the machine stops to cut the piece out (Break Apart Appliqué).",
-                        ),
-                        AppliqueStep::Placement => tr(
-                            "Sews the placement line alone, then the machine stops (Break Apart Appliqué).",
-                        ),
-                        AppliqueStep::TackDown => tr(
-                            "Sews the tack-down alone, then the machine stops (Break Apart Appliqué).",
-                        ),
-                        AppliqueStep::Cover => tr("Sews the cover alone (Break Apart Appliqué)."),
-                    };
-                    fm.row("", |ui, _| {
-                        let dim = pal_ui(ui).secondary;
-                        ui.add(egui::Label::new(egui::RichText::new(said).size(11.0).color(dim)).wrap());
-                    });
-                }
                 // How the piece is held down and its edge covered
                 // (PE-Design's tack-down and covering stitches): on a whole
                 // appliqué, whose steps they are.
-                use zigzag::params::{AppliqueCover, AppliqueTack};
+                use zigzag::params::{AppliqueCover, AppliqueStep, AppliqueTack};
                 let whole = steps_alike == Some(None);
                 if whole && fm.basic() {
                     // (PE-Design's Appliqué material step, and a placement
@@ -11057,6 +11065,44 @@ mod tests {
         assert!(h.query_by_label_contains("· stop").is_some());
         // Under the list: the blocks and the trims.
         assert!(h.query_by_label_contains("2 color blocks ·").is_some());
+    }
+
+    #[test]
+    fn an_appliques_steps_in_one_thread_are_under_one_bar() {
+        use egui_kittest::kittest::Queryable;
+        let svg = r##"<svg xmlns="http://www.w3.org/2000/svg" width="60mm" height="40mm" viewBox="0 0 60 40">
+            <rect id="patch_applique_material=1" x="5" y="5" width="20" height="20" fill="#c00000"/>
+        </svg>"##;
+        let mut h = Harness::builder()
+            .with_size(Vec2::new(1400.0, 1000.0))
+            .build_ui_state(|ui, s: &mut Studio| s.frame(ui), Studio::with_file(None, None));
+        h.state_mut().set_document(zigzag::document::Document::from_svg(svg, "t", None).unwrap());
+        h.state_mut().dock.active[PanelId::Objects.index()] = Some(PanelId::Sequence);
+        h.state_mut().replan();
+        h.state_mut().set_selection(&[0]);
+        h.state_mut().break_apart_applique_selected(zigzag::document::Sewn::Apart);
+        h.state_mut().replan();
+        h.run_steps(4);
+        // Four blocks at the machine, a stop between them, one bar here.
+        let bars = |h: &Harness<'_, Studio>| -> Vec<(Option<(usize, usize)>, usize)> {
+            h.state()
+                .sequence_rows()
+                .iter()
+                .filter_map(|r| match r {
+                    ObjRow::Group { block: Some(b), part, .. } => Some((b.at, part.len())),
+                    _ => None,
+                })
+                .collect()
+        };
+        assert_eq!(h.state().sequence_blocks().len(), 4);
+        assert_eq!(bars(&h), [(Some((1, 4)), 4)]);
+        assert!(h.query_by_label_contains("· stop").is_none());
+        assert!(h.query_by_label_contains("4 color blocks ·").is_some());
+        // The cover in a thread of its own has a bar of its own.
+        h.state_mut().ed.doc.shapes[3].color = [0, 0, 0xc0];
+        h.state_mut().replan();
+        h.run_steps(4);
+        assert_eq!(bars(&h), [(Some((1, 3)), 3), (Some((4, 4)), 1)]);
     }
 
     #[test]

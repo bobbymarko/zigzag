@@ -6811,26 +6811,10 @@ msgid "Sew with the couching foot \"Y\" and the yarn threaded through it, at 350
 msgstr "কাউচিং ফুট \"Y\" দিয়ে, তার মধ্য দিয়ে সুতো পরিয়ে, মিনিটে 350 ফোঁড়ে সেলাই করুন। প্রতিটি রেখার আগে মেশিন থামে।"
 
 #: src/studio/dock.rs
-msgid "Sews the outline on the appliqué fabric alone, then the machine stops to cut the piece out (Break Apart Appliqué)."
-msgstr "শুধু অ্যাপ্লিক কাপড়ে আউটলাইন সেলাই করে, তারপর টুকরো কাটার জন্য মেশিন থামে (অ্যাপ্লিক ভাঙুন)।"
-
-#: src/studio/dock.rs
-msgid "Sews the placement line alone, then the machine stops (Break Apart Appliqué)."
-msgstr "শুধু প্লেসমেন্ট লাইন সেলাই করে, তারপর মেশিন থামে (অ্যাপ্লিক ভাঙুন)।"
-
-#: src/studio/dock.rs
-msgid "Sews the tack-down alone, then the machine stops (Break Apart Appliqué)."
-msgstr "শুধু ট্যাক-ডাউন সেলাই করে, তারপর মেশিন থামে (অ্যাপ্লিক ভাঙুন)।"
-
-#: src/studio/dock.rs
-msgid "Sews the cover alone (Break Apart Appliqué)."
-msgstr "শুধু কভার সেলাই করে (অ্যাপ্লিক ভাঙুন)।"
-
-#: src/studio/dock.rs
 msgid "Steps"
 msgstr "ধাপ"
 
-#: src/studio/dock.rs
+#: src/studio/dock.rs src/studio/widgets.rs
 msgid "Appliqué material"
 msgstr "অ্যাপ্লিক কাপড়"
 
@@ -6862,7 +6846,7 @@ msgstr "V স্টিচ"
 msgid "The stitch over the fabric's raw edge. Satin: a dense column. E stitch and V stitch: a line along the edge with prongs into the piece, which hold it down themselves, so there is no tack-down."
 msgstr "কাপড়ের কাঁচা কিনারার উপরের স্টিচ। সাটিন: একটি ঘন কলাম। E স্টিচ ও V স্টিচ: কিনারা বরাবর একটি লাইন, যার দাঁত টুকরোর ভেতরে যায় এবং নিজেরাই টুকরোটি আটকে রাখে, তাই ট্যাক-ডাউন নেই।"
 
-#: src/studio/dock.rs
+#: src/studio/dock.rs src/studio/widgets.rs
 msgid "Tack-down"
 msgstr "ট্যাক-ডাউন"
 
@@ -6882,7 +6866,7 @@ msgstr "দাঁত টুকরোর ভেতরে কতদূর যা�
 msgid "How far apart the prongs are along the edge"
 msgstr "কিনারা বরাবর দাঁতের মধ্যে দূরত্ব"
 
-#: src/studio/dock.rs
+#: src/studio/dock.rs src/studio/widgets.rs
 msgid "Cover"
 msgstr "কভার"
 
@@ -13312,6 +13296,10 @@ msgstr "{name} এলাকা ভরে, তাই ফিল করা শে�
 #: src/studio/widgets.rs
 msgid "Multiple"
 msgstr "একাধিক"
+
+#: src/studio/widgets.rs
+msgid "Placement line"
+msgstr "প্লেসমেন্ট লাইন"
 
 #: src/studio/widgets.rs
 msgid "Rows of stitches covering an area wider than ~{width}."

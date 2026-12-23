@@ -6811,26 +6811,10 @@ msgid "Sew with the couching foot \"Y\" and the yarn threaded through it, at 350
 msgstr "Brodez avec le pied de couching « Y », la laine enfilée dedans, à 350 points par minute. La machine s’arrête avant chaque ligne."
 
 #: src/studio/dock.rs
-msgid "Sews the outline on the appliqué fabric alone, then the machine stops to cut the piece out (Break Apart Appliqué)."
-msgstr "Brode seulement le contour sur le tissu d’appliqué, puis la machine s’arrête pour découper la pièce (Séparer l’appliqué)."
-
-#: src/studio/dock.rs
-msgid "Sews the placement line alone, then the machine stops (Break Apart Appliqué)."
-msgstr "Brode seulement la ligne de placement, puis la machine s’arrête (Séparer l’appliqué)."
-
-#: src/studio/dock.rs
-msgid "Sews the tack-down alone, then the machine stops (Break Apart Appliqué)."
-msgstr "Brode seulement le bâti, puis la machine s’arrête (Séparer l’appliqué)."
-
-#: src/studio/dock.rs
-msgid "Sews the cover alone (Break Apart Appliqué)."
-msgstr "Brode seulement le recouvrement (Séparer l’appliqué)."
-
-#: src/studio/dock.rs
 msgid "Steps"
 msgstr "Étapes"
 
-#: src/studio/dock.rs
+#: src/studio/dock.rs src/studio/widgets.rs
 msgid "Appliqué material"
 msgstr "Tissu d’appliqué"
 
@@ -6862,7 +6846,7 @@ msgstr "Point V"
 msgid "The stitch over the fabric's raw edge. Satin: a dense column. E stitch and V stitch: a line along the edge with prongs into the piece, which hold it down themselves, so there is no tack-down."
 msgstr "Le point sur le bord franc du tissu. Satin : une colonne dense. Point E et point V : une ligne le long du bord avec des dents dans la pièce, qui la fixent elles-mêmes, donc sans fixation."
 
-#: src/studio/dock.rs
+#: src/studio/dock.rs src/studio/widgets.rs
 msgid "Tack-down"
 msgstr "Fixation"
 
@@ -6882,7 +6866,7 @@ msgstr "Jusqu’où les dents entrent dans la pièce"
 msgid "How far apart the prongs are along the edge"
 msgstr "Écart entre les dents le long du bord"
 
-#: src/studio/dock.rs
+#: src/studio/dock.rs src/studio/widgets.rs
 msgid "Cover"
 msgstr "Recouvrement"
 
@@ -13312,6 +13296,10 @@ msgstr "{name} couvre une surface, il lui faut donc une forme remplie. Cet objet
 #: src/studio/widgets.rs
 msgid "Multiple"
 msgstr "Plusieurs"
+
+#: src/studio/widgets.rs
+msgid "Placement line"
+msgstr "Ligne de placement"
 
 #: src/studio/widgets.rs
 msgid "Rows of stitches covering an area wider than ~{width}."

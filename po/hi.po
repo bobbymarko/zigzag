@@ -6811,26 +6811,10 @@ msgid "Sew with the couching foot \"Y\" and the yarn threaded through it, at 350
 msgstr "काउचिंग फ़ुट \"Y\" से, उसमें सूत पिरोकर, 350 टांके प्रति मिनट पर सिलें। हर रेखा से पहले मशीन रुकती है।"
 
 #: src/studio/dock.rs
-msgid "Sews the outline on the appliqué fabric alone, then the machine stops to cut the piece out (Break Apart Appliqué)."
-msgstr "सिर्फ़ एप्लिक कपड़े पर आउटलाइन सिलता है, फिर टुकड़ा काटने के लिए मशीन रुकती है (एप्लिक के हिस्से अलग करें)।"
-
-#: src/studio/dock.rs
-msgid "Sews the placement line alone, then the machine stops (Break Apart Appliqué)."
-msgstr "सिर्फ़ प्लेसमेंट लाइन सिलता है, फिर मशीन रुकती है (एप्लिक के हिस्से अलग करें)।"
-
-#: src/studio/dock.rs
-msgid "Sews the tack-down alone, then the machine stops (Break Apart Appliqué)."
-msgstr "सिर्फ़ टैक-डाउन सिलता है, फिर मशीन रुकती है (एप्लिक के हिस्से अलग करें)।"
-
-#: src/studio/dock.rs
-msgid "Sews the cover alone (Break Apart Appliqué)."
-msgstr "सिर्फ़ कवर सिलता है (एप्लिक के हिस्से अलग करें)।"
-
-#: src/studio/dock.rs
 msgid "Steps"
 msgstr "स्टेप"
 
-#: src/studio/dock.rs
+#: src/studio/dock.rs src/studio/widgets.rs
 msgid "Appliqué material"
 msgstr "एप्लिक कपड़ा"
 
@@ -6862,7 +6846,7 @@ msgstr "V स्टिच"
 msgid "The stitch over the fabric's raw edge. Satin: a dense column. E stitch and V stitch: a line along the edge with prongs into the piece, which hold it down themselves, so there is no tack-down."
 msgstr "कपड़े के कच्चे किनारे पर की स्टिच। साटन: एक घना कॉलम। E स्टिच और V स्टिच: किनारे के साथ एक लाइन जिसके दाँत टुकड़े के अंदर जाते हैं, जो उसे खुद पकड़ते हैं, इसलिए टैक-डाउन नहीं होता।"
 
-#: src/studio/dock.rs
+#: src/studio/dock.rs src/studio/widgets.rs
 msgid "Tack-down"
 msgstr "टैक-डाउन"
 
@@ -6882,7 +6866,7 @@ msgstr "दाँत टुकड़े के अंदर कितनी द�
 msgid "How far apart the prongs are along the edge"
 msgstr "किनारे के साथ दाँतों के बीच की दूरी"
 
-#: src/studio/dock.rs
+#: src/studio/dock.rs src/studio/widgets.rs
 msgid "Cover"
 msgstr "कवर"
 
@@ -13312,6 +13296,10 @@ msgstr "{name} पूरा हिस्सा भरता है, इसलि
 #: src/studio/widgets.rs
 msgid "Multiple"
 msgstr "कई"
+
+#: src/studio/widgets.rs
+msgid "Placement line"
+msgstr "प्लेसमेंट लाइन"
 
 #: src/studio/widgets.rs
 msgid "Rows of stitches covering an area wider than ~{width}."

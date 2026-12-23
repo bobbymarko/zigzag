@@ -6808,26 +6808,10 @@ msgid "Sew with the couching foot \"Y\" and the yarn threaded through it, at 350
 msgstr ""
 
 #: src/studio/dock.rs
-msgid "Sews the outline on the appliqué fabric alone, then the machine stops to cut the piece out (Break Apart Appliqué)."
-msgstr ""
-
-#: src/studio/dock.rs
-msgid "Sews the placement line alone, then the machine stops (Break Apart Appliqué)."
-msgstr ""
-
-#: src/studio/dock.rs
-msgid "Sews the tack-down alone, then the machine stops (Break Apart Appliqué)."
-msgstr ""
-
-#: src/studio/dock.rs
-msgid "Sews the cover alone (Break Apart Appliqué)."
-msgstr ""
-
-#: src/studio/dock.rs
 msgid "Steps"
 msgstr ""
 
-#: src/studio/dock.rs
+#: src/studio/dock.rs src/studio/widgets.rs
 msgid "Appliqué material"
 msgstr ""
 
@@ -6859,7 +6843,7 @@ msgstr ""
 msgid "The stitch over the fabric's raw edge. Satin: a dense column. E stitch and V stitch: a line along the edge with prongs into the piece, which hold it down themselves, so there is no tack-down."
 msgstr ""
 
-#: src/studio/dock.rs
+#: src/studio/dock.rs src/studio/widgets.rs
 msgid "Tack-down"
 msgstr ""
 
@@ -6879,7 +6863,7 @@ msgstr ""
 msgid "How far apart the prongs are along the edge"
 msgstr ""
 
-#: src/studio/dock.rs
+#: src/studio/dock.rs src/studio/widgets.rs
 msgid "Cover"
 msgstr ""
 
@@ -13307,6 +13291,10 @@ msgstr ""
 
 #: src/studio/widgets.rs
 msgid "Multiple"
+msgstr ""
+
+#: src/studio/widgets.rs
+msgid "Placement line"
 msgstr ""
 
 #: src/studio/widgets.rs

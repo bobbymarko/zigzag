@@ -6725,26 +6725,10 @@ msgid "Sew with the couching foot \"Y\" and the yarn threaded through it, at 350
 msgstr "May bằng chân vịt đính sợi \"Y\", sợi len luồn qua chân vịt, ở tốc độ 350 mũi một phút. Máy dừng trước mỗi đường."
 
 #: src/studio/dock.rs
-msgid "Sews the outline on the appliqué fabric alone, then the machine stops to cut the piece out (Break Apart Appliqué)."
-msgstr "Chỉ thêu đường viền trên vải đắp, rồi máy dừng để bạn cắt miếng vải (Tách lớp đắp vải)."
-
-#: src/studio/dock.rs
-msgid "Sews the placement line alone, then the machine stops (Break Apart Appliqué)."
-msgstr "Chỉ thêu đường định vị, rồi máy dừng (Tách lớp đắp vải)."
-
-#: src/studio/dock.rs
-msgid "Sews the tack-down alone, then the machine stops (Break Apart Appliqué)."
-msgstr "Chỉ thêu đường chặn vải, rồi máy dừng (Tách lớp đắp vải)."
-
-#: src/studio/dock.rs
-msgid "Sews the cover alone (Break Apart Appliqué)."
-msgstr "Chỉ thêu viền phủ (Tách lớp đắp vải)."
-
-#: src/studio/dock.rs
 msgid "Steps"
 msgstr "Các bước"
 
-#: src/studio/dock.rs
+#: src/studio/dock.rs src/studio/widgets.rs
 msgid "Appliqué material"
 msgstr "Vải đắp"
 
@@ -6776,7 +6760,7 @@ msgstr "Mũi V"
 msgid "The stitch over the fabric's raw edge. Satin: a dense column. E stitch and V stitch: a line along the edge with prongs into the piece, which hold it down themselves, so there is no tack-down."
 msgstr "Mũi thêu phủ mép vải thô. Satin: một cột dày. Mũi E và mũi V: một đường dọc mép với các răng đâm vào miếng vải, tự giữ miếng vải nên không cần đường chặn vải."
 
-#: src/studio/dock.rs
+#: src/studio/dock.rs src/studio/widgets.rs
 msgid "Tack-down"
 msgstr "Đường chặn vải"
 
@@ -6796,7 +6780,7 @@ msgstr "Răng vươn vào miếng vải bao xa"
 msgid "How far apart the prongs are along the edge"
 msgstr "Khoảng cách giữa các răng dọc theo mép"
 
-#: src/studio/dock.rs
+#: src/studio/dock.rs src/studio/widgets.rs
 msgid "Cover"
 msgstr "Viền phủ"
 
@@ -13164,6 +13148,10 @@ msgstr "{name} phủ kín một vùng nên cần hình khép kín. Đối tượ
 #: src/studio/widgets.rs
 msgid "Multiple"
 msgstr "Nhiều kiểu"
+
+#: src/studio/widgets.rs
+msgid "Placement line"
+msgstr "Đường định vị"
 
 #: src/studio/widgets.rs
 msgid "Rows of stitches covering an area wider than ~{width}."

@@ -6811,26 +6811,10 @@ msgid "Sew with the couching foot \"Y\" and the yarn threaded through it, at 350
 msgstr "Couching ayağı \"Y\" ile, yün ipliği içinden geçirilmiş olarak, dakikada 350 dikişle işleyin. Makine her çizgiden önce durur."
 
 #: src/studio/dock.rs
-msgid "Sews the outline on the appliqué fabric alone, then the machine stops to cut the piece out (Break Apart Appliqué)."
-msgstr "Yalnızca aplike kumaşının üzerine dış çizgiyi diker, ardından parçayı kesmeniz için makine durur (Aplikeyi Ayır)."
-
-#: src/studio/dock.rs
-msgid "Sews the placement line alone, then the machine stops (Break Apart Appliqué)."
-msgstr "Yalnızca yerleştirme çizgisini diker, sonra makine durur (Aplikeyi Ayır)."
-
-#: src/studio/dock.rs
-msgid "Sews the tack-down alone, then the machine stops (Break Apart Appliqué)."
-msgstr "Yalnızca teyeli diker, sonra makine durur (Aplikeyi Ayır)."
-
-#: src/studio/dock.rs
-msgid "Sews the cover alone (Break Apart Appliqué)."
-msgstr "Yalnızca kaplamayı diker (Aplikeyi Ayır)."
-
-#: src/studio/dock.rs
 msgid "Steps"
 msgstr "Adımlar"
 
-#: src/studio/dock.rs
+#: src/studio/dock.rs src/studio/widgets.rs
 msgid "Appliqué material"
 msgstr "Aplike kumaşı"
 
@@ -6862,7 +6846,7 @@ msgstr "V dikişi"
 msgid "The stitch over the fabric's raw edge. Satin: a dense column. E stitch and V stitch: a line along the edge with prongs into the piece, which hold it down themselves, so there is no tack-down."
 msgstr "Kumaşın ham kenarı üzerindeki dikiş. Saten: sık bir sütun. E dikişi ve V dikişi: kenar boyunca parçanın içine uzanan dişleri olan bir çizgi; parçayı kendileri tutar, bu yüzden tutturma yoktur."
 
-#: src/studio/dock.rs
+#: src/studio/dock.rs src/studio/widgets.rs
 msgid "Tack-down"
 msgstr "Tutturma"
 
@@ -6882,7 +6866,7 @@ msgstr "Dişlerin parçanın içine ne kadar uzandığı"
 msgid "How far apart the prongs are along the edge"
 msgstr "Dişlerin kenar boyunca aralığı"
 
-#: src/studio/dock.rs
+#: src/studio/dock.rs src/studio/widgets.rs
 msgid "Cover"
 msgstr "Kaplama"
 
@@ -13312,6 +13296,10 @@ msgstr "{name} bir alanı kaplar, bu yüzden dolgulu bir şekil gerekir. Bu nesn
 #: src/studio/widgets.rs
 msgid "Multiple"
 msgstr "Birden çok"
+
+#: src/studio/widgets.rs
+msgid "Placement line"
+msgstr "Yerleştirme çizgisi"
 
 #: src/studio/widgets.rs
 msgid "Rows of stitches covering an area wider than ~{width}."

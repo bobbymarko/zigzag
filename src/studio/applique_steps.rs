@@ -178,12 +178,26 @@ mod tests {
         let after: Vec<usize> = h.state().ed.design.blocks.iter().map(|b| b.runs.iter().map(|r| r.pts.len()).sum()).collect();
         assert_eq!(after, before, "sewn as before");
         assert!(!h.state().action_enabled(Action::BreakApartApplique), "broken apart already");
-        // The tack-down's panel says what it sews.
+        // The tack-down's panel has no settings and no explaining.
         let tack = named(&h, "leaf tack-down");
         h.state_mut().set_selection(&[tack]);
         h.run_steps(3);
-        assert!(h.query_by_label_contains("Sews the tack-down alone").is_some());
+        assert!(h.query_by_label_contains("Sews the tack-down").is_none());
         assert!(h.query_by_label("Cover").is_none(), "the cover's settings are the cover's");
+    }
+
+    #[test]
+    fn a_steps_row_says_which_step_it_is() {
+        use crate::widgets::{step_label, step_row_name};
+        use zigzag::params::AppliqueStep;
+        for step in AppliqueStep::ALL {
+            let name = format!("big leaf {}", step.word());
+            assert_eq!(step_row_name(&name, Some(step)), step_label(step));
+            assert_eq!(step_row_name(&name, None), name, "not a step: its name");
+        }
+        // A name of its own stays.
+        assert_eq!(step_row_name("my line", Some(AppliqueStep::Placement)), "my line");
+        assert_eq!(step_row_name("discover", Some(AppliqueStep::Cover)), "discover");
     }
 
     #[test]

@@ -6725,26 +6725,10 @@ msgid "Sew with the couching foot \"Y\" and the yarn threaded through it, at 350
 msgstr "使用钉线绣压脚“Y”并将毛线穿过其中，以每分钟 350 针刺绣。机器会在每条线开始前停下。"
 
 #: src/studio/dock.rs
-msgid "Sews the outline on the appliqué fabric alone, then the machine stops to cut the piece out (Break Apart Appliqué)."
-msgstr "只在贴布上绣轮廓线，然后机器停止，以便剪下布片（拆分贴布绣）。"
-
-#: src/studio/dock.rs
-msgid "Sews the placement line alone, then the machine stops (Break Apart Appliqué)."
-msgstr "只绣定位线，然后机器停止（拆分贴布绣）。"
-
-#: src/studio/dock.rs
-msgid "Sews the tack-down alone, then the machine stops (Break Apart Appliqué)."
-msgstr "只绣固定线，然后机器停止（拆分贴布绣）。"
-
-#: src/studio/dock.rs
-msgid "Sews the cover alone (Break Apart Appliqué)."
-msgstr "只绣包边（拆分贴布绣）。"
-
-#: src/studio/dock.rs
 msgid "Steps"
 msgstr "步骤"
 
-#: src/studio/dock.rs
+#: src/studio/dock.rs src/studio/widgets.rs
 msgid "Appliqué material"
 msgstr "贴布材料"
 
@@ -6776,7 +6760,7 @@ msgstr "V 字针"
 msgid "The stitch over the fabric's raw edge. Satin: a dense column. E stitch and V stitch: a line along the edge with prongs into the piece, which hold it down themselves, so there is no tack-down."
 msgstr "盖住布料毛边的针迹。缎面：一条密实的柱。E 字针和 V 字针：沿边的一条线，带伸入布片的齿，它们自己就能固定布片，所以没有固定线。"
 
-#: src/studio/dock.rs
+#: src/studio/dock.rs src/studio/widgets.rs
 msgid "Tack-down"
 msgstr "固定线"
 
@@ -6796,7 +6780,7 @@ msgstr "齿伸入布片的距离"
 msgid "How far apart the prongs are along the edge"
 msgstr "齿沿边缘的间距"
 
-#: src/studio/dock.rs
+#: src/studio/dock.rs src/studio/widgets.rs
 msgid "Cover"
 msgstr "覆盖"
 
@@ -13164,6 +13148,10 @@ msgstr "{name}用于覆盖区域，所以需要填充形状。此对象是一条
 #: src/studio/widgets.rs
 msgid "Multiple"
 msgstr "多种"
+
+#: src/studio/widgets.rs
+msgid "Placement line"
+msgstr "定位线"
 
 #: src/studio/widgets.rs
 msgid "Rows of stitches covering an area wider than ~{width}."
