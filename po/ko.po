@@ -659,6 +659,10 @@ msgstr "안내선 잠금"
 msgid "Grid"
 msgstr "격자"
 
+#: src/studio/chrome.rs src/studio/commands.rs
+msgid "Snap to Grid"
+msgstr "격자에 맞추기"
+
 #: src/studio/commands.rs
 msgid "Smart Guides"
 msgstr "고급 안내선"

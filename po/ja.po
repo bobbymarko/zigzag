@@ -659,6 +659,10 @@ msgstr "ガイドをロック"
 msgid "Grid"
 msgstr "グリッド"
 
+#: src/studio/chrome.rs src/studio/commands.rs
+msgid "Snap to Grid"
+msgstr "グリッドにスナップ"
+
 #: src/studio/commands.rs
 msgid "Smart Guides"
 msgstr "スマートガイド"

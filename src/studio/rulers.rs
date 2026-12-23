@@ -171,7 +171,7 @@ impl Studio {
                     } else {
                         d.original.origin + (p - d.start)
                     };
-                    if self.ws.view_tools.grid {
+                    if self.ws.view_tools.grid && self.prefs.snap_to_grid {
                         self.tell_ws();
                         d.preview.origin = self.ws.snap_to_grid(d.preview.origin);
                     }

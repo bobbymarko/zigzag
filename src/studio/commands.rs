@@ -97,6 +97,7 @@ pub enum Action {
     FontExplorer,
     Tool(Tool),
     ToggleGrid,
+    ToggleSnapToGrid,
     ToggleRulers,
     ToggleGuides,
     LockGuides,
@@ -639,6 +640,7 @@ pub fn menus() -> Vec<(&'static str, Vec<Entry>)> {
                 Item(Action::ToggleGuides, "Guides", None),
                 Item(Action::LockGuides, "Lock Guides", None),
                 Item(Action::ToggleGrid, "Grid", cmd(Key::Quote)),
+                Item(Action::ToggleSnapToGrid, "Snap to Grid", None),
                 Item(Action::ToggleSmartGuides, "Smart Guides", cmd(Key::U)),
                 Sub(
                     "Units",
@@ -1298,6 +1300,7 @@ impl Studio {
             Action::ToggleGuides => !self.ws.view_tools.hide_guides,
             Action::LockGuides => self.ws.view_tools.lock_guides,
             Action::ToggleGrid => self.ws.view_tools.grid,
+            Action::ToggleSnapToGrid => self.prefs.snap_to_grid,
             Action::ToggleSmartGuides => self.prefs.smart_guides,
             Action::Units(u) => self.dock.units == u,
             Action::ChangeCase(c) => {
@@ -1562,6 +1565,10 @@ impl Studio {
             Action::ToggleGrid => {
                 self.ws.view_tools.grid = !self.ws.view_tools.grid;
                 self.keep_view();
+            }
+            Action::ToggleSnapToGrid => {
+                self.prefs.snap_to_grid = !self.prefs.snap_to_grid;
+                self.prefs.save();
             }
             Action::Units(u) => self.set_units(u),
             Action::ToggleSmartGuides => {

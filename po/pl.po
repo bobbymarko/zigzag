@@ -659,6 +659,10 @@ msgstr "Zablokuj prowadnice"
 msgid "Grid"
 msgstr "Siatka"
 
+#: src/studio/chrome.rs src/studio/commands.rs
+msgid "Snap to Grid"
+msgstr "Przyciągaj do siatki"
+
 #: src/studio/commands.rs
 msgid "Smart Guides"
 msgstr "Inteligentne linie"

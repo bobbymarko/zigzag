@@ -659,6 +659,10 @@ msgstr "गाइड लॉक करें"
 msgid "Grid"
 msgstr "ग्रिड"
 
+#: src/studio/chrome.rs src/studio/commands.rs
+msgid "Snap to Grid"
+msgstr "ग्रिड पर स्नैप करें"
+
 #: src/studio/commands.rs
 msgid "Smart Guides"
 msgstr "स्मार्ट गाइड"

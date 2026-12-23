@@ -659,6 +659,10 @@ msgstr "Bloquear guias"
 msgid "Grid"
 msgstr "Grade"
 
+#: src/studio/chrome.rs src/studio/commands.rs
+msgid "Snap to Grid"
+msgstr "Encaixar na grade"
+
 #: src/studio/commands.rs
 msgid "Smart Guides"
 msgstr "Guias inteligentes"

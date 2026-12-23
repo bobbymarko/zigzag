@@ -659,6 +659,10 @@ msgstr "Blocca guide"
 msgid "Grid"
 msgstr "Griglia"
 
+#: src/studio/chrome.rs src/studio/commands.rs
+msgid "Snap to Grid"
+msgstr "Aggancia alla griglia"
+
 #: src/studio/commands.rs
 msgid "Smart Guides"
 msgstr "Guide sensibili"

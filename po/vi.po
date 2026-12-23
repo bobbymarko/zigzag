@@ -659,6 +659,10 @@ msgstr "Khóa đường gióng"
 msgid "Grid"
 msgstr "Lưới"
 
+#: src/studio/chrome.rs src/studio/commands.rs
+msgid "Snap to Grid"
+msgstr "Bắt dính vào lưới"
+
 #: src/studio/commands.rs
 msgid "Smart Guides"
 msgstr "Đường gióng thông minh"

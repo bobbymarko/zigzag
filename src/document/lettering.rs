@@ -367,7 +367,11 @@ fn quote_css_family(name: &str, force: bool) -> String {
             | "math"
             | "fangsong"
     );
-    if !force && !generic && !name.contains(['\'', '"', ',', '\\']) {
+    // (Every other name is quoted: an unquoted CSS family name is a list of
+    // identifiers, so one with a token that starts with a digit — BX fonts
+    // such as "Rivermill Shelley 2 Inch" — fails to parse and usvg drops the
+    // whole declaration, setting the text in its default font instead.)
+    if generic && !force {
         return name.to_string();
     }
     if name.contains('\'') && !name.contains('"') {
@@ -2131,6 +2135,41 @@ mod tests {
             width(&dancing)
         );
         assert!(d.to_svg().unwrap().contains("'Gone Script', 'Dancing Script', cursive"));
+    }
+
+    #[test]
+    fn a_font_name_with_a_digit_survives_the_svg() {
+        // BX fonts are named for their size, e.g. "Rivermill Shelley 2 Inch".
+        // Unquoted, the "2" isn't a CSS identifier, so usvg can't parse the
+        // font-family list and draws the lettering in its default font.
+        assert_eq!(
+            quote_css_family("Rivermill Shelley 2 Inch", false),
+            "'Rivermill Shelley 2 Inch'"
+        );
+        assert_eq!(quote_css_family("Arial", false), "'Arial'");
+        assert_eq!(quote_css_family("sans-serif", false), "sans-serif");
+        assert_eq!(quote_css_family("Satisfy", true), "'Satisfy'");
+        // Written out, it's quoted, and still names the same font.
+        let family = "Rivermill Shelley 2 Inch";
+        let mut d = Document::empty();
+        let spec = TextSpec {
+            text: "Text".into(),
+            font: family.into(),
+            ..TextSpec::default()
+        };
+        d.add_lettering(&spec, (0.0, 0.0)).unwrap();
+        let saved = d.to_svg().unwrap();
+        assert!(
+            saved.contains(r#"font-family="'Rivermill Shelley 2 Inch'""#),
+            "{saved}"
+        );
+        let doc = crate::svg::parse_xml(&saved).unwrap();
+        assert!(
+            crate::svg::named_fonts(&doc)
+                .iter()
+                .any(|(f, _)| f == family),
+            "{saved}"
+        );
     }
 
     #[test]

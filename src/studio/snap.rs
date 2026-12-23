@@ -12,7 +12,8 @@ impl Studio {
     /// How points are caught now (see `Guides`).
     pub(crate) fn guides(&self) -> Guides {
         Guides {
-            grid: self.ws.view_tools.grid.then(|| crate::view_tools::grid_steps(&self.ws.view).0),
+            grid: (self.ws.view_tools.grid && self.prefs.snap_to_grid)
+                .then(|| crate::view_tools::grid_steps(&self.ws.view).0),
             smart: self.prefs.smart_guides,
             exact: self.teach.acting(),
             free: !self.teach.acting() && self.free_held,

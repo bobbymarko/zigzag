@@ -659,6 +659,10 @@ msgstr "Bloquear guías"
 msgid "Grid"
 msgstr "Cuadrícula"
 
+#: src/studio/chrome.rs src/studio/commands.rs
+msgid "Snap to Grid"
+msgstr "Ajustar a la cuadrícula"
+
 #: src/studio/commands.rs
 msgid "Smart Guides"
 msgstr "Guías inteligentes"

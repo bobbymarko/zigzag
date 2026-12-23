@@ -659,6 +659,10 @@ msgstr "锁定参考线"
 msgid "Grid"
 msgstr "网格"
 
+#: src/studio/chrome.rs src/studio/commands.rs
+msgid "Snap to Grid"
+msgstr "对齐网格"
+
 #: src/studio/commands.rs
 msgid "Smart Guides"
 msgstr "智能参考线"

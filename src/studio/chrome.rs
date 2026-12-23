@@ -161,6 +161,15 @@ impl Studio {
                         changed |= ui.checkbox(&mut guides, tr("Guides")).changed();
                         v.hide_guides = !guides;
                         changed |= ui.checkbox(&mut v.grid, tr("Grid")).changed();
+                        if changed {
+                            self.keep_view();
+                        }
+                        if ui
+                            .checkbox(&mut self.prefs.snap_to_grid, tr("Snap to Grid"))
+                            .changed()
+                        {
+                            self.prefs.save();
+                        }
                         ui.separator();
                         // (Unticked while the CPU draws: it draws plainly.)
                         let possible = self.realistic_thread_possible();
@@ -173,8 +182,7 @@ impl Studio {
                             self.prefs.realistic_thread = on;
                             self.prefs.save();
                         }
-                        changed |= ui.checkbox(&mut self.ws.view_tools.points, tr("Needle points")).changed();
-                        if changed {
+                        if ui.checkbox(&mut self.ws.view_tools.points, tr("Needle points")).changed() {
                             self.keep_view();
                         }
                         if ui

@@ -656,6 +656,10 @@ msgstr ""
 msgid "Grid"
 msgstr ""
 
+#: src/studio/chrome.rs src/studio/commands.rs
+msgid "Snap to Grid"
+msgstr ""
+
 #: src/studio/commands.rs
 msgid "Smart Guides"
 msgstr ""

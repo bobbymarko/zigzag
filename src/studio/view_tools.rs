@@ -324,6 +324,18 @@ mod tests {
             let k = v / step;
             assert!((k - k.round()).abs() < 1e-6, "{v} on a {step} grid");
         }
+        // With the grid still visible but Snap to Grid off, points don't snap to it.
+        h.state_mut().prefs.snap_to_grid = false;
+        drag(&mut h, c + Vec2::new(3.0, 2.0), c + Vec2::new(97.0, 41.0));
+        let (a, b) = h.state().ws.view_tools.measure.unwrap();
+        assert!(h.state().ws.view_tools.grid);
+        assert!(
+            [a.x, a.y, b.x, b.y]
+                .iter()
+                .any(|&v| ((v / step) - (v / step).round()).abs() > 1e-3),
+            "expected off-grid points when snap_to_grid is false: {a:?} {b:?}"
+        );
+        h.state_mut().prefs.snap_to_grid = true;
         // Shift: level, however the pointer wanders.
         h.state_mut().ws.view_tools.grid = false;
         h.event(egui::Event::ModifiersChanged(egui::Modifiers::SHIFT));

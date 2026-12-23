@@ -235,6 +235,9 @@ pub struct Prefs {
     /// Draw the jump stitches between parts of a design (View › Jump
     /// Stitches): for every document, and kept from one launch to the next.
     pub show_jumps: bool,
+    /// Snap to the grid while it's showing (View › Snap to Grid): kept the
+    /// same way.
+    pub snap_to_grid: bool,
     /// Snap to other objects and the hoop while dragging (View › Smart
     /// Guides, ⌘U): kept the same way.
     pub smart_guides: bool,
@@ -312,6 +315,7 @@ impl Default for Prefs {
             share_defaults: None,
             advanced: true,
             show_jumps: true,
+            snap_to_grid: true,
             smart_guides: true,
             edit_connections: true,
             edit_direction: true,
@@ -525,6 +529,9 @@ impl Prefs {
                 }
             }
         }
+        if let Some(on) = v["snap_to_grid"].as_bool() {
+            p.snap_to_grid = on;
+        }
         if let Some(on) = v["smart_guides"].as_bool() {
             p.smart_guides = on;
         }
@@ -717,6 +724,7 @@ impl Prefs {
             v["day_theme"] = self.day_theme.clone().into();
             v["night_theme"] = self.night_theme.clone().into();
         }
+        v["snap_to_grid"] = self.snap_to_grid.into();
         v["font_preview_share"] = self.font_preview_share.into();
         v["view"] = self.view.to_json();
         if let Some(dir) = path.parent() {
@@ -3473,6 +3481,8 @@ mod tests {
         p.auto_update = false;
         assert!(p.show_jumps, "jump stitches drawn unless they're turned off");
         p.show_jumps = false;
+        assert!(p.snap_to_grid, "snap to grid on unless it's turned off");
+        p.snap_to_grid = false;
         assert!(p.smart_guides, "smart guides on unless they're turned off");
         p.smart_guides = false;
         assert!(p.edit_connections && p.edit_direction, "editable unless they're turned off");

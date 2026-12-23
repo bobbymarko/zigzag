@@ -665,6 +665,10 @@ msgstr "Заблокувати напрямні"
 msgid "Grid"
 msgstr "Сітка"
 
+#: src/studio/chrome.rs src/studio/commands.rs
+msgid "Snap to Grid"
+msgstr "Прив’язувати до сітки"
+
 #: src/studio/commands.rs
 msgid "Smart Guides"
 msgstr "Розумні напрямні"

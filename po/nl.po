@@ -659,6 +659,10 @@ msgstr "Hulplijnen vergrendelen"
 msgid "Grid"
 msgstr "Raster"
 
+#: src/studio/chrome.rs src/studio/commands.rs
+msgid "Snap to Grid"
+msgstr "Uitlijnen op raster"
+
 #: src/studio/commands.rs
 msgid "Smart Guides"
 msgstr "Slimme hulplijnen"

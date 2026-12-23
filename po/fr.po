@@ -659,6 +659,10 @@ msgstr "Verrouiller les repères"
 msgid "Grid"
 msgstr "Grille"
 
+#: src/studio/chrome.rs src/studio/commands.rs
+msgid "Snap to Grid"
+msgstr "Aligner sur la grille"
+
 #: src/studio/commands.rs
 msgid "Smart Guides"
 msgstr "Repères commentés"
