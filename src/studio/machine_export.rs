@@ -6,13 +6,110 @@
 //!
 //! (The Share and Export panel's list puts the machine first the same
 //! way: see `chrome::export_list`.)
+//!
+//! A design too big for the machine is asked about before it's exported:
+//! the machine may not open the file, and doesn't always say why.
 
 use std::path::{Path, PathBuf};
 
 use crate::app::Studio;
+use eframe::egui;
+use zigzag::i18n::tr;
+use zigzag::machine::profile::smallest_hoop_fitting;
 use zigzag::tr;
 
+/// An export waiting for its answer (see [`Studio::export_prompt`]): the
+/// format, the tab it's of, and why it's asked about.
+pub(crate) struct Held {
+    ext: &'static str,
+    tab: u32,
+    why: String,
+}
+
 impl Studio {
+    /// File › Export › a format, wherever it's chosen: where to save it,
+    /// after asking about a design that's too big for the machine.
+    pub(crate) fn export_dialog(&mut self, ext: &'static str) {
+        // (A worksheet is read, not sewn.)
+        if ext != "html" {
+            // (By the stitches that would be written, not those from
+            // before an edit.)
+            self.plan_now();
+            if let Some(why) = self.too_big_to_export() {
+                self.export_held = Some(Held { ext, tab: self.session.rec, why });
+                return;
+            }
+        }
+        self.export_panel(ext);
+    }
+
+    /// Why the machine may not open the design's file, if it's too big: it
+    /// fits none of the machine's hoops, either way round, or the
+    /// document's own hoop when there's no machine.
+    fn too_big_to_export(&self) -> Option<String> {
+        let b = self.design_bounds();
+        if b.is_empty() {
+            return None;
+        }
+        // (To the 0.1 mm a file is written in, and the size is shown in.)
+        let (w, h) = (b.width().round(), b.height().round());
+        let own = [self.hoop_dims()];
+        let machine = self.machine().filter(|p| !p.hoops.is_empty());
+        let hoops = machine.map_or(&own[..], |p| &p.hoops[..]);
+        if smallest_hoop_fitting(hoops, (w / 10.0, h / 10.0), true).is_some() {
+            return None;
+        }
+        let most = hoops.iter().max_by(|a, b| (a.0 * a.1).total_cmp(&(b.0 * b.1)))?;
+        let size = crate::units::fmt_size(w, h);
+        let hoop = crate::units::fmt_size(most.0 * 10.0, most.1 * 10.0);
+        Some(match machine {
+            Some(p) => tr!(
+                "It's {size}. {machine} sews up to {hoop}, so it may not open the file.",
+                size = size,
+                machine = p.name,
+                hoop = hoop
+            ),
+            None => tr!(
+                "It's {size}. The hoop is {hoop}, so your machine may not open the file.",
+                size = size,
+                hoop = hoop
+            ),
+        })
+    }
+
+    /// "This design is too big for the hoop." before it's exported. Enter
+    /// is Cancel, so that ⌘E and Return out of habit don't go past it.
+    pub(crate) fn export_prompt(&mut self, ctx: &egui::Context) {
+        use crate::dialog;
+        let rec = self.session.rec;
+        let Some(held) = self.export_held.take_if(|h| h.tab == rec) else {
+            // (Another document came in front: it was about the one before.)
+            self.export_held = None;
+            return;
+        };
+        let (mut go, mut cancel) = (false, false);
+        let modal = dialog::show(
+            ctx,
+            egui::Id::unique("export-too-big-prompt"),
+            dialog::Place::Center,
+            |ui| {
+                dialog::heading(ui, tr("This design is too big for the hoop."));
+                dialog::body(ui, &held.why);
+                dialog::buttons(ui, |ui| {
+                    cancel = dialog::primary(ui, tr("Cancel"), true).clicked() || dialog::enter(ui);
+                    dialog::apart(ui, |ui| {
+                        go = dialog::secondary(ui, tr("Export Anyway")).clicked();
+                    });
+                });
+            },
+        );
+        if go {
+            self.export_panel(held.ext);
+        } else if !cancel && !modal.should_close() {
+            self.export_held = Some(held);
+        }
+    }
+
     /// The file the document's machine reads (or, for a document set up
     /// for none, the machine new documents start on): None with no machine,
     /// or one whose file isn't known, or the Skitch's raw stream (Send's).
@@ -149,5 +246,113 @@ mod tests {
             .filter(|l| l.contains("JEF"))
             .collect();
         assert_eq!(labels.first().map(String::as_str), Some("JEF (Janome Memory Craft 550E)… Ctrl+E"), "{labels:?}");
+    }
+
+    /// The Skitch's stream is sent to it, and no machine opens it as a
+    /// file: neither list has it, for a Skitch either. A machine whose
+    /// file is known still comes first in the panel.
+    #[test]
+    fn pen_isnt_offered_as_a_file() {
+        use egui_kittest::Harness;
+        use egui_kittest::kittest::{NodeT, Queryable};
+        assert!(!crate::commands::all_actions().iter().any(|(a, ..)| *a == Action::Export("pen")));
+        assert!(crate::commands::all_actions().iter().any(|(a, ..)| *a == Action::Export("pes")));
+        for (machine, first) in [("brother-skitch", "PES "), ("janome-550e", "JEF Janome Memory Craft 550E")] {
+            let mut s = studio();
+            s.choose_machine(Some(machine));
+            let mut h = Harness::builder()
+                .with_size(egui::Vec2::new(420.0, 700.0))
+                .build_ui_state(|ui, s: &mut Studio| { s.export_list(ui); }, s);
+            h.run_steps(3);
+            let rows: Vec<String> = h
+                .query_all_by_role(egui::accesskit::Role::Button)
+                .filter_map(|n| n.accesskit_node().label())
+                .collect();
+            assert!(rows[0].starts_with(first), "{machine}: {rows:?}");
+            assert!(!rows.iter().any(|r| r.starts_with("PEN")), "{machine}: {rows:?}");
+            assert_eq!(h.query_by_label("Your machine").is_some(), machine != "brother-skitch");
+        }
+    }
+
+    /// A design `w` × `h` mm on `machine`.
+    fn sized(machine: Option<&str>, w: f64, h: f64) -> Studio {
+        let mut s = Studio::with_file(None, None);
+        let svg = format!(
+            r##"<svg xmlns="http://www.w3.org/2000/svg" width="{w}mm" height="{h}mm" viewBox="0 0 {w} {h}"><rect width="{w}" height="{h}" fill="#0a55a3"/></svg>"##
+        );
+        s.set_document(zigzag::document::Document::from_svg(&svg, "Rose", None).unwrap());
+        s.choose_machine(machine);
+        s
+    }
+
+    #[test]
+    fn only_a_design_no_hoop_of_the_machine_takes_is_asked_about() {
+        let why = |machine, w, h| {
+            let mut s = sized(machine, w, h);
+            s.plan_now();
+            s.too_big_to_export()
+        };
+        let said = why(Some("brother-4x4"), 120.0, 60.0).unwrap();
+        assert!(said.contains("Brother 4×4 (PE545, SE600 class) sews up to 100 × 100 mm"), "{said}");
+        assert_eq!(why(Some("brother-4x4"), 90.0, 90.0), None);
+        // In another of its hoops, or turned on the machine, it fits.
+        assert_eq!(why(Some("brother-5x7"), 120.0, 60.0), None);
+        assert_eq!(why(Some("brother-5x7"), 170.0, 90.0), None);
+        assert!(why(Some("brother-5x7"), 170.0, 150.0).unwrap().contains("130 × 180 mm"));
+        // With no machine, the document's hoop.
+        let mut s = sized(None, 120.0, 60.0);
+        s.ed.doc.settings.hoop = (100.0, 100.0);
+        s.plan_now();
+        assert!(s.too_big_to_export().unwrap().contains("The hoop is 100 × 100 mm"));
+        s.ed.doc.settings.hoop = (130.0, 180.0);
+        assert_eq!(s.too_big_to_export(), None);
+    }
+
+    /// Asked before the save panel: Enter and Cancel write nothing, Export
+    /// Anyway goes on to it. (`teach.file` stands in for the system's
+    /// panel: the file it would have chosen.)
+    #[test]
+    fn a_design_too_big_is_exported_only_when_told_to() {
+        use eframe::egui::{Key, Vec2};
+        use egui_kittest::Harness;
+        use egui_kittest::kittest::Queryable;
+        const ASKED: &str = "This design is too big for the hoop.";
+        let dir = scratch("too-big");
+        let file = dir.join("Rose.pes");
+        let mut h = Harness::builder()
+            .with_size(Vec2::new(1400.0, 900.0))
+            .build_ui_state(|ui, s: &mut Studio| s.frame(ui), sized(Some("brother-4x4"), 120.0, 60.0));
+        h.run_steps(5);
+        h.state_mut().teach.file = Some(file.clone());
+        for by_key in [true, false] {
+            h.state_mut().run_action(Action::Export("pes"));
+            h.run_steps(3);
+            assert!(h.query_by_label(ASKED).is_some() && h.state().asking());
+            if by_key {
+                h.key_press(Key::Enter);
+            } else {
+                h.get_by_label("Cancel").click();
+            }
+            h.run_steps(3);
+            assert!(h.query_by_label(ASKED).is_none() && !h.state().asking());
+            assert!(!file.exists() && h.state().teach.file.is_some(), "nothing was written");
+        }
+        h.state_mut().run_action(Action::Export("pes"));
+        h.run_steps(3);
+        h.get_by_label("Export Anyway").click();
+        h.run_steps(3);
+        assert!(h.query_by_label(ASKED).is_none());
+        assert!(file.is_file(), "{}", h.state().ws.status);
+        // Made to fit, it goes straight to the panel: by its new stitches,
+        // though no frame has been drawn since.
+        let small = dir.join("Small.pes");
+        let s = h.state_mut();
+        s.run_action(Action::SelectAll);
+        s.run_action(Action::FitToHoop);
+        assert!(!s.plan_is_current(), "still the stitches from before");
+        s.teach.file = Some(small.clone());
+        s.run_action(Action::Export("pes"));
+        assert!(s.export_held.is_none() && small.is_file(), "{}", s.ws.status);
+        let _ = std::fs::remove_dir_all(dir);
     }
 }

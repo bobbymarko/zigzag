@@ -75,33 +75,29 @@ msgstr "Exporteer"
 msgid "Your Machine…"
 msgstr "Je machine…"
 
-#: src/studio/commands.rs
+#: src/formats/mod.rs src/studio/commands.rs
 msgid "PES (Brother, Baby Lock: PE800, PE900, Skitch USB)"
 msgstr "PES (Brother, Baby Lock: PE800, PE900, Skitch USB)"
 
-#: src/studio/commands.rs
+#: src/formats/mod.rs src/studio/commands.rs
 msgid "DST (Tajima: most commercial machines)"
 msgstr "DST (Tajima: de meeste professionele machines)"
 
-#: src/studio/commands.rs
+#: src/formats/mod.rs src/studio/commands.rs
 msgid "EXP (Melco, Bernina)"
 msgstr "EXP (Melco, Bernina)"
 
-#: src/studio/commands.rs
+#: src/formats/mod.rs src/studio/commands.rs
 msgid "JEF (Janome, Elna)"
 msgstr "JEF (Janome, Elna)"
 
-#: src/studio/commands.rs
+#: src/formats/mod.rs src/studio/commands.rs
 msgid "VP3 (Husqvarna Viking, Pfaff)"
 msgstr "VP3 (Husqvarna Viking, Pfaff)"
 
-#: src/studio/commands.rs
+#: src/formats/mod.rs src/studio/commands.rs
 msgid "PEC (Brother, stitches only)"
 msgstr "PEC (Brother, alleen steken)"
-
-#: src/studio/commands.rs
-msgid "PEN (Brother Skitch over Bluetooth)"
-msgstr "PEN (Brother Skitch via Bluetooth)"
 
 #: src/studio/commands.rs
 msgid "Production Worksheet (HTML)…"
@@ -842,6 +838,10 @@ msgstr "Instellingen…"
 #: src/studio/commands.rs src/studio/update.rs
 msgid "Quit ZigZag"
 msgstr "Stop ZigZag"
+
+#: src/formats/mod.rs
+msgid "PEN (Brother Skitch over Bluetooth)"
+msgstr "PEN (Brother Skitch via Bluetooth)"
 
 #: src/machine/profile.rs
 msgid "Bluetooth (Brother Skitch)"
@@ -3906,7 +3906,7 @@ msgstr "Account"
 msgid "Screen name"
 msgstr "Schermnaam"
 
-#: src/studio/account.rs src/studio/agent.rs src/studio/distort.rs src/studio/font_explorer.rs src/studio/layout.rs src/studio/lettering.rs src/studio/library.rs src/studio/path_tools.rs src/studio/patterns.rs src/studio/recolor_artwork.rs src/studio/rehearse/live.rs src/studio/rotate.rs src/studio/rulers.rs src/studio/shapes.rs src/studio/shortcuts.rs src/studio/simplify.rs src/studio/support.rs src/studio/swatches.rs src/studio/tabs.rs src/studio/teach.rs src/studio/template_ui.rs src/studio/test_region.rs src/studio/thread_match.rs src/studio/trace_ui.rs src/studio/update.rs src/studio/wlan.rs src/studio/wlan/connect.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/setup.rs src/studio/wlan/queue.rs
+#: src/studio/account.rs src/studio/agent.rs src/studio/distort.rs src/studio/font_explorer.rs src/studio/layout.rs src/studio/lettering.rs src/studio/library.rs src/studio/machine_export.rs src/studio/path_tools.rs src/studio/patterns.rs src/studio/recolor_artwork.rs src/studio/rehearse/live.rs src/studio/rotate.rs src/studio/rulers.rs src/studio/shapes.rs src/studio/shortcuts.rs src/studio/simplify.rs src/studio/support.rs src/studio/swatches.rs src/studio/tabs.rs src/studio/teach.rs src/studio/template_ui.rs src/studio/test_region.rs src/studio/thread_match.rs src/studio/trace_ui.rs src/studio/update.rs src/studio/wlan.rs src/studio/wlan/connect.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/setup.rs src/studio/wlan/queue.rs
 msgid "Cancel"
 msgstr "Annuleer"
 
@@ -8678,6 +8678,22 @@ msgstr "Beëindigen van de taak"
 #: src/studio/machine.rs
 msgid "{doing} didn't work: {error}"
 msgstr "{doing} is mislukt: {error}"
+
+#: src/studio/machine_export.rs
+msgid "It's {size}. {machine} sews up to {hoop}, so it may not open the file."
+msgstr "Het is {size}. {machine} borduurt tot {hoop} en opent het bestand misschien niet."
+
+#: src/studio/machine_export.rs
+msgid "It's {size}. The hoop is {hoop}, so your machine may not open the file."
+msgstr "Het is {size}. Het raam is {hoop}, dus je machine opent het bestand misschien niet."
+
+#: src/studio/machine_export.rs
+msgid "This design is too big for the hoop."
+msgstr "Dit ontwerp is te groot voor het raam."
+
+#: src/studio/machine_export.rs
+msgid "Export Anyway"
+msgstr "Toch exporteren"
 
 #: src/studio/machine_export.rs
 msgid "{format} ({machine})…"

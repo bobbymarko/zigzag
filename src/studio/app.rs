@@ -168,6 +168,8 @@ pub struct Studio {
     pub(crate) file_dialog: Option<crate::file_dialog::Pending>,
     /// File › Export All Formats being written, off the UI thread.
     pub(crate) export_all_writing: Option<crate::export_all::Writing>,
+    /// An export of a design too big for the machine, till it's answered.
+    pub(crate) export_held: Option<crate::machine_export::Held>,
 
     pub(crate) title: String,
     pub mcp: Option<crate::mcp::Server>,
@@ -967,6 +969,7 @@ impl Studio {
             step_key: None,
             file_dialog: None,
             export_all_writing: None,
+            export_held: None,
             title: String::new(),
             mcp: None,
             mcp_ui: Default::default(),
@@ -1670,7 +1673,9 @@ impl Studio {
         };
     }
 
-    pub(crate) fn export_dialog(&mut self, ext: &'static str) {
+    /// The save panel for an export (`export_dialog` asks first about a
+    /// design that's too big).
+    pub(crate) fn export_panel(&mut self, ext: &'static str) {
         if ext == "all" {
             return self.export_all_dialog();
         }
@@ -3024,6 +3029,7 @@ impl Studio {
         self.close_prompt(&ctx);
         self.outside_prompt(&ctx);
         self.quit_prompt(&ctx);
+        self.export_prompt(&ctx);
         self.settings_window(&ctx);
         self.keys_window(&ctx);
         if crate::platform::UPDATES {

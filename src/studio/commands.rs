@@ -326,9 +326,8 @@ use Entry::Machine as MachineRow;
 pub fn menus() -> Vec<(&'static str, Vec<Entry>)> {
     let mut export: Vec<Entry> = vec![MachineRow];
     export.extend(
-        zigzag::formats::MACHINE_FORMATS
-            .iter()
-            .map(|&(ext, label)| Item(Action::Export(ext), label, None)),
+        zigzag::formats::export_formats()
+            .map(|(ext, label)| Item(Action::Export(ext), label, None)),
     );
     export.push(Sep);
     export.push(Item(

@@ -809,9 +809,12 @@ impl Studio {
 
     /// A question about the document in front, or about them all, waits for
     /// its answer: whether to save before closing or quitting, or over a
-    /// file changed meanwhile.
+    /// file changed meanwhile, or to export a design that's too big.
     pub(crate) fn asking(&self) -> bool {
-        self.tabs.asking || self.tabs.outside.is_some() || self.tabs.quit == Quit::Asking
+        self.tabs.asking
+            || self.tabs.outside.is_some()
+            || self.tabs.quit == Quit::Asking
+            || self.export_held.is_some()
     }
 
     /// Whether files wait to be opened: they would come in front of the

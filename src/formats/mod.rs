@@ -35,6 +35,12 @@ pub const MACHINE_FORMATS: [(&str, &str); 7] = [
     ("pen", "PEN (Brother Skitch over Bluetooth)"),
 ];
 
+/// The [`MACHINE_FORMATS`] Export offers. Not PEN: that's what's sent to a
+/// Skitch over Bluetooth, and no machine opens it from a USB stick.
+pub fn export_formats() -> impl Iterator<Item = (&'static str, &'static str)> {
+    MACHINE_FORMATS.into_iter().filter(|f| f.0 != "pen")
+}
+
 /// Machine files ZigZag can open.
 pub const READABLE_FORMATS: [&str; 8] = ["pes", "pec", "dst", "exp", "jef", "vp3", "zhs", "cse"];
 

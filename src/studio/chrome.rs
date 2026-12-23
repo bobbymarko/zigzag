@@ -246,7 +246,7 @@ impl Studio {
             // The document's machine, and the file it reads, first.
             if let Some((name, ext)) = self
                 .machine()
-                .and_then(|p| Some((p.name.clone(), p.format?)))
+                .and_then(|p| Some((p.name.clone(), p.format.filter(|f| *f != "pen")?)))
             {
                 ui.horizontal(|ui| {
                     ui.add_space(8.0);
@@ -261,7 +261,7 @@ impl Studio {
                 ui.add_space(8.0);
                 caption(ui, tr("Machine files"));
             });
-            for (ext, label) in zigzag::formats::MACHINE_FORMATS {
+            for (ext, label) in zigzag::formats::export_formats() {
                 // "PES (Brother, Baby Lock: …)": the brands, without the brackets.
                 let brands = tr(label)
                     .split_once(" (")

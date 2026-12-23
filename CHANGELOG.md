@@ -29,6 +29,11 @@
   stretched. The window says how big each will be and warns about letters
   too small to read. Agents have `export_sizes`, and the command line has
   `zigzag convert --sizes`.
+- ZigZag asks before exporting a design that's too big for your machine's
+  hoops. The machine may not open the file, and doesn't always say why.
+- PEN is no longer in the Export lists. It's what ZigZag sends to a Brother
+  Skitch over Bluetooth, and other Brother machines can't open it. Use PES
+  for those. **Send to Skitch** works as before.
 
 ### Lettering
 

@@ -28,13 +28,9 @@ use zigzag::{i18n::tr, tr, trn};
 /// seconds.
 const SETTLE_S: f64 = 0.3;
 
-/// Formats offered: the machine files (not PEN, which is the Skitch's
-/// stream, sent rather than kept).
+/// Formats offered: those Export does.
 pub(crate) fn formats() -> impl Iterator<Item = &'static str> {
-    zigzag::formats::MACHINE_FORMATS
-        .iter()
-        .map(|(ext, _)| *ext)
-        .filter(|e| *e != "pen")
+    zigzag::formats::export_formats().map(|(ext, _)| ext)
 }
 
 /// Work out on a worker, and how to hear of it.

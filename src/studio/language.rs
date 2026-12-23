@@ -186,6 +186,9 @@ mod tests {
         }
         // Labels kept in tables, which are also keys or what agents are
         // told, and so are translated where they're shown (`tr(label)`).
+        for (_, label) in zigzag::formats::MACHINE_FORMATS {
+            add(None, label, None, "src/formats/mod.rs");
+        }
         for (_, label) in zigzag::machine::profile::LINKS {
             add(None, label, None, "src/machine/profile.rs");
         }
@@ -1289,6 +1292,12 @@ mod fits {
             ("Share", |s| {
                 design(s, "badge.svg");
                 s.open_share();
+            }),
+            ("Export a design that's too big", |s| {
+                let svg = r##"<svg xmlns="http://www.w3.org/2000/svg" width="120mm" height="60mm" viewBox="0 0 120 60"><rect width="120" height="60" fill="#0a55a3"/></svg>"##;
+                s.set_document(zigzag::document::Document::from_svg(svg, "Rose", None).unwrap());
+                s.choose_machine(Some("brother-4x4"));
+                s.export_dialog("pes");
             }),
             ("Contact Support", |s| s.open_support()),
             ("About", |s| s.about = true),
