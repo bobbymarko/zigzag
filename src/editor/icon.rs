@@ -1733,12 +1733,37 @@ pub fn draw(out: &mut Overlay, r: Rect, icon: Icon, c: Color32, pixels_per_point
             }
         }
         Icon::FolderPlus => {
-            closed(
-                &[(0.04, 0.88), (0.04, 0.14), (0.36, 0.14), (0.47, 0.28), (0.96, 0.28), (0.96, 0.88)],
-                None,
-            );
-            line(&[(0.5, 0.42), (0.5, 0.74)]);
-            line(&[(0.34, 0.58), (0.66, 0.58)]);
+            // Laid out in whole screen pixels: at this size a plus whose
+            // ends fall between them is soft, and one a pixel off center
+            // shows. So its sides, and the space it's in, are all odd or
+            // all even, as the line's width is.
+            let t = (w * ppp).round().max(1.0);
+            let whole = |v: f32| (v * side * ppp).round();
+            let as_line = |v: f32| ((v * side * ppp - t) / 2.0).round().max(0.0) * 2.0 + t;
+            // The part the plus is in, and the tab above it.
+            let (wide, tall, tab) = (as_line(1.0), as_line(0.72), whole(0.16));
+            let left = ((o.x + side / 2.0) * ppp - wide / 2.0).round();
+            let top = ((o.y + side / 2.0) * ppp - (tab + tall) / 2.0).round();
+            // (Along the middle of the line, from its outer edge.)
+            let to = |x: f32, y: f32| Pos2::new((left + x) / ppp, (top + y) / ppp);
+            let (near, right, bottom) = (t / 2.0, wide - t / 2.0, tab + tall - t / 2.0);
+            let slope = whole(0.36);
+            p.add(Shape::closed_line(
+                vec![
+                    to(near, near),
+                    to(slope, near),
+                    to(slope + tab, tab + near),
+                    to(right, tab + near),
+                    to(right, bottom),
+                    to(near, bottom),
+                ],
+                s,
+            ));
+            let arm = as_line(0.34);
+            let (x, y) = ((wide - arm) / 2.0, tab + (tall - arm) / 2.0);
+            let mid = (arm - t) / 2.0;
+            p.rect_filled(Rect::from_min_max(to(x, y + mid), to(x + arm, y + mid + t)), 0.0, c);
+            p.rect_filled(Rect::from_min_max(to(x + mid, y), to(x + mid + t, y + arm)), 0.0, c);
         }
         Icon::SwatchList => {
             for y in [0.12, 0.42, 0.72] {
