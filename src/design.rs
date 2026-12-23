@@ -3726,7 +3726,8 @@ fn narrow_lines(part: Vec<Polyline>, least: f64) -> Vec<(Polyline, bool)> {
         .collect()
 }
 
-/// Appliqué: placement line, stop, tack-down, stop, satin cover.
+/// Appliqué: placement line, stop, tack-down, stop, cover; or placement
+/// line, stop, cover, where there's no tack-down.
 fn applique_runs(
     rings: &[Polyline],
     rule: FillRule,
@@ -8333,23 +8334,24 @@ fn plan_shown(name: &str, shapes: &[Shape], opt: &PlanOptions, cache: &mut PlanC
 }
 
 /// Which step of an appliqué each block is, where that's all it sews. One
-/// broken apart says its step; a whole one sews its three in as many
-/// blocks, in order. (A placement line sewn on from an object before it in
-/// the same thread shares that object's block, and isn't one.) One whose
-/// stitches were edited has three only with all its steps: with one taken
-/// out, which are left isn't known. `marks`: what a file said its objects
-/// are, by element id.
+/// broken apart says its step; a whole one sews those it has
+/// ([`Params::applique_steps`]: no tack-down under an E or V stitch cover)
+/// in as many blocks, in order. (A placement line sewn on from an object
+/// before it in the same thread shares that object's block, and isn't one.)
+/// One whose stitches were edited has as many only with all its steps: with
+/// one taken out, which are left isn't known. `marks`: what a file said its
+/// objects are, by element id.
 fn applique_steps(
     block_shapes: &[Vec<usize>],
     shapes: &[Shape],
     marks: &HashMap<String, crate::params::AppliqueStep>,
 ) -> HashMap<usize, crate::params::AppliqueStep> {
-    use crate::params::AppliqueStep;
     let mut seen: HashMap<usize, usize> = HashMap::new();
     let mut out = HashMap::new();
     let whole = |i: usize| {
         shapes[i].stitches.is_none()
-            || block_shapes.iter().filter(|b| b.contains(&i)).count() == AppliqueStep::ALL.len()
+            || block_shapes.iter().filter(|b| b.contains(&i)).count()
+                == shapes[i].params.applique_steps().len()
     };
     for (bi, members) in block_shapes.iter().enumerate() {
         let mut steps = members.iter().map(|&i| {
@@ -8366,7 +8368,7 @@ fn applique_steps(
                 }
                 let n = seen.entry(i).or_default();
                 *n += 1;
-                AppliqueStep::ALL.get(*n - 1).copied()
+                p.applique_steps().get(*n - 1).copied()
             })
         }).collect::<Vec<_>>().into_iter();
         if let Some(Some(step)) = steps.next()

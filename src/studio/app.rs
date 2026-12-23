@@ -4690,8 +4690,23 @@ pub(crate) fn share_changes_with(
             })+
         };
     }
+    // (An appliqué's width and spacing are a satin cover's, or how far an E
+    // or V stitch's prongs reach and how far apart they are: given another
+    // cover it starts over, as the one whose cover was changed does, and
+    // neither says anything to a cover of the other sort.)
+    let alike = p.kind != Some(Kind::Applique) || {
+        let covered =
+            now.applique_cover != was.applique_cover || set == Some(Setting::AppliqueCover);
+        if covered && p.applique_cover() != now.applique_cover() {
+            (p.width, p.spacing) = (None, None);
+        }
+        !covered && p.applique_cover().tacks() == now.applique_cover().tacks()
+    };
+    if alike {
+        share!(spacing: Spacing);
+    }
     share!(
-        angle: Angle, spacing: Spacing, len: Len, pull: Pull, underlay_inset: UnderlayInset,
+        angle: Angle, len: Len, pull: Pull, underlay_inset: UnderlayInset,
         underlay_spacing: UnderlaySpacing, underlay_len: UnderlayLen, underlay_angle: UnderlayAngle,
         repeats: Repeats,
         short_stitches: ShortStitches, split: Split, split_random: SplitRandom, lean: Lean, even: Even, rows: Rows, rings: Rings,
@@ -4738,7 +4753,10 @@ pub(crate) fn share_changes_with(
     }
     // (A filled satin's columns are as wide as the shape.)
     if !satin || !filled || p.is_border() {
-        share!(width: Width, satin_position: Position);
+        if alike {
+            share!(width: Width);
+        }
+        share!(satin_position: Position);
     }
     if can_brush {
         // (Another brush is held its own way to begin with, so its turn
@@ -6969,6 +6987,49 @@ pub(crate) mod tests {
         h.state_mut().set_document(doc);
         h.run_steps(4);
         h
+    }
+
+    /// Several appliqués selected and given one cover: how wide and how far
+    /// apart are a satin's or a line of prongs', and one's aren't the
+    /// other's.
+    #[test]
+    fn appliques_given_a_cover_dont_keep_the_last_ones_width_and_spacing() {
+        use zigzag::params::AppliqueCover;
+        let of = |said: &str| {
+            let svg = format!(r##"<svg xmlns="http://www.w3.org/2000/svg" width="40mm" height="40mm" viewBox="0 0 40 40"><rect id="a_applique{said}" x="5" y="5" width="20" height="20" fill="#c00000"/></svg>"##);
+            Document::from_svg(&svg, "t", None).unwrap().shapes.remove(0)
+        };
+        let set = |s: &Shape| (s.params.applique_cover(), s.params.width, s.params.spacing);
+        let cover = Some(Setting::AppliqueCover);
+        // Satin chosen for a satin one and an E stitch one.
+        let satin = of("").params;
+        let mut e = of("_cover=e_w=6_spacing=6");
+        share_changes_with(&mut e, &satin, &satin, cover, None);
+        assert_eq!(set(&e), (AppliqueCover::Satin, None, None));
+        // From the E stitch one's side: a satin keeps the width it has.
+        let was = of("_cover=e_w=6_spacing=6").params;
+        let mut wide = of("_w=5_spacing=0.5");
+        share_changes_with(&mut wide, &was, &satin, cover, None);
+        assert_eq!(set(&wide), (AppliqueCover::Satin, Some(5.0), Some(0.5)));
+        // V chosen for both: each starts at V's own.
+        let v = of("_cover=v").params;
+        for said in ["_w=5_spacing=0.5", "_cover=e_w=6_spacing=6"] {
+            let mut s = of(said);
+            share_changes_with(&mut s, &satin, &v, cover, None);
+            assert_eq!(set(&s), (AppliqueCover::V, None, None), "{said}");
+        }
+        // A satin's density says nothing to an E stitch; E's reach does to V.
+        let dense = of("_w=4_spacing=0.3").params;
+        let mut e = of("_cover=e_w=3_spacing=5");
+        share_changes_with(&mut e, &satin, &dense, None, None);
+        assert_eq!(set(&e), (AppliqueCover::E, Some(3.0), Some(5.0)));
+        let mut other = of("_w=5");
+        share_changes_with(&mut other, &satin, &dense, None, None);
+        assert_eq!(set(&other), (AppliqueCover::Satin, Some(4.0), Some(0.3)));
+        let (was, now) = (of("_cover=e").params, of("_cover=e_w=4_spacing=6").params);
+        let mut other = of("_cover=v");
+        share_changes_with(&mut other, &was, &now, None, None);
+        assert_eq!(set(&other), (AppliqueCover::V, Some(4.0), Some(6.0)));
     }
 
     /// Drag the Stitch panel's `label` slider part of the way along.

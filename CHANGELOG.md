@@ -91,6 +91,19 @@
   `contour_start`, `contour_corners`, `contour_join_mm` and
   `contour_center_mm`.
 
+### Appliqué
+
+- Choose the stitch that covers an appliqué's edge: **Satin**, **E stitch**
+  or **V stitch**. E and V stitches hold the fabric down themselves, so
+  there's no tack-down and one stop less. Set how far they reach in and how
+  far apart they are.
+- Under a satin cover, the **Tack-down** can be **Zigzag** as before, **E
+  stitch**, **V stitch**, a **Run** just inside the edge, or **Off**.
+- Appliqués in designs you already have sew as before.
+- **Sew Appliqué Steps Together › One Piece at a Time** stops for each piece
+  of fabric, whichever cover it has.
+- Agents can set `applique_cover` and `applique_tack`.
+
 ## 0.1.27 — 2026-12-21
 
 ### Gradients

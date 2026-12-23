@@ -3879,6 +3879,10 @@ msgstr "Цей об’єкт вишивається кількома нитка�
 msgid "This object's stitches can't be edited one by one."
 msgstr "Стібки цього об’єкта не можна редагувати окремо."
 
+#: src/editor/tools/stitch_edit.rs
+msgid "Editing the stitches of \"{name}\": its cover. Tick Underlay for its placement line. Esc when done."
+msgstr "Редагування стібків «{name}»: верхній шар. Позначте «Настил», щоб редагувати лінію розміщення. Esc – завершити редагування."
+
 #, python-brace-format
 #: src/editor/tools/stitch_edit.rs
 msgid "Editing the stitches of \"{name}\": its satin cover. Tick Underlay for its placement line and tack-down. Esc when done."
@@ -5119,6 +5123,27 @@ msgstr "Цей малюнок досі пов’язаний із зображе
 #: src/studio/app.rs
 msgid "Not all of these lines are used yet. {reason}"
 msgstr "Поки що використовуються не всі ці лінії. {reason}"
+
+#: src/studio/applique_steps.rs
+msgid "Sewing {n} step together: every placement line, a stop, then each piece sewn down with a stop before the next. Lay each piece of fabric down at its stop."
+msgid_plural "Sewing {n} steps together: every placement line, a stop, then each piece sewn down with a stop before the next. Lay each piece of fabric down at its stop."
+msgstr[0] "Спільне вишивання етапів: {n}. Спочатку всі лінії розміщення, зупинка, потім пришивання кожної деталі із зупинкою перед наступною. Розміщуйте кожну деталь тканини під час відповідної зупинки."
+msgstr[1] "Спільне вишивання етапів: {n}. Спочатку всі лінії розміщення, зупинка, потім пришивання кожної деталі із зупинкою перед наступною. Розміщуйте кожну деталь тканини під час відповідної зупинки."
+msgstr[2] "Спільне вишивання етапів: {n}. Спочатку всі лінії розміщення, зупинка, потім пришивання кожної деталі із зупинкою перед наступною. Розміщуйте кожну деталь тканини під час відповідної зупинки."
+
+#: src/studio/applique_steps.rs
+msgid "Sewing {n} step together: every placement line, a stop, then every cover. Each step's thread and settings are its own."
+msgid_plural "Sewing {n} steps together: every placement line, a stop, then every cover. Each step's thread and settings are its own."
+msgstr[0] "Спільне вишивання етапів: {n}. Спочатку всі лінії розміщення, зупинка, потім усі верхні шари. Кожен етап має власну нитку та параметри."
+msgstr[1] "Спільне вишивання етапів: {n}. Спочатку всі лінії розміщення, зупинка, потім усі верхні шари. Кожен етап має власну нитку та параметри."
+msgstr[2] "Спільне вишивання етапів: {n}. Спочатку всі лінії розміщення, зупинка, потім усі верхні шари. Кожен етап має власну нитку та параметри."
+
+#: src/studio/applique_steps.rs
+msgid "Broke it into its placement line and cover, sewn as before with a stop between them. Each step's thread and settings are its own."
+msgid_plural "Broke {n} appliqués into their placement lines and covers, sewn as before. Each step's thread and settings are its own."
+msgstr[0] "Розділено аплікацій: {n}. Кожну розділено на лінію розміщення та верхній шар. Вишивання відбувається як і раніше. Кожен етап має власну нитку та параметри."
+msgstr[1] "Розділено аплікацій: {n}. Кожну розділено на лінію розміщення та верхній шар. Вишивання відбувається як і раніше. Кожен етап має власну нитку та параметри."
+msgstr[2] "Розділено аплікацій: {n}. Кожну розділено на лінію розміщення та верхній шар. Вишивання відбувається як і раніше. Кожен етап має власну нитку та параметри."
 
 #, python-brace-format
 #: src/studio/applique_steps.rs

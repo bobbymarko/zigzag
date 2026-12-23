@@ -423,12 +423,17 @@ impl Workspace {
         self.path_edit.selected.clear();
         self.view_tools.stitch_edit = Some(StitchEdit { uid, back_to, all: false, path: None });
         let name = ed.names.get(i).cloned().unwrap_or_default();
-        // (An appliqué's stitching on top is its cover: the two steps
-        // sewn before it are with its underlay.)
+        // (An appliqué's stitching on top is its cover: the steps sewn
+        // before it are with its underlay.)
         let applique = ed.doc.shapes[i].params.kind == Some(Kind::Applique)
             && ed.doc.shapes[i].params.step.is_none()
             && ed.doc.shapes[i].stitches.as_ref().is_none_or(|e| e.stops().contains(&true));
-        self.status = if applique {
+        self.status = if applique && ed.doc.shapes[i].params.applique_tack().is_none() {
+            tr!(
+                "Editing the stitches of \"{name}\": its cover. Tick Underlay for its placement line. Esc when done.",
+                name = name
+            )
+        } else if applique {
             tr!(
                 "Editing the stitches of \"{name}\": its satin cover. Tick Underlay for its placement line and tack-down. Esc when done.",
                 name = name

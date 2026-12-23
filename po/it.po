@@ -3733,6 +3733,10 @@ msgid "This object's stitches can't be edited one by one."
 msgstr "I punti di questo oggetto non si possono modificare uno a uno."
 
 #: src/editor/tools/stitch_edit.rs
+msgid "Editing the stitches of \"{name}\": its cover. Tick Underlay for its placement line. Esc when done."
+msgstr "Modifica dei punti di «{name}»: la copertura. Spunta Sottopunto per la linea di posizionamento. Esc per finire."
+
+#: src/editor/tools/stitch_edit.rs
 msgid "Editing the stitches of \"{name}\": its satin cover. Tick Underlay for its placement line and tack-down. Esc when done."
 msgstr "Modifica dei punti di «{name}»: la copertura a punto piatto. Spunta Sottopunto per la linea di posizionamento e il fissaggio. Esc per finire."
 
@@ -4876,6 +4880,24 @@ msgstr "Questo disegno è ancora collegato alla sua immagine. Convertilo in punt
 #: src/studio/app.rs
 msgid "Not all of these lines are used yet. {reason}"
 msgstr "Non tutte queste linee sono ancora usate. {reason}"
+
+#: src/studio/applique_steps.rs
+msgid "Sewing {n} step together: every placement line, a stop, then each piece sewn down with a stop before the next. Lay each piece of fabric down at its stop."
+msgid_plural "Sewing {n} steps together: every placement line, a stop, then each piece sewn down with a stop before the next. Lay each piece of fabric down at its stop."
+msgstr[0] "{n} passaggio ricamato insieme: tutte le linee di posizionamento, una fermata, poi ogni pezzo cucito con una fermata prima del successivo. Posa ogni pezzo di tessuto alla sua fermata."
+msgstr[1] "{n} passaggi ricamati insieme: tutte le linee di posizionamento, una fermata, poi ogni pezzo cucito con una fermata prima del successivo. Posa ogni pezzo di tessuto alla sua fermata."
+
+#: src/studio/applique_steps.rs
+msgid "Sewing {n} step together: every placement line, a stop, then every cover. Each step's thread and settings are its own."
+msgid_plural "Sewing {n} steps together: every placement line, a stop, then every cover. Each step's thread and settings are its own."
+msgstr[0] "{n} passaggio ricamato insieme: tutte le linee di posizionamento, una fermata, poi tutte le coperture. Filo e impostazioni di ogni passaggio sono suoi."
+msgstr[1] "{n} passaggi ricamati insieme: tutte le linee di posizionamento, una fermata, poi tutte le coperture. Filo e impostazioni di ogni passaggio sono suoi."
+
+#: src/studio/applique_steps.rs
+msgid "Broke it into its placement line and cover, sewn as before with a stop between them. Each step's thread and settings are its own."
+msgid_plural "Broke {n} appliqués into their placement lines and covers, sewn as before. Each step's thread and settings are its own."
+msgstr[0] "Separata in linea di posizionamento e copertura, ricamata come prima con una fermata tra le due. Filo e impostazioni di ogni passaggio sono suoi."
+msgstr[1] "{n} toppe separate in linee di posizionamento e coperture, ricamate come prima. Filo e impostazioni di ogni passaggio sono suoi."
 
 #: src/studio/applique_steps.rs
 msgid "Sewing {n} step together: every placement line, a stop, then each tack-down with a stop after it, then every cover. Lay each piece of fabric down at its stop."

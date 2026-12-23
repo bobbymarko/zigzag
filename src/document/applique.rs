@@ -40,7 +40,9 @@ pub enum Sewn {
     Together,
     /// Every placement line, a stop, then each tack-down followed by a
     /// stop, every cover: the fabric laid down a piece at a time (Stitch › Appliqué ›
-    /// Sew Appliqué Steps Together › One Piece at a Time).
+    /// Sew Appliqué Steps Together › One Piece at a Time). A piece with no
+    /// tack-down is held down by its cover, so the stop is after that, for
+    /// the next such piece.
     EachPiece,
 }
 
@@ -216,6 +218,26 @@ impl Document {
                 p.stop = (each || n + 1 == list.len()).then_some(true);
                 if reordered {
                     (p.trim, p.join) = (None, None);
+                }
+            }
+        }
+        // Pieces with no tack-down are laid down for their covers: a stop
+        // after each but the last, a piece at a time. (Any the last has is
+        // its own. All at once again, the stops put there go.)
+        let held_by_cover: Vec<usize> = of
+            .get(&AppliqueStep::Cover)
+            .into_iter()
+            .flatten()
+            .filter_map(|&u| self.index_of_uid(u))
+            .filter(|&k| self.shapes[k].params.applique_tack().is_none())
+            .collect();
+        if let Some((_, before)) = held_by_cover.split_last() {
+            for &k in before {
+                let p = &mut self.shapes[k].params;
+                if sewn == Sewn::EachPiece {
+                    p.stop = Some(true);
+                } else if !reordered {
+                    p.stop = None;
                 }
             }
         }
@@ -541,6 +563,59 @@ mod tests {
         assert_eq!(points, before, "only the stops changed");
     }
 
+    /// Three appliqués side by side, each with its own words in its id.
+    fn three(said: [&str; 3]) -> Document {
+        let each: String = ["a", "b", "c"]
+            .iter()
+            .zip(said)
+            .enumerate()
+            .map(|(n, (name, said))| {
+                let x = 2 + 25 * n;
+                format!(r##"<rect id="{name}_applique{said}" x="{x}" y="2" width="20" height="20" fill="#336699"/>"##)
+            })
+            .collect();
+        let svg = format!(r##"<svg xmlns="http://www.w3.org/2000/svg" width="80mm" height="40mm" viewBox="0 0 80 40">{each}</svg>"##);
+        Document::from_svg(&svg, "t", None).unwrap()
+    }
+
+    /// The names of the steps the machine stops after.
+    fn stops(d: &Document) -> Vec<String> {
+        (0..d.shapes.len()).filter(|&i| d.shapes[i].params.stop == Some(true)).map(|i| d.name_of(i)).collect()
+    }
+
+    #[test]
+    fn a_piece_with_no_tack_down_is_laid_down_for_its_cover() {
+        for said in ["_cover=e", "_cover=v", "_tack=off"] {
+            let mut d = three([said; 3]);
+            let made = d.break_apart_applique(&[0, 1, 2], Sewn::EachPiece).unwrap();
+            // Placements | a's cover | b's | c's: a stop for each piece.
+            assert_eq!(stops(&d), ["c_placement", "a_cover", "b_cover"], "{said}");
+            assert_eq!(d.plan().blocks.len(), 4, "{said}");
+            // All at once: only the one for all the fabric.
+            let made = d.break_apart_applique(&made, Sewn::Together).unwrap();
+            assert_eq!(stops(&d), ["c_placement"], "{said}");
+            assert_eq!(d.plan().blocks.len(), 2, "{said}");
+            // And a piece at a time again.
+            d.break_apart_applique(&made, Sewn::EachPiece).unwrap();
+            assert_eq!(stops(&d), ["c_placement", "a_cover", "b_cover"], "{said}");
+        }
+        // With one that's tacked down: a's fabric at the first stop, b's
+        // once a is tacked, c's once b is covered.
+        let mut d = three(["", "_cover=e", "_cover=v"]);
+        d.break_apart_applique(&[0, 1, 2], Sewn::EachPiece).unwrap();
+        assert_eq!(stops(&d), ["c_placement", "a_tack-down", "b_cover"]);
+        let mut d = three(["", "_cover=e", "_cover=v"]);
+        d.break_apart_applique(&[0, 1, 2], Sewn::Together).unwrap();
+        assert_eq!(stops(&d), ["c_placement", "a_tack-down"]);
+    }
+
+    #[test]
+    fn a_stop_asked_for_after_an_applique_stays_when_its_sewn_with_others() {
+        let mut d = three(["_cover=e_stop=1", "_cover=e", "_cover=e_stop=1"]);
+        d.break_apart_applique(&[0, 1, 2], Sewn::Together).unwrap();
+        assert_eq!(stops(&d), ["c_placement", "a_cover", "c_cover"]);
+    }
+
     #[test]
     fn changing_the_stop_pattern_keeps_edited_step_connections() {
         use crate::params::Join;
@@ -693,7 +768,7 @@ mod tests {
             .filter(|b| b.color == [0x33, 0x66, 0x99])
             .count();
         assert_eq!(blue, 3);
-        // Only V stitch pieces: one stop in all, the tack-downs' stop with none to make.
+        // Only V stitch pieces, one at a time: a stop to lay each of them.
         let mut d = doc();
         let (leaf, moon) = (named(&d, "leaf"), named(&d, "moon"));
         for i in [leaf, moon] {
@@ -716,7 +791,7 @@ mod tests {
             made.iter()
                 .map(|&i| d.shapes[i].params.stop)
                 .collect::<Vec<_>>(),
-            [None, Some(true), None, None]
+            [None, Some(true), Some(true), None]
         );
         assert_eq!(
             d.plan()
@@ -724,7 +799,7 @@ mod tests {
                 .iter()
                 .filter(|b| b.color == [0x33, 0x66, 0x99])
                 .count(),
-            2
+            3
         );
     }
 

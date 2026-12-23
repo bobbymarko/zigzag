@@ -3733,6 +3733,10 @@ msgid "This object's stitches can't be edited one by one."
 msgstr "Bu nesnenin dikişleri tek tek düzenlenemez."
 
 #: src/editor/tools/stitch_edit.rs
+msgid "Editing the stitches of \"{name}\": its cover. Tick Underlay for its placement line. Esc when done."
+msgstr "“{name}” nesnesinin dikişleri düzenleniyor: kaplaması. Yerleştirme çizgisi için Alt dikiş’i işaretleyin. Bitince Esc."
+
+#: src/editor/tools/stitch_edit.rs
 msgid "Editing the stitches of \"{name}\": its satin cover. Tick Underlay for its placement line and tack-down. Esc when done."
 msgstr "“{name}” nesnesinin dikişleri düzenleniyor: saten kaplaması. Yerleşim çizgisi ve tutturma dikişi için Alt dikiş’i işaretleyin. Bitince Esc."
 
@@ -4876,6 +4880,24 @@ msgstr "Bu çizim hâlâ resmine bağlı. Parçaları tek tek seçip düzenlemek
 #: src/studio/app.rs
 msgid "Not all of these lines are used yet. {reason}"
 msgstr "Bu çizgilerin hepsi henüz kullanılmıyor. {reason}"
+
+#: src/studio/applique_steps.rs
+msgid "Sewing {n} step together: every placement line, a stop, then each piece sewn down with a stop before the next. Lay each piece of fabric down at its stop."
+msgid_plural "Sewing {n} steps together: every placement line, a stop, then each piece sewn down with a stop before the next. Lay each piece of fabric down at its stop."
+msgstr[0] "{n} adım birlikte dikiliyor: tüm yerleştirme çizgileri, bir duruş, sonra her parça, bir sonrakinden önce bir duruşla. Her kumaş parçasını kendi duruşunda yerleştirin."
+msgstr[1] "{n} adım birlikte dikiliyor: tüm yerleştirme çizgileri, bir duruş, sonra her parça, bir sonrakinden önce bir duruşla. Her kumaş parçasını kendi duruşunda yerleştirin."
+
+#: src/studio/applique_steps.rs
+msgid "Sewing {n} step together: every placement line, a stop, then every cover. Each step's thread and settings are its own."
+msgid_plural "Sewing {n} steps together: every placement line, a stop, then every cover. Each step's thread and settings are its own."
+msgstr[0] "{n} adım birlikte dikiliyor: tüm yerleştirme çizgileri, bir duruş, sonra tüm kaplamalar. Her adımın ipliği ve ayarları kendisinindir."
+msgstr[1] "{n} adım birlikte dikiliyor: tüm yerleştirme çizgileri, bir duruş, sonra tüm kaplamalar. Her adımın ipliği ve ayarları kendisinindir."
+
+#: src/studio/applique_steps.rs
+msgid "Broke it into its placement line and cover, sewn as before with a stop between them. Each step's thread and settings are its own."
+msgid_plural "Broke {n} appliqués into their placement lines and covers, sewn as before. Each step's thread and settings are its own."
+msgstr[0] "Yerleştirme çizgisi ve kaplamaya ayrıldı; aralarında bir duruşla eskisi gibi dikilir. Her adımın ipliği ve ayarları kendisinindir."
+msgstr[1] "{n} aplike yerleştirme çizgileri ve kaplamalara ayrıldı; eskisi gibi dikilir. Her adımın ipliği ve ayarları kendisinindir."
 
 #: src/studio/applique_steps.rs
 msgid "Sewing {n} step together: every placement line, a stop, then each tack-down with a stop after it, then every cover. Lay each piece of fabric down at its stop."

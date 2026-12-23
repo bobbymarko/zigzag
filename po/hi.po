@@ -3733,6 +3733,10 @@ msgid "This object's stitches can't be edited one by one."
 msgstr "इस ऑब्जेक्ट के स्टिच एक-एक करके एडिट नहीं हो सकते।"
 
 #: src/editor/tools/stitch_edit.rs
+msgid "Editing the stitches of \"{name}\": its cover. Tick Underlay for its placement line. Esc when done."
+msgstr "\"{name}\" के स्टिच एडिट हो रहे हैं: इसका कवर। प्लेसमेंट लाइन के लिए अंडरले पर टिक करें। हो जाने पर Esc।"
+
+#: src/editor/tools/stitch_edit.rs
 msgid "Editing the stitches of \"{name}\": its satin cover. Tick Underlay for its placement line and tack-down. Esc when done."
 msgstr "\"{name}\" के स्टिच एडिट हो रहे हैं: इसका साटन कवर। प्लेसमेंट लाइन और टैक-डाउन के लिए अंडरले पर टिक करें। हो जाने पर Esc।"
 
@@ -4876,6 +4880,24 @@ msgstr "यह डिज़ाइन अब भी अपनी तस्वी�
 #: src/studio/app.rs
 msgid "Not all of these lines are used yet. {reason}"
 msgstr "इनमें से सभी लाइनें अभी इस्तेमाल नहीं हुईं। {reason}"
+
+#: src/studio/applique_steps.rs
+msgid "Sewing {n} step together: every placement line, a stop, then each piece sewn down with a stop before the next. Lay each piece of fabric down at its stop."
+msgid_plural "Sewing {n} steps together: every placement line, a stop, then each piece sewn down with a stop before the next. Lay each piece of fabric down at its stop."
+msgstr[0] "{n} स्टेप साथ सिला जाता है: सभी प्लेसमेंट लाइनें, एक स्टॉप, फिर हर टुकड़े की सिलाई और अगले से पहले एक स्टॉप। हर कपड़ा उसके स्टॉप पर बिछाएँ।"
+msgstr[1] "{n} स्टेप साथ सिले जाते हैं: सभी प्लेसमेंट लाइनें, एक स्टॉप, फिर हर टुकड़े की सिलाई और अगले से पहले एक स्टॉप। हर कपड़ा उसके स्टॉप पर बिछाएँ।"
+
+#: src/studio/applique_steps.rs
+msgid "Sewing {n} step together: every placement line, a stop, then every cover. Each step's thread and settings are its own."
+msgid_plural "Sewing {n} steps together: every placement line, a stop, then every cover. Each step's thread and settings are its own."
+msgstr[0] "{n} स्टेप साथ सिला जाता है: सभी प्लेसमेंट लाइनें, एक स्टॉप, फिर सभी कवर। हर स्टेप का धागा और सेटिंग उसकी अपनी है।"
+msgstr[1] "{n} स्टेप साथ सिले जाते हैं: सभी प्लेसमेंट लाइनें, एक स्टॉप, फिर सभी कवर। हर स्टेप का धागा और सेटिंग उसकी अपनी है।"
+
+#: src/studio/applique_steps.rs
+msgid "Broke it into its placement line and cover, sewn as before with a stop between them. Each step's thread and settings are its own."
+msgid_plural "Broke {n} appliqués into their placement lines and covers, sewn as before. Each step's thread and settings are its own."
+msgstr[0] "इसे प्लेसमेंट लाइन और कवर में बाँटा गया; सिलाई पहले जैसी है, दोनों के बीच एक स्टॉप के साथ। हर स्टेप का धागा और सेटिंग उसकी अपनी है।"
+msgstr[1] "{n} एप्लिक को उनकी प्लेसमेंट लाइन और कवर में बाँटा गया; सिलाई पहले जैसी है। हर स्टेप का धागा और सेटिंग उसकी अपनी है।"
 
 #: src/studio/applique_steps.rs
 msgid "Sewing {n} step together: every placement line, a stop, then each tack-down with a stop after it, then every cover. Lay each piece of fabric down at its stop."

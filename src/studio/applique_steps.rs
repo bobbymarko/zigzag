@@ -66,7 +66,33 @@ impl Studio {
         }) {
             Ok(()) => {
                 self.set_selection(&new);
+                let sews = |step| {
+                    let shapes = &self.ed.doc.shapes;
+                    new.iter().filter(|&&i| shapes[i].params.step == Some(step)).count()
+                };
+                let (pieces, tacked) = (sews(AppliqueStep::Placement), sews(AppliqueStep::TackDown));
+                // (With an E or V stitch cover, or the tack-down off, a
+                // piece is held down by its cover.)
+                let held_by_cover = new.iter().any(|&i| {
+                    let p = &self.ed.doc.shapes[i].params;
+                    p.step == Some(AppliqueStep::Cover) && p.applique_tack().is_none()
+                });
                 self.ws.status = match sewn {
+                    Sewn::EachPiece if held_by_cover => trn!(
+                        "Sewing {n} step together: every placement line, a stop, then each piece sewn down with a stop before the next. Lay each piece of fabric down at its stop.",
+                        "Sewing {n} steps together: every placement line, a stop, then each piece sewn down with a stop before the next. Lay each piece of fabric down at its stop.",
+                        n = new.len()
+                    ),
+                    Sewn::Together if tacked == 0 => trn!(
+                        "Sewing {n} step together: every placement line, a stop, then every cover. Each step's thread and settings are its own.",
+                        "Sewing {n} steps together: every placement line, a stop, then every cover. Each step's thread and settings are its own.",
+                        n = new.len()
+                    ),
+                    Sewn::Apart if tacked == 0 => trn!(
+                        "Broke it into its placement line and cover, sewn as before with a stop between them. Each step's thread and settings are its own.",
+                        "Broke {n} appliqués into their placement lines and covers, sewn as before. Each step's thread and settings are its own.",
+                        n = pieces
+                    ),
                     Sewn::EachPiece => trn!(
                         "Sewing {n} step together: every placement line, a stop, then each tack-down with a stop after it, then every cover. Lay each piece of fabric down at its stop.",
                         "Sewing {n} steps together: every placement line, a stop, then each tack-down with a stop after it, then every cover. Lay each piece of fabric down at its stop.",
@@ -80,11 +106,7 @@ impl Studio {
                     Sewn::Apart => trn!(
                         "Broke it into its placement line, tack-down and cover, sewn as before with a stop after the first two. Each step's thread and settings are its own.",
                         "Broke {n} appliqués into their placement lines, tack-downs and covers, sewn as before. Each step's thread and settings are its own.",
-                        n = new
-                            .iter()
-                            .filter(|&&i| self.ed.doc.shapes[i].params.step
-                                == Some(AppliqueStep::Placement))
-                            .count()
+                        n = pieces
                     ),
                 };
                 if texts > 0 {
@@ -235,5 +257,52 @@ mod tests {
         assert_eq!(stops, 3, "after the last placement line and each tack-down");
         let r = s.run_tool("break_apart_applique", &json!({ "objects": "leaf placement" }));
         assert!(r.is_error, "broken apart already");
+    }
+
+    /// What the status bar says is what the machine does, with no
+    /// tack-down too.
+    #[test]
+    fn the_status_bar_says_which_steps_are_sewn() {
+        use zigzag::document::Sewn;
+        for (cover, sewn, both, says) in [
+            ("satin", Sewn::Apart, false, "tack-down and cover"),
+            ("e", Sewn::Apart, false, "into its placement line and cover"),
+            ("v", Sewn::Apart, true, "2 appliqués into their placement lines and covers"),
+            ("satin", Sewn::Together, true, "every tack-down"),
+            ("e", Sewn::Together, true, "a stop, then every cover"),
+            ("satin", Sewn::EachPiece, true, "each tack-down with a stop after it"),
+            ("v", Sewn::EachPiece, true, "each piece sewn down with a stop before the next"),
+        ] {
+            let mut h = studio();
+            for object in [0, 1] {
+                let r = h.state_mut().run_tool("set_object", &json!({ "object": object, "applique_cover": cover }));
+                assert!(!r.is_error, "{:?}", r.content);
+            }
+            planned(&mut h);
+            h.state_mut().set_selection(if both { &[0, 1] } else { &[0] });
+            h.state_mut().break_apart_applique_selected(sewn);
+            let status = &h.state().ws.status;
+            assert!(status.contains(says), "{cover} {sewn:?}: {status}");
+            assert_eq!(status.contains("tack-down"), cover == "satin", "{cover} {sewn:?}: {status}");
+        }
+    }
+
+    /// As far apart, and as far in, as the tool says E and V may go.
+    #[test]
+    fn an_agent_sets_e_and_v_as_far_apart_as_they_go() {
+        let mut h = studio();
+        let mut set = |args: serde_json::Value| {
+            let r = h.state_mut().run_tool("set_object", &args);
+            assert!(!r.is_error, "{:?}", r.content);
+            let p = &h.state().ed.doc.shapes[0].params;
+            (p.width, p.spacing)
+        };
+        assert_eq!(set(json!({ "object": 0, "applique_cover": "e", "spacing_mm": 5.0, "width_mm": 3.0 })), (Some(3.0), Some(5.0)));
+        assert_eq!(set(json!({ "object": 0, "spacing_mm": 10.0 })), (Some(3.0), Some(10.0)));
+        assert_eq!(set(json!({ "object": 0, "spacing_mm": 0.4, "width_mm": 12.0 })), (Some(6.0), Some(1.5)));
+        // Another cover starts at its own, or at what's asked with it.
+        assert_eq!(set(json!({ "object": 0, "applique_cover": "v" })), (None, None));
+        assert_eq!(set(json!({ "object": 0, "applique_cover": "satin", "spacing_mm": 5.0 })), (None, Some(2.0)));
+        assert_eq!(set(json!({ "object": 0, "applique_cover": null })), (None, Some(2.0)));
     }
 }

@@ -3687,6 +3687,10 @@ msgid "This object's stitches can't be edited one by one."
 msgstr "이 오브젝트의 스티치는 하나씩 편집할 수 없습니다."
 
 #: src/editor/tools/stitch_edit.rs
+msgid "Editing the stitches of \"{name}\": its cover. Tick Underlay for its placement line. Esc when done."
+msgstr "‘{name}’의 스티치를 편집하는 중입니다: 덮개. 배치선은 언더레이를 체크하면 나옵니다. 마치면 Esc."
+
+#: src/editor/tools/stitch_edit.rs
 msgid "Editing the stitches of \"{name}\": its satin cover. Tick Underlay for its placement line and tack-down. Esc when done."
 msgstr "‘{name}’의 스티치를 편집하는 중입니다: 가장자리 새틴. 위치 선과 고정 스티치는 언더레이를 체크하면 나옵니다. 마치면 Esc."
 
@@ -4818,6 +4822,21 @@ msgstr "이 디자인은 아직 원본 그림과 연결되어 있습니다. 각 
 #: src/studio/app.rs
 msgid "Not all of these lines are used yet. {reason}"
 msgstr "아직 사용되지 않는 선이 있습니다. {reason}"
+
+#: src/studio/applique_steps.rs
+msgid "Sewing {n} step together: every placement line, a stop, then each piece sewn down with a stop before the next. Lay each piece of fabric down at its stop."
+msgid_plural "Sewing {n} steps together: every placement line, a stop, then each piece sewn down with a stop before the next. Lay each piece of fabric down at its stop."
+msgstr[0] "{n}개 단계를 함께 박습니다: 모든 배치선, 정지, 그다음 원단을 한 장씩 박고 다음 장 전에 정지. 정지할 때마다 원단을 한 장씩 올리세요."
+
+#: src/studio/applique_steps.rs
+msgid "Sewing {n} step together: every placement line, a stop, then every cover. Each step's thread and settings are its own."
+msgid_plural "Sewing {n} steps together: every placement line, a stop, then every cover. Each step's thread and settings are its own."
+msgstr[0] "{n}개 단계를 함께 박습니다: 모든 배치선, 정지, 그다음 모든 덮개. 각 단계의 실과 설정은 따로입니다."
+
+#: src/studio/applique_steps.rs
+msgid "Broke it into its placement line and cover, sewn as before with a stop between them. Each step's thread and settings are its own."
+msgid_plural "Broke {n} appliqués into their placement lines and covers, sewn as before. Each step's thread and settings are its own."
+msgstr[0] "아플리케 {n}개를 배치선과 덮개로 분리했습니다. 이전처럼 배치선 뒤에 멈춥니다. 각 단계의 실과 설정은 따로입니다."
 
 #: src/studio/applique_steps.rs
 msgid "Sewing {n} step together: every placement line, a stop, then each tack-down with a stop after it, then every cover. Lay each piece of fabric down at its stop."

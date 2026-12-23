@@ -3733,6 +3733,10 @@ msgid "This object's stitches can't be edited one by one."
 msgstr "এই অবজেক্টের স্টিচ একটি একটি করে এডিট করা যায় না।"
 
 #: src/editor/tools/stitch_edit.rs
+msgid "Editing the stitches of \"{name}\": its cover. Tick Underlay for its placement line. Esc when done."
+msgstr "\"{name}\"-এর স্টিচ এডিট হচ্ছে: এর কভার। প্লেসমেন্ট লাইনের জন্য আন্ডারলে-তে টিক দিন। শেষ হলে Esc।"
+
+#: src/editor/tools/stitch_edit.rs
 msgid "Editing the stitches of \"{name}\": its satin cover. Tick Underlay for its placement line and tack-down. Esc when done."
 msgstr "\"{name}\"-এর স্টিচ এডিট হচ্ছে: সাটিন কভার। প্লেসমেন্ট লাইন ও ট্যাক-ডাউনের জন্য আন্ডারলে-তে টিক দিন। শেষ হলে Esc।"
 
@@ -4876,6 +4880,24 @@ msgstr "এই নকশাটি এখনও তার ছবির সঙ্�
 #: src/studio/app.rs
 msgid "Not all of these lines are used yet. {reason}"
 msgstr "এই লাইনগুলোর সব এখনো ব্যবহার হয়নি। {reason}"
+
+#: src/studio/applique_steps.rs
+msgid "Sewing {n} step together: every placement line, a stop, then each piece sewn down with a stop before the next. Lay each piece of fabric down at its stop."
+msgid_plural "Sewing {n} steps together: every placement line, a stop, then each piece sewn down with a stop before the next. Lay each piece of fabric down at its stop."
+msgstr[0] "{n}টি ধাপ একসঙ্গে সেলাই হবে: সব প্লেসমেন্ট লাইন, একটি স্টপ, তারপর প্রতিটি টুকরা সেলাই ও পরেরটির আগে একটি স্টপ। প্রতিটি কাপড়ের টুকরা তার স্টপে বসান।"
+msgstr[1] "{n}টি ধাপ একসঙ্গে সেলাই হবে: সব প্লেসমেন্ট লাইন, একটি স্টপ, তারপর প্রতিটি টুকরা সেলাই ও পরেরটির আগে একটি স্টপ। প্রতিটি কাপড়ের টুকরা তার স্টপে বসান।"
+
+#: src/studio/applique_steps.rs
+msgid "Sewing {n} step together: every placement line, a stop, then every cover. Each step's thread and settings are its own."
+msgid_plural "Sewing {n} steps together: every placement line, a stop, then every cover. Each step's thread and settings are its own."
+msgstr[0] "{n}টি ধাপ একসঙ্গে সেলাই হবে: সব প্লেসমেন্ট লাইন, একটি স্টপ, তারপর সব কভার। প্রতিটি ধাপের সুতা ও সেটিংস আলাদা।"
+msgstr[1] "{n}টি ধাপ একসঙ্গে সেলাই হবে: সব প্লেসমেন্ট লাইন, একটি স্টপ, তারপর সব কভার। প্রতিটি ধাপের সুতা ও সেটিংস আলাদা।"
+
+#: src/studio/applique_steps.rs
+msgid "Broke it into its placement line and cover, sewn as before with a stop between them. Each step's thread and settings are its own."
+msgid_plural "Broke {n} appliqués into their placement lines and covers, sewn as before. Each step's thread and settings are its own."
+msgstr[0] "প্লেসমেন্ট লাইন ও কভারে ভাঙা হয়েছে; আগের মতোই সেলাই হবে, দুটির মাঝে একটি স্টপ। প্রতিটি ধাপের সুতা ও সেটিংস আলাদা।"
+msgstr[1] "{n}টি অ্যাপ্লিক প্লেসমেন্ট লাইন ও কভারে ভাঙা হয়েছে; আগের মতোই সেলাই হবে। প্রতিটি ধাপের সুতা ও সেটিংস আলাদা।"
 
 #: src/studio/applique_steps.rs
 msgid "Sewing {n} step together: every placement line, a stop, then each tack-down with a stop after it, then every cover. Lay each piece of fabric down at its stop."

@@ -3733,6 +3733,10 @@ msgid "This object's stitches can't be edited one by one."
 msgstr "Les points de cet objet ne peuvent pas être modifiés un à un."
 
 #: src/editor/tools/stitch_edit.rs
+msgid "Editing the stitches of \"{name}\": its cover. Tick Underlay for its placement line. Esc when done."
+msgstr "Modification des points de « {name} » : son recouvrement. Cochez Sous-couche pour la ligne de placement. Échap pour terminer."
+
+#: src/editor/tools/stitch_edit.rs
 msgid "Editing the stitches of \"{name}\": its satin cover. Tick Underlay for its placement line and tack-down. Esc when done."
 msgstr "Modification des points de « {name} » : son bord en satin. Cochez Sous-couche pour la ligne de placement et la fixation. Échap pour terminer."
 
@@ -4876,6 +4880,24 @@ msgstr "Ce motif est encore lié à son image. Convertissez-le en points pour s�
 #: src/studio/app.rs
 msgid "Not all of these lines are used yet. {reason}"
 msgstr "Toutes ces lignes ne sont pas encore utilisées. {reason}"
+
+#: src/studio/applique_steps.rs
+msgid "Sewing {n} step together: every placement line, a stop, then each piece sewn down with a stop before the next. Lay each piece of fabric down at its stop."
+msgid_plural "Sewing {n} steps together: every placement line, a stop, then each piece sewn down with a stop before the next. Lay each piece of fabric down at its stop."
+msgstr[0] "{n} étape brodée ensemble : toutes les lignes de placement, un arrêt, puis chaque pièce cousue avec un arrêt avant la suivante. Posez chaque pièce de tissu à son arrêt."
+msgstr[1] "{n} étapes brodées ensemble : toutes les lignes de placement, un arrêt, puis chaque pièce cousue avec un arrêt avant la suivante. Posez chaque pièce de tissu à son arrêt."
+
+#: src/studio/applique_steps.rs
+msgid "Sewing {n} step together: every placement line, a stop, then every cover. Each step's thread and settings are its own."
+msgid_plural "Sewing {n} steps together: every placement line, a stop, then every cover. Each step's thread and settings are its own."
+msgstr[0] "{n} étape brodée ensemble : toutes les lignes de placement, un arrêt, puis tous les recouvrements. Le fil et les réglages de chaque étape sont les siens."
+msgstr[1] "{n} étapes brodées ensemble : toutes les lignes de placement, un arrêt, puis tous les recouvrements. Le fil et les réglages de chaque étape sont les siens."
+
+#: src/studio/applique_steps.rs
+msgid "Broke it into its placement line and cover, sewn as before with a stop between them. Each step's thread and settings are its own."
+msgid_plural "Broke {n} appliqués into their placement lines and covers, sewn as before. Each step's thread and settings are its own."
+msgstr[0] "Séparé en ligne de placement et recouvrement, brodé comme avant avec un arrêt entre les deux. Le fil et les réglages de chaque étape sont les siens."
+msgstr[1] "{n} appliqués séparés en lignes de placement et recouvrements, brodés comme avant. Le fil et les réglages de chaque étape sont les siens."
 
 #: src/studio/applique_steps.rs
 msgid "Sewing {n} step together: every placement line, a stop, then each tack-down with a stop after it, then every cover. Lay each piece of fabric down at its stop."

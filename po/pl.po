@@ -3779,6 +3779,10 @@ msgid "This object's stitches can't be edited one by one."
 msgstr "Ściegów tego obiektu nie można edytować pojedynczo."
 
 #: src/editor/tools/stitch_edit.rs
+msgid "Editing the stitches of \"{name}\": its cover. Tick Underlay for its placement line. Esc when done."
+msgstr "Edycja ściegów obiektu „{name}”: jego pokrycie. Zaznacz Podkład, aby zobaczyć linię umieszczenia. Esc, gdy skończysz."
+
+#: src/editor/tools/stitch_edit.rs
 msgid "Editing the stitches of \"{name}\": its satin cover. Tick Underlay for its placement line and tack-down. Esc when done."
 msgstr "Edycja ściegów obiektu „{name}”: jego satynowa krawędź. Zaznacz Podkład, aby zobaczyć linię położenia i przyszycie. Esc, gdy skończysz."
 
@@ -4934,6 +4938,27 @@ msgstr "Ten wzór jest nadal połączony ze swoim obrazem. Konwertuj go na ście
 #: src/studio/app.rs
 msgid "Not all of these lines are used yet. {reason}"
 msgstr "Nie wszystkie te linie są jeszcze używane. {reason}"
+
+#: src/studio/applique_steps.rs
+msgid "Sewing {n} step together: every placement line, a stop, then each piece sewn down with a stop before the next. Lay each piece of fabric down at its stop."
+msgid_plural "Sewing {n} steps together: every placement line, a stop, then each piece sewn down with a stop before the next. Lay each piece of fabric down at its stop."
+msgstr[0] "Haftowanie {n} kroku razem: wszystkie linie umieszczenia, zatrzymanie, potem przyszycie każdego kawałka z zatrzymaniem przed następnym. Połóż każdy kawałek tkaniny przy jego zatrzymaniu."
+msgstr[1] "Haftowanie {n} kroków razem: wszystkie linie umieszczenia, zatrzymanie, potem przyszycie każdego kawałka z zatrzymaniem przed następnym. Połóż każdy kawałek tkaniny przy jego zatrzymaniu."
+msgstr[2] "Haftowanie {n} kroków razem: wszystkie linie umieszczenia, zatrzymanie, potem przyszycie każdego kawałka z zatrzymaniem przed następnym. Połóż każdy kawałek tkaniny przy jego zatrzymaniu."
+
+#: src/studio/applique_steps.rs
+msgid "Sewing {n} step together: every placement line, a stop, then every cover. Each step's thread and settings are its own."
+msgid_plural "Sewing {n} steps together: every placement line, a stop, then every cover. Each step's thread and settings are its own."
+msgstr[0] "Haftowanie {n} kroku razem: wszystkie linie umieszczenia, zatrzymanie, potem wszystkie pokrycia. Nić i ustawienia każdego kroku są jego własne."
+msgstr[1] "Haftowanie {n} kroków razem: wszystkie linie umieszczenia, zatrzymanie, potem wszystkie pokrycia. Nić i ustawienia każdego kroku są jego własne."
+msgstr[2] "Haftowanie {n} kroków razem: wszystkie linie umieszczenia, zatrzymanie, potem wszystkie pokrycia. Nić i ustawienia każdego kroku są jego własne."
+
+#: src/studio/applique_steps.rs
+msgid "Broke it into its placement line and cover, sewn as before with a stop between them. Each step's thread and settings are its own."
+msgid_plural "Broke {n} appliqués into their placement lines and covers, sewn as before. Each step's thread and settings are its own."
+msgstr[0] "Rozdzielono na linię umieszczenia i pokrycie, haftowane jak wcześniej z zatrzymaniem między nimi. Nić i ustawienia każdego kroku są jego własne."
+msgstr[1] "Rozdzielono {n} aplikacje na linie umieszczenia i pokrycia, haftowane jak wcześniej. Nić i ustawienia każdego kroku są jego własne."
+msgstr[2] "Rozdzielono {n} aplikacji na linie umieszczenia i pokrycia, haftowane jak wcześniej. Nić i ustawienia każdego kroku są jego własne."
 
 #: src/studio/applique_steps.rs
 msgid "Sewing {n} step together: every placement line, a stop, then each tack-down with a stop after it, then every cover. Lay each piece of fabric down at its stop."

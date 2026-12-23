@@ -218,6 +218,25 @@ pub fn text_props(new: bool) -> Value {
     p
 }
 
+/// The least and most spacing, mm, an object's stitches may be set to. (The
+/// open stitches are spaced wider than rows of fill: as far as their panels
+/// go.)
+fn spacing_range(p: &crate::params::Params) -> (f64, f64) {
+    use crate::params::defaults;
+    let of = |r: std::ops::RangeInclusive<f64>| (*r.start(), *r.end());
+    match p.kind {
+        Some(Kind::Meander) => (0.1, 8.0),
+        Some(Kind::Blanket | Kind::Ripple) => (0.1, 6.0),
+        Some(Kind::Contour) => (0.1, *defaults::CONTOUR_SPACING_MM.end()),
+        Some(Kind::Couching) => of(defaults::COUCHING_SPACING_MM),
+        Some(Kind::Photo) => of(crate::photo::SPACING_MM),
+        Some(Kind::Applique) if !p.applique_cover().tacks() => {
+            of(defaults::APPLIQUE_PRONG_SPACING_MM)
+        }
+        _ => (0.1, 2.0),
+    }
+}
+
 /// Apply text tool arguments onto a spec.
 pub fn apply_text_args(spec: &mut crate::document::TextSpec, args: &Value) -> Result<(), String> {
     if let Some(v) = args.get("text") {
@@ -3591,40 +3610,37 @@ impl Workspace {
         if let Some(v) = num("angle")? {
             p.angle = v.map(crate::editor::objects::normalize_angle);
         }
+        // (First: how wide and how far apart it may be sewn go by it.)
+        if let Some(v) = args.get("applique_cover") {
+            use crate::params::AppliqueCover;
+            let cover = match v {
+                Value::Null => None,
+                _ => Some(
+                    v.as_str()
+                        .and_then(AppliqueCover::parse)
+                        .ok_or("`applique_cover` must be satin, e or v")?,
+                ),
+            }
+            .filter(|c| *c != AppliqueCover::Satin);
+            if cover != p.applique_cover {
+                // (A satin's width and density aren't a line of prongs'.)
+                if args.get("width_mm").is_none() {
+                    p.width = None;
+                }
+                if args.get("spacing_mm").is_none() {
+                    p.spacing = None;
+                }
+            }
+            p.applique_cover = cover;
+        }
         if let Some(v) = num("spacing_mm")? {
             // (The open stitches are spaced wider than rows of fill: as
             // far as their panels go.)
-            let (least, most) = match p.kind {
-                Some(Kind::Meander) => (0.1, 8.0),
-                Some(Kind::Blanket | Kind::Ripple) => (0.1, 6.0),
-                Some(Kind::Contour) => (0.1, *crate::params::defaults::CONTOUR_SPACING_MM.end()),
-                Some(Kind::Couching) => (
-                    *crate::params::defaults::COUCHING_SPACING_MM.start(),
-                    *crate::params::defaults::COUCHING_SPACING_MM.end(),
-                ),
-                Some(Kind::Photo) => (
-                    *crate::photo::SPACING_MM.start(),
-                    *crate::photo::SPACING_MM.end(),
-                ),
-                _ => (0.1, 2.0),
-            };
+            let (least, most) = spacing_range(&p);
             p.spacing = v.map(|x| x.clamp(least, most));
         } else if args.get("kind").is_some() {
             // (A wide meander made a fill keeps rows a fill can have.)
-            let (least, most) = match p.kind {
-                Some(Kind::Meander) => (0.1, 8.0),
-                Some(Kind::Blanket | Kind::Ripple) => (0.1, 6.0),
-                Some(Kind::Contour) => (0.1, *crate::params::defaults::CONTOUR_SPACING_MM.end()),
-                Some(Kind::Couching) => (
-                    *crate::params::defaults::COUCHING_SPACING_MM.start(),
-                    *crate::params::defaults::COUCHING_SPACING_MM.end(),
-                ),
-                Some(Kind::Photo) => (
-                    *crate::photo::SPACING_MM.start(),
-                    *crate::photo::SPACING_MM.end(),
-                ),
-                _ => (0.1, 2.0),
-            };
+            let (least, most) = spacing_range(&p);
             p.spacing = p.spacing.map(|x: f64| x.clamp(least, most));
         }
         if let Some(v) = num("length_mm")? {
@@ -3654,6 +3670,10 @@ impl Workspace {
                     let r = crate::params::defaults::COUCHING_WIDTH_MM;
                     (*r.start(), *r.end())
                 }
+                Some(Kind::Applique) if !p.applique_cover().tacks() => {
+                    let r = crate::params::defaults::APPLIQUE_PRONG_WIDTH_MM;
+                    (*r.start(), *r.end())
+                }
                 _ => (0.3, 15.0),
             };
             p.width = v.map(|x| x.clamp(least, most));
@@ -3667,28 +3687,6 @@ impl Workspace {
                 _ => Some(v.as_str().and_then(crate::stitch::satin::SatinBrush::parse)
                     .ok_or("`satin_brush` must be round, flat, oval or tapered")?),
             });
-        }
-        if let Some(v) = args.get("applique_cover") {
-            use crate::params::AppliqueCover;
-            let cover = match v {
-                Value::Null => None,
-                _ => Some(
-                    v.as_str()
-                        .and_then(AppliqueCover::parse)
-                        .ok_or("`applique_cover` must be satin, e or v")?,
-                ),
-            }
-            .filter(|c| *c != AppliqueCover::Satin);
-            if cover != p.applique_cover {
-                // (A satin's width and density aren't a line of prongs'.)
-                if args.get("width_mm").is_none() {
-                    p.width = None;
-                }
-                if args.get("spacing_mm").is_none() {
-                    p.spacing = None;
-                }
-            }
-            p.applique_cover = cover;
         }
         if let Some(v) = args.get("applique_tack") {
             use crate::params::AppliqueTack;

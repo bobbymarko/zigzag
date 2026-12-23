@@ -615,6 +615,21 @@ mod tests {
         let red = nearest_index([0xed, 0x17, 0x1f], &thread_chart()).unwrap() as u8;
         assert_eq!(codes(&pes), [63, 64, red]);
         assert_eq!(codes(&write_pec_file(&d)), [63, 64, red]);
+        // One with no tack-down has a placement line and a cover, which
+        // keeps its thread and isn't said to be a tack-down.
+        for (said, steps) in [
+            ("cover=e", 2),
+            ("cover=v", 2),
+            ("tack=off", 2),
+            ("tack=run", 3),
+            ("tack=e", 3),
+        ] {
+            let d = sewn(&whole.replace("applique", &format!("applique {said}")));
+            let marks: &[u8] = if steps == 2 { &[63, red] } else { &[63, 64, red] };
+            assert_eq!(codes(&write_pes(&d).unwrap()), marks, "{said}");
+            assert_eq!(d.applique_steps.len(), steps, "{said}");
+            assert_eq!(d.applique_steps[&(steps - 1)], AppliqueStep::Cover, "{said}");
+        }
         // Broken apart, each object is its own step.
         let apart: String = ["placement", "tackdown", "cover"]
             .map(|s| format!(r##"<rect id="applique step={s} stop=1" x="5" y="5" width="30" height="30" fill="#ed171f"/>"##))
