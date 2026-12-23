@@ -544,6 +544,10 @@ msgid "Break into Columns"
 msgstr "열로 나누기"
 
 #: src/studio/commands.rs
+msgid "Add Appliqué Around…"
+msgstr "주위에 아플리케 추가…"
+
+#: src/studio/commands.rs
 msgid "Break Apart Appliqué"
 msgstr "아플리케 분리"
 
@@ -7958,6 +7962,30 @@ msgstr "이동 거리"
 #: src/studio/layout.rs
 msgid "A new shape around each selected object (inside, if negative), sewn just before it."
 msgstr "선택한 각 오브젝트 둘레에 새 모양(음수면 안쪽)을 만들어 바로 앞에 수놓습니다."
+
+#: src/studio/layout.rs
+msgid "Add Appliqué Around"
+msgstr "주위에 아플리케 추가"
+
+#: src/studio/layout.rs
+msgid "Distance"
+msgstr "거리"
+
+#: src/studio/layout.rs
+msgid "Distance around the design"
+msgstr "디자인 주위 거리"
+
+#: src/studio/layout.rs
+msgid "A piece of appliqué fabric under the selected design, this far around it, sewn just before it. The design stays as it is."
+msgstr "선택한 디자인 아래에 이만큼 주위로 넓힌 아플리케 원단 조각을 두고, 디자인 바로 앞에 박습니다. 디자인은 그대로입니다."
+
+#: src/studio/layout.rs
+msgid "Added an appliqué {distance} around it, sewn first: set its steps in the Stitch panel."
+msgstr "주위 {distance}에 아플리케를 추가했습니다. 먼저 박습니다: 스티치 패널에서 단계를 설정하세요."
+
+#: src/studio/layout.rs
+msgid "Couldn't add an appliqué around it: {error}"
+msgstr "주위에 아플리케를 추가할 수 없습니다: {error}"
 
 #: src/studio/layout.rs
 msgid "Proportions locked"

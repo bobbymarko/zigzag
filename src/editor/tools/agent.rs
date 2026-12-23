@@ -2542,6 +2542,23 @@ impl Workspace {
         ))
     }
 
+    pub fn tool_add_applique_around(&mut self, ed: &mut Editor, args: &Value) -> Result<ToolResult, String> {
+        let idx = self.resolve_many(ed, args.get("objects"))?;
+        let mm = match args.get("distance_mm") {
+            None | Some(Value::Null) => 3.0,
+            Some(v) => v.as_f64().filter(|d| (0.5..=30.0).contains(d)).ok_or("`distance_mm` must be a number from 0.5 to 30")?,
+        };
+        let mut new = 0;
+        self.structural(ed, |d| {
+            new = d.add_applique_around(&idx, mm * 10.0)?;
+            Ok(())
+        })
+        .map_err(|e| format!("{e:#}"))?;
+        self.replan_soon(ed);
+        ed.set_selection(&[new]);
+        Ok(ToolResult::json(&json!({ "made": self.object_json(ed, new) })))
+    }
+
     pub fn tool_measure_stitching(&mut self, ed: &mut Editor, args: &Value) -> Result<ToolResult, String> {
         use crate::design::measure;
         let satin = |s: &crate::svg::Shape| {
@@ -6810,6 +6827,7 @@ impl Workspace {
             "round_corners" => self.tool_round_corners(ed, args),
             "break_into_columns" => self.tool_break_into_columns(ed, args),
             "break_apart_applique" => self.tool_break_apart_applique(ed, args),
+            "add_applique_around" => self.tool_add_applique_around(ed, args),
             "create_outlines" => self.tool_create_outlines(ed, args),
             "convert_trace" => self.tool_convert_trace(ed, args),
             "measure_stitching" => self.tool_measure_stitching(ed, args),

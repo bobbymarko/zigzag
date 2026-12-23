@@ -1354,6 +1354,54 @@ impl Document {
         Ok(self.uid_indices(&made))
     }
 
+    /// Stitch › Appliqué › Add Appliqué Around… (PE-Design's Applique
+    /// Wizard, output Add): one appliqué piece under all of `indices`,
+    /// their outline grown by `d` units with rounded corners and its
+    /// holes filled (a patch of fabric the design is sewn on), sewn just
+    /// before the first of them. The objects stay as they are. Returns
+    /// the new appliqué's index.
+    pub fn add_applique_around(&mut self, indices: &[usize], d: f64) -> Result<usize> {
+        if d <= 0.0 {
+            bail!("the distance must be more than 0");
+        }
+        let uids: Vec<usize> = indices
+            .iter()
+            .filter_map(|&i| self.shapes.get(i))
+            .map(|s| s.uid)
+            .collect();
+        self.sync()?;
+        let mut idx: Vec<usize> = uids
+            .iter()
+            .filter_map(|&u| self.shapes.iter().position(|s| s.uid == u))
+            .collect();
+        idx.sort_unstable();
+        idx.dedup();
+        let Some(&first) = idx.first() else {
+            bail!("select the design to put an appliqué around");
+        };
+        let parts: Vec<(Vec<Polyline>, FillRule)> = idx.iter().map(|&i| self.area(i)).collect();
+        let grown = boolean::offset_round(&boolean::union(&parts), FillRule::EvenOdd, d);
+        // (Each outline filled: no holes in the piece of fabric.)
+        let solid: Vec<(Vec<Polyline>, FillRule)> = grown
+            .into_iter()
+            .filter(|r| r.len() >= 3)
+            .map(|r| (vec![r], FillRule::NonZero))
+            .collect();
+        let rings = boolean::union(&solid);
+        let path = bezier::from_rings(&rings, RESULT_TOL);
+        if path.is_empty() {
+            bail!("nothing to put an appliqué around");
+        }
+        let color = self.shapes[first].color;
+        let name = self.name_of(first);
+        let params = crate::params::Params {
+            kind: Some(Kind::Applique),
+            ..Default::default()
+        };
+        let id = self.insert_shape(&path, Some(first), &format!("{name}_patch"))?;
+        self.finish_new(&id, color, params)
+    }
+
     /// Follow Shape: each fill among `indices` is given a direction line
     /// down its own middle, end to end (its biggest part's), so its rows
     /// run the way the shape does, round its bends. The line is a path

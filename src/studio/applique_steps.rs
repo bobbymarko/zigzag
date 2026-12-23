@@ -348,4 +348,37 @@ mod tests {
         assert_eq!(set(json!({ "object": 0, "applique_cover": "satin", "spacing_mm": 5.0 })), (None, Some(2.0)));
         assert_eq!(set(json!({ "object": 0, "applique_cover": null })), (None, Some(2.0)));
     }
+
+    #[test]
+    fn add_applique_around_from_the_menu_puts_a_piece_under_the_design() {
+        let mut h = studio();
+        let n = h.state().ed.doc.shapes.len();
+        // (A design that isn't an appliqué itself.)
+        let moon = named(&h, "moon");
+        let r = h.state_mut().run_tool("set_object", &json!({ "object": "moon", "kind": "fill" }));
+        assert!(!r.is_error, "{r:?}");
+        h.state_mut().set_selection(&[moon]);
+        assert!(h.state().action_enabled(Action::AddAppliqueAround));
+        h.state_mut().run_action(Action::AddAppliqueAround);
+        h.run_steps(2);
+        assert_eq!(h.state().layout.applique_around_dialog, Some(3.0));
+        h.get_by_label("OK").click();
+        h.run_steps(3);
+        assert!(h.state().layout.applique_around_dialog.is_none());
+        assert_eq!(h.state().ed.doc.shapes.len(), n + 1, "{}", h.state().ws.status);
+        let sel = h.state().sel_indices();
+        assert_eq!(sel.len(), 1);
+        let piece = &h.state().ed.doc.shapes[sel[0]];
+        assert_eq!(piece.params.kind, Some(zigzag::params::Kind::Applique));
+        assert!(sel[0] < named(&h, "moon"), "sewn before the design");
+        h.key_press_modifiers(eframe::egui::Modifiers::COMMAND, eframe::egui::Key::Z);
+        h.run_steps(3);
+        assert_eq!(h.state().ed.doc.shapes.len(), n);
+        // And by an agent.
+        let r = h.state_mut().run_tool("add_applique_around", &json!({ "objects": "moon", "distance_mm": 5 }));
+        assert!(!r.is_error, "{r:?}");
+        assert_eq!(h.state().ed.doc.shapes.len(), n + 1);
+        let r = h.state_mut().run_tool("add_applique_around", &json!({ "objects": "moon", "distance_mm": 0 }));
+        assert!(r.is_error);
+    }
 }

@@ -544,6 +544,10 @@ msgid "Break into Columns"
 msgstr "কলামে ভাগ করুন"
 
 #: src/studio/commands.rs
+msgid "Add Appliqué Around…"
+msgstr "চারপাশে অ্যাপ্লিক যোগ করুন…"
+
+#: src/studio/commands.rs
 msgid "Break Apart Appliqué"
 msgstr "অ্যাপ্লিক ভাঙুন"
 
@@ -8059,6 +8063,30 @@ msgstr "অফসেটের দূরত্ব"
 #: src/studio/layout.rs
 msgid "A new shape around each selected object (inside, if negative), sewn just before it."
 msgstr "সিলেক্ট করা প্রতিটি অবজেক্টের চারপাশে নতুন শেপ (ঋণাত্মক হলে ভেতরে), ঠিক তার আগে সেলাই হয়।"
+
+#: src/studio/layout.rs
+msgid "Add Appliqué Around"
+msgstr "চারপাশে অ্যাপ্লিক যোগ করুন"
+
+#: src/studio/layout.rs
+msgid "Distance"
+msgstr "দূরত্ব"
+
+#: src/studio/layout.rs
+msgid "Distance around the design"
+msgstr "ডিজাইনের চারপাশের দূরত্ব"
+
+#: src/studio/layout.rs
+msgid "A piece of appliqué fabric under the selected design, this far around it, sewn just before it. The design stays as it is."
+msgstr "নির্বাচিত ডিজাইনের নিচে অ্যাপ্লিক কাপড়ের একটি টুকরো, চারপাশে এতটা দূর পর্যন্ত, যা ডিজাইনের ঠিক আগে সেলাই হয়। ডিজাইন যেমন আছে তেমনই থাকে।"
+
+#: src/studio/layout.rs
+msgid "Added an appliqué {distance} around it, sewn first: set its steps in the Stitch panel."
+msgstr "চারপাশে {distance} অ্যাপ্লিক যোগ হয়েছে, প্রথমে সেলাই হবে: স্টিচ প্যানেলে এর ধাপগুলো ঠিক করুন।"
+
+#: src/studio/layout.rs
+msgid "Couldn't add an appliqué around it: {error}"
+msgstr "চারপাশে অ্যাপ্লিক যোগ করা যায়নি: {error}"
 
 #: src/studio/layout.rs
 msgid "Proportions locked"

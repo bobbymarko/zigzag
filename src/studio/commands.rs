@@ -135,6 +135,7 @@ pub enum Action {
     /// as, two-rail satins of their own to adjust.
     BreakIntoColumns,
     BreakApartApplique,
+    AddAppliqueAround,
     SewAppliqueTogether,
     SewAppliqueEachPiece,
     FindStitch,
@@ -578,6 +579,8 @@ pub fn menus() -> Vec<(&'static str, Vec<Entry>)> {
                 Sub(
                     "Appliqué",
                     vec![
+                        Item(Action::AddAppliqueAround, "Add Appliqué Around…", None),
+                        Sep,
                         Item(Action::BreakApartApplique, "Break Apart Appliqué", None),
                         Sub(
                             "Sew Appliqué Steps Together",
@@ -1097,6 +1100,7 @@ impl Studio {
             | Action::TransformAgain
             | Action::RotateDialog => has_objects,
             Action::BreakApartApplique => self.can_break_apart_applique(),
+            Action::AddAppliqueAround => has_objects,
             Action::SewAppliqueTogether | Action::SewAppliqueEachPiece => self.can_sew_applique_together(),
             Action::EditStitches => self.can_edit_stitches(),
             Action::DiscardStitchEdits => self.has_stitch_edits(),
@@ -1230,6 +1234,7 @@ impl Studio {
             | Action::TransformAgain
             | Action::RotateDialog => has_objects,
             Action::BreakApartApplique => self.can_break_apart_applique(),
+            Action::AddAppliqueAround => has_objects,
             Action::SewAppliqueTogether | Action::SewAppliqueEachPiece => self.can_sew_applique_together(),
             Action::EditStitches => self.can_edit_stitches(),
             Action::DiscardStitchEdits => self.has_stitch_edits(),
@@ -1596,6 +1601,7 @@ impl Studio {
             Action::AddOutline => self.add_outline_selected(),
             Action::BreakIntoColumns => self.break_into_columns_selected(),
             Action::BreakApartApplique => self.break_apart_applique_selected(Sewn::Apart),
+            Action::AddAppliqueAround => self.layout.applique_around_dialog = Some(3.0),
             Action::SewAppliqueTogether => self.break_apart_applique_selected(Sewn::Together),
             Action::SewAppliqueEachPiece => self.break_apart_applique_selected(Sewn::EachPiece),
             Action::FindStitch => self.open_find_stitch(),

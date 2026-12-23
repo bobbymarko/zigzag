@@ -550,6 +550,10 @@ msgid "Break into Columns"
 msgstr "Розділити на колонки"
 
 #: src/studio/commands.rs
+msgid "Add Appliqué Around…"
+msgstr "Додати аплікацію навколо…"
+
+#: src/studio/commands.rs
 msgid "Break Apart Appliqué"
 msgstr "Розділити аплікацію"
 
@@ -8459,6 +8463,30 @@ msgstr "Відстань зміщення"
 #: src/studio/layout.rs
 msgid "A new shape around each selected object (inside, if negative), sewn just before it."
 msgstr "Створює нову фігуру навколо кожного виділеного об’єкта (всередині – за від’ємного значення зміщення). Нова фігура вишивається безпосередньо перед початковим об’єктом."
+
+#: src/studio/layout.rs
+msgid "Add Appliqué Around"
+msgstr "Додати аплікацію навколо"
+
+#: src/studio/layout.rs
+msgid "Distance"
+msgstr "Відстань"
+
+#: src/studio/layout.rs
+msgid "Distance around the design"
+msgstr "Відстань навколо дизайну"
+
+#: src/studio/layout.rs
+msgid "A piece of appliqué fabric under the selected design, this far around it, sewn just before it. The design stays as it is."
+msgstr "Шматок тканини аплікації під вибраним дизайном, на цій відстані навколо, вишитий одразу перед ним. Дизайн лишається як є."
+
+#: src/studio/layout.rs
+msgid "Added an appliqué {distance} around it, sewn first: set its steps in the Stitch panel."
+msgstr "Додано аплікацію на {distance} навколо, вишивається першою: налаштуйте її етапи на панелі «Стібок»."
+
+#: src/studio/layout.rs
+msgid "Couldn't add an appliqué around it: {error}"
+msgstr "Не вдалося додати аплікацію навколо: {error}"
 
 #: src/studio/layout.rs
 msgid "Proportions locked"

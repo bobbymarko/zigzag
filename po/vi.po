@@ -544,6 +544,10 @@ msgid "Break into Columns"
 msgstr "Tách thành cột"
 
 #: src/studio/commands.rs
+msgid "Add Appliqué Around…"
+msgstr "Thêm đắp vải xung quanh…"
+
+#: src/studio/commands.rs
 msgid "Break Apart Appliqué"
 msgstr "Tách lớp đắp vải"
 
@@ -7958,6 +7962,30 @@ msgstr "Khoảng offset"
 #: src/studio/layout.rs
 msgid "A new shape around each selected object (inside, if negative), sewn just before it."
 msgstr "Một hình mới quanh mỗi đối tượng đang chọn (nằm trong nếu số âm), thêu ngay trước đối tượng đó."
+
+#: src/studio/layout.rs
+msgid "Add Appliqué Around"
+msgstr "Thêm đắp vải xung quanh"
+
+#: src/studio/layout.rs
+msgid "Distance"
+msgstr "Khoảng cách"
+
+#: src/studio/layout.rs
+msgid "Distance around the design"
+msgstr "Khoảng cách quanh mẫu thêu"
+
+#: src/studio/layout.rs
+msgid "A piece of appliqué fabric under the selected design, this far around it, sewn just before it. The design stays as it is."
+msgstr "Một miếng vải đắp dưới mẫu thêu đã chọn, rộng ra xung quanh chừng này, được thêu ngay trước nó. Mẫu thêu giữ nguyên."
+
+#: src/studio/layout.rs
+msgid "Added an appliqué {distance} around it, sewn first: set its steps in the Stitch panel."
+msgstr "Đã thêm đắp vải rộng {distance} xung quanh, thêu trước: chỉnh các bước trong bảng Mũi thêu."
+
+#: src/studio/layout.rs
+msgid "Couldn't add an appliqué around it: {error}"
+msgstr "Không thể thêm đắp vải xung quanh: {error}"
 
 #: src/studio/layout.rs
 msgid "Proportions locked"

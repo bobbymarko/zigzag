@@ -939,6 +939,54 @@ mod tests {
         assert_eq!(made.len(), 7);
     }
 
+    #[test]
+    fn an_applique_added_around_a_design_is_one_solid_piece_sewn_before_it() {
+        let mut d = doc();
+        let leaf = named(&d, "leaf");
+        let (n, was) = (d.shapes.len(), d.shapes[leaf].params.clone());
+        let Geometry::Fill { rings, .. } = d.shapes[leaf].geometry.clone() else {
+            unreachable!()
+        };
+        let made = d.add_applique_around(&[leaf], 30.0).unwrap();
+        assert_eq!(d.shapes.len(), n + 1);
+        let leaf = named(&d, "leaf");
+        assert!(made < leaf, "sewn before the design");
+        assert_eq!(d.shapes[leaf].params, was, "the design stays as it was");
+        let s = &d.shapes[made];
+        assert_eq!(s.params.kind, Some(Kind::Applique));
+        assert_eq!(s.params.step, None);
+        assert_eq!(d.name_of(made), "leaf_patch");
+        let Geometry::Fill { rings: piece, .. } = &s.geometry else {
+            panic!("a filled shape")
+        };
+        assert_eq!(piece.len(), 1, "one outline, no holes");
+        // 3 mm out all round.
+        let b = |rs: &[crate::geom::Polyline]| {
+            let pts = rs.iter().flatten();
+            let xs: Vec<f64> = pts.clone().map(|p| p.x).collect();
+            let ys: Vec<f64> = pts.map(|p| p.y).collect();
+            (
+                xs.iter().copied().fold(f64::INFINITY, f64::min),
+                xs.iter().copied().fold(f64::NEG_INFINITY, f64::max),
+                ys.iter().copied().fold(f64::INFINITY, f64::min),
+                ys.iter().copied().fold(f64::NEG_INFINITY, f64::max),
+            )
+        };
+        let (a, g) = (b(&rings), b(piece));
+        for (was, now) in [(a.0, g.0 + 30.0), (a.2, g.2 + 30.0), (a.1 + 30.0, g.1), (a.3 + 30.0, g.3)] {
+            assert!((was - now).abs() < 1.0, "{a:?} -> {g:?}");
+        }
+        // Sewn, before the design.
+        let plan = d.plan();
+        assert!(plan.per_shape[made] > 0);
+        let at = |i: usize| plan.sew_order.iter().position(|&k| k == i).unwrap();
+        assert!(at(made) < at(leaf));
+        // Nothing selected, or no distance: nothing made.
+        assert!(d.add_applique_around(&[], 30.0).is_err());
+        assert!(d.add_applique_around(&[leaf], 0.0).is_err());
+        assert_eq!(d.shapes.len(), n + 1);
+    }
+
     fn text(d: &mut Document, text: &str, at: (f64, f64)) -> usize {
         text_in(d, &crate::document::default_font(), text, at)
     }

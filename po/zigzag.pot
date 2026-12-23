@@ -541,6 +541,10 @@ msgid "Break into Columns"
 msgstr ""
 
 #: src/studio/commands.rs
+msgid "Add Appliqué Around…"
+msgstr ""
+
+#: src/studio/commands.rs
 msgid "Break Apart Appliqué"
 msgstr ""
 
@@ -8055,6 +8059,30 @@ msgstr ""
 
 #: src/studio/layout.rs
 msgid "A new shape around each selected object (inside, if negative), sewn just before it."
+msgstr ""
+
+#: src/studio/layout.rs
+msgid "Add Appliqué Around"
+msgstr ""
+
+#: src/studio/layout.rs
+msgid "Distance"
+msgstr ""
+
+#: src/studio/layout.rs
+msgid "Distance around the design"
+msgstr ""
+
+#: src/studio/layout.rs
+msgid "A piece of appliqué fabric under the selected design, this far around it, sewn just before it. The design stays as it is."
+msgstr ""
+
+#: src/studio/layout.rs
+msgid "Added an appliqué {distance} around it, sewn first: set its steps in the Stitch panel."
+msgstr ""
+
+#: src/studio/layout.rs
+msgid "Couldn't add an appliqué around it: {error}"
 msgstr ""
 
 #: src/studio/layout.rs

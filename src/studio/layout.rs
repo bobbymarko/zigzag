@@ -90,6 +90,9 @@ pub struct LayoutState {
     pub group_status: Option<String>,
     /// The Offset Path window, when open: the distance (mm).
     pub offset_dialog: Option<f64>,
+    /// Stitch › Appliqué › Add Appliqué Around…'s window, open: the
+    /// distance, mm.
+    pub applique_around_dialog: Option<f64>,
     /// The Round Corners window, when open.
     pub corner_dialog: Option<CornerDialog>,
     /// The Convert Threads window, when open.
@@ -1175,6 +1178,77 @@ impl Studio {
             }
         } else if cancel {
             self.layout.offset_dialog = None;
+        }
+    }
+
+    /// The Add Appliqué Around window: how far out the piece goes.
+    pub fn applique_around_window(&mut self, ctx: &egui::Context) {
+        let Some(mut mm) = self.layout.applique_around_dialog else {
+            return;
+        };
+        let mut open = true;
+        let (mut ok, mut cancel) = (false, false);
+        let window = egui::Window::new(tr("Add Appliqué Around"))
+            .id(egui::Id::unique("applique-around"))
+            .title_frame(crate::theme::title_frame(ctx))
+            .open(&mut open)
+            .resizable(false)
+            .collapsible(false);
+        crate::dialog::opens(window, ctx, egui::Align2::CENTER_TOP, Vec2::new(0.0, 90.0))
+            .show(ctx, |ui| {
+                ui.horizontal(|ui| {
+                    ui.label(tr("Distance"));
+                    let r = ui.add(crate::units::drag_mm(&mut mm, 0.5..=30.0, 0.1));
+                    r.widget_info(|| {
+                        egui::WidgetInfo::labeled(egui::Role::SpinButton, true, tr("Distance around the design"))
+                    });
+                });
+                crate::theme::caption(
+                    ui,
+                    tr("A piece of appliqué fabric under the selected design, this far around it, sewn just before it. The design stays as it is."),
+                );
+                ui.add_space(crate::theme::space::S);
+                ui.allocate_ui_with_layout(
+                    egui::vec2(ui.available_width(), 24.0),
+                    egui::Layout::right_to_left(egui::Align::Center),
+                    |ui| {
+                        let accent = crate::theme::pal_ui(ui).accent;
+                        ok = ui
+                            .add(egui::Button::new(egui::RichText::new(tr("OK")).color(egui::Color32::WHITE)).fill(accent))
+                            .clicked()
+                            || ui.input(|i| i.key_pressed(Key::Enter));
+                        cancel = ui.button(tr("Cancel")).clicked() || ui.input(|i| i.key_pressed(Key::Escape));
+                    },
+                );
+            });
+        self.layout.applique_around_dialog = Some(mm);
+        if ok {
+            self.layout.applique_around_dialog = None;
+            self.add_applique_around_selected(mm);
+        } else if cancel || !open {
+            self.layout.applique_around_dialog = None;
+        }
+    }
+
+    /// Stitch › Appliqué › Add Appliqué Around…: one undo step; the new
+    /// piece is selected.
+    pub fn add_applique_around_selected(&mut self, mm: f64) {
+        let idx = self.subjects();
+        let mut new = 0;
+        match self.structural(|d| {
+            new = d.add_applique_around(&idx, mm * 10.0)?;
+            Ok(())
+        }) {
+            Ok(()) => {
+                self.set_selection(&[new]);
+                self.ws.status = tr!(
+                    "Added an appliqué {distance} around it, sewn first: set its steps in the Stitch panel.",
+                    distance = crate::units::fmt_mm(mm)
+                );
+            }
+            Err(e) => {
+                self.ws.status = tr!("Couldn't add an appliqué around it: {error}", error = format!("{e:#}"))
+            }
         }
     }
 

@@ -256,6 +256,7 @@ pub fn remote_tool(scope: Scope, name: &str) -> bool {
             | "add_outline"
             | "break_into_columns"
             | "break_apart_applique"
+            | "add_applique_around"
             | "create_outlines"
             | "convert_trace"
             | "edit_path"
@@ -954,6 +955,18 @@ pub fn tool_specs() -> Value {
                     "objects": { "description": "The appliqués (or their steps): one (index or name) or a list of them.", "oneOf": [{ "type": "integer" }, { "type": "string" }, { "type": "array", "items": { "oneOf": [{ "type": "integer" }, { "type": "string" }] } }] },
                     "together": { "type": "boolean", "description": "Sew like steps of all of them one after another (default false: each appliqué's steps in its own group, where it was)." },
                     "one_piece_at_a_time": { "type": "boolean", "description": "With `together`: a stop after each tack-down, so each piece of fabric is laid down just before it's tacked (default false: one stop after the last tack-down, all the fabric laid down at once)." }
+                },
+                "required": ["objects"]
+            }
+        }),
+        json!({
+            "name": "add_applique_around",
+            "description": "Put an appliqué piece under a design (Stitch › Appliqué › Add Appliqué Around…, PE-Design's Applique Wizard output Add): one new appliqué object whose outline is the objects' together, grown by `distance_mm` with rounded corners and its holes filled, sewn just before the first of them. The objects stay as they are. Its steps are set like any appliqué's (applique_cover, applique_tack, applique_material, applique_place_twice with set_object).",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "objects": { "description": "The design to put the piece under: one (index or name) or a list of them.", "oneOf": [{ "type": "integer" }, { "type": "string" }, { "type": "array", "items": { "oneOf": [{ "type": "integer" }, { "type": "string" }] } }] },
+                    "distance_mm": { "type": "number", "description": "How far the piece reaches past the design, mm (0.5 to 30; default 3)." }
                 },
                 "required": ["objects"]
             }
@@ -5826,7 +5839,7 @@ mod tests {
         };
         let read = names(&remote_specs(&all, Scope::Read));
         let edit = names(&remote_specs(&all, Scope::Edit));
-        assert_eq!((read.len(), edit.len()), (16, 56), "{read:?} {edit:?}");
+        assert_eq!((read.len(), edit.len()), (16, 57), "{read:?} {edit:?}");
         assert!(read.iter().all(|n| edit.contains(n)));
         for n in [
             "open_file", "save", "export", "export_names", "export_sizes", "place_file", "trace_image",
