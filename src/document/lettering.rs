@@ -381,6 +381,40 @@ fn quote_css_family(name: &str, force: bool) -> String {
     }
 }
 
+/// `xml` with its lettering's font names quoted where they were written
+/// without: up to 0.1.27 a name with a word that starts with a digit
+/// ("Rivermill Shelley 2 Inch") was, and the text was drawn in the default
+/// font (see [`quote_css_family`]). None where there are none.
+pub(super) fn families_quoted(xml: &str) -> Option<String> {
+    const ATTR: &str = "font-family=\"";
+    // (Such a name was written whole and on its own. One that reads as it
+    // is stays as it was written.)
+    let unread = |family: &str| {
+        !family.contains(['\'', '"', ',', '\\'])
+            && family.split_whitespace().any(|word| {
+                let word = word.strip_prefix('-').unwrap_or(word);
+                word.starts_with(|c: char| c.is_ascii() && !c.is_ascii_alphabetic() && c != '_')
+                    || word.contains(|c: char| c.is_ascii() && !c.is_ascii_alphanumeric() && !matches!(c, '-' | '_'))
+            })
+    };
+    // (Looked for in the text first: most files have none, and needn't be
+    // parsed once more to know it.)
+    if !xml.contains("data-tl-lettering")
+        || !xml.split(ATTR).skip(1).any(|rest| rest.split('"').next().is_some_and(unread))
+    {
+        return None;
+    }
+    let doc = svg::parse_xml(xml).ok()?;
+    let edits: Vec<_> = doc
+        .descendants()
+        .filter(|n| n.has_attribute("data-tl-lettering"))
+        .filter_map(|n| n.attribute_node("font-family"))
+        .filter(|a| unread(a.value()))
+        .map(|a| (a.range_value(), xml_escape(&quote_css_family(a.value().trim(), true)).replace("&apos;", "'")))
+        .collect();
+    (!edits.is_empty()).then(|| super::apply_edits(xml, edits))
+}
+
 fn font_attrs(spec: &TextSpec) -> String {
     // The font, then others like it for a computer that hasn't got it
     // (as CSS does it): the text is still in the font where it's here.
@@ -2169,6 +2203,48 @@ mod tests {
                 .iter()
                 .any(|(f, _)| f == family),
             "{saved}"
+        );
+    }
+
+    #[test]
+    fn a_font_name_saved_without_quotes_is_read_as_that_font() {
+        // As 0.1.27 saved lettering in a BX font named for its size: no
+        // quotes, so it was drawn in the default font, with no stitches.
+        let family = "Probe & Script 2 Inch";
+        crate::formats::bx::insert_font(crate::formats::bx::test_font(family));
+        let mut d = Document::empty();
+        let spec = TextSpec { text: "HI".into(), font: family.into(), ..TextSpec::default() };
+        let i = d.add_lettering(&spec, (0.0, 0.0)).unwrap();
+        let sewn = d.shapes[i].stitches.as_ref().expect("the font's stitches").count();
+        let saved = d.to_svg().unwrap();
+        let quoted = "font-family=\"'Probe &amp; Script 2 Inch'\"";
+        assert!(saved.contains(quoted), "{saved}");
+        let stitches = {
+            let doc = crate::svg::parse_xml(&saved).unwrap();
+            let kept = doc.descendants().find_map(|n| n.attribute_node(crate::edited::ATTR)).unwrap();
+            saved[kept.range()].to_string()
+        };
+        let old = saved
+            .replace(quoted, "font-family=\"Probe &amp; Script 2 Inch\"")
+            .replace(&stitches, "");
+        let e = Document::from_svg(&old, "old", None).unwrap();
+        let i = e.shapes.iter().position(|s| s.stitches.is_some()).expect("sewn in its font again");
+        assert_eq!(e.shapes[i].stitches.as_ref().unwrap().count(), sewn);
+        assert_eq!(e.lettering(i).unwrap().font, family);
+        assert!(e.to_svg().unwrap().contains(quoted), "and kept so when it's saved");
+        // Names that are read as they are stay as they were written, and
+        // so does text that isn't ZigZag's.
+        for xml in [
+            r#"<svg><text data-tl-lettering="" font-family="Hershey Sans">A 2</text></svg>"#,
+            r#"<svg><text data-tl-lettering="" font-family="'Exo 2', sans-serif">A</text></svg>"#,
+            r#"<svg><text data-tl-lettering="" font-family="Écriture-B_2">A</text></svg>"#,
+            r#"<svg><text font-family="Exo 2">A</text></svg>"#,
+        ] {
+            assert_eq!(families_quoted(xml), None, "{xml}");
+        }
+        assert_eq!(
+            families_quoted(r#"<svg><text data-tl-lettering="" font-family="Exo 2">A</text><text font-family="Exo 2">B</text></svg>"#).unwrap(),
+            r#"<svg><text data-tl-lettering="" font-family="'Exo 2'">A</text><text font-family="Exo 2">B</text></svg>"#
         );
     }
 

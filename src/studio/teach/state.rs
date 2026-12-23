@@ -65,7 +65,7 @@ impl Studio {
     pub(super) fn lesson_controls(&self) -> Value {
         let v = &self.ws.view_tools;
         serde_json::json!({
-            "grid": v.grid, "needle_points": v.points, "density_map": v.density,
+            "grid": v.grid, "snap_to_grid": self.prefs.snap_to_grid, "needle_points": v.points, "density_map": v.density,
             "sewing_order": v.order_labels, "smart_guides": self.prefs.smart_guides,
             "jump_stitches": self.prefs.show_jumps, "edit_direction": self.prefs.edit_direction,
             "edit_connections": self.prefs.edit_connections,
@@ -84,6 +84,7 @@ impl Studio {
         let v = &mut self.ws.view_tools;
         for (key, value) in [
             ("grid", &mut v.grid),
+            ("snap_to_grid", &mut self.prefs.snap_to_grid),
             ("needle_points", &mut v.points),
             ("density_map", &mut v.density),
             ("sewing_order", &mut v.order_labels),

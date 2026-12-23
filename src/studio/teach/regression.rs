@@ -40,6 +40,21 @@ fn lesson_replay_grid() {
     assert_eq!(first, s.ws.view_tools.grid);
 }
 #[test]
+fn lesson_replay_snap_to_grid() {
+    let mut h = harness();
+    let snap = h.state().prefs.snap_to_grid;
+    teach(
+        &mut h,
+        json!({"steps":[{"say":"Toggle snapping","do":[{"menu":"View > Snap to Grid"}]}]}),
+    );
+    play(&mut h, 4000);
+    assert!(h.state().teach.finished(), "{:?}", h.state().teach.failure());
+    assert_ne!(snap, h.state().prefs.snap_to_grid);
+    h.state_mut().teach_replay();
+    play(&mut h, 4000);
+    assert_ne!(snap, h.state().prefs.snap_to_grid, "replayed from where it began");
+}
+#[test]
 fn lesson_remap() {
     let mut h = harness();
     h.state_mut().prefs.shortcuts.insert("SelectAll".into(), "".into());

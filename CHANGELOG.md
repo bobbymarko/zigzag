@@ -40,6 +40,16 @@
 - Satin letters are sewn as fills less often, most of all large serif and
   heavy letters that are turned. Some letters, such as a Georgia S at an
   angle, could be read as strokes one way up but not another.
+- Lettering in a font with a number in its name, such as a BX font called
+  "Rivermill Shelley 2 Inch", is drawn and sewn in that font instead of a
+  plain default one. Designs already saved with one come back right when
+  you open them. Thanks to Steven Horner.
+
+### Grid
+
+- **View › Snap to Grid** turns snapping off while the grid stays showing.
+  It's in **View Options** too, and on unless you turn it off. Thanks to
+  Pedro Henrique.
 
 ### Agent
 
