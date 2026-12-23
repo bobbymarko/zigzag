@@ -6725,6 +6725,10 @@ msgid "Sew with the couching foot \"Y\" and the yarn threaded through it, at 350
 msgstr "カウチング押さえ「Y」に毛糸を通し、毎分350針で刺しゅうします。線ごとに、その前でミシンが止まります。"
 
 #: src/studio/dock.rs
+msgid "Sews the outline on the appliqué fabric alone, then the machine stops to cut the piece out (Break Apart Appliqué)."
+msgstr "アップリケ布に輪郭だけを縫い、布片を切り抜けるようミシンが停止します（アップリケを分解）。"
+
+#: src/studio/dock.rs
 msgid "Sews the placement line alone, then the machine stops (Break Apart Appliqué)."
 msgstr "配置線だけを縫い、その後ミシンが止まります（アップリケを分解）。"
 
@@ -6735,6 +6739,26 @@ msgstr "仮止めだけを縫い、その後ミシンが止まります（アッ
 #: src/studio/dock.rs
 msgid "Sews the cover alone (Break Apart Appliqué)."
 msgstr "カバーだけを縫います（アップリケを分解）。"
+
+#: src/studio/dock.rs
+msgid "Steps"
+msgstr "工程"
+
+#: src/studio/dock.rs
+msgid "Appliqué material"
+msgstr "アップリケ布"
+
+#: src/studio/dock.rs
+msgid "First sews the outline on the appliqué fabric, then stops: take the fabric out and cut the piece on that line, so it fits the placement line."
+msgstr "まずアップリケ布に輪郭を縫ってから停止します。布を取り出してその線で布片を切り抜くと、配置線にぴったり合います。"
+
+#: src/studio/dock.rs
+msgid "Placement line twice"
+msgstr "配置線を2回"
+
+#: src/studio/dock.rs
+msgid "Sews the placement line there and back, so it's easier to see."
+msgstr "配置線を往復して縫い、見やすくします。"
 
 #: src/studio/dock.rs
 msgid "Cover stitch"

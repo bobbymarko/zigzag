@@ -6897,6 +6897,10 @@ msgid "Sew with the couching foot \"Y\" and the yarn threaded through it, at 350
 msgstr "Haftuj stopką do couchingu „Y” z przewleczoną przez nią włóczką, z prędkością 350 ściegów na minutę. Maszyna zatrzymuje się przed każdą linią."
 
 #: src/studio/dock.rs
+msgid "Sews the outline on the appliqué fabric alone, then the machine stops to cut the piece out (Break Apart Appliqué)."
+msgstr "Haftuje tylko obrys na tkaninie aplikacji, potem maszyna zatrzymuje się, by wyciąć kawałek (Rozdziel aplikację)."
+
+#: src/studio/dock.rs
 msgid "Sews the placement line alone, then the machine stops (Break Apart Appliqué)."
 msgstr "Haftuje tylko linię umieszczenia, potem maszyna się zatrzymuje (Rozdziel aplikację)."
 
@@ -6907,6 +6911,26 @@ msgstr "Haftuje tylko fastrygę, potem maszyna się zatrzymuje (Rozdziel aplikac
 #: src/studio/dock.rs
 msgid "Sews the cover alone (Break Apart Appliqué)."
 msgstr "Haftuje tylko pokrycie (Rozdziel aplikację)."
+
+#: src/studio/dock.rs
+msgid "Steps"
+msgstr "Kroki"
+
+#: src/studio/dock.rs
+msgid "Appliqué material"
+msgstr "Tkanina aplikacji"
+
+#: src/studio/dock.rs
+msgid "First sews the outline on the appliqué fabric, then stops: take the fabric out and cut the piece on that line, so it fits the placement line."
+msgstr "Najpierw haftuje obrys na tkaninie aplikacji i się zatrzymuje: wyjmij tkaninę i wytnij kawałek po tej linii, by pasował do linii umieszczenia."
+
+#: src/studio/dock.rs
+msgid "Placement line twice"
+msgstr "Linia umieszczenia dwa razy"
+
+#: src/studio/dock.rs
+msgid "Sews the placement line there and back, so it's easier to see."
+msgstr "Haftuje linię umieszczenia tam i z powrotem, by była lepiej widoczna."
 
 #: src/studio/dock.rs
 msgid "Cover stitch"

@@ -6725,6 +6725,10 @@ msgid "Sew with the couching foot \"Y\" and the yarn threaded through it, at 350
 msgstr "May bằng chân vịt đính sợi \"Y\", sợi len luồn qua chân vịt, ở tốc độ 350 mũi một phút. Máy dừng trước mỗi đường."
 
 #: src/studio/dock.rs
+msgid "Sews the outline on the appliqué fabric alone, then the machine stops to cut the piece out (Break Apart Appliqué)."
+msgstr "Chỉ thêu đường viền trên vải đắp, rồi máy dừng để bạn cắt miếng vải (Tách lớp đắp vải)."
+
+#: src/studio/dock.rs
 msgid "Sews the placement line alone, then the machine stops (Break Apart Appliqué)."
 msgstr "Chỉ thêu đường định vị, rồi máy dừng (Tách lớp đắp vải)."
 
@@ -6735,6 +6739,26 @@ msgstr "Chỉ thêu đường chặn vải, rồi máy dừng (Tách lớp đắ
 #: src/studio/dock.rs
 msgid "Sews the cover alone (Break Apart Appliqué)."
 msgstr "Chỉ thêu viền phủ (Tách lớp đắp vải)."
+
+#: src/studio/dock.rs
+msgid "Steps"
+msgstr "Các bước"
+
+#: src/studio/dock.rs
+msgid "Appliqué material"
+msgstr "Vải đắp"
+
+#: src/studio/dock.rs
+msgid "First sews the outline on the appliqué fabric, then stops: take the fabric out and cut the piece on that line, so it fits the placement line."
+msgstr "Trước tiên thêu đường viền trên vải đắp rồi dừng: lấy vải ra và cắt miếng vải theo đường đó để nó khớp với đường định vị."
+
+#: src/studio/dock.rs
+msgid "Placement line twice"
+msgstr "Đường định vị hai lần"
+
+#: src/studio/dock.rs
+msgid "Sews the placement line there and back, so it's easier to see."
+msgstr "Thêu đường định vị đi rồi về để dễ thấy hơn."
 
 #: src/studio/dock.rs
 msgid "Cover stitch"

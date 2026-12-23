@@ -6811,6 +6811,10 @@ msgid "Sew with the couching foot \"Y\" and the yarn threaded through it, at 350
 msgstr "Brodez avec le pied de couching « Y », la laine enfilée dedans, à 350 points par minute. La machine s’arrête avant chaque ligne."
 
 #: src/studio/dock.rs
+msgid "Sews the outline on the appliqué fabric alone, then the machine stops to cut the piece out (Break Apart Appliqué)."
+msgstr "Brode seulement le contour sur le tissu d’appliqué, puis la machine s’arrête pour découper la pièce (Séparer l’appliqué)."
+
+#: src/studio/dock.rs
 msgid "Sews the placement line alone, then the machine stops (Break Apart Appliqué)."
 msgstr "Brode seulement la ligne de placement, puis la machine s’arrête (Séparer l’appliqué)."
 
@@ -6821,6 +6825,26 @@ msgstr "Brode seulement le bâti, puis la machine s’arrête (Séparer l’appl
 #: src/studio/dock.rs
 msgid "Sews the cover alone (Break Apart Appliqué)."
 msgstr "Brode seulement le recouvrement (Séparer l’appliqué)."
+
+#: src/studio/dock.rs
+msgid "Steps"
+msgstr "Étapes"
+
+#: src/studio/dock.rs
+msgid "Appliqué material"
+msgstr "Tissu d’appliqué"
+
+#: src/studio/dock.rs
+msgid "First sews the outline on the appliqué fabric, then stops: take the fabric out and cut the piece on that line, so it fits the placement line."
+msgstr "Brode d’abord le contour sur le tissu d’appliqué, puis s’arrête : sortez le tissu et découpez la pièce sur cette ligne, pour qu’elle tombe juste sur la ligne de placement."
+
+#: src/studio/dock.rs
+msgid "Placement line twice"
+msgstr "Ligne de placement deux fois"
+
+#: src/studio/dock.rs
+msgid "Sews the placement line there and back, so it's easier to see."
+msgstr "Brode la ligne de placement aller et retour, pour mieux la voir."
 
 #: src/studio/dock.rs
 msgid "Cover stitch"

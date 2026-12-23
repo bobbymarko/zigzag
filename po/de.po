@@ -6809,6 +6809,10 @@ msgid "Sew with the couching foot \"Y\" and the yarn threaded through it, at 350
 msgstr "Mit dem Couching-Stickfuß „Y“ und dem durchgefädelten Garn sticken, mit 350 Stichen pro Minute. Die Maschine hält vor jeder Linie an."
 
 #: src/studio/dock.rs
+msgid "Sews the outline on the appliqué fabric alone, then the machine stops to cut the piece out (Break Apart Appliqué)."
+msgstr "Stickt nur den Umriss auf den Applikationsstoff, dann hält die Maschine zum Ausschneiden des Stücks an (Applikation zerlegen)."
+
+#: src/studio/dock.rs
 msgid "Sews the placement line alone, then the machine stops (Break Apart Appliqué)."
 msgstr "Stickt nur die Platzierungslinie, dann hält die Maschine an (Applikation zerlegen)."
 
@@ -6819,6 +6823,26 @@ msgstr "Stickt nur das Heften, dann hält die Maschine an (Applikation zerlegen)
 #: src/studio/dock.rs
 msgid "Sews the cover alone (Break Apart Appliqué)."
 msgstr "Stickt nur die Abdeckung (Applikation zerlegen)."
+
+#: src/studio/dock.rs
+msgid "Steps"
+msgstr "Schritte"
+
+#: src/studio/dock.rs
+msgid "Appliqué material"
+msgstr "Applikationsstoff"
+
+#: src/studio/dock.rs
+msgid "First sews the outline on the appliqué fabric, then stops: take the fabric out and cut the piece on that line, so it fits the placement line."
+msgstr "Stickt zuerst den Umriss auf den Applikationsstoff und hält dann an: nimm den Stoff heraus und schneide das Stück auf dieser Linie aus, damit es auf die Platzierungslinie passt."
+
+#: src/studio/dock.rs
+msgid "Placement line twice"
+msgstr "Platzierungslinie doppelt"
+
+#: src/studio/dock.rs
+msgid "Sews the placement line there and back, so it's easier to see."
+msgstr "Stickt die Platzierungslinie hin und zurück, damit sie besser zu sehen ist."
 
 #: src/studio/dock.rs
 msgid "Cover stitch"

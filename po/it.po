@@ -6811,6 +6811,10 @@ msgid "Sew with the couching foot \"Y\" and the yarn threaded through it, at 350
 msgstr "Ricama con il piedino per couching \"Y\" e il filato infilato al suo interno, a 350 punti al minuto. La macchina si ferma prima di ogni linea."
 
 #: src/studio/dock.rs
+msgid "Sews the outline on the appliqué fabric alone, then the machine stops to cut the piece out (Break Apart Appliqué)."
+msgstr "Ricama solo il contorno sul tessuto della toppa, poi la macchina si ferma per ritagliare il pezzo (Separa toppa)."
+
+#: src/studio/dock.rs
 msgid "Sews the placement line alone, then the machine stops (Break Apart Appliqué)."
 msgstr "Ricama solo la linea di posizionamento, poi la macchina si ferma (Separa toppa)."
 
@@ -6821,6 +6825,26 @@ msgstr "Ricama solo l'imbastitura, poi la macchina si ferma (Separa toppa)."
 #: src/studio/dock.rs
 msgid "Sews the cover alone (Break Apart Appliqué)."
 msgstr "Ricama solo la copertura (Separa toppa)."
+
+#: src/studio/dock.rs
+msgid "Steps"
+msgstr "Passaggi"
+
+#: src/studio/dock.rs
+msgid "Appliqué material"
+msgstr "Tessuto della toppa"
+
+#: src/studio/dock.rs
+msgid "First sews the outline on the appliqué fabric, then stops: take the fabric out and cut the piece on that line, so it fits the placement line."
+msgstr "Ricama prima il contorno sul tessuto della toppa, poi si ferma: togli il tessuto e ritaglia il pezzo su quella linea, così combacia con la linea di posizionamento."
+
+#: src/studio/dock.rs
+msgid "Placement line twice"
+msgstr "Linea di posizionamento doppia"
+
+#: src/studio/dock.rs
+msgid "Sews the placement line there and back, so it's easier to see."
+msgstr "Ricama la linea di posizionamento avanti e indietro, così si vede meglio."
 
 #: src/studio/dock.rs
 msgid "Cover stitch"

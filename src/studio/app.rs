@@ -4306,6 +4306,8 @@ pub(crate) enum Setting {
     CornerStyle,
     AppliqueTack,
     AppliqueCover,
+    AppliqueMaterial,
+    AppliquePlaceTwice,
     Motif,
     Tile,
     Layout,
@@ -4317,7 +4319,7 @@ pub(crate) enum Setting {
 }
 
 impl Setting {
-    pub(crate) const ALL: [Setting; 55] = [
+    pub(crate) const ALL: [Setting; 57] = [
         Setting::Angle,
         Setting::Spacing,
         Setting::Len,
@@ -4365,6 +4367,8 @@ impl Setting {
         Setting::CornerStyle,
         Setting::AppliqueTack,
         Setting::AppliqueCover,
+        Setting::AppliqueMaterial,
+        Setting::AppliquePlaceTwice,
         Setting::Motif,
         Setting::Tile,
         Setting::Layout,
@@ -4533,6 +4537,15 @@ impl Setting {
             }
             Setting::AppliqueCover => {
                 kind == Kind::Applique && p.applique_cover() != q.applique_cover()
+            }
+            Setting::AppliqueMaterial => {
+                kind == Kind::Applique
+                    && p.applique_material.unwrap_or(false) != q.applique_material.unwrap_or(false)
+            }
+            Setting::AppliquePlaceTwice => {
+                kind == Kind::Applique
+                    && p.applique_place_twice.unwrap_or(false)
+                        != q.applique_place_twice.unwrap_or(false)
             }
             Setting::CornerStyle => {
                 kind == Kind::Satin
@@ -4718,7 +4731,8 @@ pub(crate) fn share_changes_with(
         stagger: Stagger, randomness: Randomness, feather: Feather, feather_side: FeatherSide,
         feather_position: FeatherPosition,
         contrast: Contrast, dark: Sews, no_background: Background, tolerance: Tolerance,
-        applique_tack: AppliqueTack, applique_cover: AppliqueCover
+        applique_tack: AppliqueTack, applique_cover: AppliqueCover,
+        applique_material: AppliqueMaterial, applique_place_twice: AppliquePlaceTwice
     );
     // (Made a spiral or rings, each goes round what it did.)
     if now.spiral != was.spiral || set == Some(Setting::Spiral) {

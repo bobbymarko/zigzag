@@ -6725,6 +6725,10 @@ msgid "Sew with the couching foot \"Y\" and the yarn threaded through it, at 350
 msgstr "카우칭 노루발 \"Y\"에 털실을 끼우고 분당 350땀으로 수를 놓으세요. 선마다 시작 전에 기계가 멈춥니다."
 
 #: src/studio/dock.rs
+msgid "Sews the outline on the appliqué fabric alone, then the machine stops to cut the piece out (Break Apart Appliqué)."
+msgstr "아플리케 원단에 윤곽선만 박고, 조각을 오려 낼 수 있게 기계가 멈춥니다(아플리케 분리)."
+
+#: src/studio/dock.rs
 msgid "Sews the placement line alone, then the machine stops (Break Apart Appliqué)."
 msgstr "배치선만 박은 뒤 기계가 멈춥니다(아플리케 분리)."
 
@@ -6735,6 +6739,26 @@ msgstr "가봉만 박은 뒤 기계가 멈춥니다(아플리케 분리)."
 #: src/studio/dock.rs
 msgid "Sews the cover alone (Break Apart Appliqué)."
 msgstr "덮개만 박습니다(아플리케 분리)."
+
+#: src/studio/dock.rs
+msgid "Steps"
+msgstr "단계"
+
+#: src/studio/dock.rs
+msgid "Appliqué material"
+msgstr "아플리케 원단"
+
+#: src/studio/dock.rs
+msgid "First sews the outline on the appliqué fabric, then stops: take the fabric out and cut the piece on that line, so it fits the placement line."
+msgstr "먼저 아플리케 원단에 윤곽선을 박고 멈춥니다: 원단을 꺼내 그 선을 따라 조각을 오리면 배치선에 꼭 맞습니다."
+
+#: src/studio/dock.rs
+msgid "Placement line twice"
+msgstr "배치선 두 번"
+
+#: src/studio/dock.rs
+msgid "Sews the placement line there and back, so it's easier to see."
+msgstr "배치선을 왕복으로 박아 더 잘 보이게 합니다."
 
 #: src/studio/dock.rs
 msgid "Cover stitch"

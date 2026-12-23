@@ -6811,6 +6811,10 @@ msgid "Sew with the couching foot \"Y\" and the yarn threaded through it, at 350
 msgstr "Borda con el prensatelas de couching \"Y\" y la lana enhebrada en él, a 350 puntadas por minuto. La máquina se detiene antes de cada línea."
 
 #: src/studio/dock.rs
+msgid "Sews the outline on the appliqué fabric alone, then the machine stops to cut the piece out (Break Apart Appliqué)."
+msgstr "Borda solo el contorno sobre la tela del aplique y la máquina se detiene para recortar la pieza (Separar aplique)."
+
+#: src/studio/dock.rs
 msgid "Sews the placement line alone, then the machine stops (Break Apart Appliqué)."
 msgstr "Borda solo la línea de colocación y luego la máquina se detiene (Separar aplique)."
 
@@ -6821,6 +6825,26 @@ msgstr "Borda solo el hilvanado y luego la máquina se detiene (Separar aplique)
 #: src/studio/dock.rs
 msgid "Sews the cover alone (Break Apart Appliqué)."
 msgstr "Borda solo la cubierta (Separar aplique)."
+
+#: src/studio/dock.rs
+msgid "Steps"
+msgstr "Pasos"
+
+#: src/studio/dock.rs
+msgid "Appliqué material"
+msgstr "Tela del aplique"
+
+#: src/studio/dock.rs
+msgid "First sews the outline on the appliqué fabric, then stops: take the fabric out and cut the piece on that line, so it fits the placement line."
+msgstr "Primero borda el contorno sobre la tela del aplique y se detiene: saca la tela y recorta la pieza por esa línea, para que encaje en la línea de colocación."
+
+#: src/studio/dock.rs
+msgid "Placement line twice"
+msgstr "Línea de colocación doble"
+
+#: src/studio/dock.rs
+msgid "Sews the placement line there and back, so it's easier to see."
+msgstr "Borda la línea de colocación de ida y vuelta, para que se vea mejor."
 
 #: src/studio/dock.rs
 msgid "Cover stitch"

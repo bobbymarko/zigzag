@@ -6811,6 +6811,10 @@ msgid "Sew with the couching foot \"Y\" and the yarn threaded through it, at 350
 msgstr "Borduur met de couchingvoet \"Y\" en het garen erdoor geregen, op 350 steken per minuut. De machine stopt voor elke lijn."
 
 #: src/studio/dock.rs
+msgid "Sews the outline on the appliqué fabric alone, then the machine stops to cut the piece out (Break Apart Appliqué)."
+msgstr "Borduurt alleen de omtrek op de applicatiestof, waarna de machine stopt om het stuk uit te knippen (Applicatie opsplitsen)."
+
+#: src/studio/dock.rs
 msgid "Sews the placement line alone, then the machine stops (Break Apart Appliqué)."
 msgstr "Borduurt alleen de plaatsingslijn, daarna stopt de machine (Applicatie opsplitsen)."
 
@@ -6821,6 +6825,26 @@ msgstr "Borduurt alleen de rijgsteek, daarna stopt de machine (Applicatie opspli
 #: src/studio/dock.rs
 msgid "Sews the cover alone (Break Apart Appliqué)."
 msgstr "Borduurt alleen de dekrand (Applicatie opsplitsen)."
+
+#: src/studio/dock.rs
+msgid "Steps"
+msgstr "Stappen"
+
+#: src/studio/dock.rs
+msgid "Appliqué material"
+msgstr "Applicatiestof"
+
+#: src/studio/dock.rs
+msgid "First sews the outline on the appliqué fabric, then stops: take the fabric out and cut the piece on that line, so it fits the placement line."
+msgstr "Borduurt eerst de omtrek op de applicatiestof en stopt dan: haal de stof eruit en knip het stuk op die lijn uit, zodat het op de plaatsingslijn past."
+
+#: src/studio/dock.rs
+msgid "Placement line twice"
+msgstr "Plaatsingslijn twee keer"
+
+#: src/studio/dock.rs
+msgid "Sews the placement line there and back, so it's easier to see."
+msgstr "Borduurt de plaatsingslijn heen en terug, zodat je hem beter ziet."
 
 #: src/studio/dock.rs
 msgid "Cover stitch"

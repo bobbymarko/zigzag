@@ -6811,6 +6811,10 @@ msgid "Sew with the couching foot \"Y\" and the yarn threaded through it, at 350
 msgstr "काउचिंग फ़ुट \"Y\" से, उसमें सूत पिरोकर, 350 टांके प्रति मिनट पर सिलें। हर रेखा से पहले मशीन रुकती है।"
 
 #: src/studio/dock.rs
+msgid "Sews the outline on the appliqué fabric alone, then the machine stops to cut the piece out (Break Apart Appliqué)."
+msgstr "सिर्फ़ एप्लिक कपड़े पर आउटलाइन सिलता है, फिर टुकड़ा काटने के लिए मशीन रुकती है (एप्लिक के हिस्से अलग करें)।"
+
+#: src/studio/dock.rs
 msgid "Sews the placement line alone, then the machine stops (Break Apart Appliqué)."
 msgstr "सिर्फ़ प्लेसमेंट लाइन सिलता है, फिर मशीन रुकती है (एप्लिक के हिस्से अलग करें)।"
 
@@ -6821,6 +6825,26 @@ msgstr "सिर्फ़ टैक-डाउन सिलता है, फि
 #: src/studio/dock.rs
 msgid "Sews the cover alone (Break Apart Appliqué)."
 msgstr "सिर्फ़ कवर सिलता है (एप्लिक के हिस्से अलग करें)।"
+
+#: src/studio/dock.rs
+msgid "Steps"
+msgstr "स्टेप"
+
+#: src/studio/dock.rs
+msgid "Appliqué material"
+msgstr "एप्लिक कपड़ा"
+
+#: src/studio/dock.rs
+msgid "First sews the outline on the appliqué fabric, then stops: take the fabric out and cut the piece on that line, so it fits the placement line."
+msgstr "पहले एप्लिक कपड़े पर आउटलाइन सिलता है, फिर रुकता है: कपड़ा निकालें और उसी लाइन पर टुकड़ा काटें, ताकि वह प्लेसमेंट लाइन पर ठीक बैठे।"
+
+#: src/studio/dock.rs
+msgid "Placement line twice"
+msgstr "प्लेसमेंट लाइन दो बार"
+
+#: src/studio/dock.rs
+msgid "Sews the placement line there and back, so it's easier to see."
+msgstr "प्लेसमेंट लाइन को आगे-पीछे सिलता है, ताकि वह आसानी से दिखे।"
 
 #: src/studio/dock.rs
 msgid "Cover stitch"

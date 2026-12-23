@@ -7142,6 +7142,10 @@ msgid "Sew with the couching foot \"Y\" and the yarn threaded through it, at 350
 msgstr "Вишивайте з лапкою для пришивання пряжі «Y», протягнувши пряжу крізь неї, на швидкості 350 стібків за хвилину. Машина зупиняється перед кожною лінією."
 
 #: src/studio/dock.rs
+msgid "Sews the outline on the appliqué fabric alone, then the machine stops to cut the piece out (Break Apart Appliqué)."
+msgstr "Вишивається лише контур на тканині аплікації, потім машина зупиняється, щоб вирізати шматок (Розділити аплікацію)."
+
+#: src/studio/dock.rs
 msgid "Sews the placement line alone, then the machine stops (Break Apart Appliqué)."
 msgstr "Вишивається лише лінія розміщення, після чого машина зупиняється (Розділити аплікацію)."
 
@@ -7152,6 +7156,26 @@ msgstr "Вишивається лише закріплення, після чо�
 #: src/studio/dock.rs
 msgid "Sews the cover alone (Break Apart Appliqué)."
 msgstr "Вишивається лише верхній шар (Розділити аплікацію)."
+
+#: src/studio/dock.rs
+msgid "Steps"
+msgstr "Етапи"
+
+#: src/studio/dock.rs
+msgid "Appliqué material"
+msgstr "Тканина аплікації"
+
+#: src/studio/dock.rs
+msgid "First sews the outline on the appliqué fabric, then stops: take the fabric out and cut the piece on that line, so it fits the placement line."
+msgstr "Спершу вишиває контур на тканині аплікації й зупиняється: вийміть тканину й виріжте шматок по цій лінії, щоб він збігся з лінією розміщення."
+
+#: src/studio/dock.rs
+msgid "Placement line twice"
+msgstr "Лінія розміщення двічі"
+
+#: src/studio/dock.rs
+msgid "Sews the placement line there and back, so it's easier to see."
+msgstr "Вишиває лінію розміщення туди й назад, щоб її було краще видно."
 
 #: src/studio/dock.rs
 msgid "Cover stitch"

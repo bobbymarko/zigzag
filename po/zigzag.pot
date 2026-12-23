@@ -6808,6 +6808,10 @@ msgid "Sew with the couching foot \"Y\" and the yarn threaded through it, at 350
 msgstr ""
 
 #: src/studio/dock.rs
+msgid "Sews the outline on the appliqué fabric alone, then the machine stops to cut the piece out (Break Apart Appliqué)."
+msgstr ""
+
+#: src/studio/dock.rs
 msgid "Sews the placement line alone, then the machine stops (Break Apart Appliqué)."
 msgstr ""
 
@@ -6817,6 +6821,26 @@ msgstr ""
 
 #: src/studio/dock.rs
 msgid "Sews the cover alone (Break Apart Appliqué)."
+msgstr ""
+
+#: src/studio/dock.rs
+msgid "Steps"
+msgstr ""
+
+#: src/studio/dock.rs
+msgid "Appliqué material"
+msgstr ""
+
+#: src/studio/dock.rs
+msgid "First sews the outline on the appliqué fabric, then stops: take the fabric out and cut the piece on that line, so it fits the placement line."
+msgstr ""
+
+#: src/studio/dock.rs
+msgid "Placement line twice"
+msgstr ""
+
+#: src/studio/dock.rs
+msgid "Sews the placement line there and back, so it's easier to see."
 msgstr ""
 
 #: src/studio/dock.rs

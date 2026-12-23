@@ -782,7 +782,7 @@ impl Document {
                 .filter_map(|n| {
                     use crate::formats::read::{APPLIQUE_ATTR, OriginalThread, THREAD_ATTR, VP3_ATTR, Vp3Thread};
                     let mut t = OriginalThread::parse(n.attribute(THREAD_ATTR)?)?;
-                    t.step = n.attribute(APPLIQUE_ATTR).and_then(crate::params::AppliqueStep::parse_mark);
+                    t.step = n.attribute(APPLIQUE_ATTR).and_then(crate::params::AppliqueStep::parse);
                     t.vp3 = n.attribute(VP3_ATTR).and_then(Vp3Thread::parse)
                         .filter(|v| Some(v.color()) == t.color);
                     if let Some(v) = &mut t.vp3 {

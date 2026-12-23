@@ -259,11 +259,7 @@ pub fn read(bytes: &[u8]) -> Result<(Design, ExportOptions)> {
                 0 => {}
                 n => {
                     use crate::params::AppliqueStep;
-                    let step = if n - 1 == AppliqueStep::Material.index() {
-                        Some(AppliqueStep::Material)
-                    } else {
-                        AppliqueStep::ALL.get(n - 1).copied()
-                    };
+                    let step = AppliqueStep::ALL.into_iter().find(|s| s.index() == n - 1);
                     let Some(step) = step else {
                         bail!("the plan file is damaged");
                     };

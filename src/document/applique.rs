@@ -214,7 +214,11 @@ impl Document {
             for (n, u) in list.iter().enumerate() {
                 let k = self.index_of_uid(*u).expect("there");
                 let p = &mut self.shapes[k].params;
-                let each = sewn == Sewn::EachPiece && st == AppliqueStep::TackDown;
+                // (Each piece's outline on its own fabric, cut out before
+                // the next is sewn: pieces of other fabrics, or that
+                // overlap, can't share one.)
+                let each = st == AppliqueStep::Material
+                    || (sewn == Sewn::EachPiece && st == AppliqueStep::TackDown);
                 p.stop = (each || n + 1 == list.len()).then_some(true);
                 if reordered {
                     (p.trim, p.join) = (None, None);
@@ -801,6 +805,90 @@ mod tests {
                 .count(),
             3
         );
+    }
+
+    #[test]
+    fn an_applique_material_step_is_broken_apart_and_sewn_together_with_a_stop_each() {
+        // Apart: four steps, a stop after each but the cover, sewn as before.
+        let mut d = doc();
+        let leaf = named(&d, "leaf");
+        d.shapes[leaf].params.applique_material = Some(true);
+        d.sync().unwrap();
+        let before = d.plan();
+        let made = d.break_apart_applique(&[leaf], Sewn::Apart).unwrap();
+        assert_eq!(
+            steps_of(&d, &made),
+            [
+                AppliqueStep::Material,
+                AppliqueStep::Placement,
+                AppliqueStep::TackDown,
+                AppliqueStep::Cover
+            ]
+        );
+        let names: Vec<String> = made.iter().map(|&i| d.name_of(i)).collect();
+        assert_eq!(
+            names,
+            ["leaf_material", "leaf_placement", "leaf_tack-down", "leaf_cover"]
+        );
+        assert_eq!(
+            made.iter()
+                .map(|&i| d.shapes[i].params.stop)
+                .collect::<Vec<_>>(),
+            [Some(true), Some(true), Some(true), None]
+        );
+        assert_eq!(sewn(&d.plan()), sewn(&before));
+        let back = Document::from_svg(&d.to_svg().unwrap(), "t", None).unwrap();
+        assert_eq!(sewn(&back.plan()), sewn(&before));
+        // Together: each piece's outline with a stop of its own (each is
+        // cut from its own fabric), then as without it.
+        let mut d = doc();
+        let (leaf, moon) = (named(&d, "leaf"), named(&d, "moon"));
+        d.shapes[leaf].params.applique_material = Some(true);
+        d.shapes[moon].params.applique_material = Some(true);
+        d.sync().unwrap();
+        let made = d
+            .break_apart_applique(&[leaf, moon], Sewn::Together)
+            .unwrap();
+        let names: Vec<String> = made.iter().map(|&i| d.name_of(i)).collect();
+        assert_eq!(
+            names,
+            [
+                "leaf_material",
+                "moon_material",
+                "leaf_placement",
+                "moon_placement",
+                "leaf_tack-down",
+                "moon_tack-down",
+                "leaf_cover",
+                "moon_cover"
+            ]
+        );
+        assert_eq!(
+            made.iter()
+                .map(|&i| d.shapes[i].params.stop)
+                .collect::<Vec<_>>(),
+            [
+                Some(true),
+                Some(true),
+                None,
+                Some(true),
+                None,
+                Some(true),
+                None,
+                None
+            ]
+        );
+        // Only one of them with an outline: it alone is sewn first.
+        let mut d = doc();
+        let (leaf, moon) = (named(&d, "leaf"), named(&d, "moon"));
+        d.shapes[moon].params.applique_material = Some(true);
+        d.sync().unwrap();
+        let made = d
+            .break_apart_applique(&[leaf, moon], Sewn::Together)
+            .unwrap();
+        assert_eq!(d.name_of(made[0]), "moon_material");
+        assert_eq!(d.shapes[made[0]].params.stop, Some(true));
+        assert_eq!(made.len(), 7);
     }
 
     fn text(d: &mut Document, text: &str, at: (f64, f64)) -> usize {

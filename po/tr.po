@@ -6811,6 +6811,10 @@ msgid "Sew with the couching foot \"Y\" and the yarn threaded through it, at 350
 msgstr "Couching ayağı \"Y\" ile, yün ipliği içinden geçirilmiş olarak, dakikada 350 dikişle işleyin. Makine her çizgiden önce durur."
 
 #: src/studio/dock.rs
+msgid "Sews the outline on the appliqué fabric alone, then the machine stops to cut the piece out (Break Apart Appliqué)."
+msgstr "Yalnızca aplike kumaşının üzerine dış çizgiyi diker, ardından parçayı kesmeniz için makine durur (Aplikeyi Ayır)."
+
+#: src/studio/dock.rs
 msgid "Sews the placement line alone, then the machine stops (Break Apart Appliqué)."
 msgstr "Yalnızca yerleştirme çizgisini diker, sonra makine durur (Aplikeyi Ayır)."
 
@@ -6821,6 +6825,26 @@ msgstr "Yalnızca teyeli diker, sonra makine durur (Aplikeyi Ayır)."
 #: src/studio/dock.rs
 msgid "Sews the cover alone (Break Apart Appliqué)."
 msgstr "Yalnızca kaplamayı diker (Aplikeyi Ayır)."
+
+#: src/studio/dock.rs
+msgid "Steps"
+msgstr "Adımlar"
+
+#: src/studio/dock.rs
+msgid "Appliqué material"
+msgstr "Aplike kumaşı"
+
+#: src/studio/dock.rs
+msgid "First sews the outline on the appliqué fabric, then stops: take the fabric out and cut the piece on that line, so it fits the placement line."
+msgstr "Önce aplike kumaşının üzerine dış çizgiyi diker, sonra durur: kumaşı çıkarın ve parçayı o çizgiden kesin, böylece yerleştirme çizgisine tam oturur."
+
+#: src/studio/dock.rs
+msgid "Placement line twice"
+msgstr "Yerleştirme çizgisi iki kez"
+
+#: src/studio/dock.rs
+msgid "Sews the placement line there and back, so it's easier to see."
+msgstr "Yerleştirme çizgisini gidip gelerek diker, böylece daha kolay görülür."
 
 #: src/studio/dock.rs
 msgid "Cover stitch"

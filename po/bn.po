@@ -6811,6 +6811,10 @@ msgid "Sew with the couching foot \"Y\" and the yarn threaded through it, at 350
 msgstr "কাউচিং ফুট \"Y\" দিয়ে, তার মধ্য দিয়ে সুতো পরিয়ে, মিনিটে 350 ফোঁড়ে সেলাই করুন। প্রতিটি রেখার আগে মেশিন থামে।"
 
 #: src/studio/dock.rs
+msgid "Sews the outline on the appliqué fabric alone, then the machine stops to cut the piece out (Break Apart Appliqué)."
+msgstr "শুধু অ্যাপ্লিক কাপড়ে আউটলাইন সেলাই করে, তারপর টুকরো কাটার জন্য মেশিন থামে (অ্যাপ্লিক ভাঙুন)।"
+
+#: src/studio/dock.rs
 msgid "Sews the placement line alone, then the machine stops (Break Apart Appliqué)."
 msgstr "শুধু প্লেসমেন্ট লাইন সেলাই করে, তারপর মেশিন থামে (অ্যাপ্লিক ভাঙুন)।"
 
@@ -6821,6 +6825,26 @@ msgstr "শুধু ট্যাক-ডাউন সেলাই করে, ত
 #: src/studio/dock.rs
 msgid "Sews the cover alone (Break Apart Appliqué)."
 msgstr "শুধু কভার সেলাই করে (অ্যাপ্লিক ভাঙুন)।"
+
+#: src/studio/dock.rs
+msgid "Steps"
+msgstr "ধাপ"
+
+#: src/studio/dock.rs
+msgid "Appliqué material"
+msgstr "অ্যাপ্লিক কাপড়"
+
+#: src/studio/dock.rs
+msgid "First sews the outline on the appliqué fabric, then stops: take the fabric out and cut the piece on that line, so it fits the placement line."
+msgstr "প্রথমে অ্যাপ্লিক কাপড়ে আউটলাইন সেলাই করে, তারপর থামে: কাপড় বের করে ওই লাইনে টুকরোটি কাটুন, যাতে তা প্লেসমেন্ট লাইনে ঠিক বসে।"
+
+#: src/studio/dock.rs
+msgid "Placement line twice"
+msgstr "প্লেসমেন্ট লাইন দুবার"
+
+#: src/studio/dock.rs
+msgid "Sews the placement line there and back, so it's easier to see."
+msgstr "প্লেসমেন্ট লাইন আসা-যাওয়া করে সেলাই করে, যাতে সহজে দেখা যায়।"
 
 #: src/studio/dock.rs
 msgid "Cover stitch"

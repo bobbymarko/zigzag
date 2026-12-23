@@ -7469,13 +7469,16 @@ impl Studio {
                 use zigzag::params::AppliqueStep;
                 if let Some(step) = steps_alike.flatten() {
                     let said = match step {
+                        AppliqueStep::Material => tr(
+                            "Sews the outline on the appliqué fabric alone, then the machine stops to cut the piece out (Break Apart Appliqué).",
+                        ),
                         AppliqueStep::Placement => tr(
                             "Sews the placement line alone, then the machine stops (Break Apart Appliqué).",
                         ),
                         AppliqueStep::TackDown => tr(
                             "Sews the tack-down alone, then the machine stops (Break Apart Appliqué).",
                         ),
-                        AppliqueStep::Cover | AppliqueStep::Material => tr("Sews the cover alone (Break Apart Appliqué)."),
+                        AppliqueStep::Cover => tr("Sews the cover alone (Break Apart Appliqué)."),
                     };
                     fm.row("", |ui, _| {
                         let dim = pal_ui(ui).secondary;
@@ -7487,6 +7490,32 @@ impl Studio {
                 // appliqué, whose steps they are.
                 use zigzag::params::{AppliqueCover, AppliqueTack};
                 let whole = steps_alike == Some(None);
+                if whole && fm.basic() {
+                    // (PE-Design's Appliqué material step, and a placement
+                    // line that's easier to see.)
+                    fm.row(tr("Steps"), |ui, _| {
+                        ui.vertical(|ui| {
+                            let mut on = pr.applique_material == Some(true);
+                            let many = mixed.has(Setting::AppliqueMaterial);
+                            if theme::check_of(ui, &mut on, tr("Appliqué material"), many)
+                                .on_hover_text(tr("First sews the outline on the appliqué fabric, then stops: take the fabric out and cut the piece on that line, so it fits the placement line."))
+                                .changed()
+                            {
+                                mixed.set(Setting::AppliqueMaterial, true);
+                                pr.applique_material = on.then_some(true);
+                            }
+                            let mut on = pr.applique_place_twice == Some(true);
+                            let many = mixed.has(Setting::AppliquePlaceTwice);
+                            if theme::check_of(ui, &mut on, tr("Placement line twice"), many)
+                                .on_hover_text(tr("Sews the placement line there and back, so it's easier to see."))
+                                .changed()
+                            {
+                                mixed.set(Setting::AppliquePlaceTwice, true);
+                                pr.applique_place_twice = on.then_some(true);
+                            }
+                        });
+                    });
+                }
                 if whole && fm.basic() {
                     fm.row(tr("Cover stitch"), |ui, lid| {
                         let many = mixed.has(Setting::AppliqueCover);

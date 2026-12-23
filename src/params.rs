@@ -29,6 +29,9 @@
 //!   tack=T     appliqué tack-down: off, zigzag (the default), e, v or run
 //!   cover=C    appliqué cover: satin (the default), e or v (these hold the
 //!              piece down themselves: no tack-down is sewn with them)
+//!   material=1 appliqué: sew the outline on the appliqué fabric first, then
+//!              stop, to cut the piece out on
+//!   place2=1   appliqué: sew the placement line twice
 //!   border     satin on a filled shape follows its outline instead of filling it
 //!              (couching: border=0 fills the shape with rows of yarn)
 //!   follow=F   contour fill's rows go round the outline (shape) or in circles (circle).
@@ -330,24 +333,31 @@ impl Join {
 
 /// One of an appliqué's steps, sewn by an object of its own once
 /// the appliqué is broken apart (Stitch › Appliqué › Break Apart Appliqué): its
-/// placement line, its tack-down, or its satin cover. `step=placement`,
-/// `step=tackdown`, `step=cover` in an id.
+/// appliqué material outline, placement line, tack-down or cover.
+/// `step=material`, `step=placement`, `step=tackdown`, `step=cover` in an id.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum AppliqueStep {
+    /// The outline sewn on the appliqué fabric, to cut the piece out on
+    /// (PE-Design's Appliqué material): sewn only when asked for. A PES can
+    /// have it too (see [`crate::formats::pes`]), and keeps it.
+    Material,
     Placement,
     TackDown,
     Cover,
-    /// The outline to cut the fabric out by. No appliqué here sews one: a
-    /// PES can have it (see [`crate::formats::pes`]), and keeps it.
-    Material,
 }
 
 impl AppliqueStep {
-    /// The three an appliqué sews, in order.
-    pub const ALL: [AppliqueStep; 3] = [AppliqueStep::Placement, AppliqueStep::TackDown, AppliqueStep::Cover];
+    /// Those an appliqué can sew, in order.
+    pub const ALL: [AppliqueStep; 4] = [
+        AppliqueStep::Material,
+        AppliqueStep::Placement,
+        AppliqueStep::TackDown,
+        AppliqueStep::Cover,
+    ];
 
     pub fn parse(s: &str) -> Option<AppliqueStep> {
         match s {
+            "material" => Some(AppliqueStep::Material),
             "placement" => Some(AppliqueStep::Placement),
             "tackdown" => Some(AppliqueStep::TackDown),
             "cover" => Some(AppliqueStep::Cover),
@@ -355,17 +365,12 @@ impl AppliqueStep {
         }
     }
 
-    /// [`Self::parse`], of any step a machine file can have.
-    pub fn parse_mark(s: &str) -> Option<AppliqueStep> {
-        if s == AppliqueStep::Material.name() { Some(AppliqueStep::Material) } else { Self::parse(s) }
-    }
-
     pub fn name(self) -> &'static str {
         match self {
+            AppliqueStep::Material => "material",
             AppliqueStep::Placement => "placement",
             AppliqueStep::TackDown => "tackdown",
             AppliqueStep::Cover => "cover",
-            AppliqueStep::Material => "material",
         }
     }
 
@@ -373,15 +378,15 @@ impl AppliqueStep {
     /// apart (`heart placement`).
     pub fn word(self) -> &'static str {
         match self {
+            AppliqueStep::Material => "material",
             AppliqueStep::Placement => "placement",
             AppliqueStep::TackDown => "tack-down",
             AppliqueStep::Cover => "cover",
-            AppliqueStep::Material => "material",
         }
     }
 
-    /// Which of the appliqué's sewing steps it is (0, 1, 2; after them, the
-    /// outline to cut by).
+    /// Which of the appliqué's sewing steps it is (0, 1, 2), or 3 for the
+    /// outline sewn before them. (Plan files have these numbers.)
     pub fn index(self) -> usize {
         match self {
             AppliqueStep::Placement => 0,
@@ -696,6 +701,13 @@ pub struct Params {
     pub applique_tack: Option<AppliqueTack>,
     /// An appliqué's cover stitch (see [`AppliqueCover`]). `cover=e`.
     pub applique_cover: Option<AppliqueCover>,
+    /// An appliqué sews its outline on the appliqué fabric first, with a
+    /// stop after it, to cut the piece out on (see
+    /// [`AppliqueStep::Material`]). `material=1` in an id.
+    pub applique_material: Option<bool>,
+    /// An appliqué's placement line is sewn twice, there and back, to
+    /// show up better. `place2=1` in an id.
+    pub applique_place_twice: Option<bool>,
     /// The cut, stop or join said of this object was set by an agent,
     /// not by hand: the lists show it as they show what ZigZag decides
     /// (an agent's choices are automatic ones, made for the person).
@@ -1059,6 +1071,8 @@ impl Params {
             step,
             applique_tack,
             applique_cover,
+            applique_material,
+            applique_place_twice,
             agent_set,
             letters,
             trim_before,
@@ -1164,6 +1178,8 @@ impl Params {
         step.hash(h);
         applique_tack.hash(h);
         applique_cover.hash(h);
+        applique_material.hash(h);
+        applique_place_twice.hash(h);
         agent_set.hash(h);
         letters.hash(h);
         trim_before.hash(h);
@@ -1430,7 +1446,11 @@ impl Params {
     /// but the last. No tack-down where none is sewn (see
     /// [`Params::applique_tack`]).
     pub fn applique_steps(&self) -> Vec<AppliqueStep> {
-        let mut steps = vec![AppliqueStep::Placement];
+        let mut steps = Vec::with_capacity(4);
+        if self.applique_material == Some(true) {
+            steps.push(AppliqueStep::Material);
+        }
+        steps.push(AppliqueStep::Placement);
         if self.applique_tack().is_some() {
             steps.push(AppliqueStep::TackDown);
         }
@@ -1832,6 +1852,8 @@ impl Params {
             step: child.step,
             applique_tack: child.applique_tack.or(self.applique_tack),
             applique_cover: child.applique_cover.or(self.applique_cover),
+            applique_material: child.applique_material.or(self.applique_material),
+            applique_place_twice: child.applique_place_twice.or(self.applique_place_twice),
             trim_before: child.trim_before.or(self.trim_before),
             hide: child.hide.or(self.hide),
             lock: child.lock.or(self.lock),
@@ -2058,6 +2080,8 @@ impl Params {
             "step" => self.step = AppliqueStep::parse(v),
             "tack" => self.applique_tack = AppliqueTack::parse(v),
             "cover" => self.applique_cover = AppliqueCover::parse(v),
+            "material" => self.applique_material = flag.filter(|&on| on),
+            "place2" => self.applique_place_twice = flag.filter(|&on| on),
             "set" => self.agent_set = (v == "agent").then_some(true),
             "letters" => {
                 let said: Vec<(usize, Link)> = v
@@ -2146,6 +2170,12 @@ impl Params {
         }
         if let Some(cover) = self.applique_cover {
             t.push(format!("cover={}", cover.name()));
+        }
+        if self.applique_material == Some(true) {
+            t.push("material=1".into());
+        }
+        if self.applique_place_twice == Some(true) {
+            t.push("place2=1".into());
         }
         if self.agent_set == Some(true) {
             t.push("set=agent".into());

@@ -99,7 +99,7 @@ pub struct Vp3Thread {
 pub const VP3_ATTR: &str = "data-zigzag-vp3";
 
 /// On an object opened from a PES or PEC: the appliqué step the file said
-/// it is ([`AppliqueStep::parse_mark`]), so it's said again on export. Like
+/// it is ([`AppliqueStep::parse`]), so it's said again on export. Like
 /// a VP3 thread, it holds only while the object keeps the file's color.
 pub const APPLIQUE_ATTR: &str = "data-zigzag-applique";
 

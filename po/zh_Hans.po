@@ -6725,6 +6725,10 @@ msgid "Sew with the couching foot \"Y\" and the yarn threaded through it, at 350
 msgstr "使用钉线绣压脚“Y”并将毛线穿过其中，以每分钟 350 针刺绣。机器会在每条线开始前停下。"
 
 #: src/studio/dock.rs
+msgid "Sews the outline on the appliqué fabric alone, then the machine stops to cut the piece out (Break Apart Appliqué)."
+msgstr "只在贴布上绣轮廓线，然后机器停止，以便剪下布片（拆分贴布绣）。"
+
+#: src/studio/dock.rs
 msgid "Sews the placement line alone, then the machine stops (Break Apart Appliqué)."
 msgstr "只绣定位线，然后机器停止（拆分贴布绣）。"
 
@@ -6735,6 +6739,26 @@ msgstr "只绣固定线，然后机器停止（拆分贴布绣）。"
 #: src/studio/dock.rs
 msgid "Sews the cover alone (Break Apart Appliqué)."
 msgstr "只绣包边（拆分贴布绣）。"
+
+#: src/studio/dock.rs
+msgid "Steps"
+msgstr "步骤"
+
+#: src/studio/dock.rs
+msgid "Appliqué material"
+msgstr "贴布材料"
+
+#: src/studio/dock.rs
+msgid "First sews the outline on the appliqué fabric, then stops: take the fabric out and cut the piece on that line, so it fits the placement line."
+msgstr "先在贴布上绣出轮廓线，然后停止：取出布料，沿这条线剪下布片，使其与定位线吻合。"
+
+#: src/studio/dock.rs
+msgid "Placement line twice"
+msgstr "定位线绣两遍"
+
+#: src/studio/dock.rs
+msgid "Sews the placement line there and back, so it's easier to see."
+msgstr "来回各绣一遍定位线，更容易看清。"
 
 #: src/studio/dock.rs
 msgid "Cover stitch"
