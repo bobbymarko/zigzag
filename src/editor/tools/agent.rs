@@ -2039,7 +2039,6 @@ impl Workspace {
         self.fit_view();
         let shapes: Vec<_> = added.iter().map(|&i| ed.doc.shapes[i].clone()).collect();
         let b = crate::svg::shapes_bounds(&shapes);
-        let (hw, hh) = ed.doc.settings.hoop;
         let group = shapes
             .first()
             .and_then(|s| s.groups.first())
@@ -6034,6 +6033,7 @@ impl Workspace {
         };
         let opt = crate::formats::preview::PreviewOptions {
             hoop_mm: None,
+            hoop_shape: ed.doc.settings.hoop().shape,
             background: ed.doc.settings.cloth,
             show_jumps: false,
             thread_mm: THREAD_MM,
