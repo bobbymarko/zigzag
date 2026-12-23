@@ -206,7 +206,7 @@ impl Hoop {
     }
 }
 
-/// The sewing-field shape of a Mighty Hoop preset id (e.g. `mighty-115x115`).
+/// The sewing-field shape of a Mighty Hoop preset id (e.g. `mighty-111x111`).
 ///
 /// The corner radii are HoopMaster's own frames: the HappyJapan/Melco frame
 /// maps give each frame's outline as ten measurements from the centre to the
@@ -215,7 +215,7 @@ impl Hoop {
 /// field's corner radius is the frame's less the rim (see [`MIGHTY_FIELD_RADII`]).
 /// The round 4.375″ hoop is a circle.
 pub fn preset_shape(preset: &str) -> Option<HoopShape> {
-    if preset == "mighty-91x91" {
+    if preset == "mighty-85.72x85.72" {
         return Some(HoopShape::Round);
     }
     MIGHTY_FIELD_RADII
@@ -235,35 +235,35 @@ pub fn preset_shape(preset: &str) -> Option<HoopShape> {
 /// hoops whose frame map HoopMaster doesn't publish: their frames follow the
 /// standard Mighty Hoop corner (about 18 mm at the sewing field).
 pub const MIGHTY_FIELD_RADII: &[(&str, f64)] = &[
-    ("mighty-83x83", 19.0),
+    ("mighty-79x79", 19.0),
     ("mighty-82x132", 18.5),
-    ("mighty-205x56", 18.0),
-    ("mighty-115x115", 17.0),
-    ("mighty-285x63", 18.5),
+    ("mighty-47.4x197.4", 18.0),
+    ("mighty-111x111", 17.0),
+    ("mighty-58.2x280.2", 18.5),
     ("mighty-205x88", 18.0),
-    ("mighty-145x145", 18.0),
-    ("mighty-205x113", 18.0),
+    ("mighty-140.6x140.6", 18.0),
+    ("mighty-109.47x201.68", 18.0),
     ("mighty-107x243", 20.5),
     ("mighty-138x189", 18.0),
     ("mighty-205x132", 19.5),
-    ("mighty-165x165", 18.5),
-    ("mighty-88x310", 19.5),
-    ("mighty-88x386", 18.0),
+    ("mighty-160.53x160.53", 18.5),
+    ("mighty-85.09x306.83", 19.5),
+    ("mighty-85x392", 18.0),
     ("mighty-207x187.5", 18.0),
     ("mighty-170x259", 18.0),
-    ("mighty-225x225", 19.0),
+    ("mighty-223.52x223.52", 19.0),
     ("mighty-174x305", 18.5),
-    ("mighty-305x174", 18.5),
+    ("mighty-300.99x171.45", 18.5),
     ("mighty-254x305", 19.5),
     ("mighty-291x268", 19.5),
     ("mighty-235x387", 18.0),
     ("mighty-421x256", 18.0),
     ("mighty-234x463", 21.0),
     ("mighty-298x380", 57.0),
-    ("mighty-380x298", 57.0),
-    ("mighty-305x381", 20.5),
-    ("mighty-356x382", 0.0),
-    ("mighty-418x401", 93.5),
+    ("mighty-378.46x294.64", 57.0),
+    ("mighty-380.8x302.8", 20.5),
+    ("mighty-377.4x353.4", 0.0),
+    ("mighty-393.8x413.8", 93.5),
 ];
 
 #[cfg(test)]
@@ -341,7 +341,7 @@ mod tests {
                 assert_eq!(shape, HoopShape::Rect, "{id}");
             }
         }
-        assert_eq!(preset_shape("mighty-91x91"), Some(HoopShape::Round));
+        assert_eq!(preset_shape("mighty-85.72x85.72"), Some(HoopShape::Round));
         assert_eq!(preset_shape("custom"), None);
     }
 }

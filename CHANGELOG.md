@@ -13,6 +13,11 @@
   Fit and send-to-machine tests use it: a design whose corners fall outside
   a round or rounded hoop is now reported (`CORNER_OUT`), and one pushed
   outside even though it would fit centred says so and offers Center.
+- **Mighty Hoop sizes use Melco's own sewing fields**, from Melco Design Shop's
+  Hoop database, where it lists the hoop: e.g. 8×9 is 207 × 187.5 mm, 10×10 is
+  223.5 × 223.5, 5.5″ is 111 × 111. They are a few millimetres tighter than
+  HoopMaster's published approximate areas, so a design that fits here also
+  loads in Melco OS. Hoops with no Melco entry keep HoopMaster's figures.
 - **Contour Fill** has clearer choices. **Follow** the **Shape** or a
   **Circle**, each as **Rings** or a **Spiral**, so a spiral can follow the
   outline and rings can be round. **Coverage** is gone: one **Spacing** goes
