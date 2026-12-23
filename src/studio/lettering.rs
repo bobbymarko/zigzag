@@ -785,7 +785,7 @@ impl Studio {
                     // Add Fonts: BX fonts (Embrilliance's) and outline
                     // fonts, their files or a folder of them. (The studio
                     // asks which: see `add_fonts_asked`.)
-                    let add = crate::theme::icon_control(ui, crate::icons::Icon::Plus, tr("Add Fonts"), false, 22.0)
+                    let add = crate::theme::icon_control(ui, crate::icons::Icon::FolderPlus, tr("Add Fonts"), false, 22.0)
                         .on_hover_text(tr("Add BX, TTF or OTF fonts: files, or a folder of them"));
                     egui::Popup::menu(&add).show(|ui| {
                         use crate::add_fonts::From;

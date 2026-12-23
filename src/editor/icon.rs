@@ -87,6 +87,8 @@ pub enum Icon {
     /// A magnifying glass.
     Search,
     FontExplorer,
+    /// A folder with a plus in it: files, or a folder of them, to add.
+    FolderPlus,
     Page,
     /// A spool of thread (the Threads panel).
     Spool,
@@ -274,6 +276,7 @@ impl Icon {
             "SwatchList" => Icon::SwatchList,
             "Search" => Icon::Search,
             "FontExplorer" => Icon::FontExplorer,
+            "FolderPlus" => Icon::FolderPlus,
             "Page" => Icon::Page,
             "Spool" => Icon::Spool,
             "Document" => Icon::Document,
@@ -1728,6 +1731,14 @@ pub fn draw(out: &mut Overlay, r: Rect, icon: Icon, c: Color32, pixels_per_point
             for y in [0.42, 0.64, 0.86] {
                 line(&[(0.56, y), (0.94, y)]);
             }
+        }
+        Icon::FolderPlus => {
+            closed(
+                &[(0.04, 0.88), (0.04, 0.14), (0.36, 0.14), (0.47, 0.28), (0.96, 0.28), (0.96, 0.88)],
+                None,
+            );
+            line(&[(0.5, 0.42), (0.5, 0.74)]);
+            line(&[(0.34, 0.58), (0.66, 0.58)]);
         }
         Icon::SwatchList => {
             for y in [0.12, 0.42, 0.72] {

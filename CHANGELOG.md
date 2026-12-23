@@ -44,13 +44,13 @@
   "Rivermill Shelley 2 Inch", is drawn and sewn in that font instead of a
   plain default one. Designs already saved with one come back right when
   you open them. Thanks to Steven Horner.
-- Add a whole folder of fonts at once. The **+** beside the font menu now
-  offers **Add Files…**, where you can pick several, and **Add Folder…**,
-  which adds every BX, TTF, OTF and TTC font in a folder and the folders
-  inside it. Dropping a folder on the window does the same. They're copied
-  into ZigZag's own fonts, so they keep working if the folder moves. The
-  status line says how many were added and what couldn't be read, such as
-  BX fonts made of shapes. Text you have selected keeps its font.
+- Add a whole folder of fonts at once. The button beside the font menu, now
+  a folder with a +, offers **Add Files…**, where you can pick several, and
+  **Add Folder…**, which adds every BX, TTF, OTF and TTC font in a folder
+  and the folders inside it. Dropping a folder on the window does the same.
+  They're copied into ZigZag's own fonts, so they keep working if the folder
+  moves. The status line says how many were added and what couldn't be read,
+  such as BX fonts made of shapes. Text you have selected keeps its font.
 
 ### Satin
 
