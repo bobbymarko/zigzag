@@ -454,11 +454,11 @@ pub const MIGHTY_HOOP_BRAND: &str = "Mighty Hoop";
 /// corners, or the round frame's circle) is in
 /// [`crate::hoop::preset_shape`].
 pub const MIGHTY_HOOPS: [(&str, &str, f64, f64); 30] = [
-    ("mighty-79x79", "79 × 79 mm · Mighty Hoop 4.25″", 79, 79),
+    ("mighty-79x79", "79 × 79 mm · Mighty Hoop 4.25″", 79.0, 79.0),
     ("mighty-85.72x85.72", "85.7 × 85.7 mm · Mighty Hoop 4.375″ round", 85.72, 85.72),
     ("mighty-82x132", "82 × 132 mm · Mighty Hoop 4×6″", 82.0, 132.0),
     ("mighty-47.4x197.4", "47.4 × 197.4 mm · Mighty Hoop 9×3″", 47.4, 197.4),
-    ("mighty-111x111", "111 × 111 mm · Mighty Hoop 5.5″", 111, 111),
+    ("mighty-111x111", "111 × 111 mm · Mighty Hoop 5.5″", 111.0, 111.0),
     ("mighty-58.2x280.2", "58.2 × 280.2 mm · Mighty Hoop 12×3.25″", 58.2, 280.2),
     ("mighty-205x88", "205 × 88 mm · Mighty Hoop 9×4.25″", 205.0, 88.0),
     ("mighty-140.6x140.6", "140.6 × 140.6 mm · Mighty Hoop 6.5″", 140.6, 140.6),
@@ -468,7 +468,7 @@ pub const MIGHTY_HOOPS: [(&str, &str, f64, f64); 30] = [
     ("mighty-205x132", "205 × 132 mm · Mighty Hoop 9×6″", 205.0, 132.0),
     ("mighty-160.53x160.53", "160.5 × 160.5 mm · Mighty Hoop 7.25″", 160.53, 160.53),
     ("mighty-85.09x306.83", "85.1 × 306.8 mm · Mighty Hoop 4.25×13″", 85.09, 306.83),
-    ("mighty-85x392", "85 × 392 mm · Mighty Hoop 4.25×16″", 85, 392),
+    ("mighty-85x392", "85 × 392 mm · Mighty Hoop 4.25×16″", 85.0, 392.0),
     // (HoopMaster's 8×9: 9″ across the machine's X axis. Melco Design
     // Shop's sew field definition is 8.15 × 7.38 in = 207 × 187.5 mm, and
     // that is what Melco OS accepts, so it is the field used here; the

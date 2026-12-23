@@ -1251,7 +1251,7 @@ mod tests {
         assert_eq!(h.state().hoop_label(), "111 × 111 mm · Mighty Hoop 5.5″");
         assert!(h.query_by_label("Hoop height").is_none());
 
-        // Switching to Custom with the exact same 115 × 115 mm dimensions
+        // Switching to Custom with the exact same 111 × 111 mm dimensions
         // clears the preset and keeps the Custom label after reopening.
         h.get_by_label("Hoop").click();
         h.run_steps(3);
@@ -1261,7 +1261,7 @@ mod tests {
         h.run_steps(4);
         assert_eq!(h.state().hoop_dims(), (111.0, 111.0));
         assert_eq!(h.state().ed.doc.settings.hoop_preset, None);
-        assert_eq!(h.state().hoop_label(), "Custom · 115 × 115 mm");
+        assert_eq!(h.state().hoop_label(), "Custom · 111 × 111 mm");
         assert!(h.query_by_label("Hoop height").is_some());
 
         // A Custom choice in this tab must not override the original tab's preset.
@@ -1282,7 +1282,7 @@ mod tests {
         assert!(h.query_by_label("Hoop height").is_none(), "undid Custom");
         h.state_mut().ed.pending_history = Some(crate::app::History::Redo);
         h.run_steps(4);
-        assert_eq!(h.state().hoop_label(), "Custom · 115 × 115 mm");
+        assert_eq!(h.state().hoop_label(), "Custom · 111 × 111 mm");
         assert!(h.query_by_label("Hoop height").is_some());
 
         let saved_custom = h.state().ed.doc.to_svg().unwrap();
@@ -1291,7 +1291,7 @@ mod tests {
         h.state_mut().set_document(reopened_custom);
         h.run_steps(3);
         assert_eq!(h.state().hoop_dims(), (111.0, 111.0));
-        assert_eq!(h.state().hoop_label(), "Custom · 115 × 115 mm");
+        assert_eq!(h.state().hoop_label(), "Custom · 111 × 111 mm");
         assert!(h.query_by_label("Hoop height").is_some());
     }
 
