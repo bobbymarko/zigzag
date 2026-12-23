@@ -6111,16 +6111,20 @@ impl Studio {
         let merge = self.action_enabled(A::MergeRuns);
         if release || merge {
             menu_separator(ui);
-            if release {
-                self.action_row(
+            if release
+                && self.action_row(
                     ui,
                     A::ReleaseCompound,
                     tr("Release Compound Path"),
                     RowIcon::None,
-                );
+                )
+            {
+                return;
             }
-            if merge {
-                self.action_row(ui, A::MergeRuns, tr("Merge Run Segments"), RowIcon::None);
+            if merge
+                && self.action_row(ui, A::MergeRuns, tr("Merge Run Segments"), RowIcon::None)
+            {
+                return;
             }
         }
         // Its stitches, one by one; and, once they've been edited, the way
@@ -6129,38 +6133,48 @@ impl Studio {
         let discard_stitches = self.has_stitch_edits();
         if edit_stitches || discard_stitches {
             menu_separator(ui);
-            if edit_stitches {
-                self.action_row(ui, A::EditStitches, tr("Edit Stitches"), RowIcon::None);
+            if edit_stitches
+                && self.action_row(ui, A::EditStitches, tr("Edit Stitches"), RowIcon::None)
+            {
+                return;
             }
-            if discard_stitches {
-                self.action_row(
+            if discard_stitches
+                && self.action_row(
                     ui,
                     A::DiscardStitchEdits,
                     tr("Discard Stitch Edits"),
                     RowIcon::None,
-                );
+                )
+            {
+                return;
             }
         }
         if self.ed.doc.shapes[i].outline || self.outline_index(i).is_some() {
-            self.action_row(ui, A::DetachOutline, tr("Detach Outline"), RowIcon::None);
+            if self.action_row(ui, A::DetachOutline, tr("Detach Outline"), RowIcon::None) {
+                return;
+            }
         }
         // A filled shape with no outline yet: offer one.
         if self.can_outline(i) {
             menu_separator(ui);
-            self.action_row(
+            if self.action_row(
                 ui,
                 A::AddOutline,
                 tr("Add Outline"),
                 RowIcon::Icon(Icon::AddOutline),
-            );
+            ) {
+                return;
+            }
         } else if self.outline_index(i).is_some() {
             menu_separator(ui);
-            self.action_row(
+            if self.action_row(
                 ui,
                 A::RemoveOutline,
                 tr("Remove Outline"),
                 RowIcon::Icon(Icon::NoOutline),
-            );
+            ) {
+                return;
+            }
         }
         menu_separator(ui);
         if menu_row(ui, RowIcon::Icon(Icon::Close), tr("Delete"), "", false, true).clicked() {
@@ -9162,6 +9176,28 @@ mod tests {
     }
 
     use std::path::PathBuf;
+
+    #[test]
+    fn merging_from_the_object_menu_does_not_keep_a_stale_shape_index() {
+        let mut s = Studio::with_file(None, None);
+        let svg = r##"<svg xmlns="http://www.w3.org/2000/svg" width="60mm" height="30mm" viewBox="0 0 60 30">
+            <path id="left" d="M10 10 L30 10" fill="none" stroke="#cc0000" stroke-width="0.3"/>
+            <path id="right" d="M30 10 L50 10" fill="none" stroke="#cc0000" stroke-width="0.3"/>
+        </svg>"##;
+        s.set_document(zigzag::document::Document::from_svg(svg, "runs", None).unwrap());
+        s.set_selection(&[0, 1]);
+        let mut h = Harness::builder()
+            .with_size(Vec2::new(600.0, 600.0))
+            .build_ui_state(
+                |ui, s: &mut Studio| s.object_menu_items(ui, None),
+                s,
+            );
+        h.run_steps(2);
+        h.get_by_label("Merge Run Segments").click();
+        h.run_steps(2);
+        assert_eq!(h.state().ed.doc.shapes.len(), 1);
+        assert_eq!(h.state().sel_indices(), vec![0]);
+    }
 
     /// Started from Explorer, Windows sets no HOME: the settings (and the
     /// open tabs with them) are still kept, in AppData.
