@@ -1509,9 +1509,7 @@ impl Studio {
             let cell = ctx.fonts_mut(|f| f.row_height(&heading));
             // (With nowhere to send, Refresh is on the No machine found
             // row instead.)
-            let none = !self.has_connect_stick() && s.searching.is_none()
-                && (!wifi || (s.searched && s.none_live()))
-                && (!usb || (s.drives.is_empty() && (wifi || s.drives_listed)));
+            let none = self.shows_no_machine(&s);
             let n = f32::from(u8::from(wifi) + u8::from(!none));
             let gap = space::XS;
             let close_width = if closable { cell + gap } else { 0. };
@@ -2034,6 +2032,15 @@ impl Studio {
         });
     }
 
+    /// The machine list has only the row with the machine's name, what to
+    /// check and Refresh: nothing to send to, or not known yet over USB.
+    fn shows_no_machine(&self, s: &Snap) -> bool {
+        !self.has_connect_stick()
+            && s.searching.is_none()
+            && (!self.sends_wifi() || (s.searched && s.none_live()))
+            && (self.usb_format().is_none() || s.drives.is_empty())
+    }
+
     /// Where to send: one box with the machines found on the network and
     /// those plugged in by USB (pick one), and under them Advanced Options
     /// (adding a machine by its address) and Refresh.
@@ -2050,10 +2057,11 @@ impl Studio {
             return;
         }
         let dest = self.wlan_dest(s);
-        // Nowhere to send: no machine answered and none's plugged in.
-        let none = !has_stick && s.searching.is_none()
-            && (!wifi || (s.searched && s.none_live()))
-            && (!usb || (s.drives.is_empty() && (wifi || s.drives_listed)));
+        // Nowhere to send: no machine answered and none's plugged in, or
+        // it isn't known yet which are plugged in (the row's there from
+        // the start, so its links don't move when that's known).
+        let none = self.shows_no_machine(s);
+        let known = wifi || !usb || s.drives_listed;
         let mut help_toggle = false;
         let mut setup = false;
         let mut permission = false;
@@ -2176,7 +2184,11 @@ impl Studio {
                 again = slot(ui, across.max, true, |ui| {
                     let r = mark_tile(ui);
                     // (Grey, struck through: none there, and nothing wrong.)
-                    paint_no_machine(ui.painter(), r, p.secondary, ui.visuals().window_fill);
+                    if known {
+                        paint_no_machine(ui.painter(), r, p.secondary, ui.visuals().window_fill);
+                    } else {
+                        crate::icons::paint(ui.painter(), r, Icon::Machine, p.secondary);
+                    }
                     two_line_block(
                         ui,
                         |ui| {
@@ -2220,8 +2232,20 @@ impl Studio {
                                 } else {
                                     tr("Not found").to_string()
                                 };
-                                ui.add(egui::Label::new(RichText::new(none).size(11.5).color(p.secondary)).truncate())
-                                    .on_hover_text(tr("Every address on this computer's network was asked whether it's a machine that takes designs. A network searched a moment ago answers at once."));
+                                let none = RichText::new(none).size(11.5).color(p.secondary);
+                                if known {
+                                    ui.add(egui::Label::new(none).truncate())
+                                        .on_hover_text(tr("Every address on this computer's network was asked whether it's a machine that takes designs. A network searched a moment ago answers at once."));
+                                } else {
+                                    // (Only its room, until it's so.)
+                                    let room = egui::WidgetText::from(none).into_galley(
+                                        ui,
+                                        Some(egui::TextWrapMode::Truncate),
+                                        ui.available_width(),
+                                        egui::TextStyle::Body,
+                                    );
+                                    ui.allocate_exact_size(room.size(), egui::Sense::hover());
+                                }
                                 help_toggle = underlined_on(ui, tr("Instructions"), 0.0);
                                 setup = self.use_connect_link(ui);
                                 if wifi
@@ -4293,6 +4317,26 @@ mod tests {
         assert!(h.query_by_label("Send Design").is_none());
         assert!(h.query_by_label("Refresh").is_some());
         assert!(h.state_mut().wlan_send_design().is_err());
+    }
+
+    /// The window's links stay where they are when the USB drives are
+    /// listed (a click then would miss them), and nothing's said to be
+    /// missing before.
+    #[test]
+    fn the_links_stay_put_when_the_usb_drives_are_listed() {
+        let (mut h, _) = studio("brother-4x4");
+        h.state_mut().wlan.sim_drives = Some(SimDrives::new());
+        h.state_mut().send_action();
+        until(&mut h, "listed", |s| s.drives_listed);
+        let mut places = |listed: bool| {
+            let shared = h.state().wlan.shared.clone();
+            shared.lock().unwrap().drives_listed = listed;
+            h.run_steps(3);
+            assert_eq!(h.query_by_label("Not found").is_some(), listed);
+            ["Instructions", "Use ZigZag Connect", "Refresh"].map(|l| h.get_by_label(l).rect())
+        };
+        let before = places(false);
+        assert_eq!(before, places(true));
     }
 
     #[test]
