@@ -13857,10 +13857,6 @@ msgid "Every address on this computer's network was asked whether it's a machine
 msgstr "已询问此电脑所在网络上的每个地址是否是可接收设计的机器。刚搜索过的网络会立即应答。"
 
 #: src/studio/wlan.rs
-msgid "Still looking…"
-msgstr "仍在查找…"
-
-#: src/studio/wlan.rs
 msgid "e.g. 192.168.1.50"
 msgstr "例如 192.168.1.50"
 
@@ -13982,6 +13978,11 @@ msgid "Local Network: ZigZag's switch turned on"
 msgstr "本地网络：ZigZag 的开关已打开"
 
 #: src/studio/wlan.rs
+msgctxt "machine"
+msgid "Looking…"
+msgstr "正在查找…"
+
+#: src/studio/wlan.rs
 msgid "Look again for a machine"
 msgstr "重新查找机器"
 
@@ -14004,6 +14005,10 @@ msgstr "未读取内存"
 #: src/studio/wlan.rs
 msgid "{host} · firmware {firmware}"
 msgstr "{host} · 固件 {firmware}"
+
+#: src/studio/wlan.rs
+msgid "Still looking…"
+msgstr "仍在查找…"
 
 #: src/studio/wlan.rs
 msgid "USB cable · {size} free"

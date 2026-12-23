@@ -28,7 +28,7 @@ use zigzag::machine::SendStop;
 #[cfg(any(test, debug_assertions))]
 use zigzag::machine::wlan::SimMachine;
 use zigzag::machine::wlan::{self, Found, Memory, Receipt, Wlan};
-use zigzag::{i18n::tr, tr, trn};
+use zigzag::{i18n::{tr, trc}, tr, trn};
 
 /// A message in the language in use when `shown` (for the window), else
 /// in English (for agents, who are told only English). Both are written
@@ -508,12 +508,6 @@ impl WlanSend {
         if s.searching.is_none() && !s.looking_again && retry_due(ctx, since, at) {
             self.look(ctx, true);
         }
-    }
-
-    /// The window is still looking by itself (see [`Self::keep_looking`]),
-    /// which it says, as its looks don't show.
-    pub fn still_looking(&self) -> bool {
-        self.looking_since.is_some_and(still_looking)
     }
 
     /// Look for USB drives now, waiting for the answer (for agents).
@@ -2027,7 +2021,6 @@ impl Studio {
                         );
                     }
                 },
-                None,
             );
         });
     }
@@ -2050,7 +2043,6 @@ impl Studio {
         // (What to say of a search that found none comes with its end, under
         // what's there, and stays while Refresh looks again.)
         let missed = wifi && s.searched;
-        let still = missed && self.wlan.still_looking();
         let usb = self.usb_format().is_some();
         // A paired stick replaces the empty discovery row. Still list any
         // actual Wi-Fi machines and cable drives alongside it.
@@ -2147,7 +2139,8 @@ impl Studio {
                 // what to check (folded) and, on a Mac for the network, the
                 // permission to look at. Refresh at the right looks again.
                 divide(ui);
-                again = slot(ui, across.max, s.searching.is_none(), |ui| {
+                let button = look_width(ui);
+                again = slot(ui, across.max, button, s.searching.is_some(), |ui| {
                     let r = mark_tile(ui);
                     // (Grey, struck through: none there, and nothing wrong.
                     // Its outline traced in green while it's looked for.)
@@ -2169,7 +2162,7 @@ impl Studio {
                     two_line_block(
                         ui,
                         |ui| {
-                            let resp = name_menu(ui, &name)
+                            let resp = name_menu(ui, &name, button)
                                 .on_hover_text(tr("The machine to send to. Click to choose another"));
                             egui::Popup::menu(&resp)
                                 // (Opening a brand doesn't close the list:
@@ -2198,7 +2191,7 @@ impl Studio {
                         |ui| {
                             // Keep the links together and leave space for Refresh.
                             // Longer translations and macOS permissions can wrap.
-                            let size = Vec2::new(ui.available_width() - SEND_W - ROW_GAP, 15.0);
+                            let size = Vec2::new(ui.available_width() - button - ROW_GAP, 15.0);
                             let layout = egui::Layout::left_to_right(egui::Align::Center).with_main_wrap(true);
                             ui.allocate_ui_with_layout(size, layout, |ui| {
                                 ui.spacing_mut().item_spacing.x = space::M;
@@ -2261,7 +2254,6 @@ impl Studio {
                                 }
                             });
                         },
-                        still.then(|| tr("Still looking…")),
                     );
                 });
             }
@@ -2271,7 +2263,6 @@ impl Studio {
                         Row::Missing {
                             asking: s.looking_up.as_deref() == Some(&f.host),
                             unanswered: s.unanswered.as_deref() == Some(&f.host),
-                            still,
                         }
                     } else {
                         let (state, tip) = send_state(self, &Dest::Wifi(f.host.clone()), Some(f));
@@ -3071,7 +3062,8 @@ enum SendState {
     Ready,
     Retry,
     Check,
-    /// Show progress without offering Stop for a single Connect upload.
+    /// Show progress without offering Stop: a single Connect upload, or
+    /// a search.
     Working(&'static str),
     /// A stoppable transfer, optionally with progress text.
     Sending(Option<String>),
@@ -3341,15 +3333,39 @@ const CORNER_ICON: f32 = 26.0;
 /// The space between the window's sections.
 const BOX_PAD: f32 = space::S + 4.0;
 
+/// What the row's button says while the network's searched.
+fn looking() -> &'static str {
+    trc("machine", "Looking…")
+}
+
+/// How wide the row's button is: as wide as a machine's Send, or what the
+/// longer of its two words takes, so it's the same for both.
+fn look_width(ui: &egui::Ui) -> f32 {
+    let wide = |text: &str, font: egui::FontId| {
+        ui.painter().layout_no_wrap(text.to_owned(), font, Color32::WHITE).size().x
+    };
+    let refresh = wide(tr("Refresh"), egui::TextStyle::Button.resolve(ui.style()))
+        + 2.0 * ui.spacing().button_padding.x;
+    let looking = wide(looking(), egui::FontId::proportional(SEND_FONT)) + 16.0;
+    refresh.max(looking).ceil().clamp(SEND_W, 140.0)
+}
+
 /// The row in the machine list that isn't a machine (none found, or not
-/// yet): Refresh at its right, where a machine's Send is (true when
-/// clicked). It's level with the icon however many lines the row has, so
-/// it stays there as they come and go.
-fn slot(ui: &mut egui::Ui, right: f32, enabled: bool, add: impl FnOnce(&mut egui::Ui)) -> bool {
+/// yet): at its right, where a machine's Send is, Refresh (true when
+/// clicked), or that it's looking, as Send says it's sending. It's level
+/// with the icon however many lines the row has, so it stays there as
+/// they come and go.
+fn slot(
+    ui: &mut egui::Ui,
+    right: f32,
+    width: f32,
+    searching: bool,
+    add: impl FnOnce(&mut egui::Ui),
+) -> bool {
     let rect = slot_framed(ui, false, add).response.rect;
     let at = egui::Rect::from_center_size(
-        Pos2::new(right - SEND_W / 2.0, rect.top() + MARK / 2.0),
-        Vec2::new(SEND_W, SEND_SIZE),
+        Pos2::new(right - width / 2.0, rect.top() + MARK / 2.0),
+        Vec2::new(width, SEND_SIZE),
     );
     let mut ui = ui.new_child(
         egui::UiBuilder::new()
@@ -3357,7 +3373,11 @@ fn slot(ui: &mut egui::Ui, right: f32, enabled: bool, add: impl FnOnce(&mut egui
             .max_rect(at)
             .layout(egui::Layout::centered_and_justified(egui::Direction::LeftToRight)),
     );
-    ui.add_enabled(enabled, egui::Button::new(tr("Refresh")))
+    if searching {
+        send_button(&mut ui, &SendState::Working(looking()));
+        return false;
+    }
+    ui.add(egui::Button::new(tr("Refresh")).truncate())
         .on_hover_text(tr("Look again for a machine"))
         .clicked()
 }
@@ -3373,21 +3393,18 @@ const MARK_ICON: f32 = 20.0;
 /// The two lines beside a picture or icon: the first, then the second,
 /// each a fixed height and centred on the square beside them. The design,
 /// a machine, Connecting and No machine found all use it, so their lines
-/// sit alike whatever is on them (text, a link, swatches). A row with
-/// more to say (Still looking…) has it on a line of its own under them,
-/// clear of the row's button, so no language runs it under the button.
+/// sit alike whatever is on them (text, a link, swatches).
 fn two_line_block(
     ui: &mut egui::Ui,
     first: impl FnOnce(&mut egui::Ui),
     second: impl FnOnce(&mut egui::Ui),
-    third: Option<&str>,
 ) {
     const LINE1: f32 = 18.0;
     const LINE2: f32 = 15.0;
     const GAP: f32 = 2.0;
     ui.vertical(|ui| {
         ui.spacing_mut().item_spacing.y = GAP;
-        // (Level with the icon, a third line under them or not.)
+        // (Level with the icon, should the second wrap onto more lines.)
         ui.add_space((MARK - (LINE1 + GAP + LINE2)) / 2.0);
         let w = ui.available_width();
         for (h, add) in [
@@ -3403,17 +3420,6 @@ fn two_line_block(
                 },
             );
         }
-        if let Some(t) = third {
-            ui.allocate_ui_with_layout(
-                Vec2::new(w - SEND_W - ROW_GAP, LINE2),
-                egui::Layout::left_to_right(egui::Align::Center),
-                |ui| {
-                    ui.set_height(LINE2);
-                    let p = pal_ui(ui);
-                    ui.add(egui::Label::new(RichText::new(t).size(11.0).color(p.secondary)).truncate());
-                },
-            );
-        }
     });
 }
 
@@ -3424,11 +3430,11 @@ const NAME_MENU_W: f32 = 280.0;
 /// The machine's name on the No machine found row, with an arrow after
 /// it: a menu's button, in the row's own type (a framed one would stand
 /// taller than the line). Shortened to leave the row's Refresh clear.
-fn name_menu(ui: &mut egui::Ui, name: &str) -> egui::Response {
+fn name_menu(ui: &mut egui::Ui, name: &str, button: f32) -> egui::Response {
     const ARROW: f32 = 10.0;
     const GAP: f32 = 4.0;
     let p = pal_ui(ui);
-    let room = (ui.available_width() - SEND_W - ROW_GAP - GAP - ARROW).max(40.0);
+    let room = (ui.available_width() - button - ROW_GAP - GAP - ARROW).max(40.0);
     let galley = egui::WidgetText::from(RichText::new(name).size(13.0).strong()).into_galley(
         ui,
         Some(egui::TextWrapMode::Truncate),
@@ -3590,7 +3596,6 @@ pub(crate) fn discovery_row(ui: &mut egui::Ui, searching: bool, retrying: bool) 
                     else { tr("Is it on, awake, and on this network?") };
                 ui.add(egui::Label::new(RichText::new(hint).size(11.).color(p.secondary)).truncate());
             },
-            None,
         );
     }).response.rect;
     let at = egui::Rect::from_center_size(
@@ -3608,8 +3613,7 @@ enum Row {
     Candidate,
     /// One that answered: its Send, and what that says when pointed at.
     Live(SendState, String),
-    /// `still`: the window's still looking for it by itself.
-    Missing { asking: bool, unanswered: bool, still: bool },
+    Missing { asking: bool, unanswered: bool },
 }
 
 /// What was clicked on a row.
@@ -3711,8 +3715,6 @@ fn dest_row(
                         .truncate(),
                 );
             },
-            matches!(state, Row::Missing { still: true, asking: false, .. })
-                .then(|| tr("Still looking…")),
         );
     });
     // Its button at the box's right edge, in a ui of its own (so the
@@ -4334,19 +4336,11 @@ mod tests {
         let off = h.state().wlan.snapshot().found;
         for found in [Vec::new(), off] {
             let mut first = None;
-            // (None: over. The last, with the window no longer looking.)
-            for (at, still) in [
-                (Some((0, 0)), true),
-                (Some((16, 254)), true),
-                (Some((254, 254)), true),
-                (None, true),
-                (None, false),
-            ] {
+            // (None: over.)
+            for at in [Some((0, 0)), Some((16, 254)), Some((254, 254)), None] {
                 {
-                    let wlan = &mut h.state_mut().wlan;
-                    let ago = Duration::from_secs(if still { 0 } else { 11 * 60 });
-                    wlan.looking_since = Instant::now().checked_sub(ago);
-                    let mut s = wlan.shared.lock().unwrap();
+                    let shared = h.state().wlan.shared.clone();
+                    let mut s = shared.lock().unwrap();
                     s.searching = at;
                     s.searched = at.is_none() || !found.is_empty();
                     s.looked = if at.is_none() { 254 } else { 0 };
@@ -4354,16 +4348,17 @@ mod tests {
                     s.found = found.clone();
                 }
                 h.run_steps(3);
-                let refresh = h.get_by_label("Refresh");
-                assert_eq!(refresh.accesskit_node().is_disabled(), at.is_some());
-                let places = ["Instructions", "Refresh"].map(|l| h.get_by_label(l).rect());
-                assert_eq!(*first.get_or_insert(places), places, "{at:?}, {still}");
+                // (The button says which: looking, or to look again.)
+                let (button, not) = if at.is_some() {
+                    ("Looking…", "Refresh")
+                } else {
+                    ("Refresh", "Looking…")
+                };
+                assert!(h.query_by_label(not).is_none());
+                let places = ["Instructions", button].map(|l| h.get_by_label(l).rect());
+                assert_eq!(*first.get_or_insert(places), places, "{at:?}");
                 assert!(h.query_by_label("Use ZigZag Connect").is_none());
                 assert_eq!(h.query_by_label("0 of 254 found").is_some(), at.is_none());
-                // (Said once a search has found none, and through the next.)
-                let missed = at.is_none() || !found.is_empty();
-                let said = h.query_all_by_label("Still looking…").next().is_some();
-                assert_eq!(said, missed && still);
                 assert_eq!(
                     h.query_by_label("Looking on this network · 16 of 254 addresses").is_some(),
                     at == Some((16, 254))
@@ -4410,11 +4405,8 @@ mod tests {
         h.state_mut().send_action();
         until(&mut h, "searched", |s| s.searched && s.searching.is_none());
         assert!(h.state().wlan.snapshot().found.is_empty());
-        // (Its looks don't show, so it says it's still looking, on a line
-        // of its own.)
         h.run_steps(2);
         assert!(h.query_by_label("0 of 254 found").is_some());
-        assert_eq!(h.query_all_by_label("Still looking…").count(), 1);
         // It joins: found by the next look, without Refresh.
         h.state_mut().wlan.sim = Some(sim);
         h.run_steps(3);
@@ -4425,6 +4417,7 @@ mod tests {
             h.run_steps(1);
             let s = h.state().wlan.snapshot();
             assert!(s.searching.is_none(), "a look again isn't shown");
+            assert!(h.query_by_label("Looking…").is_none(), "nor on the button");
             if !s.found.is_empty() {
                 break;
             }
@@ -4444,7 +4437,6 @@ mod tests {
         h.run_steps(2);
         // (Under No machine found, and under the machine known from before.)
         assert!(h.query_by_label("Not found on this network").is_some());
-        assert_eq!(h.query_all_by_label("Still looking…").count(), 2);
         h.state_mut().wlan.looking_since = ago(11 * 60);
         h.state_mut().wlan.shared.lock().unwrap().searched_at = ago(21);
         h.run_steps(5);
@@ -4452,7 +4444,6 @@ mod tests {
             h.state().wlan.snapshot().searched_at.unwrap().elapsed() >= Duration::from_secs(20),
             "stopped looking"
         );
-        assert_eq!(h.query_all_by_label("Still looking…").count(), 0, "and says so");
         // Refresh during a quiet look shows that one, rather than doing
         // nothing.
         h.state_mut().wlan.shared.lock().unwrap().looking_again = true;

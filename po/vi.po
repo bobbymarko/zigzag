@@ -13857,10 +13857,6 @@ msgid "Every address on this computer's network was asked whether it's a machine
 msgstr "Đã hỏi mọi địa chỉ trên mạng của máy tính này xem có phải máy nhận mẫu không. Mạng vừa tìm xong sẽ trả lời ngay."
 
 #: src/studio/wlan.rs
-msgid "Still looking…"
-msgstr "Vẫn đang tìm…"
-
-#: src/studio/wlan.rs
 msgid "e.g. 192.168.1.50"
 msgstr "vd. 192.168.1.50"
 
@@ -13982,6 +13978,11 @@ msgid "Local Network: ZigZag's switch turned on"
 msgstr "Mạng cục bộ: công tắc của ZigZag đã bật"
 
 #: src/studio/wlan.rs
+msgctxt "machine"
+msgid "Looking…"
+msgstr "Đang tìm…"
+
+#: src/studio/wlan.rs
 msgid "Look again for a machine"
 msgstr "Tìm lại máy"
 
@@ -14004,6 +14005,10 @@ msgstr "chưa đọc được bộ nhớ"
 #: src/studio/wlan.rs
 msgid "{host} · firmware {firmware}"
 msgstr "{host} · firmware {firmware}"
+
+#: src/studio/wlan.rs
+msgid "Still looking…"
+msgstr "Vẫn đang tìm…"
 
 #: src/studio/wlan.rs
 msgid "USB cable · {size} free"

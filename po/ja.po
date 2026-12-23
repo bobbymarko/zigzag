@@ -13857,10 +13857,6 @@ msgid "Every address on this computer's network was asked whether it's a machine
 msgstr "このコンピュータのネットワーク上のすべてのアドレスに、デザインを受け取るミシンかどうかを問い合わせました。直前に検索したネットワークはすぐに応答します。"
 
 #: src/studio/wlan.rs
-msgid "Still looking…"
-msgstr "検索を続けています…"
-
-#: src/studio/wlan.rs
 msgid "e.g. 192.168.1.50"
 msgstr "例：192.168.1.50"
 
@@ -13982,6 +13978,11 @@ msgid "Local Network: ZigZag's switch turned on"
 msgstr "ローカルネットワーク：ZigZag のスイッチをオン"
 
 #: src/studio/wlan.rs
+msgctxt "machine"
+msgid "Looking…"
+msgstr "検索中…"
+
+#: src/studio/wlan.rs
 msgid "Look again for a machine"
 msgstr "ミシンをもう一度探す"
 
@@ -14004,6 +14005,10 @@ msgstr "メモリは未読み込み"
 #: src/studio/wlan.rs
 msgid "{host} · firmware {firmware}"
 msgstr "{host} · ファームウェア {firmware}"
+
+#: src/studio/wlan.rs
+msgid "Still looking…"
+msgstr "検索を続けています…"
 
 #: src/studio/wlan.rs
 msgid "USB cable · {size} free"

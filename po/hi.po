@@ -14004,10 +14004,6 @@ msgid "Every address on this computer's network was asked whether it's a machine
 msgstr "इस कंप्यूटर के नेटवर्क के हर पते से पूछा गया कि क्या वह डिज़ाइन लेने वाली मशीन है। अभी-अभी खोजा गया नेटवर्क तुरंत जवाब देता है।"
 
 #: src/studio/wlan.rs
-msgid "Still looking…"
-msgstr "अभी ढूँढा जा रहा है…"
-
-#: src/studio/wlan.rs
 msgid "e.g. 192.168.1.50"
 msgstr "जैसे 192.168.1.50"
 
@@ -14130,6 +14126,11 @@ msgid "Local Network: ZigZag's switch turned on"
 msgstr "स्थानीय नेटवर्क: ZigZag का स्विच चालू"
 
 #: src/studio/wlan.rs
+msgctxt "machine"
+msgid "Looking…"
+msgstr "ढूँढ रहा है…"
+
+#: src/studio/wlan.rs
 msgid "Look again for a machine"
 msgstr "मशीन फिर से ढूँढें"
 
@@ -14152,6 +14153,10 @@ msgstr "मेमोरी नहीं पढ़ी गई"
 #: src/studio/wlan.rs
 msgid "{host} · firmware {firmware}"
 msgstr "{host} · फ़र्मवेयर {firmware}"
+
+#: src/studio/wlan.rs
+msgid "Still looking…"
+msgstr "अभी ढूँढा जा रहा है…"
 
 #: src/studio/wlan.rs
 msgid "USB cable · {size} free"

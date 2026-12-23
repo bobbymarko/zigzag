@@ -14004,10 +14004,6 @@ msgid "Every address on this computer's network was asked whether it's a machine
 msgstr "Se preguntó a cada dirección de la red de este ordenador si es una máquina que acepta diseños. Una red buscada hace un momento responde al instante."
 
 #: src/studio/wlan.rs
-msgid "Still looking…"
-msgstr "Sigue buscando…"
-
-#: src/studio/wlan.rs
 msgid "e.g. 192.168.1.50"
 msgstr "p. ej., 192.168.1.50"
 
@@ -14130,6 +14126,11 @@ msgid "Local Network: ZigZag's switch turned on"
 msgstr "Red local: el interruptor de ZigZag activado"
 
 #: src/studio/wlan.rs
+msgctxt "machine"
+msgid "Looking…"
+msgstr "Buscando…"
+
+#: src/studio/wlan.rs
 msgid "Look again for a machine"
 msgstr "Volver a buscar una máquina"
 
@@ -14152,6 +14153,10 @@ msgstr "memoria no leída"
 #: src/studio/wlan.rs
 msgid "{host} · firmware {firmware}"
 msgstr "{host} · firmware {firmware}"
+
+#: src/studio/wlan.rs
+msgid "Still looking…"
+msgstr "Sigue buscando…"
 
 #: src/studio/wlan.rs
 msgid "USB cable · {size} free"

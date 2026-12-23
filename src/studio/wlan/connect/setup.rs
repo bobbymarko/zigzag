@@ -799,7 +799,6 @@ fn stick_row(
                 ui.set_max_width((ui.available_width() - width - ROW_GAP).max(100.));
                 details(ui);
             },
-            None,
         );
     });
     let rect = inner.response.rect;
@@ -969,7 +968,7 @@ impl Studio {
                     stick_row(
                         ui,
                         |ui| {
-                            if name_menu(ui, machine).clicked() {
+                            if name_menu(ui, machine, SEND_W).clicked() {
                                 settings.set(true);
                             }
                         },

@@ -13857,10 +13857,6 @@ msgid "Every address on this computer's network was asked whether it's a machine
 msgstr "이 컴퓨터의 네트워크에 있는 모든 주소에 디자인을 받는 기기인지 물었습니다. 방금 검색한 네트워크는 바로 응답합니다."
 
 #: src/studio/wlan.rs
-msgid "Still looking…"
-msgstr "계속 찾는 중…"
-
-#: src/studio/wlan.rs
 msgid "e.g. 192.168.1.50"
 msgstr "예: 192.168.1.50"
 
@@ -13982,6 +13978,11 @@ msgid "Local Network: ZigZag's switch turned on"
 msgstr "로컬 네트워크: ZigZag 스위치 켜짐"
 
 #: src/studio/wlan.rs
+msgctxt "machine"
+msgid "Looking…"
+msgstr "찾는 중…"
+
+#: src/studio/wlan.rs
 msgid "Look again for a machine"
 msgstr "자수기 다시 찾기"
 
@@ -14004,6 +14005,10 @@ msgstr "메모리 읽지 않음"
 #: src/studio/wlan.rs
 msgid "{host} · firmware {firmware}"
 msgstr "{host} · 펌웨어 {firmware}"
+
+#: src/studio/wlan.rs
+msgid "Still looking…"
+msgstr "계속 찾는 중…"
 
 #: src/studio/wlan.rs
 msgid "USB cable · {size} free"

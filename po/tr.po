@@ -14004,10 +14004,6 @@ msgid "Every address on this computer's network was asked whether it's a machine
 msgstr "Bu bilgisayarın ağındaki her adrese, tasarım alan bir makine olup olmadığı soruldu. Az önce aranan bir ağ hemen yanıt verir."
 
 #: src/studio/wlan.rs
-msgid "Still looking…"
-msgstr "Aramaya devam ediliyor…"
-
-#: src/studio/wlan.rs
 msgid "e.g. 192.168.1.50"
 msgstr "ör. 192.168.1.50"
 
@@ -14130,6 +14126,11 @@ msgid "Local Network: ZigZag's switch turned on"
 msgstr "Yerel Ağ: ZigZag’ın anahtarı açık"
 
 #: src/studio/wlan.rs
+msgctxt "machine"
+msgid "Looking…"
+msgstr "Aranıyor…"
+
+#: src/studio/wlan.rs
 msgid "Look again for a machine"
 msgstr "Yeniden makine ara"
 
@@ -14152,6 +14153,10 @@ msgstr "bellek okunmadı"
 #: src/studio/wlan.rs
 msgid "{host} · firmware {firmware}"
 msgstr "{host} · bellenim {firmware}"
+
+#: src/studio/wlan.rs
+msgid "Still looking…"
+msgstr "Aramaya devam ediliyor…"
 
 #: src/studio/wlan.rs
 msgid "USB cable · {size} free"

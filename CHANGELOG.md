@@ -66,7 +66,8 @@
   shows, and you can pair one in **Settings › ZigZag Connect**.
 - In the same window, **Instructions**, **Refresh** and **Use ZigZag
   Connect** stay in one place while ZigZag looks for your machine. They
-  used to move when it wasn't found.
+  used to move when it wasn't found. While it searches, the button says
+  **Looking…**, then **Refresh** again.
 
 ### Mac App Store
 

@@ -14000,10 +14000,6 @@ msgid "Every address on this computer's network was asked whether it's a machine
 msgstr ""
 
 #: src/studio/wlan.rs
-msgid "Still looking…"
-msgstr ""
-
-#: src/studio/wlan.rs
 msgid "e.g. 192.168.1.50"
 msgstr ""
 
@@ -14126,6 +14122,11 @@ msgid "Local Network: ZigZag's switch turned on"
 msgstr ""
 
 #: src/studio/wlan.rs
+msgctxt "machine"
+msgid "Looking…"
+msgstr ""
+
+#: src/studio/wlan.rs
 msgid "Look again for a machine"
 msgstr ""
 
@@ -14147,6 +14148,10 @@ msgstr ""
 
 #: src/studio/wlan.rs
 msgid "{host} · firmware {firmware}"
+msgstr ""
+
+#: src/studio/wlan.rs
+msgid "Still looking…"
 msgstr ""
 
 #: src/studio/wlan.rs
