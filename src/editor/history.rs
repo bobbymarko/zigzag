@@ -423,7 +423,7 @@ impl Editor {
                 &self.doc.shapes,
                 &design,
                 &self.plan_options(),
-                Some(self.doc.settings.hoop),
+                Some(self.doc.settings.hoop()),
                 self.doc.settings.cloth,
             );
             (design, issues)
@@ -474,7 +474,7 @@ impl Editor {
             name: self.doc.name.clone(),
             shapes: self.doc.shapes.clone(),
             opt: self.plan_options(),
-            hoop: self.doc.settings.hoop,
+            hoop: self.doc.settings.hoop(),
             cloth: self.doc.settings.cloth,
         };
         if !self.planner.send(job, wake) {

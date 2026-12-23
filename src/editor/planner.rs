@@ -37,7 +37,7 @@ pub struct Job {
     pub name: String,
     pub shapes: Vec<Shape>,
     pub opt: PlanOptions,
-    pub hoop: (f64, f64),
+    pub hoop: crate::hoop::Hoop,
     /// The cloth's color, for what a thread in the open lies on.
     pub cloth: [u8; 3],
 }
@@ -325,7 +325,7 @@ mod tests {
             name: doc.name.clone(),
             shapes: doc.shapes.clone(),
             opt: doc.plan_options(),
-            hoop: (100.0, 100.0),
+            hoop: crate::hoop::Hoop::rect(100.0, 100.0),
             cloth: doc.settings.cloth,
         };
         let w = woken.clone();
@@ -358,7 +358,7 @@ mod tests {
                 name: n.to_string(),
                 shapes: vec![],
                 opt: PlanOptions::default(),
-                hoop: (100.0, 100.0),
+                hoop: crate::hoop::Hoop::rect(100.0, 100.0),
                 cloth: [255; 3],
             };
             p.send(job, || unreachable!())

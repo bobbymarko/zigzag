@@ -1587,6 +1587,14 @@ msgid "Close to the hoop's edge: {room} mm away; leave {limit} mm for the presse
 msgstr "枠の端に近い：端まで {room} mm です。押さえのために {limit} mm 空けてください。90 度回すと、その余裕ができます。"
 
 #: src/issue_text.rs
+msgid "Part of the design is outside the hoop's sewing field: a round hoop, or one with rounded corners, leaves its corners unsewn."
+msgstr "デザインの一部が刺繍エリアの外にあります。丸いフープや角の丸いフープでは、その角が刺繍されません。"
+
+#: src/issue_text.rs
+msgid "Part of the design is outside the hoop's sewing field: a round hoop, or one with rounded corners, leaves its corners unsewn. Turned a quarter turn, it fits."
+msgstr "デザインの一部が刺繍エリアの外にあります。丸いフープや角の丸いフープでは、その角が刺繍されません。90度回転すると収まります。"
+
+#: src/issue_text.rs
 msgid "Covered by objects on top; it won't be sewn."
 msgstr "上のオブジェクトに隠れている：縫われません。"
 

@@ -227,9 +227,8 @@ impl Workspace {
                 )),
                 (Fix::ShrinkToFit, None) if !all.is_empty() => {
                     let b = ed.design.bounds();
-                    let (w, h) = doc.settings.hoop;
-                    let room = 2.0 * ed.limits.hoop_room;
-                    let k = ((w - room) / (b.width() / 10.0)).min((h - room) / (b.height() / 10.0)) * 0.99;
+                    let hoop = doc.settings.hoop();
+                    let k = hoop.fit_scale(b.width() / 10.0, b.height() / 10.0, ed.limits.hoop_room) * 0.99;
                     (!b.is_empty() && k.is_finite() && k > 0.05 && k < 1.0).then(|| {
                         (
                             format!("The design made {:.0}% smaller, to fit the hoop with room at its edge", (1.0 - k) * 100.0),
@@ -314,14 +313,18 @@ impl Workspace {
         if b.is_empty() {
             return None;
         }
-        let room = 2.0 * ed.limits.hoop_room;
-        let (bw, bh) = (b.width() / 10.0 + room, b.height() / 10.0 + room);
+        let room = ed.limits.hoop_room;
+        let (bw, bh) = (b.width() / 10.0, b.height() / 10.0);
         let (cw, ch) = ed.doc.settings.hoop;
         let mut hoops: Vec<(f64, f64)> = p
             .hoops
             .iter()
             .copied()
-            .filter(|&(w, h)| w * h > cw * ch && ((w >= bw && h >= bh) || (h >= bw && w >= bh)))
+            .filter(|&(w, h)| {
+                w * h > cw * ch
+                    && crate::hoop::Hoop::new(w, h, p.hoop_shape((w, h)))
+                        .fits_size(bw + 2.0 * room, bh + 2.0 * room, true)
+            })
             .collect();
         hoops.sort_by(|a, b| (a.0 * a.1).total_cmp(&(b.0 * b.1)));
         hoops.first().copied()

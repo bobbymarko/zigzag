@@ -1594,6 +1594,14 @@ msgid "Close to the hoop's edge: {room} mm away; leave {limit} mm for the presse
 msgstr "হুপের কিনারার কাছে: {room} mm দূরে; প্রেসার ফুটের জন্য {limit} mm ছাড়ুন: ডিজাইন সিকি পাক ঘোরান, তাতে এই জায়গা থাকে।"
 
 #: src/issue_text.rs
+msgid "Part of the design is outside the hoop's sewing field: a round hoop, or one with rounded corners, leaves its corners unsewn."
+msgstr "ডিজাইনের কিছু অংশ সূচিকর্মের ক্ষেত্রের বাইরে: গোল ফ্রেম বা গোল কোণযুক্ত ফ্রেম এর কোণগুলো সেলাইবিহীন রেখে দেয়।"
+
+#: src/issue_text.rs
+msgid "Part of the design is outside the hoop's sewing field: a round hoop, or one with rounded corners, leaves its corners unsewn. Turned a quarter turn, it fits."
+msgstr "ডিজাইনের কিছু অংশ সূচিকর্মের ক্ষেত্রের বাইরে: গোল ফ্রেম বা গোল কোণযুক্ত ফ্রেম এর কোণগুলো সেলাইবিহীন রেখে দেয়। এক চতুর্থাংশ ঘোরালে এটি ধরে যায়।"
+
+#: src/issue_text.rs
 msgid "Covered by objects on top; it won't be sewn."
 msgstr "উপরের অবজেক্টে ঢাকা; এটি সেলাই হবে না।"
 

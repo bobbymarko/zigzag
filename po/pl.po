@@ -1601,6 +1601,14 @@ msgid "Close to the hoop's edge: {room} mm away; leave {limit} mm for the presse
 msgstr "Blisko krawędzi tamborka: {room} mm od niej; zostaw {limit} mm na stopkę: obróć projekt o ćwierć obrotu, a tyle zostanie."
 
 #: src/issue_text.rs
+msgid "Part of the design is outside the hoop's sewing field: a round hoop, or one with rounded corners, leaves its corners unsewn."
+msgstr "Część wzoru wychodzi poza pole haftu: okrągła ramka lub ramka z zaokrąglonymi rogami pozostawia jego rogi niehaftowane."
+
+#: src/issue_text.rs
+msgid "Part of the design is outside the hoop's sewing field: a round hoop, or one with rounded corners, leaves its corners unsewn. Turned a quarter turn, it fits."
+msgstr "Część wzoru wychodzi poza pole haftu: okrągła ramka lub ramka z zaokrąglonymi rogami pozostawia jego rogi niehaftowane. Obrócony o ćwierć obrotu mieści się."
+
+#: src/issue_text.rs
 msgid "Covered by objects on top; it won't be sewn."
 msgstr "Zakryty przez obiekty na wierzchu; nie zostanie wyhaftowany."
 

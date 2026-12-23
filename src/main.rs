@@ -410,7 +410,7 @@ pub fn run() -> Result<()> {
                 }
             }
             summary(&d);
-            print_checks(&doc, &d, hoop, &settings.judged_by(&doc)?);
+            print_checks(&doc, &d, hoop_for(&doc, hoop), &settings.judged_by(&doc)?);
             eprintln!(
                 "loaded in {:.1} ms, planned in {:.1} ms, total {:.1} ms",
                 ms(t_load),
@@ -483,7 +483,7 @@ pub fn run() -> Result<()> {
                 photo.width_mm, photo.height_mm, photo.rows
             );
             summary(&d);
-            print_checks(&doc, &d, hoop, &settings.judged_by(&doc)?);
+            print_checks(&doc, &d, hoop_for(&doc, hoop), &settings.judged_by(&doc)?);
         }
         Cmd::Check { input, strict, settings } => {
             let doc = settings.open(&input)?;
@@ -493,7 +493,7 @@ pub fn run() -> Result<()> {
                 eprintln!("checking by {n}'s limits");
             }
             let hoop = by.hoop(&d, doc.settings.hoop);
-            let (bad, notes) = print_checks(&doc, &d, hoop, &by);
+            let (bad, notes) = print_checks(&doc, &d, hoop_for(&doc, hoop), &by);
             if bad > 0 || (strict && notes > 0) {
                 eprintln!("{}: outside the limits ({bad} errors and warnings{})", input.display(), if strict { format!(", {notes} notes") } else { String::new() });
                 std::process::exit(1);
@@ -519,7 +519,7 @@ pub fn run() -> Result<()> {
                 settings_note(&doc.settings)
             );
             summary(&d);
-            print_checks(&doc, &d, doc.settings.hoop, &settings.judged_by(&doc)?);
+            print_checks(&doc, &d, doc.settings.hoop(), &settings.judged_by(&doc)?);
         }
         Cmd::Fabrics => {
             for f in FABRICS {
@@ -653,8 +653,8 @@ fn write_output(doc: &Document, d: &Design, path: &Path, hoop: (f64, f64)) -> Re
         .to_ascii_lowercase();
     let bytes = match ext.as_str() {
         "html" => worksheet(doc, d, hoop)?.into_bytes(),
-        "svg" => preview::write_svg(d, &preview::PreviewOptions { hoop_mm: Some(hoop), ..Default::default() }).into_bytes(),
-        "png" => preview::render_png(d, &preview::PreviewOptions { hoop_mm: Some(hoop), ..Default::default() }, 1200)?,
+        "svg" => preview::write_svg(d, &preview::PreviewOptions { hoop_mm: Some(hoop), hoop_shape: doc.settings.hoop().shape, ..Default::default() }).into_bytes(),
+        "png" => preview::render_png(d, &preview::PreviewOptions { hoop_mm: Some(hoop), hoop_shape: doc.settings.hoop().shape, ..Default::default() }, 1200)?,
         other if zigzag::machine::profile::machine_format(other).is_some() => {
             zigzag::formats::write_format_with(d, other, &doc.settings.export_options())?
         }
@@ -736,9 +736,20 @@ impl SettingsArgs {
     }
 }
 
+/// The hoop to check a design in: its own, with its shape, when that's the
+/// size asked for; else the size asked for as a plain rectangle.
+fn hoop_for(doc: &Document, own: (f64, f64)) -> zigzag::hoop::Hoop {
+    let h = doc.settings.hoop();
+    if (h.w - own.0).abs() < 0.005 && (h.h - own.1).abs() < 0.005 {
+        h
+    } else {
+        zigzag::hoop::Hoop::rect(own.0, own.1)
+    }
+}
+
 /// Print the checks; how many errors and warnings there were, and how
 /// many notes.
-fn print_checks(doc: &Document, d: &Design, hoop: (f64, f64), by: &JudgedBy) -> (usize, usize) {
+fn print_checks(doc: &Document, d: &Design, hoop: zigzag::hoop::Hoop, by: &JudgedBy) -> (usize, usize) {
     let names = doc.object_names();
     let mut opt = doc.plan_options();
     opt.limits = by.limits;

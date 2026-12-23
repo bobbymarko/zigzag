@@ -1594,6 +1594,14 @@ msgid "Close to the hoop's edge: {room} mm away; leave {limit} mm for the presse
 msgstr "Dicht bij de rand van het raam: {room} mm ervandaan; laat {limit} mm vrij voor de persvoet: draai het een kwartslag, dan blijft die ruimte over."
 
 #: src/issue_text.rs
+msgid "Part of the design is outside the hoop's sewing field: a round hoop, or one with rounded corners, leaves its corners unsewn."
+msgstr "Een deel van het ontwerp ligt buiten het borduurveld: een rond frame, of een met afgeronde hoeken, laat de hoeken ongeborduurd."
+
+#: src/issue_text.rs
+msgid "Part of the design is outside the hoop's sewing field: a round hoop, or one with rounded corners, leaves its corners unsewn. Turned a quarter turn, it fits."
+msgstr "Een deel van het ontwerp ligt buiten het borduurveld: een rond frame, of een met afgeronde hoeken, laat de hoeken ongeborduurd. Een kwartslag gedraaid past het."
+
+#: src/issue_text.rs
 msgid "Covered by objects on top; it won't be sewn."
 msgstr "Bedekt door objecten erboven; het wordt niet geborduurd."
 

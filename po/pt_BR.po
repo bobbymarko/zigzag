@@ -1594,6 +1594,14 @@ msgid "Close to the hoop's edge: {room} mm away; leave {limit} mm for the presse
 msgstr "Perto da borda do bastidor: a {room} mm; deixe {limit} mm para o calcador: gire o design um quarto de volta, que deixa esse espaço."
 
 #: src/issue_text.rs
+msgid "Part of the design is outside the hoop's sewing field: a round hoop, or one with rounded corners, leaves its corners unsewn."
+msgstr "Parte do desenho está fora da área de bordado: um bastidor redondo, ou com cantos arredondados, deixa seus cantos sem bordar."
+
+#: src/issue_text.rs
+msgid "Part of the design is outside the hoop's sewing field: a round hoop, or one with rounded corners, leaves its corners unsewn. Turned a quarter turn, it fits."
+msgstr "Parte do desenho está fora da área de bordado: um bastidor redondo, ou com cantos arredondados, deixa seus cantos sem bordar. Girado em um quarto de volta, ele cabe."
+
+#: src/issue_text.rs
 msgid "Covered by objects on top; it won't be sewn."
 msgstr "Coberto por objetos de cima; não será bordado."
 

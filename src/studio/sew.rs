@@ -1236,15 +1236,19 @@ impl Studio {
                 size = crate::units::fmt_size(w, h)
             ));
         }
-        let (w, h) = self.hoop_dims();
-        let hoop = (w * 10.0, h * 10.0);
-        if b.width() > hoop.0 || b.height() > hoop.1 {
+        // (The hoop's real shape: round or rounded corners cut the corners
+        // of the sewing field off.)
+        let hoop = self.ed.doc.settings.hoop();
+        if !hoop.fits_size(b.width() / 10.0, b.height() / 10.0, false) {
             return Some(tr("Too big for the hoop.").into());
         }
         let outside = |(w, h): (f64, f64)| {
             b.min.x < -w / 2.0 || b.max.x > w / 2.0 || b.min.y < -h / 2.0 || b.max.y > h / 2.0
         };
-        if !self.machine.centered && (outside(hoop) || machine.is_some_and(outside)) {
+        let outside_hoop = hoop.room((b.min.x / 10.0, b.min.y / 10.0), (b.max.x / 10.0, b.max.y / 10.0)) < 0.0;
+        if !self.machine.centered
+            && (outside_hoop || machine.is_some_and(outside))
+        {
             return Some(tr("Part of it is outside the hoop: move it in, or choose Centered.").into());
         }
         None

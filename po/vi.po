@@ -1587,6 +1587,14 @@ msgid "Close to the hoop's edge: {room} mm away; leave {limit} mm for the presse
 msgstr "Sát mép khung: chỉ cách {room} mm; cần chừa {limit} mm cho chân vịt: xoay mẫu một phần tư vòng là đủ chỗ."
 
 #: src/issue_text.rs
+msgid "Part of the design is outside the hoop's sewing field: a round hoop, or one with rounded corners, leaves its corners unsewn."
+msgstr "Một phần thiết kế nằm ngoài vùng thêu: khung tròn hoặc khung có góc bo tròn sẽ để các góc của nó không được thêu."
+
+#: src/issue_text.rs
+msgid "Part of the design is outside the hoop's sewing field: a round hoop, or one with rounded corners, leaves its corners unsewn. Turned a quarter turn, it fits."
+msgstr "Một phần thiết kế nằm ngoài vùng thêu: khung tròn hoặc khung có góc bo tròn sẽ để các góc của nó không được thêu. Xoay một phần tư vòng thì vừa."
+
+#: src/issue_text.rs
 msgid "Covered by objects on top; it won't be sewn."
 msgstr "Bị đối tượng bên trên che; sẽ không được thêu."
 

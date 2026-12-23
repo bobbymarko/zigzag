@@ -602,24 +602,27 @@ pub fn draw_outline(painter: &egui::Painter, rect: Rect, view: &View, shape: &Sh
 #[allow(unused_imports)]
 pub use zigzag::editor::hit::{dist_to_polyline, hit_test, hit_test_where, is_two_rails, outline_hit_where};
 
-/// The hoop: a sheet of fabric in the hoop's shape, lifted off the desk with
-/// a soft shadow, a faint center mark and a small size label.
+/// The hoop: a sheet of fabric in the hoop's real shape — a rectangle,
+/// one with rounded corners, or a circle — lifted off the desk with a soft
+/// shadow, a faint center mark and a small size label.
 #[allow(clippy::too_many_arguments)]
 pub fn draw_hoop(
     painter: &egui::Painter,
     rect: Rect,
     view: &View,
-    w_mm: f64,
-    h_mm: f64,
+    hoop: zigzag::hoop::Hoop,
     label: &str,
     over: bool,
     cloth: crate::cloth_view::Ground,
 ) {
     let p = crate::theme::pal(painter.ctx());
-    let a = view.to_screen(rect, P::new(-w_mm * 5.0, -h_mm * 5.0));
-    let b = view.to_screen(rect, P::new(w_mm * 5.0, h_mm * 5.0));
+    let (hw, hh) = (hoop.w, hoop.h);
+    let a = view.to_screen(rect, P::new(-hw * 5.0, -hh * 5.0));
+    let b = view.to_screen(rect, P::new(hw * 5.0, hh * 5.0));
     let r = Rect::from_two_pos(a, b);
-    let radius = (8.0 * view.scale / 8.0).clamp(4.0, 24.0);
+    // The corner radius in screen points: a circle is half its side, a
+    // rounded hoop its radius in mm, and a plain rectangle has none.
+    let radius = (hoop.corner_radius() as f32 * view.scale).min(r.width().min(r.height()) / 2.0);
     let shadow = egui::Shadow {
         offset: [0, 4],
         blur: 18,

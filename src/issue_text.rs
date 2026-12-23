@@ -138,6 +138,8 @@ says! {
     OFF_CENTER = "Design fits the hoop but isn't centered in it.";
     EDGE = "Close to the hoop's edge: {room} mm away; leave {limit} mm for the presser foot: make it smaller, or use a bigger hoop.";
     EDGE_TURN = "Close to the hoop's edge: {room} mm away; leave {limit} mm for the presser foot: turn it a quarter turn, which leaves that.";
+    CORNER_OUT = "Part of the design is outside the hoop's sewing field: a round hoop, or one with rounded corners, leaves its corners unsewn.";
+    CORNER_OUT_TURN = "Part of the design is outside the hoop's sewing field: a round hoop, or one with rounded corners, leaves its corners unsewn. Turned a quarter turn, it fits.";
 
     // Shapes and sizes.
     COVERED = "Covered by objects on top; it won't be sewn.";

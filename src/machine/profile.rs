@@ -25,6 +25,9 @@ pub struct Profile {
     pub brand: String,
     /// The sewing fields of the machine's hoops, mm (never empty).
     pub hoops: Vec<(f64, f64)>,
+    /// The hoops that are round: a circle across the shorter side, mm.
+    /// Anything not listed is taken as a rectangular sewing field.
+    pub round_hoops: Vec<(f64, f64)>,
     /// The hoop a new design starts in: one of `hoops`.
     pub default_hoop: (f64, f64),
     /// The machine format it reads (one of [`MACHINE_FORMATS`]), if known.
@@ -115,6 +118,7 @@ impl Profile {
             name: name.trim().to_string(),
             brand: String::new(),
             hoops: vec![hoop],
+            round_hoops: Vec::new(),
             default_hoop: hoop,
             format: None,
             min_stitch_mm: None,
@@ -144,6 +148,14 @@ impl Profile {
                 hoops.push(h);
             }
         }
+        let round_hoops: Vec<(f64, f64)> = v["round_hoops"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(Value::as_str)
+            .filter_map(parse_hoop)
+            .filter(|h| hoops.iter().any(|&k| same_hoop(k, *h)))
+            .collect();
         let first = *hoops.first()?;
         let default_hoop = v["default_hoop"]
             .as_str()
@@ -155,6 +167,7 @@ impl Profile {
             name: name.to_string(),
             brand: v["brand"].as_str().unwrap_or("").trim().to_string(),
             hoops,
+            round_hoops,
             default_hoop,
             format: v["format"].as_str().and_then(machine_format),
             min_stitch_mm: v["min_stitch_mm"]
@@ -177,6 +190,14 @@ impl Profile {
             "hoops": self.hoops.iter().map(|&h| format_hoop(h)).collect::<Vec<_>>(),
             "default_hoop": format_hoop(self.default_hoop),
         });
+        if !self.round_hoops.is_empty() {
+            v["round_hoops"] = json!(
+                self.round_hoops
+                    .iter()
+                    .map(|&h| format_hoop(h))
+                    .collect::<Vec<_>>()
+            );
+        }
         if !self.brand.is_empty() {
             v["brand"] = json!(self.brand);
         }
@@ -226,6 +247,16 @@ impl Profile {
     /// Whether the machine has a hoop of this size.
     pub fn has_hoop(&self, hoop: (f64, f64)) -> bool {
         self.hoops.iter().any(|&h| same_hoop(h, hoop))
+    }
+
+    /// The shape of the machine's hoop of this size: a circle if the
+    /// profile says it's round, else a rectangle.
+    pub fn hoop_shape(&self, hoop: (f64, f64)) -> crate::hoop::HoopShape {
+        if self.round_hoops.iter().any(|&h| same_hoop(h, hoop)) {
+            crate::hoop::HoopShape::Round
+        } else {
+            crate::hoop::HoopShape::Rect
+        }
     }
 
     /// Make this the document's machine. With `keep_hoop` a hoop the

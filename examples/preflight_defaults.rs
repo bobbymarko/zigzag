@@ -208,7 +208,7 @@ fn main() {
         }
         let opt = s.doc.plan_options();
         let design = s.doc.plan();
-        let ours: Vec<_> = checks::check(&s.doc.shapes, &design, &opt, Some((200.0, 200.0)), opt.cloth)
+        let ours: Vec<_> = checks::check(&s.doc.shapes, &design, &opt, Some(zigzag::hoop::Hoop::rect(200.0, 200.0)), opt.cloth)
             .into_iter()
             .filter(|i| all || i.level > Level::Info)
             .collect();

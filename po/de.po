@@ -1592,6 +1592,14 @@ msgid "Close to the hoop's edge: {room} mm away; leave {limit} mm for the presse
 msgstr "Nah am Rahmenrand: {room} mm entfernt; lass {limit} mm für den Stickfuß: Dreh es um eine Vierteldrehung, dann bleibt so viel Platz."
 
 #: src/issue_text.rs
+msgid "Part of the design is outside the hoop's sewing field: a round hoop, or one with rounded corners, leaves its corners unsewn."
+msgstr "Ein Teil des Motivs liegt außerhalb des Stickfelds: Ein runder Rahmen oder einer mit abgerundeten Ecken lässt seine Ecken ungestickt."
+
+#: src/issue_text.rs
+msgid "Part of the design is outside the hoop's sewing field: a round hoop, or one with rounded corners, leaves its corners unsewn. Turned a quarter turn, it fits."
+msgstr "Ein Teil des Motivs liegt außerhalb des Stickfelds: Ein runder Rahmen oder einer mit abgerundeten Ecken lässt seine Ecken ungestickt. Um eine Vierteldrehung gedreht, passt es."
+
+#: src/issue_text.rs
 msgid "Covered by objects on top; it won't be sewn."
 msgstr "Von Objekten darüber verdeckt; es wird nicht gestickt."
 

@@ -1587,6 +1587,14 @@ msgid "Close to the hoop's edge: {room} mm away; leave {limit} mm for the presse
 msgstr "자수틀 가장자리에 가까움: {room} mm 떨어져 있습니다. 노루발을 위해 {limit} mm를 남기세요. 90도 돌리면 그만큼 남습니다."
 
 #: src/issue_text.rs
+msgid "Part of the design is outside the hoop's sewing field: a round hoop, or one with rounded corners, leaves its corners unsewn."
+msgstr "디자인의 일부가 자수 영역 밖에 있습니다. 원형 프레임이나 모서리가 둥근 프레임에서는 모서리가 자수되지 않습니다."
+
+#: src/issue_text.rs
+msgid "Part of the design is outside the hoop's sewing field: a round hoop, or one with rounded corners, leaves its corners unsewn. Turned a quarter turn, it fits."
+msgstr "디자인의 일부가 자수 영역 밖에 있습니다. 원형 프레임이나 모서리가 둥근 프레임에서는 모서리가 자수되지 않습니다. 90도 회전하면 들어갑니다."
+
+#: src/issue_text.rs
 msgid "Covered by objects on top; it won't be sewn."
 msgstr "위의 오브젝트에 가려짐: 수놓지 않습니다."
 

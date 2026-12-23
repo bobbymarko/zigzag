@@ -1594,6 +1594,14 @@ msgid "Close to the hoop's edge: {room} mm away; leave {limit} mm for the presse
 msgstr "हूप के किनारे के पास: {room} mm दूर; प्रेसर फ़ुट के लिए {limit} mm छोड़ें: इसे एक चौथाई घुमाएँ, उससे इतनी जगह बच जाती है।"
 
 #: src/issue_text.rs
+msgid "Part of the design is outside the hoop's sewing field: a round hoop, or one with rounded corners, leaves its corners unsewn."
+msgstr "डिज़ाइन का कुछ हिस्सा कढ़ाई क्षेत्र के बाहर है: गोल फ्रेम या गोल कोनों वाला फ्रेम उसके कोनों को बिना कढ़ाई छोड़ देता है।"
+
+#: src/issue_text.rs
+msgid "Part of the design is outside the hoop's sewing field: a round hoop, or one with rounded corners, leaves its corners unsewn. Turned a quarter turn, it fits."
+msgstr "डिज़ाइन का कुछ हिस्सा कढ़ाई क्षेत्र के बाहर है: गोल फ्रेम या गोल कोनों वाला फ्रेम उसके कोनों को बिना कढ़ाई छोड़ देता है। एक चौथाई घुमाने पर यह समा जाता है।"
+
+#: src/issue_text.rs
 msgid "Covered by objects on top; it won't be sewn."
 msgstr "ऊपर के ऑब्जेक्ट से ढका हुआ; यह नहीं सिलेगा।"
 

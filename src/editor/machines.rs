@@ -445,15 +445,17 @@ pub const HOOPS: [(&str, &str, f64, f64); 10] = [
 /// The brand label for Mighty Hoop magnetic frames in the Hoop menu.
 pub const MIGHTY_HOOP_BRAND: &str = "Mighty Hoop";
 
-/// HoopMaster Mighty Hoop rectangular and square magnetic frames, smallest
-/// sewing field first. Round frames (such as the 4.375″ round hoop) are
-/// omitted until ZigZag checks circular fields. Dimensions are HoopMaster's
-/// published actual sewing areas (mm), which leave clearance inside the
-/// magnetic rim for the presser foot; exact sewing fields vary slightly by
-/// machine brand and bracket.
-/// (preset id, label, width mm, height mm).
-pub const MIGHTY_HOOPS: [(&str, &str, f64, f64); 29] = [
+/// HoopMaster Mighty Hoop magnetic frames, smallest
+/// sewing field first. Dimensions are HoopMaster's published actual sewing
+/// areas (mm), which leave clearance inside the magnetic rim for the presser
+/// foot; exact sewing fields vary slightly by machine brand and bracket. The
+/// round 4.375″ frame is a circular field of 91 mm across.
+/// (preset id, label, width mm, height mm). Each hoop's shape (rounded
+/// corners, or the round frame's circle) is in
+/// [`crate::hoop::preset_shape`].
+pub const MIGHTY_HOOPS: [(&str, &str, f64, f64); 30] = [
     ("mighty-83x83", "83 × 83 mm · Mighty Hoop 4.25″", 83.0, 83.0),
+    ("mighty-91x91", "91 × 91 mm · Mighty Hoop 4.375″ round", 91.0, 91.0),
     ("mighty-82x132", "82 × 132 mm · Mighty Hoop 4×6″", 82.0, 132.0),
     ("mighty-205x56", "205 × 56 mm · Mighty Hoop 9×3″", 205.0, 56.0),
     ("mighty-115x115", "115 × 115 mm · Mighty Hoop 5.5″", 115.0, 115.0),
@@ -527,7 +529,8 @@ fn mighty_hoops_are_well_formed_and_distinct() {
             "preset match requires matching dimensions"
         );
         assert!(label.contains(MIGHTY_HOOP_BRAND), "{label}");
-        assert!(!label.contains("4.375"), "round hoop omitted until circles are checked");
+        assert!(label.contains("4.375") == (id == "mighty-91x91"), "{label}");
+        assert!(crate::hoop::preset_shape(id).is_some(), "hoop {id} has a shape");
         assert!(
             !mighty_hoop_menu_label(label, w, h).contains(MIGHTY_HOOP_BRAND),
             "group entries omit the repeated brand name: {label}"
