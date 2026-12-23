@@ -1582,8 +1582,8 @@ msgid "Design is {w} × {h} mm; the hoop sews {hoop_w} × {hoop_h} mm. Turned a 
 msgstr "ডিজাইন {w} × {h} mm; হুপে সেলাই হয় {hoop_w} × {hoop_h} mm। সিকি পাক ঘোরালে ধরে যায়।"
 
 #: src/issue_text.rs
-msgid "Design fits the hoop but isn't centered in it."
-msgstr "ডিজাইন হুপে ধরে, তবে হুপের মাঝখানে নেই।"
+msgid "Outside the hoop's sewing field where it sits: moved to the centre, it fits."
+msgstr "এখনকার জায়গায় এটি সূচিকর্মের ক্ষেত্রের বাইরে: মাঝখানে নিলে এটি ধরে যায়।"
 
 #: src/issue_text.rs
 msgid "Close to the hoop's edge: {room} mm away; leave {limit} mm for the presser foot: make it smaller, or use a bigger hoop."

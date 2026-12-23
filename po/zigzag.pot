@@ -1579,7 +1579,7 @@ msgid "Design is {w} × {h} mm; the hoop sews {hoop_w} × {hoop_h} mm. Turned a 
 msgstr ""
 
 #: src/issue_text.rs
-msgid "Design fits the hoop but isn't centered in it."
+msgid "Outside the hoop's sewing field where it sits: moved to the centre, it fits."
 msgstr ""
 
 #: src/issue_text.rs

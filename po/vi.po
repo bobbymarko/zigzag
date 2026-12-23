@@ -1575,8 +1575,8 @@ msgid "Design is {w} × {h} mm; the hoop sews {hoop_w} × {hoop_h} mm. Turned a 
 msgstr "Mẫu có cỡ {w} × {h} mm; khung thêu được {hoop_w} × {hoop_h} mm. Xoay một phần tư vòng thì vừa."
 
 #: src/issue_text.rs
-msgid "Design fits the hoop but isn't centered in it."
-msgstr "Mẫu vừa khung nhưng chưa nằm giữa khung."
+msgid "Outside the hoop's sewing field where it sits: moved to the centre, it fits."
+msgstr "Nằm ngoài vùng thêu ở vị trí hiện tại: đưa vào giữa thì vừa."
 
 #: src/issue_text.rs
 msgid "Close to the hoop's edge: {room} mm away; leave {limit} mm for the presser foot: make it smaller, or use a bigger hoop."

@@ -1575,8 +1575,8 @@ msgid "Design is {w} × {h} mm; the hoop sews {hoop_w} × {hoop_h} mm. Turned a 
 msgstr "디자인이 자수틀보다 큼: 디자인은 {w} × {h} mm이고, 자수틀이 수놓을 수 있는 범위는 {hoop_w} × {hoop_h} mm입니다. 90도 돌리면 맞습니다."
 
 #: src/issue_text.rs
-msgid "Design fits the hoop but isn't centered in it."
-msgstr "디자인이 자수틀에 맞지만 중앙에 있지 않습니다."
+msgid "Outside the hoop's sewing field where it sits: moved to the centre, it fits."
+msgstr "현재 위치가 자수 영역 밖에 있습니다. 가운데로 옮기면 들어갑니다."
 
 #: src/issue_text.rs
 msgid "Close to the hoop's edge: {room} mm away; leave {limit} mm for the presser foot: make it smaller, or use a bigger hoop."

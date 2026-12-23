@@ -1575,8 +1575,8 @@ msgid "Design is {w} × {h} mm; the hoop sews {hoop_w} × {hoop_h} mm. Turned a 
 msgstr "デザインが枠より大きい：デザインは {w} × {h} mm、枠で縫えるのは {hoop_w} × {hoop_h} mm です。90 度回すと収まります。"
 
 #: src/issue_text.rs
-msgid "Design fits the hoop but isn't centered in it."
-msgstr "デザインは枠に収まっていますが、枠の中央にありません。"
+msgid "Outside the hoop's sewing field where it sits: moved to the centre, it fits."
+msgstr "今の位置では刺繍エリアの外にあります。中央に移せば収まります。"
 
 #: src/issue_text.rs
 msgid "Close to the hoop's edge: {room} mm away; leave {limit} mm for the presser foot: make it smaller, or use a bigger hoop."

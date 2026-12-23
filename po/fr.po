@@ -1582,8 +1582,8 @@ msgid "Design is {w} × {h} mm; the hoop sews {hoop_w} × {hoop_h} mm. Turned a 
 msgstr "Le dessin fait {w} × {h} mm ; le cadre brode {hoop_w} × {hoop_h} mm. Tourné d’un quart de tour, il tient."
 
 #: src/issue_text.rs
-msgid "Design fits the hoop but isn't centered in it."
-msgstr "Le dessin tient dans le cadre mais n’y est pas centré."
+msgid "Outside the hoop's sewing field where it sits: moved to the centre, it fits."
+msgstr "Hors du champ de broderie là où il est : déplacé au centre, il convient."
 
 #: src/issue_text.rs
 msgid "Close to the hoop's edge: {room} mm away; leave {limit} mm for the presser foot: make it smaller, or use a bigger hoop."

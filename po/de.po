@@ -1580,8 +1580,8 @@ msgid "Design is {w} × {h} mm; the hoop sews {hoop_w} × {hoop_h} mm. Turned a 
 msgstr "Design ist {w} × {h} mm groß; der Rahmen stickt {hoop_w} × {hoop_h} mm. Um eine Vierteldrehung gedreht passt es."
 
 #: src/issue_text.rs
-msgid "Design fits the hoop but isn't centered in it."
-msgstr "Design passt in den Rahmen, ist aber nicht darin zentriert."
+msgid "Outside the hoop's sewing field where it sits: moved to the centre, it fits."
+msgstr "Außerhalb des Stickfelds an seiner jetzigen Stelle: In die Mitte geschoben passt es."
 
 #: src/issue_text.rs
 msgid "Close to the hoop's edge: {room} mm away; leave {limit} mm for the presser foot: make it smaller, or use a bigger hoop."

@@ -1595,8 +1595,8 @@ msgid "Design is {w} × {h} mm; the hoop sews {hoop_w} × {hoop_h} mm. Turned a 
 msgstr "Розмір дизайну – {w} × {h} мм; робоче поле п’ялець – {hoop_w} × {hoop_h} мм. Якщо повернути дизайн на чверть оберту, він поміститься."
 
 #: src/issue_text.rs
-msgid "Design fits the hoop but isn't centered in it."
-msgstr "Дизайн поміщається в п’яльця, але не відцентрований."
+msgid "Outside the hoop's sewing field where it sits: moved to the centre, it fits."
+msgstr "Поза полем вишивки на своєму місці: переміщений до центру, він уміщується."
 
 #: src/issue_text.rs
 msgid "Close to the hoop's edge: {room} mm away; leave {limit} mm for the presser foot: make it smaller, or use a bigger hoop."

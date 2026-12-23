@@ -1582,8 +1582,8 @@ msgid "Design is {w} × {h} mm; the hoop sews {hoop_w} × {hoop_h} mm. Turned a 
 msgstr "Ontwerp is {w} × {h} mm; het raam borduurt {hoop_w} × {hoop_h} mm. Een kwartslag gedraaid past het wel."
 
 #: src/issue_text.rs
-msgid "Design fits the hoop but isn't centered in it."
-msgstr "Ontwerp past in het raam, maar is er niet in gecentreerd."
+msgid "Outside the hoop's sewing field where it sits: moved to the centre, it fits."
+msgstr "Buiten het borduurveld waar het nu staat: naar het midden verplaatst past het."
 
 #: src/issue_text.rs
 msgid "Close to the hoop's edge: {room} mm away; leave {limit} mm for the presser foot: make it smaller, or use a bigger hoop."

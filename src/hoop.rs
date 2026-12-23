@@ -38,6 +38,11 @@ pub struct Hoop {
 /// A corner this close counts as inside: floating-point slack, mm.
 const SLACK: f64 = 1e-6;
 
+/// How wide a hoop's frame is drawn around its sewing field, mm. Mighty
+/// Hoops' frames measure 9–12.5 mm from the frame maps; 12 mm is a fair
+/// drawing for any of them.
+pub const FRAME_MM: f64 = 12.0;
+
 impl Hoop {
     pub fn new(w: f64, h: f64, shape: HoopShape) -> Hoop {
         Hoop { w, h, shape }
@@ -46,6 +51,17 @@ impl Hoop {
     /// A plain rectangular hoop.
     pub fn rect(w: f64, h: f64) -> Hoop {
         Hoop::new(w, h, HoopShape::Rect)
+    }
+
+    /// The hoop itself, for drawing: its frame `rim` mm wide around the
+    /// sewing field, in the same shape (a circle stays a circle).
+    pub fn frame(&self, rim: f64) -> Hoop {
+        let shape = match self.shape {
+            HoopShape::Rect => HoopShape::Rect,
+            HoopShape::Rounded { radius } => HoopShape::Rounded { radius: radius + rim },
+            HoopShape::Round => HoopShape::Round,
+        };
+        Hoop::new(self.w + 2.0 * rim, self.h + 2.0 * rim, shape)
     }
 
     /// The corner radius in mm: 0 for a plain rectangle, half the smaller
@@ -283,6 +299,23 @@ mod tests {
         // A design filling the box has its corners outside.
         assert!(!h.fits((-50.0, -50.0), (50.0, 50.0)));
         assert!(h.fits((-30.0, -30.0), (30.0, 30.0)));
+    }
+
+    #[test]
+    fn the_frame_sits_outside_the_field_in_the_same_shape() {
+        let r = Hoop::new(100.0, 60.0, HoopShape::Rounded { radius: 14.0 }).frame(12.0);
+        assert_eq!((r.w, r.h), (124.0, 84.0));
+        assert_eq!(r.shape, HoopShape::Rounded { radius: 26.0 });
+        assert!(!r.contains(62.5, 0.0));
+        assert!(r.contains(61.5, 0.0));
+        // The frame's corners are rounded too: its sharp corner is outside.
+        assert!(!r.contains(61.0, 41.0));
+        assert!(r.contains(60.0, 0.0));
+        let c = Hoop::new(91.0, 91.0, HoopShape::Round).frame(12.0);
+        assert_eq!((c.w, c.h), (115.0, 115.0));
+        assert_eq!(c.corner_radius(), 57.5);
+        assert!(c.contains(57.0, 0.0));
+        assert!(!c.contains(58.0, 0.0));
     }
 
     #[test]

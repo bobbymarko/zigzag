@@ -49,7 +49,7 @@ pub(crate) const SAID_SATIN_LONG: &str = "Stitches too long: this satin";
 pub(crate) const SAID_SATIN_THIN: &str = "Satin only";
 pub(crate) const SAID_TOO_BIG: &str = "Design is";
 pub(crate) const SAID_TURN_FITS: &str = "Turned a quarter turn, it fits.";
-pub(crate) const SAID_OFF_CENTER: &str = "Design fits the hoop but isn't centered in it.";
+pub(crate) const SAID_OFF_CENTER: &str = "Outside the hoop's sewing field where it sits: moved to the centre, it fits.";
 pub(crate) const SAID_EDGE: &str = "Close to the hoop's edge";
 pub(crate) const SAID_CORNER_OUT: &str = "Part of the design is outside the hoop's sewing field";
 pub(crate) const SAID_GAP: &str = "Gap under";
@@ -181,11 +181,11 @@ pub fn fix_for(issue: &Issue) -> Option<Fix> {
         _ if m.starts_with(SAID_THICK) => Fix::RemoveOverlaps,
         _ if on_object && m.starts_with(SAID_JUMPS) => Fix::TrimBefore,
         _ if on_object && m.starts_with(SAID_GAP) => Fix::FillHoles,
+        _ if !on_object && m == SAID_OFF_CENTER => Fix::Center,
         _ if !on_object && m.starts_with(SAID_TOO_BIG) && m.ends_with(SAID_TURN_FITS) => Fix::Turn,
         _ if !on_object && m.starts_with(SAID_TOO_BIG) => Fix::BiggerHoop,
         _ if !on_object && m.starts_with(SAID_CORNER_OUT) && m.ends_with(SAID_TURN_FITS) => Fix::Turn,
         _ if !on_object && m.starts_with(SAID_CORNER_OUT) => Fix::BiggerHoop,
-        _ if !on_object && m == SAID_OFF_CENTER => Fix::Center,
         // (Close to the edge in a hoop it fits: turned if that leaves the
         // room; a bigger hoop is the person's to choose.)
         _ if !on_object && m.starts_with(SAID_EDGE) && m.ends_with(SAID_TURN_ROOM) => Fix::Turn,
@@ -2459,7 +2459,7 @@ fn object_issues(
                 // not, it's too big — for the hoop's shape, when its
                 // corners are rounded off or it's round.)
                 if hoop.fits_size(bw, bh, false) {
-                    add(None, None, Level::Warning, say!(OFF_CENTER));
+                    add(None, None, Level::Error, say!(OFF_CENTER));
                 } else {
                     let turned = hoop.fits_size(bw, bh, true);
                     let (w_is, h_is) = (dp(bw, 1), dp(bh, 1));
@@ -3212,6 +3212,31 @@ mod tests {
         assert!(i[0].message.starts_with(SAID_CORNER_OUT), "{i:?}");
         // 60 × 60 mm: corners at (30, 30), 20 mm clear of the arc.
         assert_eq!(said(&across(300.0, 300.0)), []);
+    }
+
+    #[test]
+    fn a_design_pushed_into_a_corner_says_it_fits_once_centred() {
+        let opt = PlanOptions::default();
+        let rounded = crate::hoop::Hoop::new(225.0, 225.0, crate::hoop::HoopShape::Rounded { radius: 19.0 });
+        let said = |d: &Design| -> Vec<Issue> {
+            check(&[], d, &opt, Some(rounded), [255; 3])
+                .into_iter()
+                .filter(|i| i.shape.is_none())
+                .collect()
+        };
+        // 60 × 60 mm centred fits easily.
+        let centred = sewn(vec![(line(P::new(-300.0, -300.0), P::new(300.0, 300.0), 25.0), false)]);
+        assert_eq!(said(&centred), []);
+        // Shifted 50 mm right and up, its top-right corner (110, 110) is
+        // 23.3 mm from the corner arc's centre at (93.5, 93.5), 4.3 mm
+        // outside the 19 mm arc, though moved to the centre it would fit:
+        // an error, fixed by centring it.
+        let shifted = sewn(vec![(line(P::new(500.0, 500.0), P::new(1100.0, 1100.0), 25.0), false)]);
+        let i = said(&shifted);
+        assert_eq!(i.len(), 1, "{i:?}");
+        assert_eq!(i[0].level, Level::Error);
+        assert_eq!(i[0].message, SAID_OFF_CENTER);
+        assert_eq!(fix_for(&i[0]), Some(Fix::Center));
     }
 
     #[test]

@@ -623,13 +623,32 @@ pub fn draw_hoop(
     // The corner radius in screen points: a circle is half its side, a
     // rounded hoop its radius in mm, and a plain rectangle has none.
     let radius = (hoop.corner_radius() as f32 * view.scale).min(r.width().min(r.height()) / 2.0);
+    // The hoop's own frame around the sewing field, drawn in the same shape,
+    // so the sewing field sits inside the hoop it belongs to.
+    let frame = hoop.frame(zigzag::hoop::FRAME_MM);
+    let fa = view.to_screen(rect, P::new(-frame.w * 5.0, -frame.h * 5.0));
+    let fb = view.to_screen(rect, P::new(frame.w * 5.0, frame.h * 5.0));
+    let fr = Rect::from_two_pos(fa, fb);
+    let fradius = (frame.corner_radius() as f32 * view.scale).min(fr.width().min(fr.height()) / 2.0);
     let shadow = egui::Shadow {
         offset: [0, 4],
         blur: 18,
         spread: 0,
         color: Color32::from_black_alpha(if p.dark { 120 } else { 40 }),
     };
-    painter.add(shadow.as_shape(r, radius));
+    painter.add(shadow.as_shape(fr, fradius));
+    let rim = if p.dark {
+        Color32::from_rgb(52, 54, 60)
+    } else {
+        Color32::from_rgb(74, 76, 84)
+    };
+    painter.rect_filled(fr, fradius, rim);
+    painter.rect_stroke(
+        fr,
+        fradius,
+        Stroke::new(1.0, Color32::from_black_alpha(if p.dark { 140 } else { 60 })),
+        egui::StrokeKind::Inside,
+    );
     crate::cloth_view::fill(painter, r, radius, rect, view, cloth);
     let edge = if over {
         p.error
