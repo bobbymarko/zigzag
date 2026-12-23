@@ -14,6 +14,7 @@ use crate::svg::{self, Geometry, PX_TO_UNITS, Part, Shape};
 use anyhow::{Context, Result, anyhow, bail};
 
 mod applique;
+mod around;
 mod bucket;
 mod build;
 mod carry;
@@ -43,6 +44,7 @@ mod uses;
 pub use stitch_trace::{Apart, CELL as TRACE_CELL, Doubt, Picture, Reading, SeenText, SewnAs, StitchTrace, TextReader, TracedRun, TracedText, differing_cells};
 pub use stitches::NoStitchEdit;
 pub use applique::Sewn;
+pub use around::{Around, grown};
 pub use build::Face;
 pub use bucket::enclosed;
 pub use cleanup::{CleanUp, CleanUpReport};

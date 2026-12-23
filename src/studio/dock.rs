@@ -6798,6 +6798,13 @@ impl Studio {
         let bends = design::contour_bends(&self.ed.doc.shapes[i]);
         let joining = self.ws.view_tools.marker_pick == Some(crate::view_tools::Marker::Join);
         let mut place: Option<(crate::view_tools::Marker, bool)> = None;
+        // (How far an appliqué is from the design it was put around.)
+        let around = if current == Kind::Applique && steps_alike == Some(None) {
+            self.ws.around_distances(&self.ed, &subjects)
+        } else {
+            Vec::new()
+        };
+        let mut distance = None;
         let pr = &mut self.ed.doc.shapes[i].params;
         let warnings = if matches!(current, Kind::Fill | Kind::Motif) && !mixed.has(Setting::Motif) {
             design::shape_motif(pr).map(|m| {
@@ -7498,6 +7505,25 @@ impl Studio {
                 // appliqué, whose steps they are.
                 use zigzag::params::{AppliqueCover, AppliqueStep, AppliqueTack};
                 let whole = steps_alike == Some(None);
+                if let Some(&first) = around.first()
+                    && fm.basic()
+                {
+                    use zigzag::editor::tools::around::{RANGE_MM, USUAL_MM};
+                    let mut mm = Some((first * 10.0).round() / 100.0);
+                    let many = around.iter().any(|d| (d - first).abs() > 1e-6);
+                    let (r, set) = theme::spread_row_of(
+                        fm,
+                        tr("Distance"),
+                        &mut mm,
+                        USUAL_MM,
+                        RANGE_MM,
+                        " mm",
+                        0.1,
+                        tr("How far the fabric reaches past the design"),
+                        many,
+                    );
+                    distance = (r.changed() || set).then(|| mm.unwrap_or(USUAL_MM));
+                }
                 if whole && fm.basic() {
                     // (PE-Design's Appliqué material step, and a placement
                     // line that's easier to see.)
@@ -7905,6 +7931,9 @@ impl Studio {
             for &j in &subjects {
                 self.ed.doc.shapes[j].params.set_fill_texture(texture);
             }
+        }
+        if let Some(mm) = distance {
+            self.ws.show_around(&mut self.ed, mm * 10.0);
         }
         if let Some((m, set)) = place {
             use crate::view_tools::Marker;

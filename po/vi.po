@@ -544,8 +544,8 @@ msgid "Break into Columns"
 msgstr "Tách thành cột"
 
 #: src/studio/commands.rs
-msgid "Add Appliqué Around…"
-msgstr "Thêm đắp vải xung quanh…"
+msgid "Add Appliqué Around"
+msgstr "Thêm đắp vải xung quanh"
 
 #: src/studio/commands.rs
 msgid "Break Apart Appliqué"
@@ -6728,6 +6728,14 @@ msgid "Sew with the couching foot \"Y\" and the yarn threaded through it, at 350
 msgstr "May bằng chân vịt đính sợi \"Y\", sợi len luồn qua chân vịt, ở tốc độ 350 mũi một phút. Máy dừng trước mỗi đường."
 
 #: src/studio/dock.rs
+msgid "Distance"
+msgstr "Khoảng cách"
+
+#: src/studio/dock.rs
+msgid "How far the fabric reaches past the design"
+msgstr "Vải nhô ra ngoài mẫu bao xa"
+
+#: src/studio/dock.rs
 msgid "Steps"
 msgstr "Các bước"
 
@@ -7964,28 +7972,16 @@ msgid "A new shape around each selected object (inside, if negative), sewn just 
 msgstr "Một hình mới quanh mỗi đối tượng đang chọn (nằm trong nếu số âm), thêu ngay trước đối tượng đó."
 
 #: src/studio/layout.rs
-msgid "Add Appliqué Around"
-msgstr "Thêm đắp vải xung quanh"
+msgid "Appliqué added."
+msgstr "Đã thêm vải đắp."
 
 #: src/studio/layout.rs
-msgid "Distance"
-msgstr "Khoảng cách"
+msgid "Couldn't add the appliqué: {error}"
+msgstr "Không thêm được vải đắp: {error}"
 
 #: src/studio/layout.rs
-msgid "Distance around the design"
-msgstr "Khoảng cách quanh mẫu thêu"
-
-#: src/studio/layout.rs
-msgid "A piece of appliqué fabric under the selected design, this far around it, sewn just before it. The design stays as it is."
-msgstr "Một miếng vải đắp dưới mẫu thêu đã chọn, rộng ra xung quanh chừng này, được thêu ngay trước nó. Mẫu thêu giữ nguyên."
-
-#: src/studio/layout.rs
-msgid "Added an appliqué {distance} around it, sewn first: set its steps in the Stitch panel."
-msgstr "Đã thêm đắp vải rộng {distance} xung quanh, thêu trước: chỉnh các bước trong bảng Mũi thêu."
-
-#: src/studio/layout.rs
-msgid "Couldn't add an appliqué around it: {error}"
-msgstr "Không thể thêm đắp vải xung quanh: {error}"
+msgid "Couldn't change the distance: {error}"
+msgstr "Không đổi được khoảng cách: {error}"
 
 #: src/studio/layout.rs
 msgid "Proportions locked"

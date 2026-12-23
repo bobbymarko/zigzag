@@ -544,8 +544,8 @@ msgid "Break into Columns"
 msgstr "열로 나누기"
 
 #: src/studio/commands.rs
-msgid "Add Appliqué Around…"
-msgstr "주위에 아플리케 추가…"
+msgid "Add Appliqué Around"
+msgstr "주위에 아플리케 추가"
 
 #: src/studio/commands.rs
 msgid "Break Apart Appliqué"
@@ -6728,6 +6728,14 @@ msgid "Sew with the couching foot \"Y\" and the yarn threaded through it, at 350
 msgstr "카우칭 노루발 \"Y\"에 털실을 끼우고 분당 350땀으로 수를 놓으세요. 선마다 시작 전에 기계가 멈춥니다."
 
 #: src/studio/dock.rs
+msgid "Distance"
+msgstr "거리"
+
+#: src/studio/dock.rs
+msgid "How far the fabric reaches past the design"
+msgstr "원단이 디자인 밖으로 나오는 정도"
+
+#: src/studio/dock.rs
 msgid "Steps"
 msgstr "단계"
 
@@ -7964,28 +7972,16 @@ msgid "A new shape around each selected object (inside, if negative), sewn just 
 msgstr "선택한 각 오브젝트 둘레에 새 모양(음수면 안쪽)을 만들어 바로 앞에 수놓습니다."
 
 #: src/studio/layout.rs
-msgid "Add Appliqué Around"
-msgstr "주위에 아플리케 추가"
+msgid "Appliqué added."
+msgstr "아플리케를 추가했습니다."
 
 #: src/studio/layout.rs
-msgid "Distance"
-msgstr "거리"
+msgid "Couldn't add the appliqué: {error}"
+msgstr "아플리케를 추가할 수 없습니다: {error}"
 
 #: src/studio/layout.rs
-msgid "Distance around the design"
-msgstr "디자인 주위 거리"
-
-#: src/studio/layout.rs
-msgid "A piece of appliqué fabric under the selected design, this far around it, sewn just before it. The design stays as it is."
-msgstr "선택한 디자인 아래에 이만큼 주위로 넓힌 아플리케 원단 조각을 두고, 디자인 바로 앞에 박습니다. 디자인은 그대로입니다."
-
-#: src/studio/layout.rs
-msgid "Added an appliqué {distance} around it, sewn first: set its steps in the Stitch panel."
-msgstr "주위 {distance}에 아플리케를 추가했습니다. 먼저 박습니다: 스티치 패널에서 단계를 설정하세요."
-
-#: src/studio/layout.rs
-msgid "Couldn't add an appliqué around it: {error}"
-msgstr "주위에 아플리케를 추가할 수 없습니다: {error}"
+msgid "Couldn't change the distance: {error}"
+msgstr "거리를 바꿀 수 없습니다: {error}"
 
 #: src/studio/layout.rs
 msgid "Proportions locked"

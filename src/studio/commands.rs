@@ -579,7 +579,7 @@ pub fn menus() -> Vec<(&'static str, Vec<Entry>)> {
                 Sub(
                     "Appliqué",
                     vec![
-                        Item(Action::AddAppliqueAround, "Add Appliqué Around…", None),
+                        Item(Action::AddAppliqueAround, "Add Appliqué Around", None),
                         Sep,
                         Item(Action::BreakApartApplique, "Break Apart Appliqué", None),
                         Sub(
@@ -1601,7 +1601,7 @@ impl Studio {
             Action::AddOutline => self.add_outline_selected(),
             Action::BreakIntoColumns => self.break_into_columns_selected(),
             Action::BreakApartApplique => self.break_apart_applique_selected(Sewn::Apart),
-            Action::AddAppliqueAround => self.layout.applique_around_dialog = Some(3.0),
+            Action::AddAppliqueAround => self.add_applique_around_selected(),
             Action::SewAppliqueTogether => self.break_apart_applique_selected(Sewn::Together),
             Action::SewAppliqueEachPiece => self.break_apart_applique_selected(Sewn::EachPiece),
             Action::FindStitch => self.open_find_stitch(),

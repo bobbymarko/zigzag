@@ -48,7 +48,8 @@ pub struct Erased {
 /// on, so they stay with the first piece.
 const OUTLINE_ATTRS: &[&str] = &[
     "id", "d", "x", "y", "width", "height", "rx", "ry", "cx", "cy", "r", "x1", "y1", "x2", "y2",
-    "points", "pathLength", "data-tl-corners", "data-tl-effect", "data-tl-path",
+    "points", "pathLength", "data-tl-corners", "data-tl-effect", "data-tl-around",
+    "data-tl-path",
 ];
 
 /// The settings of the first piece of something cut in two: where along

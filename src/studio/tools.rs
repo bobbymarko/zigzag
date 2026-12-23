@@ -961,7 +961,7 @@ pub fn tool_specs() -> Value {
         }),
         json!({
             "name": "add_applique_around",
-            "description": "Put an appliqué piece under a design (Stitch › Appliqué › Add Appliqué Around…, PE-Design's Applique Wizard output Add): one new appliqué object whose outline is the objects' together, grown by `distance_mm` with rounded corners and its holes filled, sewn just before the first of them. The objects stay as they are. Its steps are set like any appliqué's (applique_cover, applique_tack, applique_material, applique_place_twice with set_object).",
+            "description": "Put an appliqué piece under a design (Stitch › Appliqué › Add Appliqué Around, PE-Design's Applique Wizard output Add): one new appliqué object whose outline is the objects' together, grown by `distance_mm` with rounded corners and its holes filled, sewn just before the first of them. The objects stay as they are. With set_object, applique_distance_mm changes the distance afterwards, and its steps are set like any appliqué's (applique_cover, applique_tack, applique_material, applique_place_twice).",
             "inputSchema": {
                 "type": "object",
                 "properties": {

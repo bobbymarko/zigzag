@@ -3,6 +3,7 @@
 //! and the agents' ([`agent`]).
 
 pub mod agent;
+pub mod around;
 pub mod brush;
 pub mod column;
 pub mod eyedropper;

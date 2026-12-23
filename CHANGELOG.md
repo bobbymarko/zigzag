@@ -113,12 +113,20 @@
 - An appliqué broken apart is easier to read in Layers and Sequence: each
   step has its own icon and says what it is, and steps in one thread are
   under one thread row.
+- **Stitch › Appliqué › Add Appliqué Around** puts a piece of fabric under
+  what you've selected, reaching 3 mm past it all round, and sews it just
+  before the design. **Distance**, in the Stitch panel, moves its edge out
+  or in, whenever you like.
 - Appliqués in designs you already have sew as before.
 - **Sew Appliqué Steps Together › One Piece at a Time** stops for each piece
   of fabric, whichever cover it has.
-- Agents can set `applique_cover`, `applique_tack`, `applique_material` and
-  `applique_place_twice`.
-- Thanks to Maarten Thomassen for the covers, tack-downs and steps.
+- The Sequence no longer says **stop** where the machine goes straight on
+  from an appliqué's cover to the next object.
+- Agents can set `applique_cover`, `applique_tack`, `applique_material`,
+  `applique_place_twice` and `applique_distance_mm`, and put a piece under a
+  design with `add_applique_around`.
+- Thanks to Maarten Thomassen for the covers, tack-downs, steps and Add
+  Appliqué Around.
 
 ## 0.1.27 — 2026-12-21
 

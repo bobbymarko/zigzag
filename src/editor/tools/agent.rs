@@ -870,6 +870,7 @@ pub fn with_more_props(mut tool: Value) -> Value {
         "applique_tack": { "type": ["string", "null"], "enum": ["off", "zigzag", "e", "v", "run", null], "description": "An appliqué's tack-down, which holds the piece before it's trimmed (with a satin cover only: an E or V cover has none). Zigzag (the default; null puts it back): a narrow zigzag on the edge. E or V: E or V stitch on the edge, prongs into the piece. Run: a running line 1 mm inside the edge, so it catches the piece even if it shifted. Off: no tack-down and no stop for it; the piece is cut to shape before it's laid down." },
         "applique_material": { "type": ["boolean", "null"], "description": "An appliqué first sews its outline on the appliqué fabric, then stops so the piece can be cut out on that line (PE-Design's Appliqué material step). false or null: not sewn (the default)." },
         "applique_place_twice": { "type": ["boolean", "null"], "description": "An appliqué's placement line is sewn there and back, so it's easier to see. false or null: once (the default)." },
+        "applique_distance_mm": { "type": ["number", "null"], "description": "How far an appliqué made by add_applique_around reaches past the design it's under, mm (0.5 to 30; null: 3, the usual). It's drawn again from the design's outline as it was then, so it can go in as well as out. Only for one whose own outline hasn't been changed since (get_design shows the setting then)." },
         "satin_corner": { "type": ["string", "null"], "enum": ["auto", "hand", "mitre", "cap", null], "description": "How a satin stroke or border turns the sharp corners of its line (45 to 150 degrees of turn), as Pulse names them. Auto (the default; null puts it back): one column all the way round, its stitches fanning round the inside. Hand (Hand Sewn Corner): the column into the corner runs on square to the far side of the next, which starts square against it. Mitre (Mitered Corner): both columns end on the line from the inside of the corner to its outside point, their stitches square and meeting along it. Cap (Capped Corner): both end square where they meet inside, and a cap of its own covers the corner, its point cut off. A tapered brush always turns as Auto does." },
         "satin_brush_angle": { "type": ["number", "null"], "description": "The angle a flat or an oval satin_brush's edge is held at, degrees, like a calligraphy pen: 0 lying flat, 90 upright, anticlockwise as it's seen (45 leans like a slash). Lines across the edge sew at width_mm, lines along it thin. null: the brush's own (flat 45, oval 0). Choosing another satin_brush puts it back to that brush's own. Turning the object turns it too." },
         "satin_position_pct": { "type": ["number", "null"], "description": "Where a satin stroke or border sits on its line, 0 to 100: 0 all outside the edge, 50 centered on it (the default; null puts it back), 100 all inside. On a closed shape or a border, 100 is always inside. On an open line, 100 is left of the way it runs from its start to its end (a line drawn left to right goes up), and 100 − x puts it on the other side. An appliqué's cover takes it too, held to 25 to 75 (less on a cover under 3 mm wide) so it always covers the fabric's raw edge and the tack-down, which stay on the edge; get_design gives the position it's sewn at. A satin between two rails, and the columns of a filled shape, aren't moved by it." },
@@ -933,6 +934,20 @@ pub fn effect_lengths(e: &crate::distort::Effect, k: f64) -> crate::distort::Eff
         *to = *detail;
     }
     out
+}
+
+/// How far an appliqué is to reach past its design (mm), as `key` says:
+/// null, the usual distance.
+fn around_mm(args: &Value, key: &str) -> Result<Option<f64>, String> {
+    let range = super::around::RANGE_MM;
+    match args.get(key) {
+        None => Ok(None),
+        Some(Value::Null) => Ok(Some(super::around::USUAL_MM)),
+        Some(v) => match v.as_f64().filter(|d| range.contains(d)) {
+            Some(mm) => Ok(Some(mm)),
+            None => Err(format!("`{key}` must be a number from {} to {}", range.start(), range.end())),
+        },
+    }
 }
 
 /// An effect as agents read it: its name and settings (`Effect::text`),
@@ -1310,6 +1325,9 @@ impl Workspace {
                 settings.insert("applique_cover".into(), json!(cover.name()));
                 settings.insert("applique_material".into(), json!(p.applique_material == Some(true)));
                 settings.insert("applique_place_twice".into(), json!(p.applique_place_twice == Some(true)));
+                if let Some(a) = ed.doc.arounds(&[i]).first() {
+                    settings.insert("applique_distance_mm".into(), json!((a.by * 10.0).round() / 100.0));
+                }
                 if cover == crate::params::AppliqueCover::Satin {
                     settings.insert("spacing_mm".into(), json!(p.satin_spacing(&f)));
                     settings.insert(
@@ -2544,10 +2562,7 @@ impl Workspace {
 
     pub fn tool_add_applique_around(&mut self, ed: &mut Editor, args: &Value) -> Result<ToolResult, String> {
         let idx = self.resolve_many(ed, args.get("objects"))?;
-        let mm = match args.get("distance_mm") {
-            None | Some(Value::Null) => 3.0,
-            Some(v) => v.as_f64().filter(|d| (0.5..=30.0).contains(d)).ok_or("`distance_mm` must be a number from 0.5 to 30")?,
-        };
+        let mm = around_mm(args, "distance_mm")?.unwrap_or(super::around::USUAL_MM);
         let mut new = 0;
         self.structural(ed, |d| {
             new = d.add_applique_around(&idx, mm * 10.0)?;
@@ -3839,6 +3854,13 @@ impl Workspace {
                 .map(|x| x.clamp(-crate::params::MAX_LEAN, crate::params::MAX_LEAN))
                 .filter(|x| *x != 0.0);
         }
+        let distance = around_mm(args, "applique_distance_mm")?;
+        if distance.is_some() && ed.doc.arounds(&[i]).is_empty() {
+            return Err(format!(
+                "{} isn't an appliqué that add_applique_around made, or its outline has been changed since: it has no distance to set",
+                ed.names[i]
+            ));
+        }
         if let Some(v) = flag("applique_material")? {
             p.applique_material = v.filter(|&x| x);
         }
@@ -4345,6 +4367,9 @@ impl Workspace {
             if lays {
                 d.sync()?;
                 d.lay_satin(idx, directions.as_deref(), breaks.as_deref())?;
+            }
+            if let Some(mm) = distance {
+                d.set_around(&[idx], mm * 10.0)?;
             }
             if let Some(pin) = &pin {
                 pin.apply(d);

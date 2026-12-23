@@ -128,7 +128,7 @@ mod tests {
     use crate::commands::Action;
     use eframe::egui::Vec2;
     use egui_kittest::Harness;
-    use egui_kittest::kittest::Queryable;
+    use egui_kittest::kittest::{NodeT, Queryable};
     use serde_json::json;
     use zigzag::params::AppliqueStep;
 
@@ -349,36 +349,164 @@ mod tests {
         assert_eq!(set(json!({ "object": 0, "applique_cover": null })), (None, Some(2.0)));
     }
 
-    #[test]
-    fn add_applique_around_from_the_menu_puts_a_piece_under_the_design() {
+    /// A design that isn't an appliqué, and a piece put around it.
+    fn around() -> Harness<'static, Studio> {
         let mut h = studio();
-        let n = h.state().ed.doc.shapes.len();
-        // (A design that isn't an appliqué itself.)
-        let moon = named(&h, "moon");
         let r = h.state_mut().run_tool("set_object", &json!({ "object": "moon", "kind": "fill" }));
         assert!(!r.is_error, "{r:?}");
+        let moon = named(&h, "moon");
         h.state_mut().set_selection(&[moon]);
         assert!(h.state().action_enabled(Action::AddAppliqueAround));
         h.state_mut().run_action(Action::AddAppliqueAround);
-        h.run_steps(2);
-        assert_eq!(h.state().layout.applique_around_dialog, Some(3.0));
-        h.get_by_label("OK").click();
-        h.run_steps(3);
-        assert!(h.state().layout.applique_around_dialog.is_none());
-        assert_eq!(h.state().ed.doc.shapes.len(), n + 1, "{}", h.state().ws.status);
-        let sel = h.state().sel_indices();
-        assert_eq!(sel.len(), 1);
-        let piece = &h.state().ed.doc.shapes[sel[0]];
-        assert_eq!(piece.params.kind, Some(zigzag::params::Kind::Applique));
-        assert!(sel[0] < named(&h, "moon"), "sewn before the design");
+        planned(&mut h);
+        h
+    }
+
+    fn distance(h: &Harness<'_, Studio>) -> Option<f64> {
+        h.state().ed.doc.arounds(&[named(h, "moon patch")]).first().map(|a| a.by / 10.0)
+    }
+
+    /// How wide the piece is as it's shown, mm.
+    fn wide(h: &Harness<'_, Studio>) -> f64 {
+        let s = &h.state().ed.doc.shapes[named(h, "moon patch")];
+        let zigzag::svg::Geometry::Fill { rings, .. } = &s.geometry else { panic!("a filled shape") };
+        let x = || rings.iter().flatten().map(|p| p.x / 10.0);
+        x().fold(f64::MIN, f64::max) - x().fold(f64::MAX, f64::min)
+    }
+
+    #[test]
+    fn add_applique_around_puts_a_piece_under_the_design_at_once() {
+        let mut h = around();
+        assert_eq!(h.state().ed.doc.shapes.len(), 3, "{}", h.state().ws.status);
+        let piece = named(&h, "moon patch");
+        assert_eq!(h.state().sel_indices(), [piece]);
+        assert_eq!(h.state().ed.doc.shapes[piece].params.kind, Some(zigzag::params::Kind::Applique));
+        assert!(piece < named(&h, "moon"), "sewn before the design");
+        assert_eq!(distance(&h), Some(3.0));
+        assert!(h.query_all_by_label("Distance").count() > 0, "in the Stitch panel");
         h.key_press_modifiers(eframe::egui::Modifiers::COMMAND, eframe::egui::Key::Z);
         h.run_steps(3);
-        assert_eq!(h.state().ed.doc.shapes.len(), n);
-        // And by an agent.
-        let r = h.state_mut().run_tool("add_applique_around", &json!({ "objects": "moon", "distance_mm": 5 }));
+        assert_eq!(h.state().ed.doc.shapes.len(), 2);
+    }
+
+    /// Dragged, the outline follows and nothing's written; let go, it's
+    /// one step to undo.
+    #[test]
+    fn its_distance_is_dragged_as_one_step() {
+        let mut h = around();
+        let undo = h.state().ed.undo.len();
+        let xml = h.state().ed.doc.rev();
+        for (mm, width) in [(4.0, 28.0), (10.0, 40.0)] {
+            let s = h.state_mut();
+            let i = s.sel_indices();
+            assert_eq!(s.ws.around_distances(&s.ed, &i).len(), 1);
+            s.ws.show_around(&mut s.ed, mm * 10.0);
+            assert_eq!(s.ws.around_distances(&s.ed, &i), [mm * 10.0], "what the panel shows");
+            assert!(s.mid_gesture());
+            assert!((wide(&h) - width).abs() < 0.1, "{}", wide(&h));
+            assert_eq!((h.state().ed.undo.len(), h.state().ed.doc.rev()), (undo, xml));
+        }
+        // (No button's down: it's let go at the end of the frame.)
+        planned(&mut h);
+        assert!(!h.state().mid_gesture());
+        assert_eq!((h.state().ed.undo.len(), distance(&h)), (undo + 1, Some(10.0)));
+        assert!((wide(&h) - 40.0).abs() < 0.1);
+        assert_eq!(h.state().sel_indices(), [named(&h, "moon patch")]);
+        h.key_press_modifiers(eframe::egui::Modifiers::COMMAND, eframe::egui::Key::Z);
+        h.run_steps(3);
+        assert_eq!(distance(&h), Some(3.0));
+        assert!((wide(&h) - 26.0).abs() < 0.1);
+        // Called off (Esc, another edit), it's as it was, with no step.
+        let undo = h.state().ed.undo.len();
+        let s = h.state_mut();
+        let i = s.sel_indices();
+        s.ws.around_distances(&s.ed, &i);
+        s.ws.show_around(&mut s.ed, 200.0);
+        assert!(s.ws.cancel_active_gesture(&mut s.ed));
+        planned(&mut h);
+        assert_eq!((h.state().ed.undo.len(), distance(&h)), (undo, Some(3.0)));
+        assert!((wide(&h) - 26.0).abs() < 0.1);
+        // And put back where it began: no step either.
+        let s = h.state_mut();
+        s.ws.around_distances(&s.ed, &i);
+        s.ws.show_around(&mut s.ed, 50.0);
+        s.ws.show_around(&mut s.ed, 30.0);
+        planned(&mut h);
+        assert_eq!(h.state().ed.undo.len(), undo);
+    }
+
+    /// The panel's own slider, by the pointer.
+    #[test]
+    fn the_distance_slider_moves_the_edge() {
+        let mut h = around();
+        let undo = h.state().ed.undo.len();
+        let slider = |h: &Harness<'_, Studio>| {
+            h.get_all_by_label("Distance")
+                .find(|n| n.accesskit_node().role() == eframe::egui::accesskit::Role::Slider)
+                .expect("a Distance slider")
+                .rect()
+        };
+        let r = slider(&h);
+        h.hover_at(r.right_center() - Vec2::new(12.0, 0.0));
+        h.run_steps(2);
+        h.drag_at(r.right_center() - Vec2::new(12.0, 0.0));
+        h.run_steps(2);
+        assert!(wide(&h) > 45.0, "it follows the pointer: {}", wide(&h));
+        assert_eq!(h.state().ed.undo.len(), undo, "not written yet");
+        h.drop_at(r.right_center() - Vec2::new(12.0, 0.0));
+        planned(&mut h);
+        let far = distance(&h).unwrap();
+        assert!(far > 12.0, "{far}");
+        assert_eq!(h.state().ed.undo.len(), undo + 1);
+        // Text and other appliqués have no such row.
+        let leaf = named(&h, "leaf");
+        h.state_mut().set_selection(&[leaf]);
+        h.run_steps(2);
+        assert_eq!(h.query_all_by_label("Distance").count(), 0);
+    }
+
+    #[test]
+    fn an_agent_puts_an_applique_around_a_design_and_changes_its_distance() {
+        let mut h = studio();
+        let mut run = |tool: &str, args: serde_json::Value| h.state_mut().run_tool(tool, &args);
+        assert!(!run("set_object", json!({ "object": "moon", "kind": "fill" })).is_error);
+        for bad in [json!(0), json!(31), json!("far")] {
+            assert!(run("add_applique_around", json!({ "objects": "moon", "distance_mm": bad })).is_error);
+        }
+        let r = run("add_applique_around", json!({ "objects": "moon", "distance_mm": 5 }));
         assert!(!r.is_error, "{r:?}");
-        assert_eq!(h.state().ed.doc.shapes.len(), n + 1);
-        let r = h.state_mut().run_tool("add_applique_around", &json!({ "objects": "moon", "distance_mm": 0 }));
-        assert!(r.is_error);
+        let r = run("set_object", json!({ "object": "moon patch", "applique_distance_mm": 2.5, "applique_cover": "e" }));
+        assert!(!r.is_error, "{r:?}");
+        assert!(format!("{r:?}").contains("applique_distance_mm"), "{r:?}");
+        assert!(run("set_object", json!({ "object": "moon patch", "applique_distance_mm": 0.1 })).is_error);
+        let r = run("set_object", json!({ "object": "leaf", "applique_distance_mm": 4 }));
+        assert!(r.is_error && format!("{r:?}").contains("no distance to set"), "{r:?}");
+        assert_eq!(distance(&h), Some(2.5));
+        let p = &h.state().ed.doc.shapes[named(&h, "moon patch")].params;
+        assert_eq!(p.applique_cover(), zigzag::params::AppliqueCover::E);
+        assert!(!h.state_mut().run_tool("set_object", &json!({ "object": "moon patch", "applique_distance_mm": null })).is_error);
+        assert_eq!(distance(&h), Some(3.0));
+    }
+
+    /// The design's in the block its appliqué's cover began: the machine
+    /// doesn't stop between them, and the Sequence doesn't say it does.
+    #[test]
+    fn no_stop_is_said_between_an_applique_and_the_design_on_it() {
+        let mut h = around();
+        // (Another appliqué in the same thread before them.)
+        let of = |h: &Harness<'_, Studio>, name: &str| {
+            let runs = h.state().ws.sequence_runs(&h.state().ed);
+            let r = runs.iter().find(|r| r.members.contains(&named(h, name))).unwrap();
+            (r.at.unwrap(), r.stop)
+        };
+        assert_eq!(of(&h, "leaf"), ((1, 3), false));
+        assert_eq!(of(&h, "moon patch"), ((3, 5), false), "its placement line goes on from that cover");
+        assert_eq!(of(&h, "moon"), ((5, 5), false), "in the block the cover ends in");
+        // Where it's told to stop, it says so.
+        let r = h.state_mut().run_tool("set_object", &json!({ "object": "leaf", "stop": true }));
+        assert!(!r.is_error, "{r:?}");
+        planned(&mut h);
+        assert_eq!(of(&h, "moon patch"), ((4, 6), true));
+        assert_eq!(of(&h, "moon"), ((6, 6), false));
     }
 }

@@ -279,17 +279,23 @@ impl Workspace {
                 }
             }
         }
-        let run = |i: usize, s: Option<(usize, usize)>| SeqRun {
-            color: s.map(|(a, _)| d.blocks[a].color),
-            members: vec![i],
-            at: s.map(|(a, b)| (a + 1, b + 1)),
-            // (The same thread as the block before: the machine stops.)
-            stop: s.is_some_and(|(a, _)| a > 0 && d.blocks[a - 1].color == d.blocks[a].color),
-            hid: None,
-        };
+        // The block the object before ended in.
+        let mut last: Option<usize> = None;
         let mut runs: Vec<SeqRun> = Vec::new();
         for &i in &order {
             let s = span[i];
+            let before = if let Some((_, b)) = s { last.replace(b) } else { last };
+            let run = |i: usize, s: Option<(usize, usize)>| SeqRun {
+                color: s.map(|(a, _)| d.blocks[a].color),
+                members: vec![i],
+                at: s.map(|(a, b)| (a + 1, b + 1)),
+                // (The same thread as the block before: the machine stops.
+                // Not in the block an appliqué's cover began, say.)
+                stop: s.is_some_and(|(a, _)| {
+                    a > 0 && before != Some(a) && d.blocks[a - 1].color == d.blocks[a].color
+                }),
+                hid: None,
+            };
             // Hidden: with its thread's block while that's listed just
             // before it; else under a bar of its own (not one of another
             // thread's, where a block hidden whole would be lost).

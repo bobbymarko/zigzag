@@ -37,20 +37,59 @@ struct Kept {
     outline: String,
 }
 
-fn nums(text: &str) -> Option<Vec<f64>> {
+pub(super) fn nums(text: &str) -> Option<Vec<f64>> {
     text.split_ascii_whitespace()
         .map(|v| v.parse::<f64>().ok().filter(|v| v.is_finite()))
         .collect()
 }
 
+/// A frame as it's kept: `a b c d`, or nothing for the element's own
+/// coordinates.
+pub(super) fn frame_text(f: Affine) -> String {
+    if f == IDENTITY {
+        return String::new();
+    }
+    format!("{} {} {} {}", f[0], f[1], f[2], f[3])
+}
+
+/// Whether path data `d` is still `path`. (To the decimals path data is
+/// written with, and no closer: a sine worked out on another computer may
+/// differ in its last place.)
+pub(super) fn same_path(d: &str, path: &BezPath) -> bool {
+    let (a, b) = (
+        bezier::from_svg_d(d),
+        bezier::from_svg_d(&bezier::to_svg_d(path)),
+    );
+    let near = |p: P, q: P| {
+        let tol = 0.0015 + 1e-6 * p.x.abs().max(p.y.abs());
+        (p.x - q.x).abs() <= tol && (p.y - q.y).abs() <= tol
+    };
+    !a.is_empty()
+        && a.len() == b.len()
+        && a.iter().zip(&b).all(|(x, y)| {
+            x.closed == y.closed
+                && x.anchors.len() == y.anchors.len()
+                && x.anchors.iter().zip(&y.anchors).all(|(p, q)| {
+                    near(p.p, q.p) && near(p.h_in, q.h_in) && near(p.h_out, q.h_out)
+                })
+        })
+}
+
+/// How many times longer a length of `frame` is in the design, for an
+/// element whose coordinates `m` takes to the design.
+pub(super) fn frame_scale(frame: Affine, m: Affine) -> f64 {
+    let Some(back) = affine_inv(frame) else {
+        return 1.0;
+    };
+    let g = crate::geom::affine_mul([m[0], m[1], m[2], m[3], 0.0, 0.0], back);
+    // (To six decimals, all a transform is kept to: turned and turned
+    // back, a millimetre is a millimetre.)
+    ((g[0] * g[3] - g[1] * g[2]).abs().sqrt() * 1e6).round() / 1e6
+}
+
 impl Kept {
     fn text(&self) -> String {
-        let f = self.frame;
-        let frame = if f == IDENTITY {
-            String::new()
-        } else {
-            format!("{} {} {} {}", f[0], f[1], f[2], f[3])
-        };
+        let frame = frame_text(self.frame);
         let b = self.bounds;
         format!(
             "{};{frame};{} {} {} {};{}",
@@ -104,30 +143,9 @@ impl Kept {
         Some(bezier::transform(&drawn, back))
     }
 
-    /// Whether path data `d` is still what the effect draws. (To the
-    /// decimals path data is written with, and no closer: a sine worked out
-    /// on another computer may differ in its last place.)
+    /// Whether path data `d` is still what the effect draws.
     fn draws(&self, d: &str) -> bool {
-        let Some(path) = self.path() else {
-            return false;
-        };
-        let (a, b) = (
-            bezier::from_svg_d(d),
-            bezier::from_svg_d(&bezier::to_svg_d(&path)),
-        );
-        let near = |p: P, q: P| {
-            let tol = 0.0015 + 1e-6 * p.x.abs().max(p.y.abs());
-            (p.x - q.x).abs() <= tol && (p.y - q.y).abs() <= tol
-        };
-        !a.is_empty()
-            && a.len() == b.len()
-            && a.iter().zip(&b).all(|(x, y)| {
-                x.closed == y.closed
-                    && x.anchors.len() == y.anchors.len()
-                    && x.anchors.iter().zip(&y.anchors).all(|(p, q)| {
-                        near(p.p, q.p) && near(p.h_in, q.h_in) && near(p.h_out, q.h_out)
-                    })
-            })
+        self.path().is_some_and(|path| same_path(d, &path))
     }
 
     /// The box in the design, for an element whose coordinates `m` takes
@@ -148,16 +166,10 @@ impl Kept {
         })
     }
 
-    /// How many times longer a length of the frame is in the design, for an
-    /// element whose coordinates `m` takes to the design.
+    /// [`frame_scale`], for an element whose coordinates `m` takes to the
+    /// design.
     fn scale(&self, m: Affine) -> f64 {
-        let Some(back) = affine_inv(self.frame) else {
-            return 1.0;
-        };
-        let g = crate::geom::affine_mul([m[0], m[1], m[2], m[3], 0.0, 0.0], back);
-        // (To six decimals, all a transform is kept to: turned and turned
-        // back, a millimetre is a millimetre.)
-        ((g[0] * g[3] - g[1] * g[2]).abs().sqrt() * 1e6).round() / 1e6
+        frame_scale(self.frame, m)
     }
 }
 

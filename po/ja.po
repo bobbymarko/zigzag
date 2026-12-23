@@ -544,8 +544,8 @@ msgid "Break into Columns"
 msgstr "コラムに分割"
 
 #: src/studio/commands.rs
-msgid "Add Appliqué Around…"
-msgstr "周りにアップリケを追加…"
+msgid "Add Appliqué Around"
+msgstr "周りにアップリケを追加"
 
 #: src/studio/commands.rs
 msgid "Break Apart Appliqué"
@@ -6728,6 +6728,14 @@ msgid "Sew with the couching foot \"Y\" and the yarn threaded through it, at 350
 msgstr "カウチング押さえ「Y」に毛糸を通し、毎分350針で刺しゅうします。線ごとに、その前でミシンが止まります。"
 
 #: src/studio/dock.rs
+msgid "Distance"
+msgstr "距離"
+
+#: src/studio/dock.rs
+msgid "How far the fabric reaches past the design"
+msgstr "布がデザインの外側にどれだけ出るか"
+
+#: src/studio/dock.rs
 msgid "Steps"
 msgstr "工程"
 
@@ -7964,28 +7972,16 @@ msgid "A new shape around each selected object (inside, if negative), sewn just 
 msgstr "選択した各オブジェクトの周りに新しいシェイプを作り（負の値なら内側）、その直前に縫います。"
 
 #: src/studio/layout.rs
-msgid "Add Appliqué Around"
-msgstr "周りにアップリケを追加"
+msgid "Appliqué added."
+msgstr "アップリケを追加しました。"
 
 #: src/studio/layout.rs
-msgid "Distance"
-msgstr "距離"
+msgid "Couldn't add the appliqué: {error}"
+msgstr "アップリケを追加できませんでした: {error}"
 
 #: src/studio/layout.rs
-msgid "Distance around the design"
-msgstr "デザインの周りの距離"
-
-#: src/studio/layout.rs
-msgid "A piece of appliqué fabric under the selected design, this far around it, sewn just before it. The design stays as it is."
-msgstr "選択したデザインの下に、この距離だけ周りに広げたアップリケ布を置き、デザインの直前に縫います。デザインはそのままです。"
-
-#: src/studio/layout.rs
-msgid "Added an appliqué {distance} around it, sewn first: set its steps in the Stitch panel."
-msgstr "周り {distance} にアップリケを追加しました。最初に縫います。工程は「ステッチ」パネルで設定してください。"
-
-#: src/studio/layout.rs
-msgid "Couldn't add an appliqué around it: {error}"
-msgstr "周りにアップリケを追加できませんでした：{error}"
+msgid "Couldn't change the distance: {error}"
+msgstr "距離を変更できませんでした: {error}"
 
 #: src/studio/layout.rs
 msgid "Proportions locked"

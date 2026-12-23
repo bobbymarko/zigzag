@@ -542,8 +542,8 @@ msgid "Break into Columns"
 msgstr "In Säulen zerlegen"
 
 #: src/studio/commands.rs
-msgid "Add Appliqué Around…"
-msgstr "Applikation herum hinzufügen…"
+msgid "Add Appliqué Around"
+msgstr "Applikation herum hinzufügen"
 
 #: src/studio/commands.rs
 msgid "Break Apart Appliqué"
@@ -6811,6 +6811,14 @@ msgid "Sew with the couching foot \"Y\" and the yarn threaded through it, at 350
 msgstr "Mit dem Couching-Stickfuß „Y“ und dem durchgefädelten Garn sticken, mit 350 Stichen pro Minute. Die Maschine hält vor jeder Linie an."
 
 #: src/studio/dock.rs
+msgid "Distance"
+msgstr "Abstand"
+
+#: src/studio/dock.rs
+msgid "How far the fabric reaches past the design"
+msgstr "Wie weit der Stoff über das Design hinausreicht"
+
+#: src/studio/dock.rs
 msgid "Steps"
 msgstr "Schritte"
 
@@ -8063,28 +8071,16 @@ msgid "A new shape around each selected object (inside, if negative), sewn just 
 msgstr "Eine neue Form um jedes ausgewählte Objekt (innen, wenn negativ), direkt davor gestickt."
 
 #: src/studio/layout.rs
-msgid "Add Appliqué Around"
-msgstr "Applikation herum hinzufügen"
+msgid "Appliqué added."
+msgstr "Applikation hinzugefügt."
 
 #: src/studio/layout.rs
-msgid "Distance"
-msgstr "Abstand"
+msgid "Couldn't add the appliqué: {error}"
+msgstr "Applikation konnte nicht hinzugefügt werden: {error}"
 
 #: src/studio/layout.rs
-msgid "Distance around the design"
-msgstr "Abstand um das Motiv"
-
-#: src/studio/layout.rs
-msgid "A piece of appliqué fabric under the selected design, this far around it, sewn just before it. The design stays as it is."
-msgstr "Ein Stück Applikationsstoff unter dem ausgewählten Motiv, so weit darum herum, direkt davor gestickt. Das Motiv bleibt, wie es ist."
-
-#: src/studio/layout.rs
-msgid "Added an appliqué {distance} around it, sewn first: set its steps in the Stitch panel."
-msgstr "Applikation {distance} herum hinzugefügt, zuerst gestickt: stelle ihre Schritte im Stich-Bereich ein."
-
-#: src/studio/layout.rs
-msgid "Couldn't add an appliqué around it: {error}"
-msgstr "Konnte keine Applikation herum hinzufügen: {error}"
+msgid "Couldn't change the distance: {error}"
+msgstr "Abstand konnte nicht geändert werden: {error}"
 
 #: src/studio/layout.rs
 msgid "Proportions locked"

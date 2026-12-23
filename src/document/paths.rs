@@ -3,6 +3,7 @@
 //! its id, paint and transform. Circles, rects and other basic shapes become
 //! `<path>` elements the first time they're edited, as in Illustrator.
 
+use super::around::AROUND;
 use super::effects::EFFECT;
 use super::{Document, xml_escape};
 use crate::bezier::{self, Anchor, BezPath, LiveCorners, SubPath};
@@ -562,8 +563,9 @@ impl Document {
             };
             if n.tag_name().name() == "path" {
                 // Corners kept from before are for the path as it was, and
-                // so is an effect (`effects.rs`).
-                for a in n.attributes().filter(|a| a.name() == CORNERS || a.name() == RADIAL || a.name() == EFFECT) {
+                // so are an effect (`effects.rs`) and the distance from a
+                // design (`around.rs`).
+                for a in n.attributes().filter(|a| [CORNERS, RADIAL, EFFECT, AROUND].contains(&a.name())) {
                     let r = a.range();
                     let space = self.xml[..r.start].ends_with(|c: char| c.is_ascii_whitespace());
                     writes.push((r.start - usize::from(space)..r.end, String::new()));
@@ -1130,7 +1132,22 @@ impl Document {
         paint: &str,
         places: usize,
     ) -> Result<String> {
-        let m = self.mm_to_user()?;
+        self.insert_shape_in(path, behind, None, name, paint, places)
+    }
+
+    /// [`Document::insert_shape_painted`], just behind what holds object
+    /// `behind` in the group `within` (an element's id), or with `None` at
+    /// the top of the file.
+    pub(super) fn insert_shape_in(
+        &mut self,
+        path: &BezPath,
+        behind: Option<usize>,
+        within: Option<&str>,
+        name: &str,
+        paint: &str,
+        places: usize,
+    ) -> Result<String> {
+        let mut m = self.mm_to_user()?;
         let d = bezier::to_svg_d_to(&bezier::transform(path, [0.1, 0.0, 0.0, 0.1, 0.0, 0.0]), places);
         let (id, at) = {
             let doc = crate::svg::parse_xml(&self.xml).context("parsing document")?;
@@ -1154,10 +1171,20 @@ impl Document {
             let at = match behind_id {
                 Some(sid) => {
                     let n = behind_node.ok_or_else(|| anyhow!("element {sid} not found"))?;
+                    let group = n
+                        .ancestors()
+                        .skip(1)
+                        .find(|a| within.is_some() && a.attribute("id") == within);
+                    let holds = group.unwrap_or(doc.root_element());
+                    if let Some(g) = group {
+                        let back = affine_inv(Self::within_transform(g))
+                            .ok_or_else(|| anyhow!("that group has a degenerate transform"))?;
+                        m = affine_mul(back, m);
+                    }
                     let top = n
                         .ancestors()
                         .filter(|a| a.is_element())
-                        .find(|a| a.parent_element().is_some_and(|p| p == doc.root_element()))
+                        .find(|a| a.parent_element().is_some_and(|p| p == holds))
                         .unwrap_or(n);
                     Some(top.range().start)
                 }
@@ -1352,54 +1379,6 @@ impl Document {
             bail!("nothing left after offsetting");
         }
         Ok(self.uid_indices(&made))
-    }
-
-    /// Stitch › Appliqué › Add Appliqué Around… (PE-Design's Applique
-    /// Wizard, output Add): one appliqué piece under all of `indices`,
-    /// their outline grown by `d` units with rounded corners and its
-    /// holes filled (a patch of fabric the design is sewn on), sewn just
-    /// before the first of them. The objects stay as they are. Returns
-    /// the new appliqué's index.
-    pub fn add_applique_around(&mut self, indices: &[usize], d: f64) -> Result<usize> {
-        if d <= 0.0 {
-            bail!("the distance must be more than 0");
-        }
-        let uids: Vec<usize> = indices
-            .iter()
-            .filter_map(|&i| self.shapes.get(i))
-            .map(|s| s.uid)
-            .collect();
-        self.sync()?;
-        let mut idx: Vec<usize> = uids
-            .iter()
-            .filter_map(|&u| self.shapes.iter().position(|s| s.uid == u))
-            .collect();
-        idx.sort_unstable();
-        idx.dedup();
-        let Some(&first) = idx.first() else {
-            bail!("select the design to put an appliqué around");
-        };
-        let parts: Vec<(Vec<Polyline>, FillRule)> = idx.iter().map(|&i| self.area(i)).collect();
-        let grown = boolean::offset_round(&boolean::union(&parts), FillRule::EvenOdd, d);
-        // (Each outline filled: no holes in the piece of fabric.)
-        let solid: Vec<(Vec<Polyline>, FillRule)> = grown
-            .into_iter()
-            .filter(|r| r.len() >= 3)
-            .map(|r| (vec![r], FillRule::NonZero))
-            .collect();
-        let rings = boolean::union(&solid);
-        let path = bezier::from_rings(&rings, RESULT_TOL);
-        if path.is_empty() {
-            bail!("nothing to put an appliqué around");
-        }
-        let color = self.shapes[first].color;
-        let name = self.name_of(first);
-        let params = crate::params::Params {
-            kind: Some(Kind::Applique),
-            ..Default::default()
-        };
-        let id = self.insert_shape(&path, Some(first), &format!("{name}_patch"))?;
-        self.finish_new(&id, color, params)
     }
 
     /// Follow Shape: each fill among `indices` is given a direction line
