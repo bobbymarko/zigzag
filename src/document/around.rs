@@ -149,22 +149,10 @@ impl Document {
         let id = self.insert_shape_in(&path, Some(first), within.as_deref(), &name, &paint, 3)?;
         let map = self.uid_map(&HashMap::new());
         self.import(&map)?;
-        let made = self
-            .shapes
-            .iter()
-            .position(|s| s.id == id)
-            .ok_or_else(|| anyhow!("the result has no area"))?;
-        let mut piece = self.shapes.remove(made);
-        Self::give_look(
-            &mut piece,
-            color,
-            Params { kind: Some(Kind::Applique), ..Default::default() },
-        );
-        // Sewn just before the design: in a design put in another order
-        // than its file's, a new element would be sewn last, over it.
-        let uid = piece.uid;
-        let at = self.shapes.iter().position(|s| s.uid == before).unwrap_or(0);
-        self.shapes.insert(at, piece);
+        let at = self.sew_before(&id, before)?;
+        let params = Params { kind: Some(Kind::Applique), ..Default::default() };
+        Self::give_look(&mut self.shapes[at], color, params);
+        let uid = self.shapes[at].uid;
         self.sync()?;
         self.shapes
             .iter()
@@ -174,9 +162,9 @@ impl Document {
 
     /// The innermost group with all of `idx` in it and something else
     /// besides: where what goes with them belongs, among the others there.
-    /// None: the top of the file. (Not a live trace, whose objects are its
-    /// own.)
-    fn group_around(&self, idx: &[usize]) -> Result<Option<String>> {
+    /// None: the top of the file. (Not a live trace nor the letters of a
+    /// text, whose objects are their own.)
+    pub(super) fn group_around(&self, idx: &[usize]) -> Result<Option<String>> {
         let doc = svg::parse_xml(&self.xml).context("parsing document")?;
         let by_id = super::elements_by_id(&doc);
         let node = |i: &usize| by_id.get(self.shapes[*i].id.as_str()).copied();
@@ -209,7 +197,7 @@ impl Document {
                 picked.iter().all(|n| inside(*n, *g))
                     && others.iter().any(|n| inside(*n, *g))
                     && !traced(g)
-                    && g.attribute("id").is_some()
+                    && g.attribute("id").is_some_and(|id| !super::lettering::has_type_tokens(id))
             })
             .and_then(|g| g.attribute("id"))
             .map(str::to_string))

@@ -128,6 +128,14 @@
 - Thanks to Maarten Thomassen for the covers, tack-downs, steps and Add
   Appliqué Around.
 
+### Sewing order
+
+- **Offset Path** sews its new shape just before the one it's made from,
+  also after you've changed the sewing order or when they're in a group.
+  It could be sewn last, over the design, or under the group's background.
+- **Outline Stroke**, **Create Outlines**, **Release Compound Path** and a
+  line changed to a fill keep their place in the same way.
+
 ## 0.1.27 — 2026-12-21
 
 ### Gradients

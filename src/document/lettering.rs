@@ -1730,7 +1730,7 @@ impl Document {
             crate::geom::FillRule::NonZero => "nonzero",
             crate::geom::FillRule::EvenOdd => "evenodd",
         };
-        let paint = format!("fill=\"#{r:02x}{g:02x}{b:02x}\" fill-rule=\"{rule}\"");
+        let paint = format!("fill=\"#{r:02x}{g:02x}{b:02x}\" fill-rule=\"{rule}\" stroke=\"none\"");
         let (color, params) = (s.color, s.params.clone());
         // (A BX font's letters are stitches: the outlines keep them, as
         // stitches edited by hand would be.)
@@ -1754,6 +1754,8 @@ impl Document {
         let uid_old = self.shapes[index].uid;
         let map = self.uid_map(&HashMap::new());
         self.import(&map)?;
+        // (In the text's place, wherever it's sewn.)
+        self.sew_before(&id, uid_old)?;
         if let Some(old) = self.shapes.iter().position(|s| s.uid == uid_old) {
             self.delete(old)?;
         }
@@ -2985,6 +2987,40 @@ mod tests {
             "{before:?} vs {after:?}"
         );
         assert!(d.edit_path(j).is_ok(), "editable point by point now");
+    }
+
+    /// Its outlines are sewn where the text was, in a design put in
+    /// another order than its file's too; and what's made from a letter
+    /// isn't one of the letters, to go back to text with them.
+    #[test]
+    fn outlines_are_sewn_where_the_text_was() {
+        let mut d = Document::from_svg(
+            r##"<svg xmlns="http://www.w3.org/2000/svg" width="80mm" height="80mm" viewBox="0 0 80 80"><rect id="back_fill" x="5" y="5" width="70" height="70" fill="#eee"/><rect id="dot_fill" x="50" y="50" width="8" height="8" fill="#00aa00"/></svg>"##,
+            "t",
+            None,
+        )
+        .unwrap();
+        let spec = TextSpec { text: "HI".into(), ..TextSpec::default() };
+        let i = d.add_lettering(&spec, (0.0, 0.0)).unwrap();
+        let text = d.shapes.remove(i);
+        d.shapes.insert(1, text);
+        d.sync().unwrap();
+        let places = |d: &Document| -> Vec<bool> {
+            d.shapes.iter().map(|s| ["back", "dot"].contains(&svg::name_words(&s.label)[0].as_str())).collect()
+        };
+        assert_eq!(places(&d), [true, false, true]);
+        let mut one = d.clone();
+        assert_eq!(one.expand_lettering(1).unwrap(), 1);
+        assert_eq!(places(&one), [true, false, true]);
+        let again = Document::from_svg(&one.to_svg().unwrap(), "t", None).unwrap();
+        assert_eq!(places(&again), [true, false, true]);
+        let (letters, groups) = d.separate_letters(1).unwrap();
+        assert_eq!((letters, groups.len()), (vec![1, 2], 1));
+        let made = d.offset_path(&[2], 10.0).unwrap();
+        assert_eq!(made, [2]);
+        assert!(!d.shapes[2].groups.contains(&groups[0]) && d.shapes[3].groups.contains(&groups[0]));
+        let again = Document::from_svg(&d.to_svg().unwrap(), "t", None).unwrap();
+        assert_eq!(places(&again), [true, false, false, false, true]);
     }
 
     #[test]
