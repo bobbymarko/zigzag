@@ -119,6 +119,14 @@ impl Hoop {
         .fold(f64::INFINITY, f64::min)
     }
 
+    /// The least clearance of any of `pts` (mm from the centre) from the
+    /// sewing field: negative if any point is outside. `INFINITY` if none.
+    pub fn room_over<I: IntoIterator<Item = (f64, f64)>>(&self, pts: I) -> f64 {
+        pts.into_iter()
+            .map(|(x, y)| self.clearance(x, y))
+            .fold(f64::INFINITY, f64::min)
+    }
+
     /// Whether the box `(min, max)` mm from the centre is wholly in the
     /// sewing field.
     pub fn fits(&self, min: (f64, f64), max: (f64, f64)) -> bool {

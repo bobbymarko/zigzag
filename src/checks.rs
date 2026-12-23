@@ -2452,16 +2452,24 @@ fn object_issues(
         let b = design.bounds();
         if !b.is_empty() {
             let (bw, bh) = (b.width() / 10.0, b.height() / 10.0);
-            let room = hoop.room((b.min.x / 10.0, b.min.y / 10.0), (b.max.x / 10.0, b.max.y / 10.0));
+            let (cx, cy) = (b.center().x / 10.0, b.center().y / 10.0);
+            // Against the stitches themselves, not the bounding box: a
+            // design's outline can stay inside a round or rounded hoop while
+            // its bounding box's empty corners fall outside it.
+            let pts: Vec<(f64, f64)> = design.points_mm().collect();
+            let room = hoop.room_over(pts.iter().copied());
             let clearance = opt.limits.hoop_room;
             if room < 0.0 {
                 // (Centred, does it fit? If so it's only off-centre; if
                 // not, it's too big — for the hoop's shape, when its
                 // corners are rounded off or it's round.)
-                if hoop.fits_size(bw, bh, false) {
+                let centred = hoop.room_over(pts.iter().map(|&(x, y)| (x - cx, y - cy)));
+                if centred >= 0.0 {
                     add(None, None, Level::Error, say!(OFF_CENTER));
                 } else {
-                    let turned = hoop.fits_size(bw, bh, true);
+                    let turned = hoop
+                        .room_over(pts.iter().map(|&(x, y)| (-(y - cy), x - cx)))
+                        >= 0.0;
                     let (w_is, h_is) = (dp(bw, 1), dp(bh, 1));
                     let (hoop_w, hoop_h) = (dp(w, 0), dp(h, 0));
                     let message = if bw > w + 0.005 || bh > h + 0.005 {
@@ -2478,13 +2486,9 @@ fn object_issues(
                     add(None, None, Level::Error, message);
                 }
             } else if room < clearance {
-                // Fits, centred: how close does it come to the edge? (The
-                // hoop's centre is the origin.) Turned, would it leave the
-                // room?
-                let turned = hoop.room(
-                    (-bh / 2.0, -bw / 2.0),
-                    (bh / 2.0, bw / 2.0),
-                ) >= clearance;
+                // Fits: how close does it come to the edge? Turned, would it
+                // leave the room?
+                let turned = hoop.room_over(pts.iter().map(|&(x, y)| (y, x))) >= clearance;
                 let (room, limit) = (dp(room.max(0.0), 1), dp(clearance, 0));
                 let message = if turned {
                     say!(EDGE_TURN, room = room, limit = limit)
@@ -3212,6 +3216,24 @@ mod tests {
         assert!(i[0].message.starts_with(SAID_CORNER_OUT), "{i:?}");
         // 60 × 60 mm: corners at (30, 30), 20 mm clear of the arc.
         assert_eq!(said(&across(300.0, 300.0)), []);
+    }
+
+    #[test]
+    fn empty_corners_of_a_designs_bounding_box_dont_count_as_outside() {
+        let opt = PlanOptions::default();
+        let rounded = crate::hoop::Hoop::new(100.0, 100.0, crate::hoop::HoopShape::Rounded { radius: 20.0 });
+        // A plus: its bounding box is 90 × 90, whose corners (45, 45) are
+        // outside the corner arc, but every stitch is on the axes, 5 mm in
+        // from the edges.
+        let plus = sewn(vec![
+            (line(P::new(-450.0, 0.0), P::new(450.0, 0.0), 25.0), false),
+            (line(P::new(0.0, -450.0), P::new(0.0, 450.0), 25.0), false),
+        ]);
+        let said: Vec<Issue> = check(&[], &plus, &opt, Some(rounded), [255; 3])
+            .into_iter()
+            .filter(|i| i.shape.is_none())
+            .collect();
+        assert_eq!(said, []);
     }
 
     #[test]

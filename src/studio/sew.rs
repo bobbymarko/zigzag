@@ -1237,15 +1237,20 @@ impl Studio {
             ));
         }
         // (The hoop's real shape: round or rounded corners cut the corners
-        // of the sewing field off.)
+        // of the sewing field off. Checked against the stitches, not the
+        // bounding box's empty corners.)
         let hoop = self.ed.doc.settings.hoop();
-        if !hoop.fits_size(b.width() / 10.0, b.height() / 10.0, false) {
+        let (cx, cy) = (b.center().x / 10.0, b.center().y / 10.0);
+        let pts: Vec<(f64, f64)> = self.ed.design.points_mm().collect();
+        let room = hoop.room_over(pts.iter().copied());
+        let centred = hoop.room_over(pts.iter().map(|&(x, y)| (x - cx, y - cy)));
+        if room < 0.0 && centred < 0.0 {
             return Some(tr("Too big for the hoop.").into());
         }
         let outside = |(w, h): (f64, f64)| {
             b.min.x < -w / 2.0 || b.max.x > w / 2.0 || b.min.y < -h / 2.0 || b.max.y > h / 2.0
         };
-        let outside_hoop = hoop.room((b.min.x / 10.0, b.min.y / 10.0), (b.max.x / 10.0, b.max.y / 10.0)) < 0.0;
+        let outside_hoop = room < 0.0;
         if !self.machine.centered
             && (outside_hoop || machine.is_some_and(outside))
         {
