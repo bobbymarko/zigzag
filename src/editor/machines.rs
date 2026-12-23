@@ -469,7 +469,11 @@ pub const MIGHTY_HOOPS: [(&str, &str, f64, f64); 30] = [
     ("mighty-165x165", "165 × 165 mm · Mighty Hoop 7.25″", 165.0, 165.0),
     ("mighty-88x310", "88 × 310 mm · Mighty Hoop 4.25×13″", 88.0, 310.0),
     ("mighty-88x386", "88 × 386 mm · Mighty Hoop 4.25×16″", 88.0, 386.0),
-    ("mighty-193x213", "193 × 213 mm · Mighty Hoop 8×9″", 193.0, 213.0),
+    // (HoopMaster's 8×9: 9″ across the machine's X axis. Melco Design
+    // Shop's sew field definition is 8.15 × 7.38 in = 207 × 187.5 mm, and
+    // that is what Melco OS accepts, so it is the field used here; the
+    // corners stay rounded like the hoop.)
+    ("mighty-207x187.5", "207 × 187.5 mm · Mighty Hoop 8×9″", 207.0, 187.5),
     ("mighty-170x259", "170 × 259 mm · Mighty Hoop 7.5×11″", 170.0, 259.0),
     ("mighty-225x225", "225 × 225 mm · Mighty Hoop 10×10″", 225.0, 225.0),
     ("mighty-174x305", "174 × 305 mm · Mighty Hoop 8×13″", 174.0, 305.0),

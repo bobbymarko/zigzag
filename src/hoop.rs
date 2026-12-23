@@ -249,7 +249,7 @@ pub const MIGHTY_FIELD_RADII: &[(&str, f64)] = &[
     ("mighty-165x165", 18.5),
     ("mighty-88x310", 19.5),
     ("mighty-88x386", 18.0),
-    ("mighty-193x213", 18.0),
+    ("mighty-207x187.5", 18.0),
     ("mighty-170x259", 18.0),
     ("mighty-225x225", 19.0),
     ("mighty-174x305", 18.5),
