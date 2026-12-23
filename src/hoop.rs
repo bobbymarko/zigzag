@@ -44,6 +44,10 @@ const SLACK: f64 = 1e-6;
 /// the frame maps put the rim at 9–12.5 mm).
 pub const FRAME_MM: f64 = 10.0;
 
+/// How thick the hoop's plastic body is drawn outside its opening, mm: the
+/// frame maps' outer outline is a few millimetres wider than the opening.
+pub const WALL_MM: f64 = 5.0;
+
 impl Hoop {
     pub fn new(w: f64, h: f64, shape: HoopShape) -> Hoop {
         Hoop { w, h, shape }

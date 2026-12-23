@@ -3750,7 +3750,7 @@ impl Studio {
             } else {
                 // Show the whole design and the hoop's frame around its
                 // sewing field, so where the design sits in the hoop is seen.
-                let rim = 2.0 * zigzag::hoop::FRAME_MM;
+                let rim = 2.0 * (zigzag::hoop::FRAME_MM + zigzag::hoop::WALL_MM);
                 let x0 = (b.min.x / 10.0).min(-(hw + rim) / 2.0);
                 let x1 = (b.max.x / 10.0).max((hw + rim) / 2.0);
                 let y0 = (b.min.y / 10.0).min(-(hh + rim) / 2.0);

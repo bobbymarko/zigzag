@@ -616,20 +616,21 @@ pub fn draw_hoop(
     cloth: crate::cloth_view::Ground,
 ) {
     let p = crate::theme::pal(painter.ctx());
-    let (hw, hh) = (hoop.w, hoop.h);
-    let a = view.to_screen(rect, P::new(-hw * 5.0, -hh * 5.0));
-    let b = view.to_screen(rect, P::new(hw * 5.0, hh * 5.0));
-    let r = Rect::from_two_pos(a, b);
-    // The corner radius in screen points: a circle is half its side, a
-    // rounded hoop its radius in mm, and a plain rectangle has none.
-    let radius = (hoop.corner_radius() as f32 * view.scale).min(r.width().min(r.height()) / 2.0);
-    // The hoop's own frame around the sewing field, drawn in the same shape,
-    // so the sewing field sits inside the hoop it belongs to.
-    let frame = hoop.frame(zigzag::hoop::FRAME_MM);
-    let fa = view.to_screen(rect, P::new(-frame.w * 5.0, -frame.h * 5.0));
-    let fb = view.to_screen(rect, P::new(frame.w * 5.0, frame.h * 5.0));
-    let fr = Rect::from_two_pos(fa, fb);
-    let fradius = (frame.corner_radius() as f32 * view.scale).min(fr.width().min(fr.height()) / 2.0);
+    // The hoop's opening is its sewing field plus the 10 mm gutter all
+    // round; the plastic body is drawn just outside that. The fabric fills
+    // the opening, and the sewing field is the line inside it.
+    let opening = hoop.frame(zigzag::hoop::FRAME_MM);
+    let body = opening.frame(zigzag::hoop::WALL_MM);
+    let on_screen = |h: zigzag::hoop::Hoop| {
+        let a = view.to_screen(rect, P::new(-h.w * 5.0, -h.h * 5.0));
+        let b = view.to_screen(rect, P::new(h.w * 5.0, h.h * 5.0));
+        let r = Rect::from_two_pos(a, b);
+        let radius = (h.corner_radius() as f32 * view.scale).min(r.width().min(r.height()) / 2.0);
+        (r, radius)
+    };
+    let (r, radius) = on_screen(hoop);
+    let (or, oradius) = on_screen(opening);
+    let (fr, fradius) = on_screen(body);
     let shadow = egui::Shadow {
         offset: [0, 4],
         blur: 18,
@@ -649,9 +650,10 @@ pub fn draw_hoop(
         Stroke::new(1.0, Color32::from_black_alpha(if p.dark { 140 } else { 60 })),
         egui::StrokeKind::Inside,
     );
-    crate::cloth_view::fill(painter, r, radius, rect, view, cloth);
-    // The sewable area's boundary: a clear grey line, turning red when any
-    // part of the design goes over the sewing field (as Melco OS does).
+    crate::cloth_view::fill(painter, or, oradius, rect, view, cloth);
+    // The sewable area's boundary, inset the gutter from the opening: a
+    // clear grey line, turning red when any part of the design goes over
+    // the sewing field (as Melco OS does).
     let edge = if over {
         p.error
     } else {
@@ -677,7 +679,7 @@ pub fn draw_hoop(
     painter.line_segment([c - Vec2::new(8.0, 0.0), c + Vec2::new(8.0, 0.0)], s);
     painter.line_segment([c - Vec2::new(0.0, 8.0), c + Vec2::new(0.0, 8.0)], s);
     painter.text(
-        r.left_top() + Vec2::new(2.0, -6.0),
+        fr.left_top() + Vec2::new(2.0, -6.0),
         egui::Align2::LEFT_BOTTOM,
         label,
         egui::FontId::proportional(11.0),
