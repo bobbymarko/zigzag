@@ -107,6 +107,9 @@ pub struct LayoutState {
     pub design_dialog: Option<crate::simplify::DesignDialog>,
     /// The Clean Up window, when open.
     pub cleanup_dialog: Option<crate::path_tools::CleanUpDialog>,
+    /// The Merge Run Segments error window, when open: why it couldn't
+    /// merge and what to do about it.
+    pub merge_error: Option<MergeErrorDialog>,
     /// The Test Swatches window, when open.
     pub swatch_dialog: Option<crate::swatches::SwatchDialog>,
     /// Edit › Copy Stitch Settings.
@@ -119,6 +122,43 @@ pub struct LayoutState {
     /// The Transform panel's reference point: (-1, 0, 1) per axis, as in
     /// Illustrator's 9-square locator. X/Y show this point; W/H scale about it.
     pub reference: (i8, i8),
+}
+
+/// The Merge Run Segments error window: why it failed and how to fix it.
+#[derive(Clone, Debug, PartialEq)]
+pub struct MergeErrorDialog {
+    pub message: String,
+}
+
+impl MergeErrorDialog {
+    /// The message for why the selected segments can't be merged.
+    fn from_problem(problem: zigzag::document::MergeProblem) -> Self {
+        use zigzag::document::MergeProblem as P;
+        let message: &str = match problem {
+            P::InvalidSelection => tr!(
+                "The selection doesn't have two editable Run segments. Select two or more Run segments in the same thread; unlock or show them, avoid outlines or text, and discard hand stitch edits."
+            ),
+            P::Mismatch => tr!(
+                "The selected Run segments don't share the same thread and drawing kind. Select segments in the same thread, all lines or all filled shapes."
+            ),
+            P::NotTouching => tr!(
+                "The selected Run segments aren't touching within 0.1 mm. Move or extend them until their edges touch, then try again."
+            ),
+        };
+        MergeErrorDialog {
+            message: message.into(),
+        }
+    }
+
+    /// The message for a merge that failed for another reason.
+    fn from_error(error: &anyhow::Error) -> Self {
+        MergeErrorDialog {
+            message: tr!(
+                "The segments couldn't be merged: {error}. Check that they are editable Run segments in the same thread, drawn alike and touching.",
+                error = format!("{error:#}")
+            ),
+        }
+    }
 }
 
 /// The Round Corners window: radius (mm), kind, and the document before
@@ -719,6 +759,63 @@ impl Studio {
                 );
             }
             Err(e) => self.ws.status = tr!("Couldn't release: {error}", error = format!("{e:#}")),
+        }
+    }
+
+    /// Object › Path › Merge Run Segments: touching running-stitch pieces in
+    /// one thread become one object, keeping the smallest custom settings.
+    pub fn merge_runs_selected(&mut self) {
+        let idx = self.subjects();
+        let before = self.ed.doc.shapes.len();
+        let mut made = Vec::new();
+        match self.structural(|d| {
+            made = d.merge_runs(&idx)?;
+            Ok(())
+        }) {
+            Ok(()) => {
+                let merged = before.saturating_sub(self.ed.doc.shapes.len()) + made.len();
+                self.set_selection(&made);
+                self.ws.status = tr!(
+                    "Merged {n} running-stitch segments into {m}.",
+                    n = merged,
+                    m = made.len()
+                );
+            }
+            Err(e) => {
+                let dialog = match self.ed.doc.merge_problem(&idx) {
+                    Some(problem) => MergeErrorDialog::from_problem(problem),
+                    None => MergeErrorDialog::from_error(&e),
+                };
+                self.layout.merge_error = Some(dialog);
+                self.ws.status = tr!("Couldn't merge the run segments").into();
+            }
+        }
+    }
+
+    /// The Merge Run Segments error window, with only OK / Enter / Escape
+    /// to close it.
+    pub fn merge_error_window(&mut self, ctx: &egui::Context) {
+        let Some(err) = self.layout.merge_error.take() else {
+            return;
+        };
+        let mut close = false;
+        use crate::dialog;
+        dialog::show(
+            ctx,
+            egui::Id::unique("merge-run-error"),
+            dialog::Place::Center,
+            |ui| {
+                dialog::heading(ui, tr("Couldn't merge the run segments"));
+                dialog::body(ui, &err.message);
+                dialog::buttons(ui, |ui| {
+                    close = dialog::primary(ui, tr("OK"), true).clicked()
+                        || dialog::enter(ui)
+                        || ui.input(|i| i.key_pressed(Key::Escape));
+                });
+            },
+        );
+        if !close {
+            self.layout.merge_error = Some(err);
         }
     }
 
@@ -3097,6 +3194,41 @@ mod tests {
             "selection survives the edit"
         );
         assert_eq!(h.state().ed.undo.len(), 1);
+    }
+
+    #[test]
+    fn merge_error_dialog_shows_the_cause_the_solution_and_closes_on_ok() {
+        let mut h = Harness::builder()
+            .with_size(Vec2::new(1200.0, 900.0))
+            .build_ui_state(
+                |ui, s: &mut Studio| s.frame(ui),
+                Studio::with_file(None, None),
+            );
+        h.run_steps(2);
+        let svg = r##"<svg xmlns="http://www.w3.org/2000/svg" width="60mm" height="30mm" viewBox="0 0 60 30">
+            <path id="a" d="M10 10 L20 10" fill="none" stroke="#cc0000" stroke-width="0.3"/>
+            <path id="b" d="M30 10 L40 10" fill="none" stroke="#cc0000" stroke-width="0.3"/>
+        </svg>"##;
+        h.state_mut()
+            .set_document(Document::from_svg(svg, "runs", None).unwrap());
+        h.state_mut().set_selection(&[0, 1]);
+        h.run_steps(1);
+        h.state_mut().run_action(crate::commands::Action::MergeRuns);
+        h.run_steps(3);
+        assert!(
+            h.query_all_by_label("Couldn't merge the run segments")
+                .count()
+                >= 2
+        );
+        assert!(
+            h.query_by_label_contains("aren't touching within 0.1 mm")
+                .is_some()
+        );
+        assert!(h.query_by_label_contains("Move or extend").is_some());
+        h.get_by_label("OK").click();
+        h.run_steps(2);
+        assert!(h.state().layout.merge_error.is_none());
+        assert_eq!(h.state().ed.doc.shapes.len(), 2);
     }
 }
 

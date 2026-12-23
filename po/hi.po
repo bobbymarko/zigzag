@@ -299,6 +299,10 @@ msgstr "साटन की चौड़ाई तक पतला करें"
 msgid "Release Compound Path"
 msgstr "कंपाउंड पाथ अलग करें"
 
+#: src/studio/commands.rs src/studio/dock.rs
+msgid "Merge Run Segments"
+msgstr "रनिंग खंड मर्ज करें"
+
 #: src/studio/commands.rs
 msgid "Simplify…"
 msgstr "सरल करें…"
@@ -7733,6 +7737,22 @@ msgid "Close (Esc)"
 msgstr "बंद करें (Esc)"
 
 #: src/studio/layout.rs
+msgid "The selection doesn't have two editable Run segments. Select two or more Run segments in the same thread; unlock or show them, avoid outlines or text, and discard hand stitch edits."
+msgstr "चयन में दो संपादन योग्य रनिंग खंड नहीं हैं। एक ही धागे में दो या अधिक रनिंग खंड चुनें; उन्हें अनलॉक करें या दिखाएँ, आउटलाइन या टेक्स्ट से बचें और हाथ से किए टाँके बदलाव हटाएँ।"
+
+#: src/studio/layout.rs
+msgid "The selected Run segments don't share the same thread and drawing kind. Select segments in the same thread, all lines or all filled shapes."
+msgstr "चुने गए रनिंग खंडों का धागा और चित्रण प्रकार समान नहीं है। एक ही धागे में खंड चुनें, सभी रेखाएँ या सभी भरी हुई आकृतियाँ।"
+
+#: src/studio/layout.rs
+msgid "The selected Run segments aren't touching within 0.1 mm. Move or extend them until their edges touch, then try again."
+msgstr "चुने गए रनिंग खंड 0.1 mm के भीतर एक-दूसरे को नहीं छू रहे हैं। उन्हें तब तक हटाएँ या बढ़ाएँ जब तक उनके किनारे न छू जाएँ, फिर फिर से कोशिश करें।"
+
+#: src/studio/layout.rs
+msgid "The segments couldn't be merged: {error}. Check that they are editable Run segments in the same thread, drawn alike and touching."
+msgstr "खंड मिलाए नहीं जा सके: {error}। जाँचें कि वे एक ही धागे में, एक जैसे बने और एक-दूसरे को छूते हुए संपादन योग्य रनिंग खंड हैं।"
+
+#: src/studio/layout.rs
 msgid "W"
 msgstr "चौ"
 
@@ -7785,6 +7805,14 @@ msgstr[1] "{n} ऑब्जेक्ट में अलग किया गय�
 #: src/studio/layout.rs
 msgid "Couldn't release: {error}"
 msgstr "अलग नहीं हो सका: {error}"
+
+#: src/studio/layout.rs
+msgid "Merged {n} running-stitch segments into {m}."
+msgstr "{n} रनिंग खंडों को {m} में मर्ज किया गया।"
+
+#: src/studio/layout.rs
+msgid "Couldn't merge the run segments"
+msgstr "रनिंग खंड मिलाए नहीं जा सके"
 
 #: src/studio/layout.rs
 msgid "Narrowed {n} stroke to what satin sews: a stitch right across it now."

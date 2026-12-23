@@ -299,6 +299,10 @@ msgstr "সাটিনের মাপে সরু করুন"
 msgid "Release Compound Path"
 msgstr "কম্পাউন্ড পাথ ভাঙুন"
 
+#: src/studio/commands.rs src/studio/dock.rs
+msgid "Merge Run Segments"
+msgstr "রান অংশ মার্জ করুন"
+
 #: src/studio/commands.rs
 msgid "Simplify…"
 msgstr "সরল করুন…"
@@ -7733,6 +7737,22 @@ msgid "Close (Esc)"
 msgstr "বন্ধ করুন (Esc)"
 
 #: src/studio/layout.rs
+msgid "The selection doesn't have two editable Run segments. Select two or more Run segments in the same thread; unlock or show them, avoid outlines or text, and discard hand stitch edits."
+msgstr "নির্বাচনে সম্পাদনাযোগ্য দুইটি রান অংশ নেই। একই সুতায় দুই বা ততোধিক রান অংশ নির্বাচন করুন; সেগুলো আনলক বা দেখান, আউটলাইন বা লেখা এড়িয়ে চলুন এবং হাতে করা সেলাই সম্পাদনা বাদ দিন।"
+
+#: src/studio/layout.rs
+msgid "The selected Run segments don't share the same thread and drawing kind. Select segments in the same thread, all lines or all filled shapes."
+msgstr "নির্বাচিত রান অংশগুলোর সুতা ও অঙ্কনের ধরন এক নয়। একই সুতায় অংশ নির্বাচন করুন, সবগুলো রেখা বা সবগুলো ভরা আকৃতি।"
+
+#: src/studio/layout.rs
+msgid "The selected Run segments aren't touching within 0.1 mm. Move or extend them until their edges touch, then try again."
+msgstr "নির্বাচিত রান অংশগুলো 0.1 মিমি-এর মধ্যে স্পর্শ করছে না। প্রান্ত স্পর্শ না করা পর্যন্ত সেগুলো সরান বা বাড়ান, তারপর আবার চেষ্টা করুন।"
+
+#: src/studio/layout.rs
+msgid "The segments couldn't be merged: {error}. Check that they are editable Run segments in the same thread, drawn alike and touching."
+msgstr "অংশগুলো মেলানো যায়নি: {error}। যাচাই করুন যে এগুলো একই সুতায়, একইভাবে আঁকা এবং পরস্পর স্পর্শ করা সম্পাদনাযোগ্য রান অংশ।"
+
+#: src/studio/layout.rs
 msgid "W"
 msgstr "W"
 
@@ -7785,6 +7805,14 @@ msgstr[1] "ভেঙে {n}টি অবজেক্ট হয়েছে, এ�
 #: src/studio/layout.rs
 msgid "Couldn't release: {error}"
 msgstr "ভাঙা যায়নি: {error}"
+
+#: src/studio/layout.rs
+msgid "Merged {n} running-stitch segments into {m}."
+msgstr "{n}টি রান অংশ {m}টিতে মার্জ করা হয়েছে।"
+
+#: src/studio/layout.rs
+msgid "Couldn't merge the run segments"
+msgstr "রান অংশগুলো মেলানো যায়নি"
 
 #: src/studio/layout.rs
 msgid "Narrowed {n} stroke to what satin sews: a stitch right across it now."

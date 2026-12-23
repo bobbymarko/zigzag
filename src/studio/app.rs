@@ -1143,6 +1143,7 @@ impl Studio {
         self.dock_ui.layer_drag = None;
         self.layout.recolor_dialog = None;
         self.layout.convert_dialog = None;
+        self.layout.merge_error = None;
         self.hoop_custom = false;
         self.let_go_of_route();
         self.forget_planned_after();
@@ -2990,6 +2991,7 @@ impl Studio {
         self.machine_window(&ctx);
         self.rehearsal_window(&ctx);
         self.cleanup_window(&ctx);
+        self.merge_error_window(&ctx);
         self.swatch_window(&ctx);
         self.share_window(&ctx);
         self.library_window(&ctx);
@@ -3088,6 +3090,7 @@ impl Studio {
     pub(crate) fn asks_values(&self) -> bool {
         self.layout.offset_dialog.is_some()
             || self.layout.cleanup_dialog.is_some()
+            || self.layout.merge_error.is_some()
             || self.layout.swatch_dialog.is_some()
             || self.ws.shapes.dialog.is_some()
             || self.lettering.new.is_some()

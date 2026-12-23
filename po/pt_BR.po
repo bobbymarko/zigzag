@@ -299,6 +299,10 @@ msgstr "Estreitar à largura do cetim"
 msgid "Release Compound Path"
 msgstr "Liberar demarcador composto"
 
+#: src/studio/commands.rs src/studio/dock.rs
+msgid "Merge Run Segments"
+msgstr "Mesclar segmentos de corrido"
+
 #: src/studio/commands.rs
 msgid "Simplify…"
 msgstr "Simplificar…"
@@ -7733,6 +7737,22 @@ msgid "Close (Esc)"
 msgstr "Fechar (Esc)"
 
 #: src/studio/layout.rs
+msgid "The selection doesn't have two editable Run segments. Select two or more Run segments in the same thread; unlock or show them, avoid outlines or text, and discard hand stitch edits."
+msgstr "A seleção não tem dois segmentos de corrido editáveis. Selecione dois ou mais segmentos de corrido da mesma linha; desbloqueie-os ou mostre-os, evite contornos ou texto e descarte os pontos editados à mão."
+
+#: src/studio/layout.rs
+msgid "The selected Run segments don't share the same thread and drawing kind. Select segments in the same thread, all lines or all filled shapes."
+msgstr "Os segmentos de corrido selecionados não têm a mesma linha e o mesmo tipo de desenho. Selecione segmentos da mesma linha, todos linhas ou todos formas preenchidas."
+
+#: src/studio/layout.rs
+msgid "The selected Run segments aren't touching within 0.1 mm. Move or extend them until their edges touch, then try again."
+msgstr "Os segmentos de corrido selecionados não estão encostados dentro de 0,1 mm. Mova-os ou estenda-os até que suas bordas se toquem e tente novamente."
+
+#: src/studio/layout.rs
+msgid "The segments couldn't be merged: {error}. Check that they are editable Run segments in the same thread, drawn alike and touching."
+msgstr "Não foi possível mesclar os segmentos: {error}. Verifique se são segmentos de corrido editáveis, da mesma linha, desenhados da mesma forma e encostados."
+
+#: src/studio/layout.rs
 msgid "W"
 msgstr "L"
 
@@ -7785,6 +7805,14 @@ msgstr[1] "Liberado em {n} objetos, agrupados. Cada um tem seus próprios ajuste
 #: src/studio/layout.rs
 msgid "Couldn't release: {error}"
 msgstr "Não foi possível liberar: {error}"
+
+#: src/studio/layout.rs
+msgid "Merged {n} running-stitch segments into {m}."
+msgstr "Mesclados {n} segmentos de corrido em {m}."
+
+#: src/studio/layout.rs
+msgid "Couldn't merge the run segments"
+msgstr "Não foi possível mesclar os segmentos de corrido"
 
 #: src/studio/layout.rs
 msgid "Narrowed {n} stroke to what satin sews: a stitch right across it now."

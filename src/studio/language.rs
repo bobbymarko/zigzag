@@ -1297,6 +1297,15 @@ mod fits {
                 s.open_design_dialog();
             }),
             ("Clean Up", |s| s.open_cleanup_dialog()),
+            ("Merge Run Segments error", |s| {
+                let svg = r##"<svg xmlns="http://www.w3.org/2000/svg" width="60mm" height="30mm" viewBox="0 0 60 30">
+                    <path id="a" d="M10 10 L20 10" fill="none" stroke="#cc0000" stroke-width="0.3"/>
+                    <path id="b" d="M30 10 L40 10" fill="none" stroke="#cc0000" stroke-width="0.3"/>
+                </svg>"##;
+                s.set_document(zigzag::document::Document::from_svg(svg, "merge", None).unwrap());
+                s.set_selection(&[0, 1]);
+                s.run_action(crate::commands::Action::MergeRuns);
+            }),
             ("Rotate", |s| {
                 selected(s);
                 s.open_rotate_dialog(None);

@@ -299,6 +299,10 @@ msgstr "Saten Genişliğine Daralt"
 msgid "Release Compound Path"
 msgstr "Bileşik Yolu Serbest Bırak"
 
+#: src/studio/commands.rs src/studio/dock.rs
+msgid "Merge Run Segments"
+msgstr "Düz Dikiş Segmentlerini Kaynaştır"
+
 #: src/studio/commands.rs
 msgid "Simplify…"
 msgstr "Basitleştir…"
@@ -7733,6 +7737,22 @@ msgid "Close (Esc)"
 msgstr "Kapat (Esc)"
 
 #: src/studio/layout.rs
+msgid "The selection doesn't have two editable Run segments. Select two or more Run segments in the same thread; unlock or show them, avoid outlines or text, and discard hand stitch edits."
+msgstr "Seçimde düzenlenebilir iki düz dikiş segmenti yok. Aynı iplikte iki veya daha fazla düz dikiş segmenti seçin; kilitlerini açın veya gösterin, anahat ya da yazıdan kaçının ve elle düzenlenen dikişleri atın."
+
+#: src/studio/layout.rs
+msgid "The selected Run segments don't share the same thread and drawing kind. Select segments in the same thread, all lines or all filled shapes."
+msgstr "Seçili düz dikiş segmentleri aynı ipliği ve aynı çizim türünü paylaşmıyor. Aynı iplikteki segmentleri seçin; hepsi çizgi veya hepsi dolgulu şekil olsun."
+
+#: src/studio/layout.rs
+msgid "The selected Run segments aren't touching within 0.1 mm. Move or extend them until their edges touch, then try again."
+msgstr "Seçili düz dikiş segmentleri 0,1 mm içinde değmiyor. Kenarları değene kadar bunları taşıyın veya uzatın, ardından tekrar deneyin."
+
+#: src/studio/layout.rs
+msgid "The segments couldn't be merged: {error}. Check that they are editable Run segments in the same thread, drawn alike and touching."
+msgstr "Segmentler kaynaştırılamadı: {error}. Bunların aynı iplikte, benzer çizilmiş ve birbirine değen düzenlenebilir düz dikiş segmentleri olduğunu kontrol edin."
+
+#: src/studio/layout.rs
 msgid "W"
 msgstr "G"
 
@@ -7785,6 +7805,14 @@ msgstr[1] "Gruplanmış {n} nesneye ayrıldı. Artık her birinin kendi dikiş a
 #: src/studio/layout.rs
 msgid "Couldn't release: {error}"
 msgstr "Serbest bırakılamadı: {error}"
+
+#: src/studio/layout.rs
+msgid "Merged {n} running-stitch segments into {m}."
+msgstr "{n} düz dikiş parçası {m} parçaya kaynaştırıldı."
+
+#: src/studio/layout.rs
+msgid "Couldn't merge the run segments"
+msgstr "Düz dikiş segmentleri kaynaştırılamadı"
 
 #: src/studio/layout.rs
 msgid "Narrowed {n} stroke to what satin sews: a stitch right across it now."

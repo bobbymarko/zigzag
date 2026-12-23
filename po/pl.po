@@ -299,6 +299,10 @@ msgstr "Zwęź do szerokości satyny"
 msgid "Release Compound Path"
 msgstr "Rozdziel ścieżkę złożoną"
 
+#: src/studio/commands.rs src/studio/dock.rs
+msgid "Merge Run Segments"
+msgstr "Scal segmenty ściegu prostego"
+
 #: src/studio/commands.rs
 msgid "Simplify…"
 msgstr "Uprość…"
@@ -7818,6 +7822,22 @@ msgid "Close (Esc)"
 msgstr "Zamknij (Esc)"
 
 #: src/studio/layout.rs
+msgid "The selection doesn't have two editable Run segments. Select two or more Run segments in the same thread; unlock or show them, avoid outlines or text, and discard hand stitch edits."
+msgstr "Zaznaczenie nie zawiera dwóch edytowalnych segmentów ściegu prostego. Zaznacz co najmniej dwa segmenty ściegu prostego w tej samej nici; odblokuj lub pokaż je, unikaj konturów lub tekstu i odrzuć ręcznie edytowane ściegi."
+
+#: src/studio/layout.rs
+msgid "The selected Run segments don't share the same thread and drawing kind. Select segments in the same thread, all lines or all filled shapes."
+msgstr "Zaznaczone segmenty ściegu prostego nie mają tej samej nici ani tego samego rodzaju rysunku. Zaznacz segmenty w tej samej nici, wszystkie jako linie lub wszystkie jako wypełnione kształty."
+
+#: src/studio/layout.rs
+msgid "The selected Run segments aren't touching within 0.1 mm. Move or extend them until their edges touch, then try again."
+msgstr "Zaznaczone segmenty ściegu prostego nie stykają się w granicach 0,1 mm. Przesuń je lub wydłuż, aż ich krawędzie się zetkną, i spróbuj ponownie."
+
+#: src/studio/layout.rs
+msgid "The segments couldn't be merged: {error}. Check that they are editable Run segments in the same thread, drawn alike and touching."
+msgstr "Nie można scalić segmentów: {error}. Sprawdź, czy to edytowalne segmenty ściegu prostego, w tej samej nici, narysowane tak samo i stykające się."
+
+#: src/studio/layout.rs
 msgid "W"
 msgstr "S"
 
@@ -7871,6 +7891,14 @@ msgstr[2] "Rozdzielono na {n} obiektów, zgrupowanych. Każdy ma teraz własne u
 #: src/studio/layout.rs
 msgid "Couldn't release: {error}"
 msgstr "Nie można rozdzielić: {error}"
+
+#: src/studio/layout.rs
+msgid "Merged {n} running-stitch segments into {m}."
+msgstr "Scalono {n} segmentów ściegu prostego w {m}."
+
+#: src/studio/layout.rs
+msgid "Couldn't merge the run segments"
+msgstr "Nie można scalić segmentów ściegu prostego"
 
 #: src/studio/layout.rs
 msgid "Narrowed {n} stroke to what satin sews: a stitch right across it now."

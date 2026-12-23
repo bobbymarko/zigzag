@@ -299,6 +299,10 @@ msgstr "Thu hẹp về cỡ satin"
 msgid "Release Compound Path"
 msgstr "Tách đường ghép"
 
+#: src/studio/commands.rs src/studio/dock.rs
+msgid "Merge Run Segments"
+msgstr "Gộp các đoạn mũi chạy"
+
 #: src/studio/commands.rs
 msgid "Simplify…"
 msgstr "Đơn giản hóa…"
@@ -7648,6 +7652,22 @@ msgid "Close (Esc)"
 msgstr "Đóng (Esc)"
 
 #: src/studio/layout.rs
+msgid "The selection doesn't have two editable Run segments. Select two or more Run segments in the same thread; unlock or show them, avoid outlines or text, and discard hand stitch edits."
+msgstr "Vùng chọn không có hai đoạn Mũi chạy có thể chỉnh sửa. Hãy chọn từ hai đoạn Mũi chạy trở lên cùng một chỉ; mở khóa hoặc hiện chúng, tránh đường viền hoặc chữ và bỏ các chỉnh sửa mũi may thủ công."
+
+#: src/studio/layout.rs
+msgid "The selected Run segments don't share the same thread and drawing kind. Select segments in the same thread, all lines or all filled shapes."
+msgstr "Các đoạn Mũi chạy đã chọn không cùng một chỉ và cùng kiểu vẽ. Hãy chọn các đoạn cùng chỉ, tất cả là đường nét hoặc tất cả là hình tô đầy."
+
+#: src/studio/layout.rs
+msgid "The selected Run segments aren't touching within 0.1 mm. Move or extend them until their edges touch, then try again."
+msgstr "Các đoạn Mũi chạy đã chọn không chạm nhau trong phạm vi 0,1 mm. Hãy di chuyển hoặc kéo dài chúng cho đến khi mép chạm nhau rồi thử lại."
+
+#: src/studio/layout.rs
+msgid "The segments couldn't be merged: {error}. Check that they are editable Run segments in the same thread, drawn alike and touching."
+msgstr "Không thể gộp các đoạn: {error}. Hãy kiểm tra xem chúng có phải là đoạn Mũi chạy có thể chỉnh sửa, cùng chỉ, được vẽ giống nhau và chạm nhau không."
+
+#: src/studio/layout.rs
 msgid "W"
 msgstr "R"
 
@@ -7699,6 +7719,14 @@ msgstr[0] "Đã tách thành {n} đối tượng, nằm trong một nhóm. Mỗi
 #: src/studio/layout.rs
 msgid "Couldn't release: {error}"
 msgstr "Không tách được: {error}"
+
+#: src/studio/layout.rs
+msgid "Merged {n} running-stitch segments into {m}."
+msgstr "Đã gộp {n} đoạn mũi chạy thành {m}."
+
+#: src/studio/layout.rs
+msgid "Couldn't merge the run segments"
+msgstr "Không thể gộp các đoạn mũi chạy"
 
 #: src/studio/layout.rs
 msgid "Narrowed {n} stroke to what satin sews: a stitch right across it now."

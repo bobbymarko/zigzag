@@ -6107,14 +6107,21 @@ impl Studio {
             zigzag::svg::Geometry::Fill { rings, .. } => rings.len() > 1,
             zigzag::svg::Geometry::Stroke { lines, .. } => lines.len() > 1,
         };
-        if compound && self.ed.doc.lettering(i).is_none() {
+        let release = compound && self.ed.doc.lettering(i).is_none();
+        let merge = self.action_enabled(A::MergeRuns);
+        if release || merge {
             menu_separator(ui);
-            self.action_row(
-                ui,
-                A::ReleaseCompound,
-                tr("Release Compound Path"),
-                RowIcon::None,
-            );
+            if release {
+                self.action_row(
+                    ui,
+                    A::ReleaseCompound,
+                    tr("Release Compound Path"),
+                    RowIcon::None,
+                );
+            }
+            if merge {
+                self.action_row(ui, A::MergeRuns, tr("Merge Run Segments"), RowIcon::None);
+            }
         }
         // Its stitches, one by one; and, once they've been edited, the way
         // back to the ones its shape and settings give it.

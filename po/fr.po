@@ -299,6 +299,10 @@ msgstr "Réduire à la largeur du satin"
 msgid "Release Compound Path"
 msgstr "Annuler le tracé transparent"
 
+#: src/studio/commands.rs src/studio/dock.rs
+msgid "Merge Run Segments"
+msgstr "Fusionner les segments de point droit"
+
 #: src/studio/commands.rs
 msgid "Simplify…"
 msgstr "Simplifier…"
@@ -7733,6 +7737,22 @@ msgid "Close (Esc)"
 msgstr "Fermer (Échap)"
 
 #: src/studio/layout.rs
+msgid "The selection doesn't have two editable Run segments. Select two or more Run segments in the same thread; unlock or show them, avoid outlines or text, and discard hand stitch edits."
+msgstr "La sélection ne contient pas deux segments de point droit modifiables. Sélectionnez au moins deux segments de point droit dans le même fil ; déverrouillez-les ou affichez-les, évitez les contours ou le texte et abandonnez les points modifiés à la main."
+
+#: src/studio/layout.rs
+msgid "The selected Run segments don't share the same thread and drawing kind. Select segments in the same thread, all lines or all filled shapes."
+msgstr "Les segments de point droit sélectionnés n'ont pas le même fil ni le même type de tracé. Sélectionnez des segments du même fil, tous des lignes ou tous des formes remplies."
+
+#: src/studio/layout.rs
+msgid "The selected Run segments aren't touching within 0.1 mm. Move or extend them until their edges touch, then try again."
+msgstr "Les segments de point droit sélectionnés ne se touchent pas à 0,1 mm près. Déplacez-les ou prolongez-les jusqu'à ce que leurs bords se touchent, puis réessayez."
+
+#: src/studio/layout.rs
+msgid "The segments couldn't be merged: {error}. Check that they are editable Run segments in the same thread, drawn alike and touching."
+msgstr "Les segments n'ont pas pu être fusionnés : {error}. Vérifiez qu'il s'agit de segments de point droit modifiables, dans le même fil, tracés de la même façon et qui se touchent."
+
+#: src/studio/layout.rs
 msgid "W"
 msgstr "L"
 
@@ -7785,6 +7805,14 @@ msgstr[1] "Séparé en {n} objets, groupés. Chacun a maintenant ses propres ré
 #: src/studio/layout.rs
 msgid "Couldn't release: {error}"
 msgstr "Impossible de séparer : {error}"
+
+#: src/studio/layout.rs
+msgid "Merged {n} running-stitch segments into {m}."
+msgstr "{n} segments de point droit fusionnés en {m}."
+
+#: src/studio/layout.rs
+msgid "Couldn't merge the run segments"
+msgstr "Impossible de fusionner les segments de point droit"
 
 #: src/studio/layout.rs
 msgid "Narrowed {n} stroke to what satin sews: a stitch right across it now."

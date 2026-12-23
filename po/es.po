@@ -299,6 +299,10 @@ msgstr "Estrechar al ancho de satén"
 msgid "Release Compound Path"
 msgstr "Soltar trazado compuesto"
 
+#: src/studio/commands.rs src/studio/dock.rs
+msgid "Merge Run Segments"
+msgstr "Combinar segmentos de puntada recta"
+
 #: src/studio/commands.rs
 msgid "Simplify…"
 msgstr "Simplificar…"
@@ -7733,6 +7737,22 @@ msgid "Close (Esc)"
 msgstr "Cerrar (Esc)"
 
 #: src/studio/layout.rs
+msgid "The selection doesn't have two editable Run segments. Select two or more Run segments in the same thread; unlock or show them, avoid outlines or text, and discard hand stitch edits."
+msgstr "La selección no tiene dos segmentos de puntada recta editables. Selecciona dos o más segmentos de puntada recta del mismo hilo; desbloquéalos o muéstralos, evita contornos o texto y descarta las puntadas editadas a mano."
+
+#: src/studio/layout.rs
+msgid "The selected Run segments don't share the same thread and drawing kind. Select segments in the same thread, all lines or all filled shapes."
+msgstr "Los segmentos de puntada recta seleccionados no comparten el mismo hilo y tipo de dibujo. Selecciona segmentos del mismo hilo, todos líneas o todos formas rellenas."
+
+#: src/studio/layout.rs
+msgid "The selected Run segments aren't touching within 0.1 mm. Move or extend them until their edges touch, then try again."
+msgstr "Los segmentos de puntada recta seleccionados no se tocan dentro de 0,1 mm. Muévelos o alárgalos hasta que sus bordes se toquen y vuelve a intentarlo."
+
+#: src/studio/layout.rs
+msgid "The segments couldn't be merged: {error}. Check that they are editable Run segments in the same thread, drawn alike and touching."
+msgstr "No se pudieron combinar los segmentos: {error}. Comprueba que son segmentos de puntada recta editables, del mismo hilo, dibujados igual y que se tocan."
+
+#: src/studio/layout.rs
 msgid "W"
 msgstr "An"
 
@@ -7785,6 +7805,14 @@ msgstr[1] "Soltado en {n} objetos, agrupados. Ahora cada uno tiene sus propios a
 #: src/studio/layout.rs
 msgid "Couldn't release: {error}"
 msgstr "No se pudo soltar: {error}"
+
+#: src/studio/layout.rs
+msgid "Merged {n} running-stitch segments into {m}."
+msgstr "Se combinaron {n} segmentos de puntada recta en {m}."
+
+#: src/studio/layout.rs
+msgid "Couldn't merge the run segments"
+msgstr "No se pudieron combinar los segmentos de puntada recta"
 
 #: src/studio/layout.rs
 msgid "Narrowed {n} stroke to what satin sews: a stitch right across it now."

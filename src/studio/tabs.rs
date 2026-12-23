@@ -518,6 +518,7 @@ impl Studio {
         self.layout.swatch_dialog = None;
         self.layout.recolor_dialog = None;
         self.layout.convert_dialog = None;
+        self.layout.merge_error = None;
         self.call_off_bracket();
         self.lettering.edit = None;
         self.close_picker();
