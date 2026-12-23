@@ -1019,14 +1019,37 @@ impl Document {
         center_mm: (f64, f64),
         name: Option<&str>,
     ) -> Result<usize> {
+        let i = self.set_new_lettering(spec, crate::geom::translation(P::new(center_mm.0, center_mm.1)), name)?;
+        // Arcs hang off their baseline: center the letters themselves on the
+        // point asked for. Text on a path stays put: the point is the
+        // path's center, which the baseline is relative to.
+        let b = svg::shapes_bounds(&self.shapes[i..=i]);
+        let shift = P::new(center_mm.0 * 10.0, center_mm.1 * 10.0) - b.center();
+        if shift.len() > 1.0 && spec.path.is_none() {
+            let uid = self.shapes[i].uid;
+            self.transform(&[i], crate::geom::translation(shift))?;
+            return self
+                .shapes
+                .iter()
+                .position(|s| s.uid == uid)
+                .ok_or_else(|| anyhow!("lettering vanished"));
+        }
+        Ok(i)
+    }
+
+    /// Add lettering where `place` (in mm) puts it, set around the middle of
+    /// the hoop: its baseline and not its letters' middle, so nothing moves
+    /// with the letters it has. Returns the new shape's index.
+    pub(super) fn add_lettering_as_set(&mut self, spec: &TextSpec, place: Affine) -> Result<usize> {
+        self.set_new_lettering(spec, place, None)
+    }
+
+    fn set_new_lettering(&mut self, spec: &TextSpec, place: Affine, name: Option<&str>) -> Result<usize> {
         if spec.text.trim().is_empty() {
             bail!("type some text first");
         }
         self.sync()?;
-        let m = affine_mul(
-            self.mm_to_user()?,
-            crate::geom::translation(P::new(center_mm.0, center_mm.1)),
-        );
+        let m = affine_mul(self.mm_to_user()?, place);
         let words: Vec<String> = spec
             .text
             .split_whitespace()
@@ -1084,20 +1107,6 @@ impl Document {
             .position(|s| s.id == id)
             .ok_or_else(|| anyhow!("the font produced no outlines for that text"))?;
         self.shapes[i].params.kind = Some(spec.kind);
-        // Arcs hang off their baseline: center the letters themselves on the
-        // point asked for. Text on a path stays put: the point is the
-        // path's center, which the baseline is relative to.
-        let b = svg::shapes_bounds(&self.shapes[i..=i]);
-        let shift = P::new(center_mm.0 * 10.0, center_mm.1 * 10.0) - b.center();
-        if shift.len() > 1.0 && spec.path.is_none() {
-            let uid = self.shapes[i].uid;
-            self.transform(&[i], crate::geom::translation(shift))?;
-            return self
-                .shapes
-                .iter()
-                .position(|s| s.uid == uid)
-                .ok_or_else(|| anyhow!("lettering vanished"));
-        }
         Ok(i)
     }
 

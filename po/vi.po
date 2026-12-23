@@ -475,15 +475,15 @@ msgstr "Mũi"
 msgid "Stitch Type"
 msgstr "Kiểu mũi"
 
-#: src/studio/commands.rs src/studio/dock.rs src/studio/theme_preview.rs src/studio/thread_parts.rs src/studio/threads.rs src/studio/widgets.rs
+#: src/studio/commands.rs src/studio/convert_review.rs src/studio/dock.rs src/studio/theme_preview.rs src/studio/thread_parts.rs src/studio/threads.rs src/studio/widgets.rs
 msgid "Fill"
 msgstr "Tatami"
 
-#: src/editor/tools/brush.rs src/editor/tools/pen.rs src/studio/commands.rs src/studio/dock.rs src/studio/theme_preview.rs src/studio/trace_ui/controls.rs src/studio/widgets.rs
+#: src/editor/tools/brush.rs src/editor/tools/pen.rs src/studio/commands.rs src/studio/convert_review.rs src/studio/dock.rs src/studio/theme_preview.rs src/studio/trace_ui/controls.rs src/studio/widgets.rs
 msgid "Satin"
 msgstr "Satin"
 
-#: src/editor/tools/brush.rs src/studio/commands.rs src/studio/lettering.rs src/studio/trace_ui/controls.rs src/studio/widgets.rs
+#: src/editor/tools/brush.rs src/studio/commands.rs src/studio/convert_review.rs src/studio/lettering.rs src/studio/trace_ui/controls.rs src/studio/widgets.rs
 msgid "Run"
 msgstr "Mũi chạy"
 
@@ -631,7 +631,7 @@ msgstr "Vừa cửa sổ"
 msgid "Actual Size"
 msgstr "Cỡ thật"
 
-#: src/limits.rs src/studio/chrome.rs src/studio/commands.rs src/studio/trace_ui/controls.rs
+#: src/limits.rs src/studio/chrome.rs src/studio/commands.rs src/studio/convert_review.rs src/studio/trace_ui/controls.rs
 msgid "Shapes"
 msgstr "Hình"
 
@@ -3813,7 +3813,7 @@ msgstr[0] "Phần sửa mũi của {n} đối tượng đã mất: mũi được
 msgid "Version {version} · SVG to machine embroidery"
 msgstr "Phiên bản {version} · Từ SVG đến thêu vi tính"
 
-#: src/studio/about.rs src/studio/distort.rs src/studio/fonts.rs src/studio/layout.rs src/studio/path_tools.rs src/studio/rotate.rs src/studio/rulers.rs src/studio/shapes.rs src/studio/shortcuts.rs src/studio/simplify.rs src/studio/support.rs src/studio/update.rs
+#: src/studio/about.rs src/studio/convert_review.rs src/studio/distort.rs src/studio/fonts.rs src/studio/layout.rs src/studio/path_tools.rs src/studio/rotate.rs src/studio/rulers.rs src/studio/shapes.rs src/studio/shortcuts.rs src/studio/simplify.rs src/studio/support.rs src/studio/update.rs
 msgid "OK"
 msgstr "OK"
 
@@ -4948,7 +4948,7 @@ msgstr "Hiện trong Explorer"
 msgid "Show in Folder"
 msgstr "Hiện trong thư mục"
 
-#: src/studio/browse.rs src/studio/personalise.rs src/studio/sizes.rs src/studio/test_region.rs
+#: src/studio/browse.rs src/studio/convert_review.rs src/studio/personalise.rs src/studio/sizes.rs src/studio/test_region.rs
 msgid "{n} stitch"
 msgid_plural "{n} stitches"
 msgstr[0] "{n} mũi"
@@ -5335,11 +5335,11 @@ msgstr "Sửa tất cả"
 msgid "The agent is working"
 msgstr "Trợ lý đang làm"
 
-#: src/studio/chrome.rs src/studio/dock.rs src/studio/issue_spot.rs
+#: src/studio/chrome.rs src/studio/convert_review.rs src/studio/dock.rs src/studio/issue_spot.rs
 msgid "Ask {agent}"
 msgstr "Hỏi {agent}"
 
-#: src/studio/chrome.rs
+#: src/studio/chrome.rs src/studio/convert_review.rs
 msgid "Ask {agent} to fix these in the design"
 msgstr "Nhờ {agent} sửa các lỗi này trong mẫu"
 
@@ -5460,6 +5460,136 @@ msgstr "Không chỗ nào dày: cao nhất {peak} mm chỉ trên một milimét 
 msgid "Yellow: over {thick} mm of thread a square millimetre, {yellow}% of the stitching. Red: over {piled}, where Issues says it piles up, {red}% (most {peak})."
 msgstr "Vàng: trên {thick} mm chỉ mỗi milimét vuông, {yellow}% phần thêu. Đỏ: trên {piled}, mức mà bảng Lỗi báo là cộm, {red}% (cao nhất {peak})."
 
+#: src/studio/convert_review.rs
+msgid "“{text}” in {font}"
+msgstr "“{text}” bằng phông {font}"
+
+#: src/studio/convert_review.rs src/studio/lettering.rs src/studio/personalise.rs
+msgid "Text"
+msgstr "Chữ"
+
+#: src/studio/convert_review.rs
+msgid "Each letter a shape of its own"
+msgstr "Mỗi chữ cái là một hình riêng"
+
+#: src/studio/convert_review.rs
+msgid "Rows of stitches"
+msgstr "Các hàng mũi"
+
+#: src/studio/convert_review.rs
+msgid "Stitches swing from side to side"
+msgstr "Mũi chỉ đi từ bên này sang bên kia"
+
+#: src/studio/convert_review.rs
+msgid "Original Stitches"
+msgstr "Mũi gốc"
+
+#: src/studio/convert_review.rs
+msgid "Kept exactly as sewn"
+msgstr "Giữ đúng như đã thêu"
+
+#: src/studio/convert_review.rs
+msgid "A single line of stitches"
+msgstr "Một đường mũi đơn"
+
+#: src/studio/convert_review.rs
+msgid "Couldn't change that part: {error}"
+msgstr "Không đổi được phần đó: {error}"
+
+#: src/studio/convert_review.rs src/studio/recolor_artwork.rs src/studio/review.rs src/studio/trace_ui.rs
+msgid "Original"
+msgstr "Gốc"
+
+#: src/studio/convert_review.rs
+msgid "Editable"
+msgstr "Sửa được"
+
+#: src/studio/convert_review.rs
+msgid "Make Editable"
+msgstr "Cho phép sửa"
+
+#: src/studio/convert_review.rs
+msgid "Your design is editable: {n} object. Save it to keep it that way."
+msgid_plural "Your design is editable: {n} objects. Save it to keep it that way."
+msgstr[0] "Mẫu của bạn đã sửa được: {n} đối tượng. Hãy lưu để giữ như vậy."
+
+#: src/studio/convert_review.rs
+msgid "No clear shapes in this file"
+msgstr "Tệp này không có hình rõ ràng"
+
+#: src/studio/convert_review.rs
+msgid "Its stitches are as they were, and still sew."
+msgstr "Các mũi vẫn như cũ và vẫn thêu được."
+
+#: src/studio/convert_review.rs
+msgid "This file has stitches only"
+msgstr "Tệp này chỉ có mũi thêu"
+
+#: src/studio/convert_review.rs
+msgid "Make it editable to change its shapes, sizes and stitch types."
+msgstr "Cho phép sửa để đổi hình, kích thước và loại mũi."
+
+#: src/studio/convert_review.rs src/studio/crash.rs
+msgid "Not Now"
+msgstr "Để sau"
+
+#: src/studio/convert_review.rs
+msgid "{n}% match"
+msgstr "Khớp {n}%"
+
+#: src/studio/convert_review.rs
+msgid "{n} part to check"
+msgid_plural "{n} parts to check"
+msgstr[0] "{n} phần cần xem"
+
+#: src/studio/convert_review.rs
+msgid "Nothing left to check"
+msgstr "Không còn gì cần xem"
+
+#: src/studio/convert_review.rs src/studio/font_explorer.rs src/studio/review.rs
+msgid "Side by Side"
+msgstr "Cạnh nhau"
+
+#: src/studio/convert_review.rs
+msgid "Differences"
+msgstr "Khác biệt"
+
+#: src/studio/convert_review.rs src/studio/dock.rs src/studio/personalise.rs src/studio/review.rs src/studio/sew.rs src/studio/sizes.rs src/studio/wlan.rs
+msgid "Stop"
+msgstr "Dừng"
+
+#: src/studio/convert_review.rs src/studio/settings.rs src/studio/sew.rs src/studio/stitch_edit.rs src/studio/wlan/connect/firmware.rs
+msgid "Done"
+msgstr "Xong"
+
+#: src/studio/convert_review.rs
+msgid "No clear shape here, so its stitches are as they were sewn."
+msgstr "Ở đây không có hình rõ ràng nên các mũi được giữ như đã thêu."
+
+#: src/studio/convert_review.rs
+msgid "Too wide or too winding to be all satin."
+msgstr "Quá rộng hoặc quá quanh co để toàn bộ là satin."
+
+#: src/studio/convert_review.rs
+msgid "This sews differently from the original."
+msgstr "Phần này thêu khác với bản gốc."
+
+#: src/studio/convert_review.rs
+msgid "Letters, read as text. Check the words and the font."
+msgstr "Chữ cái được đọc thành văn bản. Hãy kiểm tra từ và phông."
+
+#: src/studio/convert_review.rs
+msgid "These look like letters, but no font here matches them exactly."
+msgstr "Trông giống chữ cái, nhưng không phông nào ở đây khớp hoàn toàn."
+
+#: src/studio/convert_review.rs
+msgid "Looks Right"
+msgstr "Đúng rồi"
+
+#: src/studio/convert_review.rs
+msgid "ZigZag’s guess"
+msgstr "ZigZag đoán"
+
 #: src/studio/crash.rs
 msgid "Crash logs are kept in {folder}."
 msgstr "Nhật ký sự cố được lưu trong {folder}."
@@ -5479,10 +5609,6 @@ msgstr "ZigZag đã giữ một nhật ký ngắn về sự cố. Báo lại s�
 #: src/studio/crash.rs
 msgid "Report on GitHub…"
 msgstr "Báo trên GitHub…"
-
-#: src/studio/crash.rs
-msgid "Not Now"
-msgstr "Để sau"
 
 #: src/studio/crash.rs src/studio/mcp_chip.rs src/studio/settings.rs
 msgid "Show Log"
@@ -6088,10 +6214,6 @@ msgstr "Đã đổi tên thành {name}."
 #: src/studio/dock.rs
 msgid "Couldn't rename it: {error}."
 msgstr "Không đổi tên được: {error}."
-
-#: src/studio/dock.rs src/studio/personalise.rs src/studio/review.rs src/studio/sew.rs src/studio/sizes.rs src/studio/wlan.rs
-msgid "Stop"
-msgstr "Dừng"
 
 #: src/studio/dock.rs src/studio/widgets.rs
 msgid "Fewer Stitch Types"
@@ -7355,10 +7477,6 @@ msgstr "Hiện phông chữ không tương thích"
 msgid "Font Explorer"
 msgstr "Duyệt phông chữ"
 
-#: src/studio/font_explorer.rs src/studio/review.rs
-msgid "Side by Side"
-msgstr "Cạnh nhau"
-
 #: src/studio/font_explorer.rs
 msgid "Use Font"
 msgstr "Dùng phông chữ"
@@ -7838,10 +7956,6 @@ msgstr "Tải từ zigzag.diy khi được chọn"
 #: src/studio/lettering.rs
 msgid "Its letters were digitized {size} tall: this far from that, their stitches stretch or crowd."
 msgstr "Chữ được đánh mẫu ở cỡ cao {size}: lệch cỡ này nhiều thì mũi bị giãn hoặc dồn."
-
-#: src/studio/lettering.rs src/studio/personalise.rs
-msgid "Text"
-msgstr "Chữ"
 
 #: src/studio/lettering.rs
 msgid "Your text"
@@ -9021,10 +9135,6 @@ msgid "Exported {n} name to {folder}"
 msgid_plural "Exported {n} names to {folder}"
 msgstr[0] "Đã xuất {n} tên vào {folder}"
 
-#: src/studio/recolor_artwork.rs src/studio/review.rs src/studio/trace_ui.rs
-msgid "Original"
-msgstr "Gốc"
-
 #: src/studio/recolor_artwork.rs
 msgid "Red"
 msgstr "Đỏ"
@@ -9602,10 +9712,6 @@ msgstr "Tên máy"
 #: src/studio/settings.rs
 msgid "Rename {name}"
 msgstr "Đổi tên {name}"
-
-#: src/studio/settings.rs src/studio/sew.rs src/studio/stitch_edit.rs src/studio/wlan/connect/firmware.rs
-msgid "Done"
-msgstr "Xong"
 
 #: src/studio/settings.rs
 msgid "Done Editing {part}"

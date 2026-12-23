@@ -2,6 +2,25 @@
 
 ## Unreleased
 
+### Stitch files
+
+- Stitch files (PES, DST, EXP, JEF, VP3…) can be made editable. Open one
+  and choose **Make Editable**: its stitches become fills, satins and
+  lines you can reshape, resize and recolor, in the same threads and
+  sewing order. Undo brings the file's own stitches back.
+- Satins come back with their stitches lying the way the file sews them,
+  and broken into columns where the file breaks them.
+- A file sewn finer than usual keeps its shortest stitch (0.2 mm), so the
+  edges of its fills stay as smooth as they were.
+- On a Mac, letters come back as text. ZigZag reads the words, finds the
+  font they were set in among the fonts on your computer, BX fonts too,
+  and puts real text in the letters' place when it sews as the file does.
+  Type to change it. If no font matches, the letters stay shapes, and you
+  can still choose text in the closest font.
+- Parts that ZigZag isn't sure of are marked. Click a marker to read that
+  part as a fill, as satin, or as its original stitches. **Side by Side**
+  and **Differences** compare the design with the file it came from.
+
 ### Export
 
 - **File › Export Sizes…** makes a design in several sizes at once. Tick
@@ -19,6 +38,15 @@
 
 ### Agent
 
+- With an agent connected, the sparkle in the review bar has it go over a
+  stitch file made editable. It compares each part with the file's own
+  stitches, reads parts another way and puts their directions, breaks and
+  settings right. You watch it work on the canvas, with what still differs
+  marked and how close the design is in the bar. Stop it at any time; each
+  change can be undone.
+- Agents can set which way a satin's stitches lie, where a satin breaks
+  into columns, its stitch pattern (satin, S-stitch, zig-zag) and its
+  threads.
 - Agents are now asked to reply in plain text, so replies in the **Agent**
   panel (Gemini's most of all) aren't full of stray asterisks and other
   Markdown marks.

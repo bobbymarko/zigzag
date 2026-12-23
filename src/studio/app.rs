@@ -82,6 +82,11 @@ pub struct Studio {
     /// Notes pinned for the agent, its turns' before and after, and the
     /// versions it tries (see `review`).
     pub(crate) review: crate::review::Review,
+    /// Making the stitch file in front editable (each tab has its own).
+    pub(crate) convert: crate::convert_review::ConvertReview,
+    /// The space between the docks, where what floats over the canvas for
+    /// that sits.
+    pub(crate) convert_area: Option<Rect>,
     /// Room taken from the bottom of the canvas for its HUD (none now).
     pub(crate) hud_lift: f32,
     /// Open the issues list (Window › Issues) next frame.
@@ -926,6 +931,8 @@ impl Studio {
             gradient_delete: false,
             agent: Default::default(),
             review: Default::default(),
+            convert: Default::default(),
+            convert_area: None,
             hud_lift: 0.0,
             open_issues: false,
             issues_menu_open: false,
@@ -1140,6 +1147,7 @@ impl Studio {
         // opening it was a step of the lesson.)
         self.teach_replaced();
         self.forget_zoom_back();
+        self.convert = Default::default();
         self.images.cancel_import_for(self.session.rec);
         self.dock_ui.image_drag = None;
         self.dock_ui.layer_drag = None;
@@ -2959,12 +2967,16 @@ impl Studio {
             .frame(egui::Frame::new().fill(pal.dock))
             .show(ui, |ui| self.doc_tabs(ui));
         egui::CentralPanel::no_frame().show(ui, |ui| {
+            self.convert_area = Some(ui.available_rect_before_wrap());
             if self.review.showing.is_some() {
                 self.review_canvas(ui);
             } else if self.teach.beside() {
                 self.teach_canvas(ui);
+            } else if self.convert_side() {
+                self.convert_side_canvas(ui);
             } else {
                 self.canvas(ui);
+                self.convert_canvas_marks(ui);
             }
         });
         for (x, ys, handle) in grabbers {
@@ -2981,6 +2993,8 @@ impl Studio {
         self.font_explorer_window(&ctx);
         self.note_editor(&ctx);
         self.annotation_bar(&ctx);
+        self.convert_tick(&ctx);
+        self.convert_overlays(&ctx);
         crate::profile::mark("typing_box");
         self.offset_window(&ctx);
         self.corner_window(&ctx);

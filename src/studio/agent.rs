@@ -3309,7 +3309,7 @@ pub fn activity(tool: &str) -> &'static str {
     match tool {
         "add_svg" => tr("Drawing"),
         "add_text" | "edit_text" | "list_fonts" => trc("agent activity", "Lettering"),
-        "set_object" | "group_colors" => tr("Restyling"),
+        "set_object" | "group_colors" | "set_part" => tr("Restyling"),
         "transform_objects" | "move_object" | "align_objects" => tr("Placing"),
         "combine_shapes" => tr("Combining shapes"),
         "rename_object" => tr("Naming"),
@@ -3330,10 +3330,10 @@ pub fn activity(tool: &str) -> &'static str {
         "edit_stitches" => tr("Edit Stitches"),
         "add_outline" => tr("Outlining"),
         "simplify_design" => tr("Simplifying"),
-        "trace_image" | "reference_shapes" => tr("Tracing"),
+        "trace_image" | "reference_shapes" | "make_editable" => tr("Tracing"),
         "place_file" => tr("Placing"),
         "render_preview" => tr("Looking"),
-        "check_design" | "measure_stitching" | "get_cuts" => tr("Checking"),
+        "check_design" | "measure_stitching" | "get_cuts" | "compare_original" => tr("Checking"),
         "offer_choices" => tr("Offering choices"),
         "ask_teach_or_do" => tr("Asking"),
         "review_design" => tr("Reviewing"),
@@ -3584,6 +3584,10 @@ impl Studio {
             && let Ok(v) = self.resolve_many(args.get("objects"))
         {
             named.extend(v.into_iter().filter_map(|i| uid(self, i)));
+        }
+        // (A part of a stitch file made editable has a number.)
+        if matches!(name, "compare_original" | "set_part") {
+            named.extend(self.convert_named(args));
         }
         // Bring the stitches up to date first, so only the call's own
         // changes count.

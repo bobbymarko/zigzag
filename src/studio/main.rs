@@ -29,6 +29,7 @@ mod capture;
 mod chrome;
 mod cloth_view;
 mod commands;
+mod convert_review;
 mod crash;
 mod crop_box;
 mod cursors;

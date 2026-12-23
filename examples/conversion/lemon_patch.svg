@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Sample for the stitch-file conversion prototype: the design as it was
+     digitized. Exported to lemon_patch.pes, which is what gets opened. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="90mm" height="90mm" viewBox="0 0 90 90">
+  <circle id="border_satin" cx="45" cy="45" r="41" fill="none" stroke="#2F5D3A" stroke-width="3.5"/>
+  <ellipse id="lemon_fill" cx="44" cy="40" rx="26" ry="18" transform="rotate(-15 44 40)" fill="#F2C230"/>
+  <ellipse id="highlight_satin" cx="35" cy="33" rx="7" ry="2.6" transform="rotate(-30 35 33)" fill="#FFF0B3"/>
+  <path id="leaf_satin" d="M68 31 C65 25 59 23 54 24 C56 29 61 32 68 31 Z" fill="#5C9A3C"/>
+  <path id="stem_run" d="M68 34 L72 29" fill="none" stroke="#7A4A20" stroke-width="0.5"/>
+  <g id="letters_satin">
+    <path id="L" fill="#2F5D3A" d="M22 62 h2 v7 h6 v2 h-8 Z"/>
+    <path id="E" fill="#2F5D3A" d="M31.5 62 h8 v2 h-6 v1.5 h5 v2 h-5 v1.5 h6 v2 h-8 Z"/>
+    <path id="M" fill="#2F5D3A" d="M41 71 v-9 h2 l2 4 l2 -4 h2 v9 h-2 v-5.5 l-2 4 l-2 -4 v5.5 Z"/>
+    <path id="O" fill="#2F5D3A" fill-rule="evenodd" d="M50.5 62 h8 v9 h-8 Z M52.5 64 v5 h4 v-5 Z"/>
+    <path id="N" fill="#2F5D3A" d="M60 71 v-9 h2 l4 5.5 v-5.5 h2 v9 h-2 l-4 -5.5 v5.5 Z"/>
+  </g>
+</svg>

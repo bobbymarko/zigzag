@@ -475,15 +475,15 @@ msgstr "스티치"
 msgid "Stitch Type"
 msgstr "스티치 유형"
 
-#: src/studio/commands.rs src/studio/dock.rs src/studio/theme_preview.rs src/studio/thread_parts.rs src/studio/threads.rs src/studio/widgets.rs
+#: src/studio/commands.rs src/studio/convert_review.rs src/studio/dock.rs src/studio/theme_preview.rs src/studio/thread_parts.rs src/studio/threads.rs src/studio/widgets.rs
 msgid "Fill"
 msgstr "채우기"
 
-#: src/editor/tools/brush.rs src/editor/tools/pen.rs src/studio/commands.rs src/studio/dock.rs src/studio/theme_preview.rs src/studio/trace_ui/controls.rs src/studio/widgets.rs
+#: src/editor/tools/brush.rs src/editor/tools/pen.rs src/studio/commands.rs src/studio/convert_review.rs src/studio/dock.rs src/studio/theme_preview.rs src/studio/trace_ui/controls.rs src/studio/widgets.rs
 msgid "Satin"
 msgstr "새틴"
 
-#: src/editor/tools/brush.rs src/studio/commands.rs src/studio/lettering.rs src/studio/trace_ui/controls.rs src/studio/widgets.rs
+#: src/editor/tools/brush.rs src/studio/commands.rs src/studio/convert_review.rs src/studio/lettering.rs src/studio/trace_ui/controls.rs src/studio/widgets.rs
 msgid "Run"
 msgstr "런"
 
@@ -631,7 +631,7 @@ msgstr "화면에 맞추기"
 msgid "Actual Size"
 msgstr "실제 크기"
 
-#: src/limits.rs src/studio/chrome.rs src/studio/commands.rs src/studio/trace_ui/controls.rs
+#: src/limits.rs src/studio/chrome.rs src/studio/commands.rs src/studio/convert_review.rs src/studio/trace_ui/controls.rs
 msgid "Shapes"
 msgstr "도형"
 
@@ -3813,7 +3813,7 @@ msgstr[0] "오브젝트 {n}개의 스티치 편집 내용이 사라졌습니다.
 msgid "Version {version} · SVG to machine embroidery"
 msgstr "버전 {version} · SVG를 기계 자수로"
 
-#: src/studio/about.rs src/studio/distort.rs src/studio/fonts.rs src/studio/layout.rs src/studio/path_tools.rs src/studio/rotate.rs src/studio/rulers.rs src/studio/shapes.rs src/studio/shortcuts.rs src/studio/simplify.rs src/studio/support.rs src/studio/update.rs
+#: src/studio/about.rs src/studio/convert_review.rs src/studio/distort.rs src/studio/fonts.rs src/studio/layout.rs src/studio/path_tools.rs src/studio/rotate.rs src/studio/rulers.rs src/studio/shapes.rs src/studio/shortcuts.rs src/studio/simplify.rs src/studio/support.rs src/studio/update.rs
 msgid "OK"
 msgstr "확인"
 
@@ -4948,7 +4948,7 @@ msgstr "탐색기에서 보기"
 msgid "Show in Folder"
 msgstr "폴더에서 보기"
 
-#: src/studio/browse.rs src/studio/personalise.rs src/studio/sizes.rs src/studio/test_region.rs
+#: src/studio/browse.rs src/studio/convert_review.rs src/studio/personalise.rs src/studio/sizes.rs src/studio/test_region.rs
 msgid "{n} stitch"
 msgid_plural "{n} stitches"
 msgstr[0] "{n}땀"
@@ -5335,11 +5335,11 @@ msgstr "모두 수정"
 msgid "The agent is working"
 msgstr "에이전트 작업 중"
 
-#: src/studio/chrome.rs src/studio/dock.rs src/studio/issue_spot.rs
+#: src/studio/chrome.rs src/studio/convert_review.rs src/studio/dock.rs src/studio/issue_spot.rs
 msgid "Ask {agent}"
 msgstr "{agent}에게 요청"
 
-#: src/studio/chrome.rs
+#: src/studio/chrome.rs src/studio/convert_review.rs
 msgid "Ask {agent} to fix these in the design"
 msgstr "{agent}에게 디자인의 이 문제 수정 요청"
 
@@ -5460,6 +5460,136 @@ msgstr "두꺼운 곳 없음: 제곱밀리미터당 실 최대 {peak} mm."
 msgid "Yellow: over {thick} mm of thread a square millimetre, {yellow}% of the stitching. Red: over {piled}, where Issues says it piles up, {red}% (most {peak})."
 msgstr "노랑: 제곱밀리미터당 실 {thick} mm 초과, 자수의 {yellow}%. 빨강: {piled} 초과, 문제에서 실이 쌓인다고 하는 곳, {red}% (최대 {peak})."
 
+#: src/studio/convert_review.rs
+msgid "“{text}” in {font}"
+msgstr "“{text}” ({font})"
+
+#: src/studio/convert_review.rs src/studio/lettering.rs src/studio/personalise.rs
+msgid "Text"
+msgstr "텍스트"
+
+#: src/studio/convert_review.rs
+msgid "Each letter a shape of its own"
+msgstr "글자마다 따로 된 도형"
+
+#: src/studio/convert_review.rs
+msgid "Rows of stitches"
+msgstr "땀이 줄지어 놓임"
+
+#: src/studio/convert_review.rs
+msgid "Stitches swing from side to side"
+msgstr "좌우로 오가는 땀"
+
+#: src/studio/convert_review.rs
+msgid "Original Stitches"
+msgstr "원본 땀"
+
+#: src/studio/convert_review.rs
+msgid "Kept exactly as sewn"
+msgstr "수놓은 그대로 유지"
+
+#: src/studio/convert_review.rs
+msgid "A single line of stitches"
+msgstr "한 줄로 된 땀"
+
+#: src/studio/convert_review.rs
+msgid "Couldn't change that part: {error}"
+msgstr "이 부분을 변경할 수 없습니다: {error}"
+
+#: src/studio/convert_review.rs src/studio/recolor_artwork.rs src/studio/review.rs src/studio/trace_ui.rs
+msgid "Original"
+msgstr "원본"
+
+#: src/studio/convert_review.rs
+msgid "Editable"
+msgstr "편집 가능"
+
+#: src/studio/convert_review.rs
+msgid "Make Editable"
+msgstr "편집 가능하게"
+
+#: src/studio/convert_review.rs
+msgid "Your design is editable: {n} object. Save it to keep it that way."
+msgid_plural "Your design is editable: {n} objects. Save it to keep it that way."
+msgstr[0] "디자인을 편집할 수 있습니다: 오브젝트 {n}개. 이대로 유지하려면 저장하세요."
+
+#: src/studio/convert_review.rs
+msgid "No clear shapes in this file"
+msgstr "이 파일에 뚜렷한 도형이 없습니다"
+
+#: src/studio/convert_review.rs
+msgid "Its stitches are as they were, and still sew."
+msgstr "땀은 그대로이며 계속 수놓을 수 있습니다."
+
+#: src/studio/convert_review.rs
+msgid "This file has stitches only"
+msgstr "이 파일에는 땀만 있습니다"
+
+#: src/studio/convert_review.rs
+msgid "Make it editable to change its shapes, sizes and stitch types."
+msgstr "편집 가능하게 하면 도형, 크기, 스티치 종류를 바꿀 수 있습니다."
+
+#: src/studio/convert_review.rs src/studio/crash.rs
+msgid "Not Now"
+msgstr "나중에"
+
+#: src/studio/convert_review.rs
+msgid "{n}% match"
+msgstr "{n}% 일치"
+
+#: src/studio/convert_review.rs
+msgid "{n} part to check"
+msgid_plural "{n} parts to check"
+msgstr[0] "확인할 부분 {n}개"
+
+#: src/studio/convert_review.rs
+msgid "Nothing left to check"
+msgstr "확인할 부분 없음"
+
+#: src/studio/convert_review.rs src/studio/font_explorer.rs src/studio/review.rs
+msgid "Side by Side"
+msgstr "나란히"
+
+#: src/studio/convert_review.rs
+msgid "Differences"
+msgstr "차이"
+
+#: src/studio/convert_review.rs src/studio/dock.rs src/studio/personalise.rs src/studio/review.rs src/studio/sew.rs src/studio/sizes.rs src/studio/wlan.rs
+msgid "Stop"
+msgstr "정지"
+
+#: src/studio/convert_review.rs src/studio/settings.rs src/studio/sew.rs src/studio/stitch_edit.rs src/studio/wlan/connect/firmware.rs
+msgid "Done"
+msgstr "완료"
+
+#: src/studio/convert_review.rs
+msgid "No clear shape here, so its stitches are as they were sewn."
+msgstr "뚜렷한 도형이 없어 땀을 수놓은 그대로 두었습니다."
+
+#: src/studio/convert_review.rs
+msgid "Too wide or too winding to be all satin."
+msgstr "전체를 새틴으로 하기에는 너무 넓거나 구불구불합니다."
+
+#: src/studio/convert_review.rs
+msgid "This sews differently from the original."
+msgstr "원본과 다르게 수놓입니다."
+
+#: src/studio/convert_review.rs
+msgid "Letters, read as text. Check the words and the font."
+msgstr "글자를 텍스트로 읽었습니다. 단어와 서체를 확인하세요."
+
+#: src/studio/convert_review.rs
+msgid "These look like letters, but no font here matches them exactly."
+msgstr "글자처럼 보이지만 정확히 맞는 서체가 없습니다."
+
+#: src/studio/convert_review.rs
+msgid "Looks Right"
+msgstr "맞음"
+
+#: src/studio/convert_review.rs
+msgid "ZigZag’s guess"
+msgstr "ZigZag의 추측"
+
 #: src/studio/crash.rs
 msgid "Crash logs are kept in {folder}."
 msgstr "충돌 로그는 {folder}에 보관됩니다."
@@ -5479,10 +5609,6 @@ msgstr "무엇이 잘못되었는지 짧은 로그를 남겨 두었습니다. �
 #: src/studio/crash.rs
 msgid "Report on GitHub…"
 msgstr "GitHub에 보고…"
-
-#: src/studio/crash.rs
-msgid "Not Now"
-msgstr "나중에"
 
 #: src/studio/crash.rs src/studio/mcp_chip.rs src/studio/settings.rs
 msgid "Show Log"
@@ -6088,10 +6214,6 @@ msgstr "이름 변경: {name}."
 #: src/studio/dock.rs
 msgid "Couldn't rename it: {error}."
 msgstr "이름을 변경할 수 없습니다: {error}."
-
-#: src/studio/dock.rs src/studio/personalise.rs src/studio/review.rs src/studio/sew.rs src/studio/sizes.rs src/studio/wlan.rs
-msgid "Stop"
-msgstr "정지"
 
 #: src/studio/dock.rs src/studio/widgets.rs
 msgid "Fewer Stitch Types"
@@ -7355,10 +7477,6 @@ msgstr "호환되지 않는 글꼴 표시"
 msgid "Font Explorer"
 msgstr "글꼴 탐색기"
 
-#: src/studio/font_explorer.rs src/studio/review.rs
-msgid "Side by Side"
-msgstr "나란히"
-
 #: src/studio/font_explorer.rs
 msgid "Use Font"
 msgstr "글꼴 사용"
@@ -7838,10 +7956,6 @@ msgstr "선택하면 zigzag.diy에서 다운로드"
 #: src/studio/lettering.rs
 msgid "Its letters were digitized {size} tall: this far from that, their stitches stretch or crowd."
 msgstr "글자는 높이 {size}로 디지타이징되었습니다. 이만큼 달라지면 땀이 늘어나거나 촘촘해집니다."
-
-#: src/studio/lettering.rs src/studio/personalise.rs
-msgid "Text"
-msgstr "텍스트"
 
 #: src/studio/lettering.rs
 msgid "Your text"
@@ -9021,10 +9135,6 @@ msgid "Exported {n} name to {folder}"
 msgid_plural "Exported {n} names to {folder}"
 msgstr[0] "이름 {n}개를 {folder}에 내보냄"
 
-#: src/studio/recolor_artwork.rs src/studio/review.rs src/studio/trace_ui.rs
-msgid "Original"
-msgstr "원본"
-
 #: src/studio/recolor_artwork.rs
 msgid "Red"
 msgstr "빨강"
@@ -9602,10 +9712,6 @@ msgstr "자수기 이름"
 #: src/studio/settings.rs
 msgid "Rename {name}"
 msgstr "이름 변경: {name}"
-
-#: src/studio/settings.rs src/studio/sew.rs src/studio/stitch_edit.rs src/studio/wlan/connect/firmware.rs
-msgid "Done"
-msgstr "완료"
 
 #: src/studio/settings.rs
 msgid "Done Editing {part}"

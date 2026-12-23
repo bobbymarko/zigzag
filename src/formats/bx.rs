@@ -969,6 +969,40 @@ impl Along {
     }
 }
 
+/// A font for tests, its letters bars of satin 3 mm wide: I, L, T, E, H
+/// and O, 20 mm tall.
+#[cfg(test)]
+pub(crate) fn test_font(name: &str) -> BxFont {
+    let (w, h, b) = (480, 800, 120);
+    let up = |x: i32| (0..=h / 16).map(|i| (x + if i % 2 == 0 { 0 } else { b }, i * 16)).collect::<Vec<_>>();
+    let along = |y: i32, to: i32| (0..=to / 16).map(|i| (i * 16, y + if i % 2 == 0 { 0 } else { b })).collect::<Vec<_>>();
+    let (left, right, foot, mid, head) = (up(0), up(w - b), along(0, w), along((h - b) / 2, w), along(h - b, w));
+    let letters = [
+        ('I', b, vec![left.clone()]),
+        ('L', w, vec![left.clone(), foot.clone()]),
+        ('T', w, vec![head.clone(), up((w - b) / 2)]),
+        ('E', w, vec![left.clone(), foot.clone(), mid.clone(), head.clone()]),
+        ('H', w, vec![left.clone(), mid, right.clone()]),
+        ('O', w, vec![left, foot, right, head]),
+    ];
+    let glyph = |wide: i32, runs: Vec<Vec<(i32, i32)>>| Glyph {
+        runs,
+        left: -40.0,
+        right: wide as f64 + 40.0,
+        baseline: 0.0,
+        top: h as f64,
+        bottom: 0.0,
+        outline: OnceLock::new(),
+    };
+    BxFont {
+        name: name.into(),
+        copyright: None,
+        usage: None,
+        glyphs: letters.into_iter().map(|(c, wide, runs)| (c, glyph(wide, runs))).collect(),
+        cap: h as f64,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

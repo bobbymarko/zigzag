@@ -71,6 +71,8 @@ pub struct Tab {
     pub(crate) plan: crate::session::KeptPlan,
     /// Its conversation with the agent (each document has its own).
     pub(crate) chat: crate::agent::Chat,
+    /// Its conversion to artwork, if it's a stitch file.
+    convert: crate::convert_review::ConvertReview,
     /// What the agent deleted from it (see `Editor::deleted_names`).
     deleted_names: Vec<String>,
 }
@@ -107,6 +109,7 @@ impl Tab {
             rec,
             plan: Default::default(),
             chat: Default::default(),
+            convert: Default::default(),
             deleted_names: Vec::new(),
         }
     }
@@ -371,6 +374,7 @@ impl Studio {
         self.swap_doc(&mut t);
         self.session.swap_doc(&mut t.saved, &mut t.rec, &mut t.plan);
         self.agent.swap_chat(&mut t.chat);
+        std::mem::swap(&mut self.convert, &mut t.convert);
         self.tabs.list[i] = t;
     }
 

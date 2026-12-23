@@ -475,15 +475,15 @@ msgstr "Puntada"
 msgid "Stitch Type"
 msgstr "Tipo de puntada"
 
-#: src/studio/commands.rs src/studio/dock.rs src/studio/theme_preview.rs src/studio/thread_parts.rs src/studio/threads.rs src/studio/widgets.rs
+#: src/studio/commands.rs src/studio/convert_review.rs src/studio/dock.rs src/studio/theme_preview.rs src/studio/thread_parts.rs src/studio/threads.rs src/studio/widgets.rs
 msgid "Fill"
 msgstr "Relleno"
 
-#: src/editor/tools/brush.rs src/editor/tools/pen.rs src/studio/commands.rs src/studio/dock.rs src/studio/theme_preview.rs src/studio/trace_ui/controls.rs src/studio/widgets.rs
+#: src/editor/tools/brush.rs src/editor/tools/pen.rs src/studio/commands.rs src/studio/convert_review.rs src/studio/dock.rs src/studio/theme_preview.rs src/studio/trace_ui/controls.rs src/studio/widgets.rs
 msgid "Satin"
 msgstr "Satén"
 
-#: src/editor/tools/brush.rs src/studio/commands.rs src/studio/lettering.rs src/studio/trace_ui/controls.rs src/studio/widgets.rs
+#: src/editor/tools/brush.rs src/studio/commands.rs src/studio/convert_review.rs src/studio/lettering.rs src/studio/trace_ui/controls.rs src/studio/widgets.rs
 msgid "Run"
 msgstr "Puntada recta"
 
@@ -631,7 +631,7 @@ msgstr "Ajustar a la ventana"
 msgid "Actual Size"
 msgstr "Tamaño real"
 
-#: src/limits.rs src/studio/chrome.rs src/studio/commands.rs src/studio/trace_ui/controls.rs
+#: src/limits.rs src/studio/chrome.rs src/studio/commands.rs src/studio/convert_review.rs src/studio/trace_ui/controls.rs
 msgid "Shapes"
 msgstr "Formas"
 
@@ -3862,7 +3862,7 @@ msgstr[1] "Los cambios de puntadas de {n} objetos se han perdido: sus puntadas s
 msgid "Version {version} · SVG to machine embroidery"
 msgstr "Versión {version} · de SVG a bordado a máquina"
 
-#: src/studio/about.rs src/studio/distort.rs src/studio/fonts.rs src/studio/layout.rs src/studio/path_tools.rs src/studio/rotate.rs src/studio/rulers.rs src/studio/shapes.rs src/studio/shortcuts.rs src/studio/simplify.rs src/studio/support.rs src/studio/update.rs
+#: src/studio/about.rs src/studio/convert_review.rs src/studio/distort.rs src/studio/fonts.rs src/studio/layout.rs src/studio/path_tools.rs src/studio/rotate.rs src/studio/rulers.rs src/studio/shapes.rs src/studio/shortcuts.rs src/studio/simplify.rs src/studio/support.rs src/studio/update.rs
 msgid "OK"
 msgstr "OK"
 
@@ -5011,7 +5011,7 @@ msgstr "Mostrar en el Explorador"
 msgid "Show in Folder"
 msgstr "Mostrar en la carpeta"
 
-#: src/studio/browse.rs src/studio/personalise.rs src/studio/sizes.rs src/studio/test_region.rs
+#: src/studio/browse.rs src/studio/convert_review.rs src/studio/personalise.rs src/studio/sizes.rs src/studio/test_region.rs
 msgid "{n} stitch"
 msgid_plural "{n} stitches"
 msgstr[0] "{n} puntada"
@@ -5403,11 +5403,11 @@ msgstr "Corregir todo"
 msgid "The agent is working"
 msgstr "El agente está trabajando"
 
-#: src/studio/chrome.rs src/studio/dock.rs src/studio/issue_spot.rs
+#: src/studio/chrome.rs src/studio/convert_review.rs src/studio/dock.rs src/studio/issue_spot.rs
 msgid "Ask {agent}"
 msgstr "Preguntar a {agent}"
 
-#: src/studio/chrome.rs
+#: src/studio/chrome.rs src/studio/convert_review.rs
 msgid "Ask {agent} to fix these in the design"
 msgstr "Pedir a {agent} que corrija esto en el diseño"
 
@@ -5528,6 +5528,138 @@ msgstr "Nada denso: como mucho {peak} mm de hilo por milímetro cuadrado."
 msgid "Yellow: over {thick} mm of thread a square millimetre, {yellow}% of the stitching. Red: over {piled}, where Issues says it piles up, {red}% (most {peak})."
 msgstr "Amarillo: más de {thick} mm de hilo por milímetro cuadrado, {yellow}% de las puntadas. Rojo: más de {piled}, donde Problemas dice que se acumula, {red}% (máximo {peak})."
 
+#: src/studio/convert_review.rs
+msgid "“{text}” in {font}"
+msgstr "«{text}» en {font}"
+
+#: src/studio/convert_review.rs src/studio/lettering.rs src/studio/personalise.rs
+msgid "Text"
+msgstr "Texto"
+
+#: src/studio/convert_review.rs
+msgid "Each letter a shape of its own"
+msgstr "Cada letra es una forma aparte"
+
+#: src/studio/convert_review.rs
+msgid "Rows of stitches"
+msgstr "Filas de puntadas"
+
+#: src/studio/convert_review.rs
+msgid "Stitches swing from side to side"
+msgstr "Las puntadas van de lado a lado"
+
+#: src/studio/convert_review.rs
+msgid "Original Stitches"
+msgstr "Puntadas originales"
+
+#: src/studio/convert_review.rs
+msgid "Kept exactly as sewn"
+msgstr "Tal como se bordaron"
+
+#: src/studio/convert_review.rs
+msgid "A single line of stitches"
+msgstr "Una sola línea de puntadas"
+
+#: src/studio/convert_review.rs
+msgid "Couldn't change that part: {error}"
+msgstr "No se pudo cambiar esa parte: {error}"
+
+#: src/studio/convert_review.rs src/studio/recolor_artwork.rs src/studio/review.rs src/studio/trace_ui.rs
+msgid "Original"
+msgstr "Original"
+
+#: src/studio/convert_review.rs
+msgid "Editable"
+msgstr "Editable"
+
+#: src/studio/convert_review.rs
+msgid "Make Editable"
+msgstr "Hacer editable"
+
+#: src/studio/convert_review.rs
+msgid "Your design is editable: {n} object. Save it to keep it that way."
+msgid_plural "Your design is editable: {n} objects. Save it to keep it that way."
+msgstr[0] "Tu diseño es editable: {n} objeto. Guárdalo para que siga así."
+msgstr[1] "Tu diseño es editable: {n} objetos. Guárdalo para que siga así."
+
+#: src/studio/convert_review.rs
+msgid "No clear shapes in this file"
+msgstr "No hay formas claras en este archivo"
+
+#: src/studio/convert_review.rs
+msgid "Its stitches are as they were, and still sew."
+msgstr "Sus puntadas siguen como estaban y se pueden bordar."
+
+#: src/studio/convert_review.rs
+msgid "This file has stitches only"
+msgstr "Este archivo solo tiene puntadas"
+
+#: src/studio/convert_review.rs
+msgid "Make it editable to change its shapes, sizes and stitch types."
+msgstr "Hazlo editable para cambiar sus formas, tamaños y tipos de puntada."
+
+#: src/studio/convert_review.rs src/studio/crash.rs
+msgid "Not Now"
+msgstr "Ahora no"
+
+#: src/studio/convert_review.rs
+msgid "{n}% match"
+msgstr "{n} % igual"
+
+#: src/studio/convert_review.rs
+msgid "{n} part to check"
+msgid_plural "{n} parts to check"
+msgstr[0] "{n} parte por revisar"
+msgstr[1] "{n} partes por revisar"
+
+#: src/studio/convert_review.rs
+msgid "Nothing left to check"
+msgstr "Nada más que revisar"
+
+#: src/studio/convert_review.rs src/studio/font_explorer.rs src/studio/review.rs
+msgid "Side by Side"
+msgstr "Lado a lado"
+
+#: src/studio/convert_review.rs
+msgid "Differences"
+msgstr "Diferencias"
+
+#: src/studio/convert_review.rs src/studio/dock.rs src/studio/personalise.rs src/studio/review.rs src/studio/sew.rs src/studio/sizes.rs src/studio/wlan.rs
+msgid "Stop"
+msgstr "Parada"
+
+#: src/studio/convert_review.rs src/studio/settings.rs src/studio/sew.rs src/studio/stitch_edit.rs src/studio/wlan/connect/firmware.rs
+msgid "Done"
+msgstr "OK"
+
+#: src/studio/convert_review.rs
+msgid "No clear shape here, so its stitches are as they were sewn."
+msgstr "Aquí no hay una forma clara, así que las puntadas siguen como se bordaron."
+
+#: src/studio/convert_review.rs
+msgid "Too wide or too winding to be all satin."
+msgstr "Demasiado ancho o sinuoso para ser todo satén."
+
+#: src/studio/convert_review.rs
+msgid "This sews differently from the original."
+msgstr "Esto se borda de forma distinta al original."
+
+#: src/studio/convert_review.rs
+msgid "Letters, read as text. Check the words and the font."
+msgstr "Letras leídas como texto. Revisa las palabras y la fuente."
+
+#: src/studio/convert_review.rs
+msgid "These look like letters, but no font here matches them exactly."
+msgstr "Parecen letras, pero ninguna fuente de aquí coincide del todo."
+
+#: src/studio/convert_review.rs
+msgid "Looks Right"
+msgstr "Está bien"
+
+#: src/studio/convert_review.rs
+msgid "ZigZag’s guess"
+msgstr "Suposición de ZigZag"
+
 #: src/studio/crash.rs
 msgid "Crash logs are kept in {folder}."
 msgstr "Los registros de fallos se guardan en {folder}."
@@ -5547,10 +5679,6 @@ msgstr "Guardó un breve registro de lo que falló. Informar de ello ayuda a sol
 #: src/studio/crash.rs
 msgid "Report on GitHub…"
 msgstr "Informar en GitHub…"
-
-#: src/studio/crash.rs
-msgid "Not Now"
-msgstr "Ahora no"
 
 #: src/studio/crash.rs src/studio/mcp_chip.rs src/studio/settings.rs
 msgid "Show Log"
@@ -6164,10 +6292,6 @@ msgstr "Renombrado como {name}."
 #: src/studio/dock.rs
 msgid "Couldn't rename it: {error}."
 msgstr "No se pudo renombrar: {error}."
-
-#: src/studio/dock.rs src/studio/personalise.rs src/studio/review.rs src/studio/sew.rs src/studio/sizes.rs src/studio/wlan.rs
-msgid "Stop"
-msgstr "Parada"
 
 #: src/studio/dock.rs src/studio/widgets.rs
 msgid "Fewer Stitch Types"
@@ -7440,10 +7564,6 @@ msgstr "Mostrar fuentes incompatibles"
 msgid "Font Explorer"
 msgstr "Explorador de fuentes"
 
-#: src/studio/font_explorer.rs src/studio/review.rs
-msgid "Side by Side"
-msgstr "Lado a lado"
-
 #: src/studio/font_explorer.rs
 msgid "Use Font"
 msgstr "Usar fuente"
@@ -7935,10 +8055,6 @@ msgstr "Se descarga de zigzag.diy al elegirla"
 #: src/studio/lettering.rs
 msgid "Its letters were digitized {size} tall: this far from that, their stitches stretch or crowd."
 msgstr "Sus letras se digitalizaron con {size} de alto: tan lejos de eso, sus puntadas se estiran o se amontonan."
-
-#: src/studio/lettering.rs src/studio/personalise.rs
-msgid "Text"
-msgstr "Texto"
 
 #: src/studio/lettering.rs
 msgid "Your text"
@@ -9135,10 +9251,6 @@ msgid_plural "Exported {n} names to {folder}"
 msgstr[0] "{n} nombre exportado a {folder}"
 msgstr[1] "{n} nombres exportados a {folder}"
 
-#: src/studio/recolor_artwork.rs src/studio/review.rs src/studio/trace_ui.rs
-msgid "Original"
-msgstr "Original"
-
 #: src/studio/recolor_artwork.rs
 msgid "Red"
 msgstr "Rojo"
@@ -9725,10 +9837,6 @@ msgstr "Nombre de la máquina"
 #: src/studio/settings.rs
 msgid "Rename {name}"
 msgstr "Renombrar {name}"
-
-#: src/studio/settings.rs src/studio/sew.rs src/studio/stitch_edit.rs src/studio/wlan/connect/firmware.rs
-msgid "Done"
-msgstr "OK"
 
 #: src/studio/settings.rs
 msgid "Done Editing {part}"

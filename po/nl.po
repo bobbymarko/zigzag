@@ -475,15 +475,15 @@ msgstr "Steek"
 msgid "Stitch Type"
 msgstr "Steeksoort"
 
-#: src/studio/commands.rs src/studio/dock.rs src/studio/theme_preview.rs src/studio/thread_parts.rs src/studio/threads.rs src/studio/widgets.rs
+#: src/studio/commands.rs src/studio/convert_review.rs src/studio/dock.rs src/studio/theme_preview.rs src/studio/thread_parts.rs src/studio/threads.rs src/studio/widgets.rs
 msgid "Fill"
 msgstr "Vulsteek"
 
-#: src/editor/tools/brush.rs src/editor/tools/pen.rs src/studio/commands.rs src/studio/dock.rs src/studio/theme_preview.rs src/studio/trace_ui/controls.rs src/studio/widgets.rs
+#: src/editor/tools/brush.rs src/editor/tools/pen.rs src/studio/commands.rs src/studio/convert_review.rs src/studio/dock.rs src/studio/theme_preview.rs src/studio/trace_ui/controls.rs src/studio/widgets.rs
 msgid "Satin"
 msgstr "Satijnsteek"
 
-#: src/editor/tools/brush.rs src/studio/commands.rs src/studio/lettering.rs src/studio/trace_ui/controls.rs src/studio/widgets.rs
+#: src/editor/tools/brush.rs src/studio/commands.rs src/studio/convert_review.rs src/studio/lettering.rs src/studio/trace_ui/controls.rs src/studio/widgets.rs
 msgid "Run"
 msgstr "Rechte steek"
 
@@ -631,7 +631,7 @@ msgstr "Zoom passend"
 msgid "Actual Size"
 msgstr "Ware grootte"
 
-#: src/limits.rs src/studio/chrome.rs src/studio/commands.rs src/studio/trace_ui/controls.rs
+#: src/limits.rs src/studio/chrome.rs src/studio/commands.rs src/studio/convert_review.rs src/studio/trace_ui/controls.rs
 msgid "Shapes"
 msgstr "Vormen"
 
@@ -3862,7 +3862,7 @@ msgstr[1] "De steekwijzigingen van {n} objecten zijn weg: de steken zijn opnieuw
 msgid "Version {version} · SVG to machine embroidery"
 msgstr "Versie {version} · SVG naar machineborduurwerk"
 
-#: src/studio/about.rs src/studio/distort.rs src/studio/fonts.rs src/studio/layout.rs src/studio/path_tools.rs src/studio/rotate.rs src/studio/rulers.rs src/studio/shapes.rs src/studio/shortcuts.rs src/studio/simplify.rs src/studio/support.rs src/studio/update.rs
+#: src/studio/about.rs src/studio/convert_review.rs src/studio/distort.rs src/studio/fonts.rs src/studio/layout.rs src/studio/path_tools.rs src/studio/rotate.rs src/studio/rulers.rs src/studio/shapes.rs src/studio/shortcuts.rs src/studio/simplify.rs src/studio/support.rs src/studio/update.rs
 msgid "OK"
 msgstr "OK"
 
@@ -5011,7 +5011,7 @@ msgstr "Toon in Verkenner"
 msgid "Show in Folder"
 msgstr "Toon in map"
 
-#: src/studio/browse.rs src/studio/personalise.rs src/studio/sizes.rs src/studio/test_region.rs
+#: src/studio/browse.rs src/studio/convert_review.rs src/studio/personalise.rs src/studio/sizes.rs src/studio/test_region.rs
 msgid "{n} stitch"
 msgid_plural "{n} stitches"
 msgstr[0] "{n} steek"
@@ -5403,11 +5403,11 @@ msgstr "Alles oplossen"
 msgid "The agent is working"
 msgstr "De agent is bezig"
 
-#: src/studio/chrome.rs src/studio/dock.rs src/studio/issue_spot.rs
+#: src/studio/chrome.rs src/studio/convert_review.rs src/studio/dock.rs src/studio/issue_spot.rs
 msgid "Ask {agent}"
 msgstr "{agent} vragen"
 
-#: src/studio/chrome.rs
+#: src/studio/chrome.rs src/studio/convert_review.rs
 msgid "Ask {agent} to fix these in the design"
 msgstr "Vraag {agent} deze in het ontwerp op te lossen"
 
@@ -5528,6 +5528,138 @@ msgstr "Niets te dik: hooguit {peak} mm draad per vierkante millimeter."
 msgid "Yellow: over {thick} mm of thread a square millimetre, {yellow}% of the stitching. Red: over {piled}, where Issues says it piles up, {red}% (most {peak})."
 msgstr "Geel: meer dan {thick} mm draad per vierkante millimeter, {yellow}% van het borduurwerk. Rood: meer dan {piled}, waar Problemen zegt dat het zich opstapelt, {red}% (hooguit {peak})."
 
+#: src/studio/convert_review.rs
+msgid "“{text}” in {font}"
+msgstr "‘{text}’ in {font}"
+
+#: src/studio/convert_review.rs src/studio/lettering.rs src/studio/personalise.rs
+msgid "Text"
+msgstr "Tekst"
+
+#: src/studio/convert_review.rs
+msgid "Each letter a shape of its own"
+msgstr "Elke letter een eigen vorm"
+
+#: src/studio/convert_review.rs
+msgid "Rows of stitches"
+msgstr "Rijen steken"
+
+#: src/studio/convert_review.rs
+msgid "Stitches swing from side to side"
+msgstr "Steken gaan heen en weer"
+
+#: src/studio/convert_review.rs
+msgid "Original Stitches"
+msgstr "Originele steken"
+
+#: src/studio/convert_review.rs
+msgid "Kept exactly as sewn"
+msgstr "Precies zoals geborduurd"
+
+#: src/studio/convert_review.rs
+msgid "A single line of stitches"
+msgstr "Eén lijn van steken"
+
+#: src/studio/convert_review.rs
+msgid "Couldn't change that part: {error}"
+msgstr "Kon dat deel niet wijzigen: {error}"
+
+#: src/studio/convert_review.rs src/studio/recolor_artwork.rs src/studio/review.rs src/studio/trace_ui.rs
+msgid "Original"
+msgstr "Origineel"
+
+#: src/studio/convert_review.rs
+msgid "Editable"
+msgstr "Bewerkbaar"
+
+#: src/studio/convert_review.rs
+msgid "Make Editable"
+msgstr "Bewerkbaar maken"
+
+#: src/studio/convert_review.rs
+msgid "Your design is editable: {n} object. Save it to keep it that way."
+msgid_plural "Your design is editable: {n} objects. Save it to keep it that way."
+msgstr[0] "Je ontwerp is bewerkbaar: {n} object. Bewaar het om het zo te houden."
+msgstr[1] "Je ontwerp is bewerkbaar: {n} objecten. Bewaar het om het zo te houden."
+
+#: src/studio/convert_review.rs
+msgid "No clear shapes in this file"
+msgstr "Geen duidelijke vormen in dit bestand"
+
+#: src/studio/convert_review.rs
+msgid "Its stitches are as they were, and still sew."
+msgstr "De steken zijn onveranderd en zijn nog te borduren."
+
+#: src/studio/convert_review.rs
+msgid "This file has stitches only"
+msgstr "Dit bestand bevat alleen steken"
+
+#: src/studio/convert_review.rs
+msgid "Make it editable to change its shapes, sizes and stitch types."
+msgstr "Maak het bewerkbaar om vormen, maten en steeksoorten te wijzigen."
+
+#: src/studio/convert_review.rs src/studio/crash.rs
+msgid "Not Now"
+msgstr "Niet nu"
+
+#: src/studio/convert_review.rs
+msgid "{n}% match"
+msgstr "{n}% gelijk"
+
+#: src/studio/convert_review.rs
+msgid "{n} part to check"
+msgid_plural "{n} parts to check"
+msgstr[0] "{n} deel te controleren"
+msgstr[1] "{n} delen te controleren"
+
+#: src/studio/convert_review.rs
+msgid "Nothing left to check"
+msgstr "Niets meer te controleren"
+
+#: src/studio/convert_review.rs src/studio/font_explorer.rs src/studio/review.rs
+msgid "Side by Side"
+msgstr "Naast elkaar"
+
+#: src/studio/convert_review.rs
+msgid "Differences"
+msgstr "Verschillen"
+
+#: src/studio/convert_review.rs src/studio/dock.rs src/studio/personalise.rs src/studio/review.rs src/studio/sew.rs src/studio/sizes.rs src/studio/wlan.rs
+msgid "Stop"
+msgstr "Stop"
+
+#: src/studio/convert_review.rs src/studio/settings.rs src/studio/sew.rs src/studio/stitch_edit.rs src/studio/wlan/connect/firmware.rs
+msgid "Done"
+msgstr "Gereed"
+
+#: src/studio/convert_review.rs
+msgid "No clear shape here, so its stitches are as they were sewn."
+msgstr "Hier is geen duidelijke vorm, dus de steken blijven zoals geborduurd."
+
+#: src/studio/convert_review.rs
+msgid "Too wide or too winding to be all satin."
+msgstr "Te breed of te bochtig om helemaal satijnsteek te zijn."
+
+#: src/studio/convert_review.rs
+msgid "This sews differently from the original."
+msgstr "Dit borduurt anders dan het origineel."
+
+#: src/studio/convert_review.rs
+msgid "Letters, read as text. Check the words and the font."
+msgstr "Letters, gelezen als tekst. Controleer de woorden en het lettertype."
+
+#: src/studio/convert_review.rs
+msgid "These look like letters, but no font here matches them exactly."
+msgstr "Dit lijken letters, maar geen lettertype hier past precies."
+
+#: src/studio/convert_review.rs
+msgid "Looks Right"
+msgstr "Klopt"
+
+#: src/studio/convert_review.rs
+msgid "ZigZag’s guess"
+msgstr "Gok van ZigZag"
+
 #: src/studio/crash.rs
 msgid "Crash logs are kept in {folder}."
 msgstr "Crashlogs worden bewaard in {folder}."
@@ -5547,10 +5679,6 @@ msgstr "Het heeft een kort log bijgehouden van wat er misging. Door het te melde
 #: src/studio/crash.rs
 msgid "Report on GitHub…"
 msgstr "Meld op GitHub…"
-
-#: src/studio/crash.rs
-msgid "Not Now"
-msgstr "Niet nu"
 
 #: src/studio/crash.rs src/studio/mcp_chip.rs src/studio/settings.rs
 msgid "Show Log"
@@ -6164,10 +6292,6 @@ msgstr "Hernoemd naar {name}."
 #: src/studio/dock.rs
 msgid "Couldn't rename it: {error}."
 msgstr "Kan de naam niet wijzigen: {error}."
-
-#: src/studio/dock.rs src/studio/personalise.rs src/studio/review.rs src/studio/sew.rs src/studio/sizes.rs src/studio/wlan.rs
-msgid "Stop"
-msgstr "Stop"
 
 #: src/studio/dock.rs src/studio/widgets.rs
 msgid "Fewer Stitch Types"
@@ -7440,10 +7564,6 @@ msgstr "Incompatibele lettertypen tonen"
 msgid "Font Explorer"
 msgstr "Lettertypeverkenner"
 
-#: src/studio/font_explorer.rs src/studio/review.rs
-msgid "Side by Side"
-msgstr "Naast elkaar"
-
 #: src/studio/font_explorer.rs
 msgid "Use Font"
 msgstr "Lettertype gebruiken"
@@ -7935,10 +8055,6 @@ msgstr "Wordt van zigzag.diy gedownload als je het kiest"
 #: src/studio/lettering.rs
 msgid "Its letters were digitized {size} tall: this far from that, their stitches stretch or crowd."
 msgstr "De letters zijn {size} hoog gedigitaliseerd: zo ver daarvan worden de steken te lang of te dicht."
-
-#: src/studio/lettering.rs src/studio/personalise.rs
-msgid "Text"
-msgstr "Tekst"
 
 #: src/studio/lettering.rs
 msgid "Your text"
@@ -9135,10 +9251,6 @@ msgid_plural "Exported {n} names to {folder}"
 msgstr[0] "{n} naam naar {folder} geëxporteerd"
 msgstr[1] "{n} namen naar {folder} geëxporteerd"
 
-#: src/studio/recolor_artwork.rs src/studio/review.rs src/studio/trace_ui.rs
-msgid "Original"
-msgstr "Origineel"
-
 #: src/studio/recolor_artwork.rs
 msgid "Red"
 msgstr "Rood"
@@ -9725,10 +9837,6 @@ msgstr "Machinenaam"
 #: src/studio/settings.rs
 msgid "Rename {name}"
 msgstr "Wijzig naam van {name}"
-
-#: src/studio/settings.rs src/studio/sew.rs src/studio/stitch_edit.rs src/studio/wlan/connect/firmware.rs
-msgid "Done"
-msgstr "Gereed"
 
 #: src/studio/settings.rs
 msgid "Done Editing {part}"

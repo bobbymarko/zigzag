@@ -475,15 +475,15 @@ msgstr "स्टिच"
 msgid "Stitch Type"
 msgstr "स्टिच टाइप"
 
-#: src/studio/commands.rs src/studio/dock.rs src/studio/theme_preview.rs src/studio/thread_parts.rs src/studio/threads.rs src/studio/widgets.rs
+#: src/studio/commands.rs src/studio/convert_review.rs src/studio/dock.rs src/studio/theme_preview.rs src/studio/thread_parts.rs src/studio/threads.rs src/studio/widgets.rs
 msgid "Fill"
 msgstr "फ़िल"
 
-#: src/editor/tools/brush.rs src/editor/tools/pen.rs src/studio/commands.rs src/studio/dock.rs src/studio/theme_preview.rs src/studio/trace_ui/controls.rs src/studio/widgets.rs
+#: src/editor/tools/brush.rs src/editor/tools/pen.rs src/studio/commands.rs src/studio/convert_review.rs src/studio/dock.rs src/studio/theme_preview.rs src/studio/trace_ui/controls.rs src/studio/widgets.rs
 msgid "Satin"
 msgstr "साटन"
 
-#: src/editor/tools/brush.rs src/studio/commands.rs src/studio/lettering.rs src/studio/trace_ui/controls.rs src/studio/widgets.rs
+#: src/editor/tools/brush.rs src/studio/commands.rs src/studio/convert_review.rs src/studio/lettering.rs src/studio/trace_ui/controls.rs src/studio/widgets.rs
 msgid "Run"
 msgstr "रनिंग"
 
@@ -631,7 +631,7 @@ msgstr "पूरा दिखाएँ"
 msgid "Actual Size"
 msgstr "असली साइज़"
 
-#: src/limits.rs src/studio/chrome.rs src/studio/commands.rs src/studio/trace_ui/controls.rs
+#: src/limits.rs src/studio/chrome.rs src/studio/commands.rs src/studio/convert_review.rs src/studio/trace_ui/controls.rs
 msgid "Shapes"
 msgstr "शेप"
 
@@ -3862,7 +3862,7 @@ msgstr[1] "{n} ऑब्जेक्ट के स्टिच के बदल�
 msgid "Version {version} · SVG to machine embroidery"
 msgstr "वर्शन {version} · SVG से मशीन एम्ब्रॉयडरी"
 
-#: src/studio/about.rs src/studio/distort.rs src/studio/fonts.rs src/studio/layout.rs src/studio/path_tools.rs src/studio/rotate.rs src/studio/rulers.rs src/studio/shapes.rs src/studio/shortcuts.rs src/studio/simplify.rs src/studio/support.rs src/studio/update.rs
+#: src/studio/about.rs src/studio/convert_review.rs src/studio/distort.rs src/studio/fonts.rs src/studio/layout.rs src/studio/path_tools.rs src/studio/rotate.rs src/studio/rulers.rs src/studio/shapes.rs src/studio/shortcuts.rs src/studio/simplify.rs src/studio/support.rs src/studio/update.rs
 msgid "OK"
 msgstr "ठीक है"
 
@@ -5011,7 +5011,7 @@ msgstr "Explorer में दिखाएँ"
 msgid "Show in Folder"
 msgstr "फ़ोल्डर में दिखाएँ"
 
-#: src/studio/browse.rs src/studio/personalise.rs src/studio/sizes.rs src/studio/test_region.rs
+#: src/studio/browse.rs src/studio/convert_review.rs src/studio/personalise.rs src/studio/sizes.rs src/studio/test_region.rs
 msgid "{n} stitch"
 msgid_plural "{n} stitches"
 msgstr[0] "{n} स्टिच"
@@ -5403,11 +5403,11 @@ msgstr "सभी ठीक करें"
 msgid "The agent is working"
 msgstr "एजेंट काम कर रहा है"
 
-#: src/studio/chrome.rs src/studio/dock.rs src/studio/issue_spot.rs
+#: src/studio/chrome.rs src/studio/convert_review.rs src/studio/dock.rs src/studio/issue_spot.rs
 msgid "Ask {agent}"
 msgstr "{agent} से पूछें"
 
-#: src/studio/chrome.rs
+#: src/studio/chrome.rs src/studio/convert_review.rs
 msgid "Ask {agent} to fix these in the design"
 msgstr "{agent} से डिज़ाइन में ये ठीक करवाएँ"
 
@@ -5528,6 +5528,138 @@ msgstr "कहीं धागा मोटा नहीं है: एक व�
 msgid "Yellow: over {thick} mm of thread a square millimetre, {yellow}% of the stitching. Red: over {piled}, where Issues says it piles up, {red}% (most {peak})."
 msgstr "पीला: एक वर्ग मिलीमीटर में {thick} mm से ज़्यादा धागा, सिलाई का {yellow}%। लाल: {piled} से ज़्यादा, जहाँ “समस्याएँ” पैनल धागा जमा होना बताता है, {red}% (सबसे ज़्यादा {peak})।"
 
+#: src/studio/convert_review.rs
+msgid "“{text}” in {font}"
+msgstr "{font} में “{text}”"
+
+#: src/studio/convert_review.rs src/studio/lettering.rs src/studio/personalise.rs
+msgid "Text"
+msgstr "टेक्स्ट"
+
+#: src/studio/convert_review.rs
+msgid "Each letter a shape of its own"
+msgstr "हर अक्षर एक अलग शेप"
+
+#: src/studio/convert_review.rs
+msgid "Rows of stitches"
+msgstr "स्टिच की कतारें"
+
+#: src/studio/convert_review.rs
+msgid "Stitches swing from side to side"
+msgstr "स्टिच एक ओर से दूसरी ओर जाते हैं"
+
+#: src/studio/convert_review.rs
+msgid "Original Stitches"
+msgstr "मूल स्टिच"
+
+#: src/studio/convert_review.rs
+msgid "Kept exactly as sewn"
+msgstr "ठीक वैसे ही रखे गए"
+
+#: src/studio/convert_review.rs
+msgid "A single line of stitches"
+msgstr "स्टिच की एक लाइन"
+
+#: src/studio/convert_review.rs
+msgid "Couldn't change that part: {error}"
+msgstr "वह हिस्सा बदला नहीं जा सका: {error}"
+
+#: src/studio/convert_review.rs src/studio/recolor_artwork.rs src/studio/review.rs src/studio/trace_ui.rs
+msgid "Original"
+msgstr "मूल"
+
+#: src/studio/convert_review.rs
+msgid "Editable"
+msgstr "एडिट योग्य"
+
+#: src/studio/convert_review.rs
+msgid "Make Editable"
+msgstr "एडिट योग्य बनाएँ"
+
+#: src/studio/convert_review.rs
+msgid "Your design is editable: {n} object. Save it to keep it that way."
+msgid_plural "Your design is editable: {n} objects. Save it to keep it that way."
+msgstr[0] "आपका डिज़ाइन एडिट योग्य है: {n} ऑब्जेक्ट। इसे ऐसा ही रखने के लिए सेव करें।"
+msgstr[1] "आपका डिज़ाइन एडिट योग्य है: {n} ऑब्जेक्ट। इसे ऐसा ही रखने के लिए सेव करें।"
+
+#: src/studio/convert_review.rs
+msgid "No clear shapes in this file"
+msgstr "इस फ़ाइल में कोई साफ़ शेप नहीं है"
+
+#: src/studio/convert_review.rs
+msgid "Its stitches are as they were, and still sew."
+msgstr "इसके स्टिच वैसे ही हैं और अब भी सिले जा सकते हैं।"
+
+#: src/studio/convert_review.rs
+msgid "This file has stitches only"
+msgstr "इस फ़ाइल में सिर्फ़ स्टिच हैं"
+
+#: src/studio/convert_review.rs
+msgid "Make it editable to change its shapes, sizes and stitch types."
+msgstr "शेप, साइज़ और स्टिच के प्रकार बदलने के लिए इसे एडिट योग्य बनाएँ।"
+
+#: src/studio/convert_review.rs src/studio/crash.rs
+msgid "Not Now"
+msgstr "अभी नहीं"
+
+#: src/studio/convert_review.rs
+msgid "{n}% match"
+msgstr "{n}% मेल"
+
+#: src/studio/convert_review.rs
+msgid "{n} part to check"
+msgid_plural "{n} parts to check"
+msgstr[0] "जाँचने के लिए {n} हिस्सा"
+msgstr[1] "जाँचने के लिए {n} हिस्से"
+
+#: src/studio/convert_review.rs
+msgid "Nothing left to check"
+msgstr "जाँचने को कुछ नहीं बचा"
+
+#: src/studio/convert_review.rs src/studio/font_explorer.rs src/studio/review.rs
+msgid "Side by Side"
+msgstr "साथ-साथ"
+
+#: src/studio/convert_review.rs
+msgid "Differences"
+msgstr "अंतर"
+
+#: src/studio/convert_review.rs src/studio/dock.rs src/studio/personalise.rs src/studio/review.rs src/studio/sew.rs src/studio/sizes.rs src/studio/wlan.rs
+msgid "Stop"
+msgstr "स्टॉप"
+
+#: src/studio/convert_review.rs src/studio/settings.rs src/studio/sew.rs src/studio/stitch_edit.rs src/studio/wlan/connect/firmware.rs
+msgid "Done"
+msgstr "हो गया"
+
+#: src/studio/convert_review.rs
+msgid "No clear shape here, so its stitches are as they were sewn."
+msgstr "यहाँ कोई साफ़ शेप नहीं है, इसलिए स्टिच वैसे ही रखे गए हैं।"
+
+#: src/studio/convert_review.rs
+msgid "Too wide or too winding to be all satin."
+msgstr "पूरा साटन होने के लिए बहुत चौड़ा या घुमावदार है।"
+
+#: src/studio/convert_review.rs
+msgid "This sews differently from the original."
+msgstr "यह मूल से अलग सिलता है।"
+
+#: src/studio/convert_review.rs
+msgid "Letters, read as text. Check the words and the font."
+msgstr "अक्षरों को टेक्स्ट के रूप में पढ़ा गया है। शब्द और फ़ॉन्ट जाँच लें।"
+
+#: src/studio/convert_review.rs
+msgid "These look like letters, but no font here matches them exactly."
+msgstr "ये अक्षर जैसे दिखते हैं, लेकिन यहाँ का कोई फ़ॉन्ट पूरी तरह मेल नहीं खाता।"
+
+#: src/studio/convert_review.rs
+msgid "Looks Right"
+msgstr "सही है"
+
+#: src/studio/convert_review.rs
+msgid "ZigZag’s guess"
+msgstr "ZigZag का अनुमान"
+
 #: src/studio/crash.rs
 msgid "Crash logs are kept in {folder}."
 msgstr "क्रैश लॉग {folder} में रखे जाते हैं।"
@@ -5547,10 +5679,6 @@ msgstr "क्या गड़बड़ हुई, इसका एक छोट
 #: src/studio/crash.rs
 msgid "Report on GitHub…"
 msgstr "GitHub पर रिपोर्ट करें…"
-
-#: src/studio/crash.rs
-msgid "Not Now"
-msgstr "अभी नहीं"
 
 #: src/studio/crash.rs src/studio/mcp_chip.rs src/studio/settings.rs
 msgid "Show Log"
@@ -6164,10 +6292,6 @@ msgstr "नाम बदलकर {name} किया गया।"
 #: src/studio/dock.rs
 msgid "Couldn't rename it: {error}."
 msgstr "नाम नहीं बदला जा सका: {error}।"
-
-#: src/studio/dock.rs src/studio/personalise.rs src/studio/review.rs src/studio/sew.rs src/studio/sizes.rs src/studio/wlan.rs
-msgid "Stop"
-msgstr "स्टॉप"
 
 #: src/studio/dock.rs src/studio/widgets.rs
 msgid "Fewer Stitch Types"
@@ -7440,10 +7564,6 @@ msgstr "असंगत फ़ॉन्ट दिखाएँ"
 msgid "Font Explorer"
 msgstr "फ़ॉन्ट एक्सप्लोरर"
 
-#: src/studio/font_explorer.rs src/studio/review.rs
-msgid "Side by Side"
-msgstr "साथ-साथ"
-
 #: src/studio/font_explorer.rs
 msgid "Use Font"
 msgstr "फ़ॉन्ट इस्तेमाल करें"
@@ -7935,10 +8055,6 @@ msgstr "चुनने पर zigzag.diy से डाउनलोड होत
 #: src/studio/lettering.rs
 msgid "Its letters were digitized {size} tall: this far from that, their stitches stretch or crowd."
 msgstr "इसके अक्षर {size} ऊँचाई पर डिजिटाइज़ हुए थे: उससे इतना अलग साइज़ होने पर स्टिच खिंचते या घने हो जाते हैं।"
-
-#: src/studio/lettering.rs src/studio/personalise.rs
-msgid "Text"
-msgstr "टेक्स्ट"
 
 #: src/studio/lettering.rs
 msgid "Your text"
@@ -9135,10 +9251,6 @@ msgid_plural "Exported {n} names to {folder}"
 msgstr[0] "{n} नाम {folder} में एक्सपोर्ट हुआ"
 msgstr[1] "{n} नाम {folder} में एक्सपोर्ट हुए"
 
-#: src/studio/recolor_artwork.rs src/studio/review.rs src/studio/trace_ui.rs
-msgid "Original"
-msgstr "मूल"
-
 #: src/studio/recolor_artwork.rs
 msgid "Red"
 msgstr "लाल"
@@ -9725,10 +9837,6 @@ msgstr "मशीन का नाम"
 #: src/studio/settings.rs
 msgid "Rename {name}"
 msgstr "{name} का नाम बदलें"
-
-#: src/studio/settings.rs src/studio/sew.rs src/studio/stitch_edit.rs src/studio/wlan/connect/firmware.rs
-msgid "Done"
-msgstr "हो गया"
 
 #: src/studio/settings.rs
 msgid "Done Editing {part}"

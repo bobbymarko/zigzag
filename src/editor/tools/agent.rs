@@ -816,6 +816,13 @@ fn color_stops(v: &Value) -> Option<Vec<crate::params::FadeStop>> {
 /// end_mm), added to its schema (a `json!` that big runs out of macro
 /// recursion).
 pub fn with_more_props(mut tool: Value) -> Value {
+    // (And these, on their own for the same reason.)
+    let satins = json!({
+        "satin_directions_mm": { "type": ["array", "null"], "maxItems": 64, "items": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 } }, "description": "Satin on a filled shape: which way its stitches lie (the Stitch Direction lines). Lines [[[x1, y1], [x2, y2]], …] in mm from the hoop center, each drawn right across the column along a stitch; the stitches turn smoothly from one to the next. For stitches that stay parallel all along a column, draw one near each end as well as one in the middle: a single line lets them fan out toward the ends. In place of the ones it has; null or []: ZigZag chooses again. get_design lists the ones set." },
+        "satin_breaks_mm": { "type": ["array", "null"], "maxItems": 64, "items": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 } }, "description": "Satin on a filled shape: where it breaks into separate columns (Virtual Divisions). Lines [[[x1, y1], [x2, y2]], …] in mm from the hoop center, each right across the shape from edge to edge (its ends go to the outline). A part between breaks is a column of its own, with a direction of its own: give one for each in satin_directions_mm, or it follows the stitches there now. In place of the ones it has; null or []: ZigZag chooses again." },
+        "satin_style": { "type": ["string", "null"], "enum": ["satin", "s", "zigzag", null], "description": "The pattern a satin's stitches make: satin (the default; null puts it back), each stitch straight across; s, each split into a shallow S, a curvy, less shiny texture; zigzag, a light, open column." },
+        "satin_threads": { "type": ["array", "null"], "minItems": 2, "maxItems": 4, "items": { "type": "string" }, "description": "Satin in several threads: two to four colors #rrggbb, a strip of the column each, side by side across its width. Null: one thread, the object's color." },
+    });
     let extra = json!({
         "color_stops": { "type": ["array", "null"], "minItems": 2, "maxItems": 8, "items": { "type": "object", "properties": { "at": { "type": "number", "minimum": 0, "maximum": 100 }, "color": { "type": "string" }, "opacity": { "type": "number", "minimum": 0, "maximum": 100 } }, "required": ["at"] }, "description": "Fill: a gradient across the shape, at right angles to its rows, from thread to thread, to bare cloth, or both. Each stop has at (percent of the way across), color (#rrggbb; left out for the object's own color, which one stop must be) and opacity (percent of the rows sewn there: 100 unless given, 0 bare cloth). A sunset on color #702090: [{\"at\": 0}, {\"at\": 40, \"color\": \"#e05020\"}, {\"at\": 100, \"color\": \"#f0d040\"}]. One that also thins out to nothing: add \"opacity\": 0 to the last. Stops nearer together change faster. All opaque, the threads share one fill's rows, so it's as solid as a plain fill (underlay and patterns included) and needs no base under it. With any less than 100, what's under it shows and it has no underlay, as with fade, whose place it takes. Each color is one more thread change. Null: none." },
         "texture": { "type": ["string", "null"], "enum": ["standard", "natural", "fur", "thread_painting", null], "description": "Fill preset. Sets stagger, randomness, feather_mm, feather_side and feather_position before individual overrides. Fur feathers both ends, thread_painting just the end. Both feather inside by default." },
@@ -853,12 +860,39 @@ pub fn with_more_props(mut tool: Value) -> Value {
         "start_mm": { "type": ["array", "null"], "items": { "type": "number" }, "minItems": 2, "maxItems": 2, "description": "Where sewing starts, as a point [x, y] in mm from the hoop center: moved to the nearest point of the object's outline, and kept as start. Null: the planner chooses." },
         "end_mm": { "type": ["array", "null"], "items": { "type": "number" }, "minItems": 2, "maxItems": 2, "description": "Where sewing ends, as a point [x, y] in mm from the hoop center: moved to the nearest point of the object's outline, and kept as end. Null: the planner chooses (for a join or a link, the point nearest the next object)." },
     });
-    if let (Some(props), Value::Object(extra)) =
-        (tool["inputSchema"]["properties"].as_object_mut(), extra)
-    {
-        props.extend(extra);
+    for more in [extra, satins] {
+        if let (Some(props), Value::Object(more)) = (tool["inputSchema"]["properties"].as_object_mut(), more) {
+            props.extend(more);
+        }
     }
     tool
+}
+
+/// Lines `[[[x1, y1], [x2, y2]], …]` (mm) in design units: None where `key`
+/// isn't given, and none of them for null.
+fn lines_mm(args: &Value, key: &str) -> Result<Option<Vec<[P; 2]>>, String> {
+    let point = |v: &Value| {
+        let q = v.as_array().filter(|q| q.len() == 2)?;
+        let n = |v: &Value| v.as_f64().filter(|x| x.abs() <= 1000.0).map(|x| x * 10.0);
+        Some(P::new(n(&q[0])?, n(&q[1])?))
+    };
+    match args.get(key) {
+        None => Ok(None),
+        Some(Value::Null) => Ok(Some(Vec::new())),
+        Some(v) => v
+            .as_array()
+            .filter(|a| a.len() <= 64)
+            .and_then(|a| {
+                a.iter()
+                    .map(|l| {
+                        let l = l.as_array().filter(|l| l.len() == 2)?;
+                        Some([point(&l[0])?, point(&l[1])?])
+                    })
+                    .collect()
+            })
+            .map(Some)
+            .ok_or(format!("{key} must be up to 64 lines [[[x1, y1], [x2, y2]], …] in mm, or null")),
+    }
 }
 
 pub fn mm(v: f64) -> f64 {
@@ -919,6 +953,7 @@ pub fn is_read_only_tool(name: &str) -> bool {
             | "get_path"
             | "get_stitches"
             | "measure_stitching"
+            | "compare_original"
             | "list_documents"
             | "list_machines"
             | "gui_guide"
@@ -1178,6 +1213,24 @@ impl Workspace {
                 settings.insert("satin_edge_b_pct".into(), json!(p.edge_b.unwrap_or(0.)));
                 settings.insert("lean".into(), json!(p.satin_lean()));
                 settings.insert("even".into(), json!(p.satin_even()));
+                if let Some(style) = p.style {
+                    settings.insert("satin_style".into(), json!(style.name()));
+                }
+                if let Some(colors) = &p.colors {
+                    settings.insert("satin_threads".into(), json!(colors.iter().map(|&c| hex(c)).collect::<Vec<_>>()));
+                }
+                if let Some(g) = s.guides() {
+                    for (key, lines) in [("satin_directions_mm", &g.angle_lines), ("satin_breaks_mm", &g.slice_lines)] {
+                        if !lines.is_empty() {
+                            let lines: Vec<Value> = lines
+                                .iter()
+                                .filter_map(|l| g.line(l))
+                                .map(|l| json!(l.map(|q| [mm(q.x / 10.0), mm(q.y / 10.0)])))
+                                .collect();
+                            settings.insert(key.into(), Value::Array(lines));
+                        }
+                    }
+                }
                 if let Some((a, b)) = p.rails {
                     settings.insert("rails".into(), json!([a, b]));
                 }
@@ -3897,6 +3950,41 @@ impl Workspace {
         if matches!(line, Line::None) {
             p.straighten_rows();
         }
+        // A satin's stitch directions, and its breaks.
+        let directions = lines_mm(args, "satin_directions_mm")?;
+        let breaks = lines_mm(args, "satin_breaks_mm")?;
+        let lays = directions.is_some() || breaks.is_some();
+        if lays
+            && !(p.kind == Some(Kind::Satin)
+                && !p.is_border()
+                && matches!(shape.geometry, Geometry::Fill { .. }))
+        {
+            return Err(format!(
+                "{} isn't a filled shape sewn in satin: only that takes satin_directions_mm and satin_breaks_mm (a two-rail satin's stitches follow its rungs: edit_path)",
+                ed.names[i]
+            ));
+        }
+        match args.get("satin_style") {
+            None => {}
+            Some(Value::Null) => p.style = None,
+            Some(v) => {
+                use crate::stitch::satin::SatinStyle;
+                let style = v.as_str().and_then(SatinStyle::parse).ok_or("satin_style must be satin, s or zigzag")?;
+                p.style = (style != SatinStyle::Plain).then_some(style);
+            }
+        }
+        match args.get("satin_threads") {
+            None => {}
+            Some(Value::Null) => p.colors = None,
+            Some(v) => {
+                let colors = v
+                    .as_array()
+                    .filter(|a| (2..=4).contains(&a.len()))
+                    .and_then(|a| a.iter().map(|c| parse_hex(c.as_str()?)).collect::<Option<Vec<_>>>())
+                    .ok_or("satin_threads must be two to four colors #rrggbb, or null")?;
+                p.colors = Some(colors);
+            }
+        }
         if args.get("motif").is_some() {
             p.pattern_id = None;
         }
@@ -4169,6 +4257,10 @@ impl Workspace {
                     }
                     Line::Keep | Line::None => {}
                 }
+            }
+            if lays {
+                d.sync()?;
+                d.lay_satin(idx, directions.as_deref(), breaks.as_deref())?;
             }
             if let Some(pin) = &pin {
                 pin.apply(d);
@@ -6529,7 +6621,7 @@ pub fn tool_batch_steps(a: &mut (impl Agent + ?Sized), args: &Value) -> ToolResu
             || (atomic
                 && matches!(
                     tool,
-                    "undo" | "redo" | "open_file" | "switch_document" | "new_document"
+                    "undo" | "redo" | "open_file" | "switch_document" | "new_document" | "make_editable"
                 ))
         {
             Err(format!("`{tool}` can't run inside an atomic batch."))

@@ -475,15 +475,15 @@ msgstr "针迹"
 msgid "Stitch Type"
 msgstr "针迹类型"
 
-#: src/studio/commands.rs src/studio/dock.rs src/studio/theme_preview.rs src/studio/thread_parts.rs src/studio/threads.rs src/studio/widgets.rs
+#: src/studio/commands.rs src/studio/convert_review.rs src/studio/dock.rs src/studio/theme_preview.rs src/studio/thread_parts.rs src/studio/threads.rs src/studio/widgets.rs
 msgid "Fill"
 msgstr "填充"
 
-#: src/editor/tools/brush.rs src/editor/tools/pen.rs src/studio/commands.rs src/studio/dock.rs src/studio/theme_preview.rs src/studio/trace_ui/controls.rs src/studio/widgets.rs
+#: src/editor/tools/brush.rs src/editor/tools/pen.rs src/studio/commands.rs src/studio/convert_review.rs src/studio/dock.rs src/studio/theme_preview.rs src/studio/trace_ui/controls.rs src/studio/widgets.rs
 msgid "Satin"
 msgstr "缎纹"
 
-#: src/editor/tools/brush.rs src/studio/commands.rs src/studio/lettering.rs src/studio/trace_ui/controls.rs src/studio/widgets.rs
+#: src/editor/tools/brush.rs src/studio/commands.rs src/studio/convert_review.rs src/studio/lettering.rs src/studio/trace_ui/controls.rs src/studio/widgets.rs
 msgid "Run"
 msgstr "平针"
 
@@ -631,7 +631,7 @@ msgstr "缩放以适合"
 msgid "Actual Size"
 msgstr "实际大小"
 
-#: src/limits.rs src/studio/chrome.rs src/studio/commands.rs src/studio/trace_ui/controls.rs
+#: src/limits.rs src/studio/chrome.rs src/studio/commands.rs src/studio/convert_review.rs src/studio/trace_ui/controls.rs
 msgid "Shapes"
 msgstr "形状"
 
@@ -3813,7 +3813,7 @@ msgstr[0] "{n} 个对象的针迹编辑已丢失：其针迹已重新生成。�
 msgid "Version {version} · SVG to machine embroidery"
 msgstr "版本 {version} · SVG 转机器刺绣"
 
-#: src/studio/about.rs src/studio/distort.rs src/studio/fonts.rs src/studio/layout.rs src/studio/path_tools.rs src/studio/rotate.rs src/studio/rulers.rs src/studio/shapes.rs src/studio/shortcuts.rs src/studio/simplify.rs src/studio/support.rs src/studio/update.rs
+#: src/studio/about.rs src/studio/convert_review.rs src/studio/distort.rs src/studio/fonts.rs src/studio/layout.rs src/studio/path_tools.rs src/studio/rotate.rs src/studio/rulers.rs src/studio/shapes.rs src/studio/shortcuts.rs src/studio/simplify.rs src/studio/support.rs src/studio/update.rs
 msgid "OK"
 msgstr "好"
 
@@ -4948,7 +4948,7 @@ msgstr "在资源管理器中显示"
 msgid "Show in Folder"
 msgstr "在文件夹中显示"
 
-#: src/studio/browse.rs src/studio/personalise.rs src/studio/sizes.rs src/studio/test_region.rs
+#: src/studio/browse.rs src/studio/convert_review.rs src/studio/personalise.rs src/studio/sizes.rs src/studio/test_region.rs
 msgid "{n} stitch"
 msgid_plural "{n} stitches"
 msgstr[0] "{n} 针"
@@ -5335,11 +5335,11 @@ msgstr "全部修复"
 msgid "The agent is working"
 msgstr "智能体正在工作"
 
-#: src/studio/chrome.rs src/studio/dock.rs src/studio/issue_spot.rs
+#: src/studio/chrome.rs src/studio/convert_review.rs src/studio/dock.rs src/studio/issue_spot.rs
 msgid "Ask {agent}"
 msgstr "询问 {agent}"
 
-#: src/studio/chrome.rs
+#: src/studio/chrome.rs src/studio/convert_review.rs
 msgid "Ask {agent} to fix these in the design"
 msgstr "让 {agent} 在图案中修复这些问题"
 
@@ -5460,6 +5460,136 @@ msgstr "没有过厚之处：每平方毫米最多 {peak} mm 线。"
 msgid "Yellow: over {thick} mm of thread a square millimetre, {yellow}% of the stitching. Red: over {piled}, where Issues says it piles up, {red}% (most {peak})."
 msgstr "黄色：每平方毫米超过 {thick} mm 线，占刺绣的 {yellow}%。红色：超过 {piled}，即“问题”中说线堆积之处，占 {red}%（最多 {peak}）。"
 
+#: src/studio/convert_review.rs
+msgid "“{text}” in {font}"
+msgstr "“{text}”（{font}）"
+
+#: src/studio/convert_review.rs src/studio/lettering.rs src/studio/personalise.rs
+msgid "Text"
+msgstr "文字"
+
+#: src/studio/convert_review.rs
+msgid "Each letter a shape of its own"
+msgstr "每个字母是单独的形状"
+
+#: src/studio/convert_review.rs
+msgid "Rows of stitches"
+msgstr "成排的针迹"
+
+#: src/studio/convert_review.rs
+msgid "Stitches swing from side to side"
+msgstr "针迹左右来回"
+
+#: src/studio/convert_review.rs
+msgid "Original Stitches"
+msgstr "原始针迹"
+
+#: src/studio/convert_review.rs
+msgid "Kept exactly as sewn"
+msgstr "完全保留原样"
+
+#: src/studio/convert_review.rs
+msgid "A single line of stitches"
+msgstr "单条针迹线"
+
+#: src/studio/convert_review.rs
+msgid "Couldn't change that part: {error}"
+msgstr "无法更改这一部分：{error}"
+
+#: src/studio/convert_review.rs src/studio/recolor_artwork.rs src/studio/review.rs src/studio/trace_ui.rs
+msgid "Original"
+msgstr "原始"
+
+#: src/studio/convert_review.rs
+msgid "Editable"
+msgstr "可编辑"
+
+#: src/studio/convert_review.rs
+msgid "Make Editable"
+msgstr "转为可编辑"
+
+#: src/studio/convert_review.rs
+msgid "Your design is editable: {n} object. Save it to keep it that way."
+msgid_plural "Your design is editable: {n} objects. Save it to keep it that way."
+msgstr[0] "图案已可编辑：{n} 个对象。保存后即可保持这样。"
+
+#: src/studio/convert_review.rs
+msgid "No clear shapes in this file"
+msgstr "此文件中没有清晰的形状"
+
+#: src/studio/convert_review.rs
+msgid "Its stitches are as they were, and still sew."
+msgstr "针迹保持原样，仍可刺绣。"
+
+#: src/studio/convert_review.rs
+msgid "This file has stitches only"
+msgstr "此文件只有针迹"
+
+#: src/studio/convert_review.rs
+msgid "Make it editable to change its shapes, sizes and stitch types."
+msgstr "转为可编辑后，可更改形状、大小和针法。"
+
+#: src/studio/convert_review.rs src/studio/crash.rs
+msgid "Not Now"
+msgstr "以后再说"
+
+#: src/studio/convert_review.rs
+msgid "{n}% match"
+msgstr "匹配 {n}%"
+
+#: src/studio/convert_review.rs
+msgid "{n} part to check"
+msgid_plural "{n} parts to check"
+msgstr[0] "{n} 处需要检查"
+
+#: src/studio/convert_review.rs
+msgid "Nothing left to check"
+msgstr "没有需要检查的了"
+
+#: src/studio/convert_review.rs src/studio/font_explorer.rs src/studio/review.rs
+msgid "Side by Side"
+msgstr "并排"
+
+#: src/studio/convert_review.rs
+msgid "Differences"
+msgstr "差异"
+
+#: src/studio/convert_review.rs src/studio/dock.rs src/studio/personalise.rs src/studio/review.rs src/studio/sew.rs src/studio/sizes.rs src/studio/wlan.rs
+msgid "Stop"
+msgstr "停止"
+
+#: src/studio/convert_review.rs src/studio/settings.rs src/studio/sew.rs src/studio/stitch_edit.rs src/studio/wlan/connect/firmware.rs
+msgid "Done"
+msgstr "完成"
+
+#: src/studio/convert_review.rs
+msgid "No clear shape here, so its stitches are as they were sewn."
+msgstr "此处没有清晰的形状，针迹保持原样。"
+
+#: src/studio/convert_review.rs
+msgid "Too wide or too winding to be all satin."
+msgstr "太宽或太曲折，无法全部用缎纹。"
+
+#: src/studio/convert_review.rs
+msgid "This sews differently from the original."
+msgstr "这里绣出来与原始文件不同。"
+
+#: src/studio/convert_review.rs
+msgid "Letters, read as text. Check the words and the font."
+msgstr "字母已识别为文本。请检查文字和字体。"
+
+#: src/studio/convert_review.rs
+msgid "These look like letters, but no font here matches them exactly."
+msgstr "这些看起来像字母，但这里没有完全匹配的字体。"
+
+#: src/studio/convert_review.rs
+msgid "Looks Right"
+msgstr "没问题"
+
+#: src/studio/convert_review.rs
+msgid "ZigZag’s guess"
+msgstr "ZigZag 的推测"
+
 #: src/studio/crash.rs
 msgid "Crash logs are kept in {folder}."
 msgstr "崩溃日志存放在 {folder}。"
@@ -5479,10 +5609,6 @@ msgstr "它保留了一份简短的出错日志。报告它有助于修复问题
 #: src/studio/crash.rs
 msgid "Report on GitHub…"
 msgstr "在 GitHub 上报告…"
-
-#: src/studio/crash.rs
-msgid "Not Now"
-msgstr "以后再说"
 
 #: src/studio/crash.rs src/studio/mcp_chip.rs src/studio/settings.rs
 msgid "Show Log"
@@ -6088,10 +6214,6 @@ msgstr "已重命名为 {name}。"
 #: src/studio/dock.rs
 msgid "Couldn't rename it: {error}."
 msgstr "无法重命名：{error}。"
-
-#: src/studio/dock.rs src/studio/personalise.rs src/studio/review.rs src/studio/sew.rs src/studio/sizes.rs src/studio/wlan.rs
-msgid "Stop"
-msgstr "停止"
 
 #: src/studio/dock.rs src/studio/widgets.rs
 msgid "Fewer Stitch Types"
@@ -7355,10 +7477,6 @@ msgstr "显示不兼容的字体"
 msgid "Font Explorer"
 msgstr "字体浏览器"
 
-#: src/studio/font_explorer.rs src/studio/review.rs
-msgid "Side by Side"
-msgstr "并排"
-
 #: src/studio/font_explorer.rs
 msgid "Use Font"
 msgstr "使用字体"
@@ -7838,10 +7956,6 @@ msgstr "选择时从 zigzag.diy 下载"
 #: src/studio/lettering.rs
 msgid "Its letters were digitized {size} tall: this far from that, their stitches stretch or crowd."
 msgstr "这些字母按 {size} 高数字化：与此相差这么多，针迹会被拉长或挤密。"
-
-#: src/studio/lettering.rs src/studio/personalise.rs
-msgid "Text"
-msgstr "文字"
 
 #: src/studio/lettering.rs
 msgid "Your text"
@@ -9021,10 +9135,6 @@ msgid "Exported {n} name to {folder}"
 msgid_plural "Exported {n} names to {folder}"
 msgstr[0] "已导出 {n} 个姓名到 {folder}"
 
-#: src/studio/recolor_artwork.rs src/studio/review.rs src/studio/trace_ui.rs
-msgid "Original"
-msgstr "原始"
-
 #: src/studio/recolor_artwork.rs
 msgid "Red"
 msgstr "红"
@@ -9602,10 +9712,6 @@ msgstr "机器名称"
 #: src/studio/settings.rs
 msgid "Rename {name}"
 msgstr "重新命名 {name}"
-
-#: src/studio/settings.rs src/studio/sew.rs src/studio/stitch_edit.rs src/studio/wlan/connect/firmware.rs
-msgid "Done"
-msgstr "完成"
 
 #: src/studio/settings.rs
 msgid "Done Editing {part}"

@@ -481,15 +481,15 @@ msgstr "Стібки"
 msgid "Stitch Type"
 msgstr "Тип стібків"
 
-#: src/studio/commands.rs src/studio/dock.rs src/studio/theme_preview.rs src/studio/thread_parts.rs src/studio/threads.rs src/studio/widgets.rs
+#: src/studio/commands.rs src/studio/convert_review.rs src/studio/dock.rs src/studio/theme_preview.rs src/studio/thread_parts.rs src/studio/threads.rs src/studio/widgets.rs
 msgid "Fill"
 msgstr "Заповнення"
 
-#: src/editor/tools/brush.rs src/editor/tools/pen.rs src/studio/commands.rs src/studio/dock.rs src/studio/theme_preview.rs src/studio/trace_ui/controls.rs src/studio/widgets.rs
+#: src/editor/tools/brush.rs src/editor/tools/pen.rs src/studio/commands.rs src/studio/convert_review.rs src/studio/dock.rs src/studio/theme_preview.rs src/studio/trace_ui/controls.rs src/studio/widgets.rs
 msgid "Satin"
 msgstr "Сатин"
 
-#: src/editor/tools/brush.rs src/studio/commands.rs src/studio/lettering.rs src/studio/trace_ui/controls.rs src/studio/widgets.rs
+#: src/editor/tools/brush.rs src/studio/commands.rs src/studio/convert_review.rs src/studio/lettering.rs src/studio/trace_ui/controls.rs src/studio/widgets.rs
 msgid "Run"
 msgstr "Строчка"
 
@@ -637,7 +637,7 @@ msgstr "Умістити у вікні"
 msgid "Actual Size"
 msgstr "Фактичний розмір"
 
-#: src/limits.rs src/studio/chrome.rs src/studio/commands.rs src/studio/trace_ui/controls.rs
+#: src/limits.rs src/studio/chrome.rs src/studio/commands.rs src/studio/convert_review.rs src/studio/trace_ui/controls.rs
 msgid "Shapes"
 msgstr "Фігури"
 
@@ -4021,7 +4021,7 @@ msgstr[2] "Ручні правки стібків втрачено через ї
 msgid "Version {version} · SVG to machine embroidery"
 msgstr "Версія {version} · Перетворення SVG на машинну вишивку"
 
-#: src/studio/about.rs src/studio/distort.rs src/studio/fonts.rs src/studio/layout.rs src/studio/path_tools.rs src/studio/rotate.rs src/studio/rulers.rs src/studio/shapes.rs src/studio/shortcuts.rs src/studio/simplify.rs src/studio/support.rs src/studio/update.rs
+#: src/studio/about.rs src/studio/convert_review.rs src/studio/distort.rs src/studio/fonts.rs src/studio/layout.rs src/studio/path_tools.rs src/studio/rotate.rs src/studio/rulers.rs src/studio/shapes.rs src/studio/shortcuts.rs src/studio/simplify.rs src/studio/support.rs src/studio/update.rs
 msgid "OK"
 msgstr "OK"
 
@@ -5270,7 +5270,7 @@ msgid "Show in Folder"
 msgstr "Показати в папці"
 
 #, python-brace-format
-#: src/studio/browse.rs src/studio/personalise.rs src/studio/sizes.rs src/studio/test_region.rs
+#: src/studio/browse.rs src/studio/convert_review.rs src/studio/personalise.rs src/studio/sizes.rs src/studio/test_region.rs
 msgid "{n} stitch"
 msgid_plural "{n} stitches"
 msgstr[0] "Стібків: {n}"
@@ -5683,12 +5683,12 @@ msgid "The agent is working"
 msgstr "Агент працює"
 
 #, python-brace-format
-#: src/studio/chrome.rs src/studio/dock.rs src/studio/issue_spot.rs
+#: src/studio/chrome.rs src/studio/convert_review.rs src/studio/dock.rs src/studio/issue_spot.rs
 msgid "Ask {agent}"
 msgstr "Запитати {agent}"
 
 #, python-brace-format
-#: src/studio/chrome.rs
+#: src/studio/chrome.rs src/studio/convert_review.rs
 msgid "Ask {agent} to fix these in the design"
 msgstr "Попросити {agent} виправити ці проблеми в дизайні"
 
@@ -5812,6 +5812,140 @@ msgstr "Надмірної щільності немає: максимум {peak
 msgid "Yellow: over {thick} mm of thread a square millimetre, {yellow}% of the stitching. Red: over {piled}, where Issues says it piles up, {red}% (most {peak})."
 msgstr "Жовтий: понад {thick} мм нитки на квадратний міліметр, {yellow}% вишивки. Червоний: понад {piled} мм, що відповідає обмеженню нашарування ниток, {red}% (максимум {peak})."
 
+#: src/studio/convert_review.rs
+msgid "“{text}” in {font}"
+msgstr "«{text}» шрифтом {font}"
+
+#: src/studio/convert_review.rs src/studio/lettering.rs src/studio/personalise.rs
+msgid "Text"
+msgstr "Текст"
+
+#: src/studio/convert_review.rs
+msgid "Each letter a shape of its own"
+msgstr "Кожна літера — окрема фігура"
+
+#: src/studio/convert_review.rs
+msgid "Rows of stitches"
+msgstr "Ряди стібків"
+
+#: src/studio/convert_review.rs
+msgid "Stitches swing from side to side"
+msgstr "Стібки йдуть від краю до краю"
+
+#: src/studio/convert_review.rs
+msgid "Original Stitches"
+msgstr "Оригінальні стібки"
+
+#: src/studio/convert_review.rs
+msgid "Kept exactly as sewn"
+msgstr "Точно як вишито"
+
+#: src/studio/convert_review.rs
+msgid "A single line of stitches"
+msgstr "Одна лінія стібків"
+
+#: src/studio/convert_review.rs
+msgid "Couldn't change that part: {error}"
+msgstr "Не вдалося змінити цю частину: {error}"
+
+#: src/studio/convert_review.rs src/studio/recolor_artwork.rs src/studio/review.rs src/studio/trace_ui.rs
+msgid "Original"
+msgstr "Оригінал"
+
+#: src/studio/convert_review.rs
+msgid "Editable"
+msgstr "Редагований"
+
+#: src/studio/convert_review.rs
+msgid "Make Editable"
+msgstr "Зробити редагованим"
+
+#: src/studio/convert_review.rs
+msgid "Your design is editable: {n} object. Save it to keep it that way."
+msgid_plural "Your design is editable: {n} objects. Save it to keep it that way."
+msgstr[0] "Дизайн можна редагувати. Об’єктів: {n}. Збережіть його, щоб так і лишилося."
+msgstr[1] "Дизайн можна редагувати. Об’єктів: {n}. Збережіть його, щоб так і лишилося."
+msgstr[2] "Дизайн можна редагувати. Об’єктів: {n}. Збережіть його, щоб так і лишилося."
+
+#: src/studio/convert_review.rs
+msgid "No clear shapes in this file"
+msgstr "У цьому файлі немає чітких фігур"
+
+#: src/studio/convert_review.rs
+msgid "Its stitches are as they were, and still sew."
+msgstr "Стібки лишилися без змін, їх і далі можна вишити."
+
+#: src/studio/convert_review.rs
+msgid "This file has stitches only"
+msgstr "У цьому файлі лише стібки"
+
+#: src/studio/convert_review.rs
+msgid "Make it editable to change its shapes, sizes and stitch types."
+msgstr "Зробіть його редагованим, щоб змінювати фігури, розміри й типи стібків."
+
+#: src/studio/convert_review.rs src/studio/crash.rs
+msgid "Not Now"
+msgstr "Не зараз"
+
+#: src/studio/convert_review.rs
+msgid "{n}% match"
+msgstr "{n}% збіг"
+
+#: src/studio/convert_review.rs
+msgid "{n} part to check"
+msgid_plural "{n} parts to check"
+msgstr[0] "Частин для перевірки: {n}"
+msgstr[1] "Частин для перевірки: {n}"
+msgstr[2] "Частин для перевірки: {n}"
+
+#: src/studio/convert_review.rs
+msgid "Nothing left to check"
+msgstr "Усе перевірено"
+
+#: src/studio/convert_review.rs src/studio/font_explorer.rs src/studio/review.rs
+msgid "Side by Side"
+msgstr "Поруч"
+
+#: src/studio/convert_review.rs
+msgid "Differences"
+msgstr "Відмінності"
+
+#: src/studio/convert_review.rs src/studio/dock.rs src/studio/personalise.rs src/studio/review.rs src/studio/sew.rs src/studio/sizes.rs src/studio/wlan.rs
+msgid "Stop"
+msgstr "Зупинка"
+
+#: src/studio/convert_review.rs src/studio/settings.rs src/studio/sew.rs src/studio/stitch_edit.rs src/studio/wlan/connect/firmware.rs
+msgid "Done"
+msgstr "Готово"
+
+#: src/studio/convert_review.rs
+msgid "No clear shape here, so its stitches are as they were sewn."
+msgstr "Тут немає чіткої фігури, тож стібки лишилися як вишито."
+
+#: src/studio/convert_review.rs
+msgid "Too wide or too winding to be all satin."
+msgstr "Надто широко або звивисто, щоб усе було сатином."
+
+#: src/studio/convert_review.rs
+msgid "This sews differently from the original."
+msgstr "Це вишивається інакше, ніж оригінал."
+
+#: src/studio/convert_review.rs
+msgid "Letters, read as text. Check the words and the font."
+msgstr "Літери, прочитані як текст. Перевірте слова та шрифт."
+
+#: src/studio/convert_review.rs
+msgid "These look like letters, but no font here matches them exactly."
+msgstr "Це схоже на літери, але жоден шрифт тут не збігається точно."
+
+#: src/studio/convert_review.rs
+msgid "Looks Right"
+msgstr "Усе гаразд"
+
+#: src/studio/convert_review.rs
+msgid "ZigZag’s guess"
+msgstr "Припущення ZigZag"
+
 #, python-brace-format
 #: src/studio/crash.rs
 msgid "Crash logs are kept in {folder}."
@@ -5832,10 +5966,6 @@ msgstr "Програма зберегла короткий журнал збою
 #: src/studio/crash.rs
 msgid "Report on GitHub…"
 msgstr "Повідомити на GitHub…"
-
-#: src/studio/crash.rs
-msgid "Not Now"
-msgstr "Не зараз"
 
 #: src/studio/crash.rs src/studio/mcp_chip.rs src/studio/settings.rs
 msgid "Show Log"
@@ -6478,10 +6608,6 @@ msgstr "Перейменовано на {name}."
 #: src/studio/dock.rs
 msgid "Couldn't rename it: {error}."
 msgstr "Не вдалося перейменувати: {error}."
-
-#: src/studio/dock.rs src/studio/personalise.rs src/studio/review.rs src/studio/sew.rs src/studio/sizes.rs src/studio/wlan.rs
-msgid "Stop"
-msgstr "Зупинка"
 
 #: src/studio/dock.rs src/studio/widgets.rs
 msgid "Fewer Stitch Types"
@@ -7783,10 +7909,6 @@ msgstr "Показувати несумісні шрифти"
 msgid "Font Explorer"
 msgstr "Огляд шрифтів"
 
-#: src/studio/font_explorer.rs src/studio/review.rs
-msgid "Side by Side"
-msgstr "Поруч"
-
 #: src/studio/font_explorer.rs
 msgid "Use Font"
 msgstr "Вибрати шрифт"
@@ -8334,10 +8456,6 @@ msgstr "Автоматично завантажується з zigzag.diy піс
 #: src/studio/lettering.rs
 msgid "Its letters were digitized {size} tall: this far from that, their stitches stretch or crowd."
 msgstr "Початкова висота оцифрованих літер – {size}. За такого відхилення від початкового розміру стібки розтягуються або надмірно ущільнюються."
-
-#: src/studio/lettering.rs src/studio/personalise.rs
-msgid "Text"
-msgstr "Текст"
 
 #: src/studio/lettering.rs
 msgid "Your text"
@@ -9621,10 +9739,6 @@ msgstr[0] "Експортовано імен: {n}. Папка: {folder}"
 msgstr[1] "Експортовано імен: {n}. Папка: {folder}"
 msgstr[2] "Експортовано імен: {n}. Папка: {folder}"
 
-#: src/studio/recolor_artwork.rs src/studio/review.rs src/studio/trace_ui.rs
-msgid "Original"
-msgstr "Оригінал"
-
 #: src/studio/recolor_artwork.rs
 msgid "Red"
 msgstr "Червоний"
@@ -10246,10 +10360,6 @@ msgstr "Назва машини"
 #: src/studio/settings.rs
 msgid "Rename {name}"
 msgstr "Перейменувати {name}"
-
-#: src/studio/settings.rs src/studio/sew.rs src/studio/stitch_edit.rs src/studio/wlan/connect/firmware.rs
-msgid "Done"
-msgstr "Готово"
 
 #, python-brace-format
 #: src/studio/settings.rs

@@ -217,6 +217,7 @@ pub fn remote_tool(scope: Scope, name: &str) -> bool {
             | "check_design"
             | "review_design"
             | "measure_stitching"
+            | "compare_original"
             | "list_fonts"
             | "list_machines"
             | "list_documents"
@@ -244,6 +245,8 @@ pub fn remote_tool(scope: Scope, name: &str) -> bool {
             | "group_colors"
             | "set_document"
             | "resolve_note"
+            | "make_editable"
+            | "set_part"
             | "start_variants"
             | "save_variant"
             | "show_comparison"
@@ -547,6 +550,37 @@ pub fn tool_specs() -> Value {
             "name": "open_file",
             "description": "Open a file in a new tab (or the empty tab in front), which becomes the document the other tools work on: an SVG, or a machine file (pes, pec, dst, exp, jef, vp3, zhs, cse) which opens as manual stitches you can move, scale and recolor. A file that's already open comes to the front instead, keeping its unsaved changes.",
             "inputSchema": { "type": "object", "properties": { "path": { "type": "string", "description": "Absolute path." } }, "required": ["path"] }
+        }),
+        json!({
+            "name": "make_editable",
+            "description": "Read the stitch file in front (a .pes, .dst, … as it opened: stitches only) back as shapes with stitch settings, in place of its stitches, one undo step. What it returns is compare_original's: every part beside the file's own stitches. Then go over it: see compare_original.",
+            "inputSchema": { "type": "object", "properties": {} }
+        }),
+        json!({
+            "name": "compare_original",
+            "description": "While a design made editable from a stitch file is under review (from make_editable, or the person's Make Editable, until they press Done): how each part sews now beside the file's own stitches. With no arguments, every part, by number: its objects, what each is sewn as (satin, fill, run), the angle most stitches lie at, the median stitch length, how many satin columns; and how far apart the two are: different_pct (sewn in only one of them, or lying another way; under 20 is close), left_out_pct, turned_pct (of what both sew, lying more than 13 degrees another way), breaks_apart (places one breaks into satin columns and the other doesn't; 0 is right). to_check marks the ones ZigZag wasn't sure of. text: a line of letters found (on a Mac): what it says, the font here most like it, alike_pct (how much of the letters' shapes is the same), its parts, and is_text_now: it's one editable text object, listed once by its first part, or still a shape a letter. With part or object, that one in full, with a picture of the original and one of it now, close up: for a satin, each column's spacing, where it starts and ends, and directions_mm, stitches across it that can be given to set_object's satin_directions_mm as they are. To make one match: set_part to read it another way; set_object for angle, spacing_mm, length_mm, satin_directions_mm, satin_breaks_mm, underlay and the rest; edit_path for its shape. Compare again after a change, and undo one that made it worse.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "part": { "type": "integer", "description": "One part, by its number." },
+                    "object": { "description": "Or by one of its objects: index or name.", "oneOf": [{ "type": "integer" }, { "type": "string" }] },
+                    "picture": { "type": "boolean", "description": "The two pictures: true with one part, false for all of them, unless set." }
+                }
+            },
+            "annotations": { "readOnlyHint": true }
+        }),
+        json!({
+            "name": "set_part",
+            "description": "Read one part of a design under review (see compare_original) another way, in place of the objects it is now (their changes go), or mark it as looked over. Returns how it compares.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "part": { "type": "integer", "description": "Which part, by its number in compare_original." },
+                    "object": { "description": "Or by one of its objects: index or name.", "oneOf": [{ "type": "integer" }, { "type": "string" }] },
+                    "read_as": { "type": "string", "enum": ["zigzag", "satin", "columns", "fill", "original", "text", "shapes"], "description": "zigzag: as Make Editable read it. satin: its outline sewn in satin, laid along the file's stitches (the simplest satin to edit). columns: a satin for each column the file sews, drawn as its two edges and rungs, which keeps the file's directions and breaks. fill: its outline filled in rows. original: the file's stitches, exactly as sewn. text and shapes, for a part compare_original gives text with: all its letters as one line of editable text in the font found, or a shape each." },
+                    "checked": { "type": "boolean", "description": "True: it's right, so the person needn't look it over (its mark turns green). False: it needs a look." }
+                }
+            }
         }),
         json!({
             "name": "list_documents",
@@ -1133,7 +1167,7 @@ pub fn tool_specs() -> Value {
         }),
         json!({
             "name": "batch",
-            "description": "Run several tool calls in one go, in order. Atomic by default: if any step fails nothing changes, and the whole batch is one undo step. When a step fails, its error says why (and which earlier step removed or renamed an object it names) and gives the step as it was sent: fix that step, or leave it out, and send the batch again. A string argument \"$N.field\" (e.g. \"$0.added.0.name\") is replaced by that field of step N's JSON result; write \"$$\" for a literal \"$\". A step is {\"tool\": name, \"arguments\": {…}}. open_file, new_document, switch_document and undo can't run in an atomic batch, nor a batch in a batch. The stitches are planned once, at the end (and before any step that reads them: get_design, render_preview, check_design, export), so stitch counts in other steps' results are from before the batch.",
+            "description": "Run several tool calls in one go, in order. Atomic by default: if any step fails nothing changes, and the whole batch is one undo step. When a step fails, its error says why (and which earlier step removed or renamed an object it names) and gives the step as it was sent: fix that step, or leave it out, and send the batch again. A string argument \"$N.field\" (e.g. \"$0.added.0.name\") is replaced by that field of step N's JSON result; write \"$$\" for a literal \"$\". A step is {\"tool\": name, \"arguments\": {…}}. open_file, new_document, switch_document, make_editable and undo can't run in an atomic batch, nor a batch in a batch. The stitches are planned once, at the end (and before any step that reads them: get_design, render_preview, check_design, export), so stitch counts in other steps' results are from before the batch.",
             "inputSchema": {
                 "type": "object",
                 "properties": {
@@ -1450,8 +1484,9 @@ impl Studio {
     fn tool_offer_choices(&mut self, args: &Value) -> Result<ToolResult, String> {
         /// Steps a choice can't have: what reaches outside this document
         /// or its history.
-        const NOT: [&str; 18] = [
+        const NOT: [&str; 19] = [
             "teach",
+            "make_editable",
             "ask_teach_or_do",
             "redo",
             "open_file",
@@ -2163,6 +2198,9 @@ impl Studio {
             }
             "get_annotations" => self.tool_get_annotations(),
             "resolve_note" => self.tool_resolve_note(args),
+            "make_editable" => self.tool_make_editable(),
+            "compare_original" => self.tool_compare_original(args),
+            "set_part" => self.tool_set_part(args),
             "start_variants" => self.tool_start_variants(),
             "save_variant" => self.tool_save_variant(args),
             "show_comparison" => self.tool_show_comparison(args),
@@ -5788,7 +5826,7 @@ mod tests {
         };
         let read = names(&remote_specs(&all, Scope::Read));
         let edit = names(&remote_specs(&all, Scope::Edit));
-        assert_eq!((read.len(), edit.len()), (15, 53), "{read:?} {edit:?}");
+        assert_eq!((read.len(), edit.len()), (16, 56), "{read:?} {edit:?}");
         assert!(read.iter().all(|n| edit.contains(n)));
         for n in [
             "open_file", "save", "export", "export_names", "export_sizes", "place_file", "trace_image",
@@ -6624,6 +6662,72 @@ mod tests {
         let again = ok(s.run_tool("get_stitches", &json!({ "object": "leaf", "underlay": true })));
         assert_eq!(again["runs"][2]["after_stop"], true);
         assert_eq!(again["runs"][0]["points"].as_u64().unwrap() + 1, all["runs"][0]["points"].as_u64().unwrap());
+    }
+
+    #[test]
+    fn agents_lay_a_satins_stitches_and_break_it() {
+        const BAR: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" width="40mm" height="20mm" viewBox="0 0 400 200">
+            <rect id="bar" x="50" y="80" width="300" height="40" fill="#336699"/>
+            <path id="line" d="M50 180H350" fill="none" stroke="#993333" stroke-width="4"/></svg>"##;
+        let mut s = Studio::with_file(None, None);
+        ok(s.run_tool("add_svg", &json!({ "svg": BAR, "replace": true })));
+        let c = object(&mut s, "bar")["center_mm"].clone();
+        let (cx, cy) = (c[0].as_f64().unwrap(), c[1].as_f64().unwrap());
+        let across = |x: f64, lean: f64| json!([[cx + x - lean, cy - 2.5], [cx + x + lean, cy + 2.5]]);
+        // Not while it's a fill.
+        let lay = json!([across(-12.0, 1.0), across(0.0, 1.0), across(12.0, 1.0)]);
+        let r = s.run_tool("set_object", &json!({ "object": "bar", "kind": "fill", "satin_directions_mm": lay }));
+        assert!(r.is_error && text(&r).contains("isn't a filled shape sewn in satin"), "{}", text(&r));
+        let undo = s.ed.undo.len();
+        let o = ok(s.run_tool("set_object", &json!({ "object": "bar", "kind": "satin", "satin_directions_mm": lay })));
+        assert_eq!(o["settings"]["satin_directions_mm"].as_array().map(Vec::len), Some(3), "{o}");
+        assert_eq!(s.ed.undo.len(), undo + 1, "one step to undo");
+        // How far a stitch across the bar runs along it (0.1 mm).
+        let lean = |s: &mut Studio| {
+            s.plan_now();
+            let mut runs: Vec<f64> = s.ed.design.blocks[0]
+                .runs
+                .iter()
+                .flat_map(|r| r.pts.windows(2))
+                .filter(|w| (w[1].y - w[0].y).abs() > 30.0)
+                .map(|w| (w[1].x - w[0].x) * (w[1].y - w[0].y).signum())
+                .collect();
+            runs.sort_by(f64::total_cmp);
+            runs[runs.len() / 2]
+        };
+        let leans = lean(&mut s);
+        assert!(leans > 8.0, "{leans}");
+        // Broken in two, each half's stitches its own way.
+        let o = ok(s.run_tool(
+            "set_object",
+            &json!({ "object": "bar", "satin_breaks_mm": [across(0.0, 0.0)], "satin_directions_mm": [across(-8.0, 1.0), across(8.0, -1.0)] }),
+        ));
+        assert_eq!(o["settings"]["satin_breaks_mm"].as_array().map(Vec::len), Some(1), "{o}");
+        assert_eq!(object(&mut s, "bar")["settings"]["satin_directions_mm"], o["settings"]["satin_directions_mm"]);
+        // What isn't across it is refused, and changes nothing.
+        let was = s.ed.doc.to_svg().unwrap();
+        for (key, line) in [("satin_directions_mm", json!([[[90, 90], [95, 95]]])), ("satin_breaks_mm", json!([[[cx, cy], [cx + 1.0, cy]]]))] {
+            let r = s.run_tool("set_object", &json!({ "object": "bar", key: line }));
+            assert!(r.is_error, "{key}");
+        }
+        for wrong in [json!([[1, 2]]), json!([[[1, 2], [3]]]), json!("across")] {
+            let r = s.run_tool("set_object", &json!({ "object": "bar", "satin_directions_mm": wrong }));
+            assert!(r.is_error && text(&r).contains("satin_directions_mm"), "{}", text(&r));
+        }
+        assert_eq!(s.ed.doc.to_svg().unwrap(), was);
+        // Taken away, it's sewn as at first.
+        let o = ok(s.run_tool("set_object", &json!({ "object": "bar", "satin_breaks_mm": null, "satin_directions_mm": [] })));
+        assert!(o["settings"].get("satin_breaks_mm").is_none() && o["settings"].get("satin_directions_mm").is_none(), "{o}");
+        let leans = lean(&mut s);
+        assert!(leans.abs() < 5.0, "{leans}");
+        // Its pattern and its threads.
+        let o = ok(s.run_tool("set_object", &json!({ "object": "bar", "satin_style": "zigzag", "satin_threads": ["#ff0000", "#00ff00"] })));
+        assert_eq!(o["settings"]["satin_style"], "zigzag");
+        assert_eq!(o["settings"]["satin_threads"], json!(["#ff0000", "#00ff00"]));
+        let o = ok(s.run_tool("set_object", &json!({ "object": "bar", "satin_style": null, "satin_threads": null })));
+        assert!(o["settings"].get("satin_style").is_none() && o["settings"].get("satin_threads").is_none());
+        let r = s.run_tool("set_object", &json!({ "object": "bar", "satin_threads": ["#ff0000"] }));
+        assert!(r.is_error && text(&r).contains("satin_threads"));
     }
 
     #[test]

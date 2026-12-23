@@ -191,9 +191,13 @@ pub enum Icon {
     Paperclip,
     /// An eye struck through: hide.
     EyeOff,
-    /// One preview pane, or a frame split down the middle.
+    /// One preview pane, a frame split down the middle, a frame with spots
+    /// marked in it (what differs between two), or one with a curve and its
+    /// points in it (a design to edit).
     SinglePane,
     Compare,
+    Differences,
+    Editable,
     /// A bin: delete.
     Trash,
     /// A frame with its left half filled: before; its right: after.
@@ -332,6 +336,8 @@ impl Icon {
             "EyeOff" => Icon::EyeOff,
             "SinglePane" => Icon::SinglePane,
             "Compare" => Icon::Compare,
+            "Differences" => Icon::Differences,
+            "Editable" => Icon::Editable,
             "Trash" => Icon::Trash,
             "BeforeHalf" => Icon::BeforeHalf,
             "AfterHalf" => Icon::AfterHalf,
@@ -1886,7 +1892,7 @@ pub fn draw(out: &mut Overlay, r: Rect, icon: Icon, c: Color32, pixels_per_point
             p.icon(r, Icon::Eye, c, ppp);
             line(&[(0.14, 0.12), (0.86, 0.88)]);
         }
-        Icon::SinglePane | Icon::Compare => {
+        Icon::SinglePane | Icon::Compare | Icon::Differences | Icon::Editable => {
             p.rect_stroke(
                 Rect::from_min_max(at(0.08, 0.16), at(0.92, 0.84)),
                 side * 0.14,
@@ -1895,6 +1901,30 @@ pub fn draw(out: &mut Overlay, r: Rect, icon: Icon, c: Color32, pixels_per_point
             );
             if icon == Icon::Compare {
                 line(&[(0.5, 0.06), (0.5, 0.94)]);
+            }
+            // (On whole pixels at 16 points, twice over.)
+            let spot = |x0: f32, y0: f32, x1: f32, y1: f32| {
+                let r = Rect::from_min_max(at(x0 / 32.0, y0 / 32.0), at(x1 / 32.0, y1 / 32.0));
+                p.rect_filled(r, 0.0, c);
+            };
+            if icon == Icon::Editable {
+                let curve: Vec<(f32, f32)> = (0..=16)
+                    .map(|k| {
+                        let t = k as f32 / 16.0;
+                        let u = 1.0 - t;
+                        let b = |a: f32, b: f32, c: f32, d: f32| {
+                            (u * u * u * a + 3.0 * u * u * t * b + 3.0 * u * t * t * c + t * t * t * d) / 32.0
+                        };
+                        (b(9.5, 11.5, 20.5, 22.5), b(20.5, 11.5, 20.5, 11.5))
+                    })
+                    .collect();
+                line(&curve);
+                spot(7.0, 18.0, 12.0, 23.0);
+                spot(20.0, 9.0, 25.0, 14.0);
+            }
+            if icon == Icon::Differences {
+                spot(17.0, 9.0, 25.0, 15.0);
+                spot(7.0, 17.0, 18.0, 23.0);
             }
         }
         Icon::Rocket => {
