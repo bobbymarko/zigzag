@@ -5138,13 +5138,6 @@ msgstr[0] "Спільне вишивання етапів: {n}. Спочатку
 msgstr[1] "Спільне вишивання етапів: {n}. Спочатку всі лінії розміщення, зупинка, потім усі верхні шари. Кожен етап має власну нитку та параметри."
 msgstr[2] "Спільне вишивання етапів: {n}. Спочатку всі лінії розміщення, зупинка, потім усі верхні шари. Кожен етап має власну нитку та параметри."
 
-#: src/studio/applique_steps.rs
-msgid "Broke it into its placement line and cover, sewn as before with a stop between them. Each step's thread and settings are its own."
-msgid_plural "Broke {n} appliqués into their placement lines and covers, sewn as before. Each step's thread and settings are its own."
-msgstr[0] "Розділено аплікацій: {n}. Кожну розділено на лінію розміщення та верхній шар. Вишивання відбувається як і раніше. Кожен етап має власну нитку та параметри."
-msgstr[1] "Розділено аплікацій: {n}. Кожну розділено на лінію розміщення та верхній шар. Вишивання відбувається як і раніше. Кожен етап має власну нитку та параметри."
-msgstr[2] "Розділено аплікацій: {n}. Кожну розділено на лінію розміщення та верхній шар. Вишивання відбувається як і раніше. Кожен етап має власну нитку та параметри."
-
 #, python-brace-format
 #: src/studio/applique_steps.rs
 msgid "Sewing {n} step together: every placement line, a stop, then each tack-down with a stop after it, then every cover. Lay each piece of fabric down at its stop."
@@ -5161,13 +5154,16 @@ msgstr[0] "Спільне вишивання етапів: {n}. Спочатку
 msgstr[1] "Спільне вишивання етапів: {n}. Спочатку всі лінії розміщення, зупинка, всі закріплення, зупинка, потім усі верхні шари. Кожен етап має власну нитку та параметри."
 msgstr[2] "Спільне вишивання етапів: {n}. Спочатку всі лінії розміщення, зупинка, всі закріплення, зупинка, потім усі верхні шари. Кожен етап має власну нитку та параметри."
 
-#, python-brace-format
 #: src/studio/applique_steps.rs
-msgid "Broke it into its placement line, tack-down and cover, sewn as before with a stop after the first two. Each step's thread and settings are its own."
-msgid_plural "Broke {n} appliqués into their placement lines, tack-downs and covers, sewn as before. Each step's thread and settings are its own."
-msgstr[0] "Розділено аплікацій: {n}. Кожну розділено на лінію розміщення, закріплення та верхній шар. Вишивання відбувається як і раніше. Кожен етап має власну нитку та параметри."
-msgstr[1] "Розділено аплікацій: {n}. Кожну розділено на лінію розміщення, закріплення та верхній шар. Вишивання відбувається як і раніше. Кожен етап має власну нитку та параметри."
-msgstr[2] "Розділено аплікацій: {n}. Кожну розділено на лінію розміщення, закріплення та верхній шар. Вишивання відбувається як і раніше. Кожен етап має власну нитку та параметри."
+msgid "Broke the appliqué into its steps, sewn as before."
+msgid_plural "Broke {n} appliqués into their steps, sewn as before."
+msgstr[0] "Розділено на етапи аплікацій: {n}. Вишивання відбувається як і раніше."
+msgstr[1] "Розділено на етапи аплікацій: {n}. Вишивання відбувається як і раніше."
+msgstr[2] "Розділено на етапи аплікацій: {n}. Вишивання відбувається як і раніше."
+
+#: src/studio/applique_steps.rs
+msgid "Each outline is sewn first, with a stop to cut the piece out."
+msgstr "Кожен контур вишивається першим, із зупинкою, щоб вирізати шматок."
 
 #: src/studio/applique_steps.rs
 msgid "The text is outlines now: Type › Convert to Text makes it one text again."
@@ -12140,12 +12136,20 @@ msgid "Stitch position"
 msgstr "Положення стібка"
 
 #: src/studio/stitch_bar.rs
+msgid "Cut the piece out"
+msgstr "Виріжте шматок"
+
+#: src/studio/stitch_bar.rs
 msgid "Place the fabric"
 msgstr "Розмістіть тканину"
 
 #: src/studio/stitch_bar.rs
 msgid "Trim the fabric"
 msgstr "Обріжте тканину"
+
+#: src/studio/stitch_bar.rs
+msgid "Put the appliqué fabric in"
+msgstr "Вставте тканину аплікації"
 
 #: src/studio/stitch_edit.rs
 msgid "Add Point Before"

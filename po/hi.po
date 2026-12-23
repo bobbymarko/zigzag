@@ -4894,12 +4894,6 @@ msgstr[0] "{n} स्टेप साथ सिला जाता है: स�
 msgstr[1] "{n} स्टेप साथ सिले जाते हैं: सभी प्लेसमेंट लाइनें, एक स्टॉप, फिर सभी कवर। हर स्टेप का धागा और सेटिंग उसकी अपनी है।"
 
 #: src/studio/applique_steps.rs
-msgid "Broke it into its placement line and cover, sewn as before with a stop between them. Each step's thread and settings are its own."
-msgid_plural "Broke {n} appliqués into their placement lines and covers, sewn as before. Each step's thread and settings are its own."
-msgstr[0] "इसे प्लेसमेंट लाइन और कवर में बाँटा गया; सिलाई पहले जैसी है, दोनों के बीच एक स्टॉप के साथ। हर स्टेप का धागा और सेटिंग उसकी अपनी है।"
-msgstr[1] "{n} एप्लिक को उनकी प्लेसमेंट लाइन और कवर में बाँटा गया; सिलाई पहले जैसी है। हर स्टेप का धागा और सेटिंग उसकी अपनी है।"
-
-#: src/studio/applique_steps.rs
 msgid "Sewing {n} step together: every placement line, a stop, then each tack-down with a stop after it, then every cover. Lay each piece of fabric down at its stop."
 msgid_plural "Sewing {n} steps together: every placement line, a stop, then each tack-down with a stop after it, then every cover. Lay each piece of fabric down at its stop."
 msgstr[0] "{n} स्टेप साथ सिला जाता है: सभी प्लेसमेंट लाइनें, एक स्टॉप, फिर हर टैक-डाउन और उसके बाद स्टॉप, फिर सभी कवर। हर कपड़ा उसके स्टॉप पर बिछाएँ।"
@@ -4912,10 +4906,14 @@ msgstr[0] "{n} स्टेप साथ सिला जाता है: स�
 msgstr[1] "{n} स्टेप साथ सिले जाते हैं: सभी प्लेसमेंट लाइनें, एक स्टॉप, सभी टैक-डाउन, एक स्टॉप, फिर सभी कवर। हर स्टेप का धागा और सेटिंग उसकी अपनी है।"
 
 #: src/studio/applique_steps.rs
-msgid "Broke it into its placement line, tack-down and cover, sewn as before with a stop after the first two. Each step's thread and settings are its own."
-msgid_plural "Broke {n} appliqués into their placement lines, tack-downs and covers, sewn as before. Each step's thread and settings are its own."
-msgstr[0] "इसे प्लेसमेंट लाइन, टैक-डाउन और कवर में बाँटा गया; सिलाई पहले जैसी है, पहले दो के बाद स्टॉप के साथ। हर स्टेप का धागा और सेटिंग उसकी अपनी है।"
-msgstr[1] "{n} एप्लिक को उनकी प्लेसमेंट लाइन, टैक-डाउन और कवर में बाँटा गया; सिलाई पहले जैसी है। हर स्टेप का धागा और सेटिंग उसकी अपनी है।"
+msgid "Broke the appliqué into its steps, sewn as before."
+msgid_plural "Broke {n} appliqués into their steps, sewn as before."
+msgstr[0] "एप्लिक को उसके स्टेप में बाँटा गया; सिलाई पहले जैसी है।"
+msgstr[1] "{n} एप्लिक को उनके स्टेप में बाँटा गया; सिलाई पहले जैसी है।"
+
+#: src/studio/applique_steps.rs
+msgid "Each outline is sewn first, with a stop to cut the piece out."
+msgstr "हर आउटलाइन पहले सिली जाती है, फिर टुकड़ा काटने के लिए स्टॉप आता है।"
 
 #: src/studio/applique_steps.rs
 msgid "The text is outlines now: Type › Convert to Text makes it one text again."
@@ -11544,12 +11542,20 @@ msgid "Stitch position"
 msgstr "स्टिच की पोज़िशन"
 
 #: src/studio/stitch_bar.rs
+msgid "Cut the piece out"
+msgstr "टुकड़ा काट लें"
+
+#: src/studio/stitch_bar.rs
 msgid "Place the fabric"
 msgstr "कपड़ा बिछाएँ"
 
 #: src/studio/stitch_bar.rs
 msgid "Trim the fabric"
 msgstr "कपड़ा काटें"
+
+#: src/studio/stitch_bar.rs
+msgid "Put the appliqué fabric in"
+msgstr "एप्लिक कपड़ा लगाएँ"
 
 #: src/studio/stitch_edit.rs
 msgid "Add Point Before"

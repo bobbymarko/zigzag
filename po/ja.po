@@ -4834,11 +4834,6 @@ msgid_plural "Sewing {n} steps together: every placement line, a stop, then ever
 msgstr[0] "{n} 個の工程をまとめて縫います：すべての配置線、停止、最後にすべてのカバー。各工程の糸と設定は個別です。"
 
 #: src/studio/applique_steps.rs
-msgid "Broke it into its placement line and cover, sewn as before with a stop between them. Each step's thread and settings are its own."
-msgid_plural "Broke {n} appliqués into their placement lines and covers, sewn as before. Each step's thread and settings are its own."
-msgstr[0] "{n} 個のアップリケを配置線とカバーに分解しました。これまでどおり、配置線の後で停止します。各工程の糸と設定は個別です。"
-
-#: src/studio/applique_steps.rs
 msgid "Sewing {n} step together: every placement line, a stop, then each tack-down with a stop after it, then every cover. Lay each piece of fabric down at its stop."
 msgid_plural "Sewing {n} steps together: every placement line, a stop, then each tack-down with a stop after it, then every cover. Lay each piece of fabric down at its stop."
 msgstr[0] "{n} 個の工程をまとめて縫います：すべての配置線、停止、各仮止めのあとに停止、最後にすべてのカバー。停止ごとに布を1枚ずつ置いてください。"
@@ -4849,9 +4844,13 @@ msgid_plural "Sewing {n} steps together: every placement line, a stop, every tac
 msgstr[0] "{n} 個の工程をまとめて縫います：すべての配置線、停止、すべての仮止め、停止、最後にすべてのカバー。各工程の糸と設定は個別です。"
 
 #: src/studio/applique_steps.rs
-msgid "Broke it into its placement line, tack-down and cover, sewn as before with a stop after the first two. Each step's thread and settings are its own."
-msgid_plural "Broke {n} appliqués into their placement lines, tack-downs and covers, sewn as before. Each step's thread and settings are its own."
-msgstr[0] "{n} 個のアップリケを配置線・仮止め・カバーに分解しました。これまでどおり、最初の 2 つの後で停止します。各工程の糸と設定は個別です。"
+msgid "Broke the appliqué into its steps, sewn as before."
+msgid_plural "Broke {n} appliqués into their steps, sewn as before."
+msgstr[0] "{n} 個のアップリケを工程ごとに分解しました。縫い方はこれまでどおりです。"
+
+#: src/studio/applique_steps.rs
+msgid "Each outline is sewn first, with a stop to cut the piece out."
+msgstr "各輪郭を先に縫い、布片を切り抜くために停止します。"
 
 #: src/studio/applique_steps.rs
 msgid "The text is outlines now: Type › Convert to Text makes it one text again."
@@ -11407,12 +11406,20 @@ msgid "Stitch position"
 msgstr "ステッチ位置"
 
 #: src/studio/stitch_bar.rs
+msgid "Cut the piece out"
+msgstr "布片を切り抜く"
+
+#: src/studio/stitch_bar.rs
 msgid "Place the fabric"
 msgstr "布を置く"
 
 #: src/studio/stitch_bar.rs
 msgid "Trim the fabric"
 msgstr "布を切る"
+
+#: src/studio/stitch_bar.rs
+msgid "Put the appliqué fabric in"
+msgstr "アップリケ布をセット"
 
 #: src/studio/stitch_edit.rs
 msgid "Add Point Before"

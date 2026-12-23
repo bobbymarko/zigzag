@@ -4894,12 +4894,6 @@ msgstr[0] "Bordando {n} paso junto: todas las líneas de colocación, una parada
 msgstr[1] "Bordando {n} pasos juntos: todas las líneas de colocación, una parada y luego todas las cubiertas. El hilo y los ajustes de cada paso son propios."
 
 #: src/studio/applique_steps.rs
-msgid "Broke it into its placement line and cover, sewn as before with a stop between them. Each step's thread and settings are its own."
-msgid_plural "Broke {n} appliqués into their placement lines and covers, sewn as before. Each step's thread and settings are its own."
-msgstr[0] "Separado en línea de colocación y cubierta, bordado como antes con una parada entre ambas. El hilo y los ajustes de cada paso son propios."
-msgstr[1] "{n} apliques separados en líneas de colocación y cubiertas, bordados como antes. El hilo y los ajustes de cada paso son propios."
-
-#: src/studio/applique_steps.rs
 msgid "Sewing {n} step together: every placement line, a stop, then each tack-down with a stop after it, then every cover. Lay each piece of fabric down at its stop."
 msgid_plural "Sewing {n} steps together: every placement line, a stop, then each tack-down with a stop after it, then every cover. Lay each piece of fabric down at its stop."
 msgstr[0] "Bordando {n} paso junto: todas las líneas de colocación, una parada, luego cada hilvanado con una parada después y luego todas las cubiertas. Coloca cada pieza de tela en su parada."
@@ -4912,10 +4906,14 @@ msgstr[0] "Bordando {n} paso junto: todas las líneas de colocación, una parada
 msgstr[1] "Bordando {n} pasos juntos: todas las líneas de colocación, una parada, todos los hilvanados, una parada y luego todas las cubiertas. El hilo y los ajustes de cada paso son propios."
 
 #: src/studio/applique_steps.rs
-msgid "Broke it into its placement line, tack-down and cover, sewn as before with a stop after the first two. Each step's thread and settings are its own."
-msgid_plural "Broke {n} appliqués into their placement lines, tack-downs and covers, sewn as before. Each step's thread and settings are its own."
-msgstr[0] "Separado en línea de colocación, hilvanado y cubierta, bordado como antes con una parada tras los dos primeros. El hilo y los ajustes de cada paso son propios."
-msgstr[1] "{n} apliques separados en líneas de colocación, hilvanados y cubiertas, bordados como antes. El hilo y los ajustes de cada paso son propios."
+msgid "Broke the appliqué into its steps, sewn as before."
+msgid_plural "Broke {n} appliqués into their steps, sewn as before."
+msgstr[0] "Aplique separado en sus pasos, bordado como antes."
+msgstr[1] "{n} apliques separados en sus pasos, bordados como antes."
+
+#: src/studio/applique_steps.rs
+msgid "Each outline is sewn first, with a stop to cut the piece out."
+msgstr "Cada contorno se borda primero, con una parada para recortar la pieza."
 
 #: src/studio/applique_steps.rs
 msgid "The text is outlines now: Type › Convert to Text makes it one text again."
@@ -11544,12 +11542,20 @@ msgid "Stitch position"
 msgstr "Posición de la puntada"
 
 #: src/studio/stitch_bar.rs
+msgid "Cut the piece out"
+msgstr "Recortar la pieza"
+
+#: src/studio/stitch_bar.rs
 msgid "Place the fabric"
 msgstr "Colocar la tela"
 
 #: src/studio/stitch_bar.rs
 msgid "Trim the fabric"
 msgstr "Recortar la tela"
+
+#: src/studio/stitch_bar.rs
+msgid "Put the appliqué fabric in"
+msgstr "Colocar la tela del aplique"
 
 #: src/studio/stitch_edit.rs
 msgid "Add Point Before"

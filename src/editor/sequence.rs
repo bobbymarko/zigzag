@@ -95,7 +95,7 @@ impl Editor {
             let s = &self.doc.shapes[i];
             let hidden = s.params.hidden();
             let sews = !hidden && s.params.kind != Some(Kind::Skip);
-            let after_stop = stopped && sews;
+            let after_stop = (stopped || s.params.stops_before()) && sews;
             if sews {
                 stopped = s.params.stop == Some(true);
             }

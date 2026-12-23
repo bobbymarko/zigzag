@@ -808,6 +808,54 @@ mod tests {
     }
 
     #[test]
+    fn the_machine_stops_before_an_outline_sewn_on_the_applique_fabric() {
+        use AppliqueStep::*;
+        // After a fill in the same thread that asks to be sewn on to what's
+        // next, whole and broken apart; and first of all (nothing to stop).
+        let page = |before: &str| {
+            let svg = format!(
+                r##"<svg xmlns="http://www.w3.org/2000/svg" width="80mm" height="40mm" viewBox="0 0 80 40">
+                {before}<rect id="leaf_applique_material=1" x="5" y="5" width="20" height="20" fill="#336699"/></svg>"##
+            );
+            Document::from_svg(&svg, "t", None).unwrap()
+        };
+        let steps = |d: &Document| -> Vec<Option<AppliqueStep>> {
+            let plan = d.plan();
+            assert!(plan.blocks.iter().all(|b| !b.runs.is_empty()));
+            (0..plan.blocks.len()).map(|k| plan.applique_steps.get(&k).copied()).collect()
+        };
+        let whole = [Some(Material), Some(Placement), Some(TackDown), Some(Cover)];
+        let after = [&[None], &whole[..]].concat();
+        assert_eq!(steps(&page("")), whole);
+        for join in ["", "_join=run", "_stop=1"] {
+            let mut d = page(&format!(r##"<rect id="patch_fill{join}" x="40" y="5" width="20" height="20" fill="#336699"/>"##));
+            assert_eq!(steps(&d), after, "after a fill{join}");
+            let leaf = named(&d, "leaf");
+            d.break_apart_applique(&[leaf], Sewn::Apart).unwrap();
+            assert_eq!(steps(&d), after, "broken apart, after a fill{join}");
+        }
+    }
+
+    #[test]
+    fn an_outline_on_the_applique_fabric_adds_nothing_to_the_thread_on_the_design() {
+        use crate::checks::ThreadDensity;
+        let plan = |said: &str| {
+            let svg = format!(
+                r##"<svg xmlns="http://www.w3.org/2000/svg" width="40mm" height="40mm" viewBox="0 0 40 40">
+                <rect id="leaf_applique{said}" x="5" y="5" width="20" height="20" fill="#336699"/></svg>"##
+            );
+            Document::from_svg(&svg, "t", None).unwrap().plan()
+        };
+        for cover in ["", "_cover=e", "_tack=off"] {
+            let (without, with) = (plan(cover), plan(&format!("_material=1{cover}")));
+            assert_eq!(with.blocks.len(), without.blocks.len() + 1);
+            assert!(with.sewn_apart(0) && !with.sewn_apart(1) && !without.sewn_apart(0));
+            let peak = |d: &crate::design::Design| ThreadDensity::of(d).peak();
+            assert_eq!(peak(&with), peak(&without), "{cover}");
+        }
+    }
+
+    #[test]
     fn an_applique_material_step_is_broken_apart_and_sewn_together_with_a_stop_each() {
         // Apart: four steps, a stop after each but the cover, sewn as before.
         let mut d = doc();

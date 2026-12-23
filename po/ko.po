@@ -4834,11 +4834,6 @@ msgid_plural "Sewing {n} steps together: every placement line, a stop, then ever
 msgstr[0] "{n}개 단계를 함께 박습니다: 모든 배치선, 정지, 그다음 모든 덮개. 각 단계의 실과 설정은 따로입니다."
 
 #: src/studio/applique_steps.rs
-msgid "Broke it into its placement line and cover, sewn as before with a stop between them. Each step's thread and settings are its own."
-msgid_plural "Broke {n} appliqués into their placement lines and covers, sewn as before. Each step's thread and settings are its own."
-msgstr[0] "아플리케 {n}개를 배치선과 덮개로 분리했습니다. 이전처럼 배치선 뒤에 멈춥니다. 각 단계의 실과 설정은 따로입니다."
-
-#: src/studio/applique_steps.rs
 msgid "Sewing {n} step together: every placement line, a stop, then each tack-down with a stop after it, then every cover. Lay each piece of fabric down at its stop."
 msgid_plural "Sewing {n} steps together: every placement line, a stop, then each tack-down with a stop after it, then every cover. Lay each piece of fabric down at its stop."
 msgstr[0] "{n}개 단계를 함께 박습니다: 모든 배치선, 정지, 각 가봉 뒤에 정지, 그다음 모든 덮개. 정지할 때마다 원단을 한 장씩 올리세요."
@@ -4849,9 +4844,13 @@ msgid_plural "Sewing {n} steps together: every placement line, a stop, every tac
 msgstr[0] "{n}개 단계를 함께 박습니다: 모든 배치선, 정지, 모든 가봉, 정지, 그다음 모든 덮개. 각 단계의 실과 설정은 따로입니다."
 
 #: src/studio/applique_steps.rs
-msgid "Broke it into its placement line, tack-down and cover, sewn as before with a stop after the first two. Each step's thread and settings are its own."
-msgid_plural "Broke {n} appliqués into their placement lines, tack-downs and covers, sewn as before. Each step's thread and settings are its own."
-msgstr[0] "아플리케 {n}개를 배치선, 가봉, 덮개로 분리했습니다. 이전처럼 처음 두 단계 뒤에 멈춥니다. 각 단계의 실과 설정은 따로입니다."
+msgid "Broke the appliqué into its steps, sewn as before."
+msgid_plural "Broke {n} appliqués into their steps, sewn as before."
+msgstr[0] "아플리케 {n}개를 단계별로 분리했습니다. 이전처럼 박습니다."
+
+#: src/studio/applique_steps.rs
+msgid "Each outline is sewn first, with a stop to cut the piece out."
+msgstr "각 윤곽선을 먼저 박고, 조각을 오려내도록 멈춥니다."
 
 #: src/studio/applique_steps.rs
 msgid "The text is outlines now: Type › Convert to Text makes it one text again."
@@ -11407,12 +11406,20 @@ msgid "Stitch position"
 msgstr "스티치 위치"
 
 #: src/studio/stitch_bar.rs
+msgid "Cut the piece out"
+msgstr "조각 오려내기"
+
+#: src/studio/stitch_bar.rs
 msgid "Place the fabric"
 msgstr "원단 올리기"
 
 #: src/studio/stitch_bar.rs
 msgid "Trim the fabric"
 msgstr "원단 자르기"
+
+#: src/studio/stitch_bar.rs
+msgid "Put the appliqué fabric in"
+msgstr "아플리케 원단 끼우기"
 
 #: src/studio/stitch_edit.rs
 msgid "Add Point Before"

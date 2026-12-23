@@ -4891,12 +4891,6 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: src/studio/applique_steps.rs
-msgid "Broke it into its placement line and cover, sewn as before with a stop between them. Each step's thread and settings are its own."
-msgid_plural "Broke {n} appliqués into their placement lines and covers, sewn as before. Each step's thread and settings are its own."
-msgstr[0] ""
-msgstr[1] ""
-
-#: src/studio/applique_steps.rs
 msgid "Sewing {n} step together: every placement line, a stop, then each tack-down with a stop after it, then every cover. Lay each piece of fabric down at its stop."
 msgid_plural "Sewing {n} steps together: every placement line, a stop, then each tack-down with a stop after it, then every cover. Lay each piece of fabric down at its stop."
 msgstr[0] ""
@@ -4909,10 +4903,14 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: src/studio/applique_steps.rs
-msgid "Broke it into its placement line, tack-down and cover, sewn as before with a stop after the first two. Each step's thread and settings are its own."
-msgid_plural "Broke {n} appliqués into their placement lines, tack-downs and covers, sewn as before. Each step's thread and settings are its own."
+msgid "Broke the appliqué into its steps, sewn as before."
+msgid_plural "Broke {n} appliqués into their steps, sewn as before."
 msgstr[0] ""
 msgstr[1] ""
+
+#: src/studio/applique_steps.rs
+msgid "Each outline is sewn first, with a stop to cut the piece out."
+msgstr ""
 
 #: src/studio/applique_steps.rs
 msgid "The text is outlines now: Type › Convert to Text makes it one text again."
@@ -11540,11 +11538,19 @@ msgid "Stitch position"
 msgstr ""
 
 #: src/studio/stitch_bar.rs
+msgid "Cut the piece out"
+msgstr ""
+
+#: src/studio/stitch_bar.rs
 msgid "Place the fabric"
 msgstr ""
 
 #: src/studio/stitch_bar.rs
 msgid "Trim the fabric"
+msgstr ""
+
+#: src/studio/stitch_bar.rs
+msgid "Put the appliqué fabric in"
 msgstr ""
 
 #: src/studio/stitch_edit.rs

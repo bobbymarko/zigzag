@@ -4954,13 +4954,6 @@ msgstr[1] "Haftowanie {n} kroków razem: wszystkie linie umieszczenia, zatrzyman
 msgstr[2] "Haftowanie {n} kroków razem: wszystkie linie umieszczenia, zatrzymanie, potem wszystkie pokrycia. Nić i ustawienia każdego kroku są jego własne."
 
 #: src/studio/applique_steps.rs
-msgid "Broke it into its placement line and cover, sewn as before with a stop between them. Each step's thread and settings are its own."
-msgid_plural "Broke {n} appliqués into their placement lines and covers, sewn as before. Each step's thread and settings are its own."
-msgstr[0] "Rozdzielono na linię umieszczenia i pokrycie, haftowane jak wcześniej z zatrzymaniem między nimi. Nić i ustawienia każdego kroku są jego własne."
-msgstr[1] "Rozdzielono {n} aplikacje na linie umieszczenia i pokrycia, haftowane jak wcześniej. Nić i ustawienia każdego kroku są jego własne."
-msgstr[2] "Rozdzielono {n} aplikacji na linie umieszczenia i pokrycia, haftowane jak wcześniej. Nić i ustawienia każdego kroku są jego własne."
-
-#: src/studio/applique_steps.rs
 msgid "Sewing {n} step together: every placement line, a stop, then each tack-down with a stop after it, then every cover. Lay each piece of fabric down at its stop."
 msgid_plural "Sewing {n} steps together: every placement line, a stop, then each tack-down with a stop after it, then every cover. Lay each piece of fabric down at its stop."
 msgstr[0] "Haftowanie {n} kroku razem: wszystkie linie umieszczenia, zatrzymanie, potem każda fastryga z zatrzymaniem po niej, potem wszystkie pokrycia. Połóż każdy kawałek tkaniny przy jego zatrzymaniu."
@@ -4975,11 +4968,15 @@ msgstr[1] "Haftowanie {n} kroków razem: wszystkie linie umieszczenia, zatrzyman
 msgstr[2] "Haftowanie {n} kroków razem: wszystkie linie umieszczenia, zatrzymanie, wszystkie fastrygi, zatrzymanie, potem wszystkie pokrycia. Nić i ustawienia każdego kroku są jego własne."
 
 #: src/studio/applique_steps.rs
-msgid "Broke it into its placement line, tack-down and cover, sewn as before with a stop after the first two. Each step's thread and settings are its own."
-msgid_plural "Broke {n} appliqués into their placement lines, tack-downs and covers, sewn as before. Each step's thread and settings are its own."
-msgstr[0] "Rozdzielono na linię umieszczenia, fastrygę i pokrycie, haftowane jak wcześniej z zatrzymaniem po dwóch pierwszych. Nić i ustawienia każdego kroku są jego własne."
-msgstr[1] "Rozdzielono {n} aplikacje na linie umieszczenia, fastrygi i pokrycia, haftowane jak wcześniej. Nić i ustawienia każdego kroku są jego własne."
-msgstr[2] "Rozdzielono {n} aplikacji na linie umieszczenia, fastrygi i pokrycia, haftowane jak wcześniej. Nić i ustawienia każdego kroku są jego własne."
+msgid "Broke the appliqué into its steps, sewn as before."
+msgid_plural "Broke {n} appliqués into their steps, sewn as before."
+msgstr[0] "Rozdzielono aplikację na kroki, haftowane jak wcześniej."
+msgstr[1] "Rozdzielono {n} aplikacje na kroki, haftowane jak wcześniej."
+msgstr[2] "Rozdzielono {n} aplikacji na kroki, haftowane jak wcześniej."
+
+#: src/studio/applique_steps.rs
+msgid "Each outline is sewn first, with a stop to cut the piece out."
+msgstr "Każdy obrys jest haftowany najpierw, z zatrzymaniem na wycięcie kawałka."
 
 #: src/studio/applique_steps.rs
 msgid "The text is outlines now: Type › Convert to Text makes it one text again."
@@ -11681,12 +11678,20 @@ msgid "Stitch position"
 msgstr "Pozycja ściegu"
 
 #: src/studio/stitch_bar.rs
+msgid "Cut the piece out"
+msgstr "Wytnij kawałek"
+
+#: src/studio/stitch_bar.rs
 msgid "Place the fabric"
 msgstr "Połóż tkaninę"
 
 #: src/studio/stitch_bar.rs
 msgid "Trim the fabric"
 msgstr "Przytnij tkaninę"
+
+#: src/studio/stitch_bar.rs
+msgid "Put the appliqué fabric in"
+msgstr "Załóż tkaninę aplikacji"
 
 #: src/studio/stitch_edit.rs
 msgid "Add Point Before"

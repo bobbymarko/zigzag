@@ -4894,12 +4894,6 @@ msgstr[0] "{n} stap samen geborduurd: elke plaatsingslijn, een stop, dan elke de
 msgstr[1] "{n} stappen samen geborduurd: elke plaatsingslijn, een stop, dan elke dekrand. Draad en instellingen van elke stap zijn eigen."
 
 #: src/studio/applique_steps.rs
-msgid "Broke it into its placement line and cover, sewn as before with a stop between them. Each step's thread and settings are its own."
-msgid_plural "Broke {n} appliqués into their placement lines and covers, sewn as before. Each step's thread and settings are its own."
-msgstr[0] "Opgesplitst in plaatsingslijn en dekrand, geborduurd als voorheen met een stop ertussen. Draad en instellingen van elke stap zijn eigen."
-msgstr[1] "{n} applicaties opgesplitst in plaatsingslijnen en dekranden, geborduurd als voorheen. Draad en instellingen van elke stap zijn eigen."
-
-#: src/studio/applique_steps.rs
 msgid "Sewing {n} step together: every placement line, a stop, then each tack-down with a stop after it, then every cover. Lay each piece of fabric down at its stop."
 msgid_plural "Sewing {n} steps together: every placement line, a stop, then each tack-down with a stop after it, then every cover. Lay each piece of fabric down at its stop."
 msgstr[0] "{n} stap samen geborduurd: elke plaatsingslijn, een stop, dan elke rijgsteek met een stop erna, dan elke dekrand. Leg elk stuk stof neer bij zijn stop."
@@ -4912,10 +4906,14 @@ msgstr[0] "{n} stap samen geborduurd: elke plaatsingslijn, een stop, elke rijgst
 msgstr[1] "{n} stappen samen geborduurd: elke plaatsingslijn, een stop, elke rijgsteek, een stop, dan elke dekrand. Draad en instellingen van elke stap zijn eigen."
 
 #: src/studio/applique_steps.rs
-msgid "Broke it into its placement line, tack-down and cover, sewn as before with a stop after the first two. Each step's thread and settings are its own."
-msgid_plural "Broke {n} appliqués into their placement lines, tack-downs and covers, sewn as before. Each step's thread and settings are its own."
-msgstr[0] "Opgesplitst in plaatsingslijn, rijgsteek en dekrand, geborduurd als voorheen met een stop na de eerste twee. Draad en instellingen van elke stap zijn eigen."
-msgstr[1] "{n} applicaties opgesplitst in plaatsingslijnen, rijgsteken en dekranden, geborduurd als voorheen. Draad en instellingen van elke stap zijn eigen."
+msgid "Broke the appliqué into its steps, sewn as before."
+msgid_plural "Broke {n} appliqués into their steps, sewn as before."
+msgstr[0] "Applicatie opgesplitst in haar stappen, geborduurd als voorheen."
+msgstr[1] "{n} applicaties opgesplitst in hun stappen, geborduurd als voorheen."
+
+#: src/studio/applique_steps.rs
+msgid "Each outline is sewn first, with a stop to cut the piece out."
+msgstr "Elke omtrek wordt eerst geborduurd, met een stop om het stuk uit te knippen."
 
 #: src/studio/applique_steps.rs
 msgid "The text is outlines now: Type › Convert to Text makes it one text again."
@@ -11544,12 +11542,20 @@ msgid "Stitch position"
 msgstr "Steekpositie"
 
 #: src/studio/stitch_bar.rs
+msgid "Cut the piece out"
+msgstr "Stuk uitknippen"
+
+#: src/studio/stitch_bar.rs
 msgid "Place the fabric"
 msgstr "Stof leggen"
 
 #: src/studio/stitch_bar.rs
 msgid "Trim the fabric"
 msgstr "Stof bijknippen"
+
+#: src/studio/stitch_bar.rs
+msgid "Put the appliqué fabric in"
+msgstr "Applicatiestof inspannen"
 
 #: src/studio/stitch_edit.rs
 msgid "Add Point Before"

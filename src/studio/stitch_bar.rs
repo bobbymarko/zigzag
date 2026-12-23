@@ -652,11 +652,15 @@ impl Studio {
         if from != to {
             Tip::Change(from, to)
         } else {
-            Tip::Do(match self.applique_step(before, after) {
-                Some(1) => tr("Place the fabric").to_string(),
-                Some(_) => tr("Trim the fabric").to_string(),
-                None => tr("Pause").to_string(),
-            })
+            use zigzag::params::AppliqueStep;
+            let said = match self.applique_step(before) {
+                Some(AppliqueStep::Material) => tr("Cut the piece out"),
+                Some(AppliqueStep::Placement) => tr("Place the fabric"),
+                Some(AppliqueStep::TackDown) => tr("Trim the fabric"),
+                _ if self.ed.design.sewn_apart(after) => tr("Put the appliqué fabric in"),
+                _ => tr("Pause"),
+            };
+            Tip::Do(said.to_string())
         }
     }
 
@@ -745,22 +749,21 @@ impl Studio {
             });
     }
 
-    /// Which of an appliqué's stops the break between blocks `before` and
-    /// `after` (the same thread) is: 1 after its placement line, 2 after
-    /// its tack-down. None for another stop (an object's own Stop).
-    fn applique_step(&self, before: usize, after: usize) -> Option<usize> {
+    /// The step of an appliqué block `k` ends with, the appliqué whole or
+    /// broken apart. (Not the plan's `applique_steps`, which leaves out a
+    /// placement line sewn on from an object before it.)
+    fn applique_step(&self, k: usize) -> Option<zigzag::params::AppliqueStep> {
         use zigzag::params::Kind;
         let shapes = &self.ed.design.block_shapes;
-        let next = shapes.get(after)?;
-        let i = shapes.get(before)?.iter().copied().find(|&i| {
-            next.contains(&i)
-                && self
-                    .ed.doc
-                    .shapes
-                    .get(i)
-                    .is_some_and(|s| s.params.kind == Some(Kind::Applique))
-        })?;
-        Some(shapes[..=before].iter().filter(|v| v.contains(&i)).count())
+        let i = *shapes.get(k)?.last()?;
+        let p = &self.ed.doc.shapes.get(i)?.params;
+        if p.kind != Some(Kind::Applique) {
+            return None;
+        }
+        p.step.or_else(|| {
+            let nth = shapes[..=k].iter().filter(|v| v.contains(&i)).count();
+            p.applique_steps().get(nth - 1).copied()
+        })
     }
 }
 
@@ -1638,6 +1641,44 @@ mod tests {
         assert_eq!(tips[1], Tip::Do("Trim the fabric".into()));
         assert_eq!(tips[2], Tip::Change([0xcc, 0x22, 0x22], [0x22, 0x44, 0xcc]));
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn the_breaks_of_an_applique_with_an_outline_say_its_steps() {
+        use super::Tip;
+        let tips = |inner: &str, apart: bool| -> Vec<Tip> {
+            let svg = format!(
+                r##"<svg xmlns="http://www.w3.org/2000/svg" width="80mm" height="40mm" viewBox="0 0 80 40">{inner}</svg>"##
+            );
+            let mut s = Studio::with_file(None, None);
+            s.set_document(zigzag::document::Document::from_svg(&svg, "t", None).unwrap());
+            if apart {
+                let i = s.ed.names.iter().position(|n| n == "patch").unwrap();
+                s.set_selection(&[i]);
+                s.break_apart_applique_selected(zigzag::document::Sewn::Apart);
+            }
+            s.replan();
+            let blocks = s.stop_blocks();
+            (1..blocks.len()).map(|j| s.break_tip(&blocks, j)).collect()
+        };
+        let says = |of: &[&str]| -> Vec<Tip> { of.iter().map(|t| Tip::Do(t.to_string())).collect() };
+        let patch = |said: &str| {
+            format!(r##"<rect id="patch_applique{said}" x="5" y="5" width="20" height="20" fill="#cc2222"/>"##)
+        };
+        let dot = r##"<rect id="dot_fill" x="50" y="5" width="15" height="15" fill="#cc2222"/>"##;
+        for apart in [false, true] {
+            let (cut, place, trim) = ("Cut the piece out", "Place the fabric", "Trim the fabric");
+            assert_eq!(tips(&patch("_material=1"), apart), says(&[cut, place, trim]), "{apart}");
+            assert_eq!(tips(&patch("_material=1_cover=e"), apart), says(&[cut, place]), "{apart}");
+            assert_eq!(tips(&patch(""), apart), says(&[place, trim]), "{apart}");
+            // Something in the same thread before it.
+            assert_eq!(
+                tips(&format!("{dot}{}", patch("_material=1")), apart),
+                says(&["Put the appliqué fabric in", cut, place, trim]),
+                "{apart}"
+            );
+            assert_eq!(tips(&format!("{dot}{}", patch("")), false), says(&[place, trim]));
+        }
     }
 
     #[test]

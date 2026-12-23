@@ -4894,12 +4894,6 @@ msgstr[0] "{n} adım birlikte dikiliyor: tüm yerleştirme çizgileri, bir duru�
 msgstr[1] "{n} adım birlikte dikiliyor: tüm yerleştirme çizgileri, bir duruş, sonra tüm kaplamalar. Her adımın ipliği ve ayarları kendisinindir."
 
 #: src/studio/applique_steps.rs
-msgid "Broke it into its placement line and cover, sewn as before with a stop between them. Each step's thread and settings are its own."
-msgid_plural "Broke {n} appliqués into their placement lines and covers, sewn as before. Each step's thread and settings are its own."
-msgstr[0] "Yerleştirme çizgisi ve kaplamaya ayrıldı; aralarında bir duruşla eskisi gibi dikilir. Her adımın ipliği ve ayarları kendisinindir."
-msgstr[1] "{n} aplike yerleştirme çizgileri ve kaplamalara ayrıldı; eskisi gibi dikilir. Her adımın ipliği ve ayarları kendisinindir."
-
-#: src/studio/applique_steps.rs
 msgid "Sewing {n} step together: every placement line, a stop, then each tack-down with a stop after it, then every cover. Lay each piece of fabric down at its stop."
 msgid_plural "Sewing {n} steps together: every placement line, a stop, then each tack-down with a stop after it, then every cover. Lay each piece of fabric down at its stop."
 msgstr[0] "{n} adım birlikte dikiliyor: tüm yerleştirme çizgileri, bir duruş, sonra her teyelden sonra bir duruş, sonra tüm kaplamalar. Her kumaş parçasını kendi duruşunda yerleştirin."
@@ -4912,10 +4906,14 @@ msgstr[0] "{n} adım birlikte dikiliyor: tüm yerleştirme çizgileri, bir duru�
 msgstr[1] "{n} adım birlikte dikiliyor: tüm yerleştirme çizgileri, bir duruş, tüm teyeller, bir duruş, sonra tüm kaplamalar. Her adımın ipliği ve ayarları kendisinindir."
 
 #: src/studio/applique_steps.rs
-msgid "Broke it into its placement line, tack-down and cover, sewn as before with a stop after the first two. Each step's thread and settings are its own."
-msgid_plural "Broke {n} appliqués into their placement lines, tack-downs and covers, sewn as before. Each step's thread and settings are its own."
-msgstr[0] "Yerleştirme çizgisi, teyel ve kaplamaya ayrıldı; ilk ikisinden sonra duruşla eskisi gibi dikilir. Her adımın ipliği ve ayarları kendisinindir."
-msgstr[1] "{n} aplike yerleştirme çizgileri, teyeller ve kaplamalara ayrıldı; eskisi gibi dikilir. Her adımın ipliği ve ayarları kendisinindir."
+msgid "Broke the appliqué into its steps, sewn as before."
+msgid_plural "Broke {n} appliqués into their steps, sewn as before."
+msgstr[0] "Aplike adımlarına ayrıldı; eskisi gibi dikilir."
+msgstr[1] "{n} aplike adımlarına ayrıldı; eskisi gibi dikilir."
+
+#: src/studio/applique_steps.rs
+msgid "Each outline is sewn first, with a stop to cut the piece out."
+msgstr "Her dış çizgi önce dikilir, ardından parçayı kesmek için durulur."
 
 #: src/studio/applique_steps.rs
 msgid "The text is outlines now: Type › Convert to Text makes it one text again."
@@ -11544,12 +11542,20 @@ msgid "Stitch position"
 msgstr "Dikiş konumu"
 
 #: src/studio/stitch_bar.rs
+msgid "Cut the piece out"
+msgstr "Parçayı kes"
+
+#: src/studio/stitch_bar.rs
 msgid "Place the fabric"
 msgstr "Kumaşı yerleştir"
 
 #: src/studio/stitch_bar.rs
 msgid "Trim the fabric"
 msgstr "Kumaşı kırp"
+
+#: src/studio/stitch_bar.rs
+msgid "Put the appliqué fabric in"
+msgstr "Aplike kumaşını tak"
 
 #: src/studio/stitch_edit.rs
 msgid "Add Point Before"

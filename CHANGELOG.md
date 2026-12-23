@@ -105,10 +105,20 @@
   far apart they are.
 - Under a satin cover, the **Tack-down** can be **Zigzag** as before, **E
   stitch**, **V stitch**, a **Run** just inside the edge, or **Off**.
+- **Steps** has two more choices, both off until you tick them. **Appliqué
+  material** first sews the outline on the appliqué fabric by itself, with a
+  stop before it to put that fabric in and one after it to cut the piece
+  out, so the piece fits the placement line. **Placement line twice** sews
+  that line there and back, so it's easier to see.
+- An appliqué broken apart is easier to read in Layers and Sequence: each
+  step has its own icon and says what it is, and steps in one thread are
+  under one thread row.
 - Appliqués in designs you already have sew as before.
 - **Sew Appliqué Steps Together › One Piece at a Time** stops for each piece
   of fabric, whichever cover it has.
-- Agents can set `applique_cover` and `applique_tack`.
+- Agents can set `applique_cover`, `applique_tack`, `applique_material` and
+  `applique_place_twice`.
+- Thanks to Maarten Thomassen for the covers, tack-downs and steps.
 
 ## 0.1.27 — 2026-12-21
 

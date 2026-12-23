@@ -1457,6 +1457,16 @@ impl Params {
         steps.push(AppliqueStep::Cover);
         steps
     }
+    /// Whether what it sews first is an appliqué's outline on the appliqué
+    /// fabric: that goes in the hoop by itself, so the machine stops before
+    /// it as well as after it.
+    pub fn stops_before(&self) -> bool {
+        self.kind == Some(Kind::Applique)
+            && match self.step {
+                Some(step) => step == AppliqueStep::Material,
+                None => self.applique_material == Some(true),
+            }
+    }
     /// The stitch an appliqué's raw edge is covered with.
     pub fn applique_cover(&self) -> AppliqueCover {
         self.applique_cover.unwrap_or_default()

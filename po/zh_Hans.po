@@ -4834,11 +4834,6 @@ msgid_plural "Sewing {n} steps together: every placement line, a stop, then ever
 msgstr[0] "一起绣 {n} 个步骤：所有定位线，停止，然后所有包边。每个步骤的线色和设置各自独立。"
 
 #: src/studio/applique_steps.rs
-msgid "Broke it into its placement line and cover, sewn as before with a stop between them. Each step's thread and settings are its own."
-msgid_plural "Broke {n} appliqués into their placement lines and covers, sewn as before. Each step's thread and settings are its own."
-msgstr[0] "已将 {n} 个贴布绣拆分为定位线和包边，绣法与之前相同，定位线之后停止。每个步骤的线色和设置各自独立。"
-
-#: src/studio/applique_steps.rs
 msgid "Sewing {n} step together: every placement line, a stop, then each tack-down with a stop after it, then every cover. Lay each piece of fabric down at its stop."
 msgid_plural "Sewing {n} steps together: every placement line, a stop, then each tack-down with a stop after it, then every cover. Lay each piece of fabric down at its stop."
 msgstr[0] "一起绣 {n} 个步骤：所有定位线，停止，然后每条固定线后停止，然后所有包边。每次停止时放上一块布料。"
@@ -4849,9 +4844,13 @@ msgid_plural "Sewing {n} steps together: every placement line, a stop, every tac
 msgstr[0] "一起绣 {n} 个步骤：所有定位线，停止，所有固定线，停止，然后所有包边。每个步骤的线色和设置各自独立。"
 
 #: src/studio/applique_steps.rs
-msgid "Broke it into its placement line, tack-down and cover, sewn as before with a stop after the first two. Each step's thread and settings are its own."
-msgid_plural "Broke {n} appliqués into their placement lines, tack-downs and covers, sewn as before. Each step's thread and settings are its own."
-msgstr[0] "已将 {n} 个贴布绣拆分为定位线、固定线和包边，绣法与之前相同，前两步之后停止。每个步骤的线色和设置各自独立。"
+msgid "Broke the appliqué into its steps, sewn as before."
+msgid_plural "Broke {n} appliqués into their steps, sewn as before."
+msgstr[0] "已将 {n} 个贴布绣拆分为各个步骤，绣法与之前相同。"
+
+#: src/studio/applique_steps.rs
+msgid "Each outline is sewn first, with a stop to cut the piece out."
+msgstr "先绣每条轮廓线，然后停止以便剪下布片。"
 
 #: src/studio/applique_steps.rs
 msgid "The text is outlines now: Type › Convert to Text makes it one text again."
@@ -11407,12 +11406,20 @@ msgid "Stitch position"
 msgstr "针迹位置"
 
 #: src/studio/stitch_bar.rs
+msgid "Cut the piece out"
+msgstr "剪下布片"
+
+#: src/studio/stitch_bar.rs
 msgid "Place the fabric"
 msgstr "放置布料"
 
 #: src/studio/stitch_bar.rs
 msgid "Trim the fabric"
 msgstr "修剪布料"
+
+#: src/studio/stitch_bar.rs
+msgid "Put the appliqué fabric in"
+msgstr "装上贴布"
 
 #: src/studio/stitch_edit.rs
 msgid "Add Point Before"

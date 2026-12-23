@@ -6322,6 +6322,12 @@ fn plan_shown(name: &str, shapes: &[Shape], opt: &PlanOptions, cache: &mut PlanC
         if sr.groups.iter().all(|g| g.is_empty()) {
             continue;
         }
+        // (Fabric of its own to put in first. What the object before says
+        // of the thread to the next one isn't for across a stop.)
+        if shape.params.stops_before() {
+            stop_next = true;
+            join_next = None;
+        }
         // (Its own thread, but for a gradient with none of it.)
         let first_color = sr
             .groups
@@ -6377,6 +6383,7 @@ fn plan_shown(name: &str, shapes: &[Shape], opt: &PlanOptions, cache: &mut PlanC
                     && sr.colors.is_empty()
                     && sr.stops.is_empty()
                     && shapes[j].params.trim_before != Some(true)
+                    && !shapes[j].params.stops_before()
                     && shape.params.trim != Some(true)
                     && shape.params.stop != Some(true)
             })
@@ -8344,6 +8351,15 @@ fn plan_shown(name: &str, shapes: &[Shape], opt: &PlanOptions, cache: &mut PlanC
         }
     }
     design
+}
+
+impl Design {
+    /// Whether a block is sewn on fabric of its own, not on the design's: an
+    /// appliqué's outline, to cut the piece out by. Its thread and needle
+    /// holes add nothing to those of what's sewn after it.
+    pub fn sewn_apart(&self, block: usize) -> bool {
+        self.applique_steps.get(&block) == Some(&crate::params::AppliqueStep::Material)
+    }
 }
 
 /// Which step of an appliqué each block is, where that's all it sews. One

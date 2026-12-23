@@ -1503,6 +1503,9 @@ impl ThreadDensity {
     /// Every sample of `design`'s thread again, with the stitch it's of.
     fn replay(design: &Design, origin: P, mut each: impl FnMut(i64, i64, f32, Point)) {
         for (bi, block) in design.blocks.iter().enumerate() {
+            if design.sewn_apart(bi) {
+                continue;
+            }
             for (ri, run) in block.runs.iter().enumerate() {
                 for (k, s) in run.pts.windows(2).enumerate() {
                     Self::sample(origin, s[0], s[1], s[0].dist(s[1]), |x, y, add| {
@@ -1515,7 +1518,10 @@ impl ThreadDensity {
 
     pub fn of(design: &Design) -> Self {
         let mut grid = Self::for_plan(design, design.bounds());
-        for block in &design.blocks {
+        for (bi, block) in design.blocks.iter().enumerate() {
+            if design.sewn_apart(bi) {
+                continue;
+            }
             for run in &block.runs {
                 for s in run.pts.windows(2) {
                     grid.add(s[0], s[1], s[0].dist(s[1]));
@@ -1810,6 +1816,8 @@ fn machine_scan(design: &Design, opt: &PlanOptions, keep: Option<(&str, Option<u
     let mut thread = ThreadDensity::for_plan(design, b);
     let mut upto = Vec::new();
     for (bi, block) in design.blocks.iter().enumerate() {
+        // (Thread and holes in other fabric, which don't add up with these.)
+        let apart = design.sewn_apart(bi);
         // A piece: the runs from one cut to the next.
         let mut piece: Option<(usize, f64, (usize, usize))> = None;
         let close = |piece: &mut Option<(usize, f64, (usize, usize))>, pieces: &mut Tally| {
@@ -1846,7 +1854,7 @@ fn machine_scan(design: &Design, opt: &PlanOptions, keep: Option<(&str, Option<u
             }
             let p = piece.get_or_insert((0, 0.0, (ri, 0)));
             p.0 += run.pts.len().saturating_sub(1);
-            for (k, &q) in run.pts.iter().enumerate() {
+            for (k, &q) in run.pts.iter().enumerate().filter(|_| !apart) {
                 let cell = spot_of(q);
                 let count = match if dense { in_grid(cell) } else { None } {
                     Some(c) => &mut grid[c],
@@ -1885,7 +1893,9 @@ fn machine_scan(design: &Design, opt: &PlanOptions, keep: Option<(&str, Option<u
                 }
                 // The thread of this stitch, shared among the squares it
                 // lies over.
-                thread.add(s[0], s[1], d);
+                if !apart {
+                    thread.add(s[0], s[1], d);
+                }
             }
             let stitches = upto.len() - 1;
             p.1 += upto[stitches];
@@ -1982,7 +1992,7 @@ fn machine_scan(design: &Design, opt: &PlanOptions, keep: Option<(&str, Option<u
             .enumerate()
             .map(|(n, pl)| (spot_of(pl.squares[0].center()), n))
             .collect();
-        for block in &design.blocks {
+        for (_, block) in design.blocks.iter().enumerate().filter(|b| !design.sewn_apart(b.0)) {
             for run in &block.runs {
                 for (k, &q) in run.pts.iter().enumerate() {
                     if let Some(&n) = cells.get(&spot_of(q)) {

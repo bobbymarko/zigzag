@@ -8,20 +8,22 @@ use zigzag::params::{AppliqueStep, Kind};
 use zigzag::{tr, trn};
 
 impl Studio {
-    /// The selected appliqués still whole, and the steps of ones broken
-    /// apart, how many of each.
+    /// The selected appliqués still whole, and those broken apart: as many
+    /// as there are of the step there's most of.
     fn selected_appliques(&self) -> (usize, usize) {
         let mut out = (0, 0);
+        let mut steps = [0; AppliqueStep::ALL.len()];
         for i in self.sel_indices() {
             let p = &self.ed.doc.shapes[i].params;
             if p.kind == Some(Kind::Applique) {
-                if p.step.is_some() {
-                    out.1 += 1;
+                if let Some(step) = p.step {
+                    steps[step.index()] += 1;
                 } else {
                     out.0 += 1;
                 }
             }
         }
+        out.1 = steps.into_iter().max().unwrap_or(0);
         out
     }
 
@@ -33,8 +35,8 @@ impl Studio {
     /// Whether Stitch › Appliqué › Sew Appliqué Steps Together has more than one
     /// appliqué's steps to sew together.
     pub(crate) fn can_sew_applique_together(&self) -> bool {
-        let (whole, steps) = self.selected_appliques();
-        whole + steps.div_ceil(3) > 1 || (whole == 1 && self.selected_applique_word())
+        let (whole, apart) = self.selected_appliques();
+        whole + apart > 1 || (whole == 1 && self.selected_applique_word())
     }
 
     /// Whether the appliqué selected is a text of several letters, each a
@@ -88,11 +90,6 @@ impl Studio {
                         "Sewing {n} steps together: every placement line, a stop, then every cover. Each step's thread and settings are its own.",
                         n = new.len()
                     ),
-                    Sewn::Apart if tacked == 0 => trn!(
-                        "Broke it into its placement line and cover, sewn as before with a stop between them. Each step's thread and settings are its own.",
-                        "Broke {n} appliqués into their placement lines and covers, sewn as before. Each step's thread and settings are its own.",
-                        n = pieces
-                    ),
                     Sewn::EachPiece => trn!(
                         "Sewing {n} step together: every placement line, a stop, then each tack-down with a stop after it, then every cover. Lay each piece of fabric down at its stop.",
                         "Sewing {n} steps together: every placement line, a stop, then each tack-down with a stop after it, then every cover. Lay each piece of fabric down at its stop.",
@@ -104,11 +101,15 @@ impl Studio {
                         n = new.len()
                     ),
                     Sewn::Apart => trn!(
-                        "Broke it into its placement line, tack-down and cover, sewn as before with a stop after the first two. Each step's thread and settings are its own.",
-                        "Broke {n} appliqués into their placement lines, tack-downs and covers, sewn as before. Each step's thread and settings are its own.",
+                        "Broke the appliqué into its steps, sewn as before.",
+                        "Broke {n} appliqués into their steps, sewn as before.",
                         n = pieces
                     ),
                 };
+                if sewn != Sewn::Apart && sews(AppliqueStep::Material) > 0 {
+                    self.ws.status.push(' ');
+                    self.ws.status.push_str(tr!("Each outline is sewn first, with a stop to cut the piece out."));
+                }
                 if texts > 0 {
                     self.ws.status.push(' ');
                     self.ws.status.push_str(tr!("The text is outlines now: Type › Convert to Text makes it one text again."));
@@ -184,6 +185,34 @@ mod tests {
         h.run_steps(3);
         assert!(h.query_by_label_contains("Sews the tack-down").is_none());
         assert!(h.query_by_label("Cover").is_none(), "the cover's settings are the cover's");
+    }
+
+    #[test]
+    fn an_applique_with_an_outline_is_one_applique_to_sew_together_and_says_so() {
+        use zigzag::document::Sewn;
+        let mut h = studio();
+        for s in &mut h.state_mut().ed.doc.shapes {
+            s.params.applique_material = Some(true);
+        }
+        // One, in four steps: nothing to sew together.
+        let leaf = named(&h, "leaf");
+        h.state_mut().set_selection(&[leaf]);
+        h.state_mut().run_action(Action::BreakApartApplique);
+        planned(&mut h);
+        let s = h.state();
+        assert_eq!(s.sel_indices().len(), 4);
+        assert_eq!(s.ws.status, "Broke the appliqué into its steps, sewn as before.");
+        assert!(!s.action_enabled(Action::SewAppliqueTogether));
+        // With the other one there is, and the outlines are said.
+        let all: Vec<usize> = (0..s.ed.doc.shapes.len()).collect();
+        h.state_mut().set_selection(&all);
+        assert!(h.state().action_enabled(Action::SewAppliqueTogether));
+        for sewn in [Sewn::Together, Sewn::EachPiece] {
+            h.state_mut().break_apart_applique_selected(sewn);
+            planned(&mut h);
+            let said = &h.state().ws.status;
+            assert!(said.ends_with("Each outline is sewn first, with a stop to cut the piece out."), "{said}");
+        }
     }
 
     #[test]
@@ -279,9 +308,8 @@ mod tests {
     fn the_status_bar_says_which_steps_are_sewn() {
         use zigzag::document::Sewn;
         for (cover, sewn, both, says) in [
-            ("satin", Sewn::Apart, false, "tack-down and cover"),
-            ("e", Sewn::Apart, false, "into its placement line and cover"),
-            ("v", Sewn::Apart, true, "2 appliqués into their placement lines and covers"),
+            ("satin", Sewn::Apart, false, "Broke the appliqué into its steps"),
+            ("v", Sewn::Apart, true, "Broke 2 appliqués into their steps"),
             ("satin", Sewn::Together, true, "every tack-down"),
             ("e", Sewn::Together, true, "a stop, then every cover"),
             ("satin", Sewn::EachPiece, true, "each tack-down with a stop after it"),
@@ -297,7 +325,8 @@ mod tests {
             h.state_mut().break_apart_applique_selected(sewn);
             let status = &h.state().ws.status;
             assert!(status.contains(says), "{cover} {sewn:?}: {status}");
-            assert_eq!(status.contains("tack-down"), cover == "satin", "{cover} {sewn:?}: {status}");
+            let tacks = cover == "satin" && sewn != Sewn::Apart;
+            assert_eq!(status.contains("tack-down"), tacks, "{cover} {sewn:?}: {status}");
         }
     }
 
