@@ -435,6 +435,10 @@ pub(crate) fn font_list(
     changed
 }
 
+/// Between Font Explorer's button and Add Fonts': their icons then stand as
+/// far from each other as the first does from the font menu.
+const FONT_BUTTONS_GAP: f32 = 3.0;
+
 /// Where the lettering form says what was picked in Add Fonts' menu (it
 /// has no studio to ask with: see [`add_fonts_asked`]).
 const ADD_FONTS: &str = "lettering-add-fonts";
@@ -737,8 +741,8 @@ impl Studio {
                 // it, not let grow past it, as a combo box's text otherwise
                 // is. The Text field above is as wide, the two in line.)
                 let font_width = |ui: &egui::Ui| {
-                    let add = 22.0 + ui.spacing().item_spacing.x;
-                    (ui.available_width() - 2.0 * add).clamp(36.0, 170.0)
+                    let buttons = 2.0 * 22.0 + ui.spacing().item_spacing.x + FONT_BUTTONS_GAP;
+                    (ui.available_width() - buttons).clamp(36.0, 170.0)
                 };
                 fm.row(tr("Text"), |ui, lid| {
                     let w = font_width(ui);
@@ -777,6 +781,9 @@ impl Studio {
                     }
                     let r = r.response.labelled_by(lid);
                     committed |= r.changed();
+                    // (Set before the first: a row leaves the space after a
+                    // thing as it's added.)
+                    ui.spacing_mut().item_spacing.x = FONT_BUTTONS_GAP;
                     if icon_button(ui, crate::icons::Icon::FontExplorer, tr("Font Explorer"), false, 22.0)
                         .clicked()
                     {

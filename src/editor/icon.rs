@@ -1740,10 +1740,16 @@ pub fn draw(out: &mut Overlay, r: Rect, icon: Icon, c: Color32, pixels_per_point
             let t = (w * ppp).round().max(1.0);
             let whole = |v: f32| (v * side * ppp).round();
             let as_line = |v: f32| ((v * side * ppp - t) / 2.0).round().max(0.0) * 2.0 + t;
-            // The part the plus is in, and the tab above it.
-            let (wide, tall, tab) = (as_line(1.0), as_line(0.72), whole(0.16));
+            // It stands as high as Font Explorer's letter, which it's
+            // beside, and on the same line.
+            let level = |y: f32| on_pixel(at(0.0, y).y, w, ppp) * ppp;
+            let (high, base) = (level(0.14) - t / 2.0, level(0.86) + t / 2.0);
+            // The part the plus is in, and the tab above it. (At 1x those
+            // are a pixel more than the letter's height: the tab's higher.)
+            let (wide, tall) = (as_line(1.0), as_line(0.66));
+            let tab = (base - high - tall).round().max(t + 1.0);
             let left = ((o.x + side / 2.0) * ppp - wide / 2.0).round();
-            let top = ((o.y + side / 2.0) * ppp - (tab + tall) / 2.0).round();
+            let top = (base - tab - tall).round();
             // (Along the middle of the line, from its outer edge.)
             let to = |x: f32, y: f32| Pos2::new((left + x) / ppp, (top + y) / ppp);
             let (near, right, bottom) = (t / 2.0, wide - t / 2.0, tab + tall - t / 2.0);
@@ -1759,7 +1765,7 @@ pub fn draw(out: &mut Overlay, r: Rect, icon: Icon, c: Color32, pixels_per_point
                 ],
                 s,
             ));
-            let arm = as_line(0.34);
+            let arm = as_line(0.34).min(tall - 2.0 * t - 2.0).max(t);
             let (x, y) = ((wide - arm) / 2.0, tab + (tall - arm) / 2.0);
             let mid = (arm - t) / 2.0;
             p.rect_filled(Rect::from_min_max(to(x, y + mid), to(x + arm, y + mid + t)), 0.0, c);
