@@ -67,6 +67,12 @@
 - ZigZag no longer contains a private macOS call that kept it out of the
   Mac App Store. Nothing in the app used it.
 
+### Stitch-out
+
+- Playing or dragging through the stitch-out no longer hides the fabric,
+  the grid or reference pictures around the design. Only the stitches
+  still to come are faded.
+
 ### Contour Fill
 
 - **Contour Fill** has clearer choices. **Follow** the **Shape** or a

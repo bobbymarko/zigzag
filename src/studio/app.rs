@@ -208,8 +208,9 @@ pub struct Studio {
     pub(crate) names_window: Option<crate::personalise::NamesWindow>,
     pub(crate) sizes_window: Option<crate::sizes::SizesWindow>,
     pub(crate) test_region: Option<crate::test_region::TestRegion>,
-    /// The stitches as the machine is sewing them, tessellated.
-    pub(crate) sew_mesh: std::cell::RefCell<Option<canvas::StitchMesh>>,
+    /// The stitches still to sew (the player part way, a sew in progress),
+    /// tessellated faded.
+    pub(crate) faded_mesh: std::cell::RefCell<Option<canvas::StitchMesh>>,
     /// Stitches drawn up to a limit (the player, a sew in progress).
     pub(crate) limited_mesh: std::cell::RefCell<Option<canvas::StitchMesh>>,
     /// The Sew window's preview of what's sewn so far.
@@ -984,7 +985,7 @@ impl Studio {
             names_window: None,
             sizes_window: None,
             test_region: None,
-            sew_mesh: Default::default(),
+            faded_mesh: Default::default(),
             limited_mesh: Default::default(),
             preview_sewn_mesh: Default::default(),
             preview_mesh: Default::default(),
@@ -1342,10 +1343,10 @@ impl Studio {
             // The player, or what's sewn so far: kept apart from the whole
             // design's meshes, which are drawn in the same frame.
             &self.limited_mesh
-        } else if slot == 0 {
-            &self.stitch_mesh
+        } else if opt.faded {
+            &self.faded_mesh
         } else {
-            &self.sew_mesh
+            &self.stitch_mesh
         };
         canvas::draw_design_cached(
             painter,
@@ -3915,6 +3916,7 @@ impl Studio {
             // that block, once, and the frames between keystrokes reuse it.)
             moving: self.moving_blocks(),
             copy: self.ws.drag.as_ref().is_some_and(|d| d.copy),
+            faded: false,
         };
         // While the Skitch sews: the design as sent, faded, and what's
         // sewn so far over it.
@@ -3931,10 +3933,10 @@ impl Studio {
                 limit: usize::MAX,
                 moving: None,
                 hidden: None,
+                faded: true,
                 ..opts.clone()
             };
             self.paint_stitches(&painter, rect, d, &full, 1, generation);
-            crate::sew::fade_stitches(&painter, rect, &self.ws.view, sent.bounds, &full);
             let sewn_opts = DrawOptions {
                 limit: (*sewn).max(1),
                 moving: None,
@@ -3954,10 +3956,10 @@ impl Studio {
                 // missing, and what's sewn so far is drawn over it.
                 let full = DrawOptions {
                     limit: usize::MAX,
+                    faded: true,
                     ..opts.clone()
                 };
                 self.paint_stitches(&painter, rect, plan, &full, 0, generation);
-                crate::sew::fade_stitches(&painter, rect, &self.ws.view, self.design_bounds(), &full);
             }
             self.paint_stitches(&painter, rect, plan, &opts, 0, generation)
         };

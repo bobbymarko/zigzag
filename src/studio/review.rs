@@ -1935,6 +1935,7 @@ impl Studio {
             hidden: None,
             moving: None,
             copy: false,
+            faded: false,
         };
         self.paint_stitches_in(&p, body, view, d, &opts, slot, generation);
     }

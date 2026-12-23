@@ -81,6 +81,7 @@ fn main() -> anyhow::Result<()> {
                 moving: None,
                 copy: false,
                 hidden: None,
+                faded: false,
             };
             let look = StitchLook {
                 frame: 1,

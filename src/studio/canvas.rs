@@ -216,7 +216,7 @@ pub fn draw_design_cached(
     let style_key = {
         let mut h = std::collections::hash_map::DefaultHasher::new();
         (view.scale.to_bits(), ppp.to_bits(), opt.thread_mm.to_bits()).hash(&mut h);
-        (opt.background, opt.view == StitchView::Lines).hash(&mut h);
+        (opt.background, opt.view == StitchView::Lines, opt.faded).hash(&mut h);
         h.finish()
     };
     let origin = view.to_screen(rect, P::default());
@@ -239,7 +239,7 @@ pub fn draw_design_cached(
         .map(Some)
         .collect();
     let mut last: Option<Pos2> = None;
-    let jump_stroke = Stroke::new(1.0, Color32::from_gray(140));
+    let jump_stroke = Stroke::new(1.0, opt.shown(Color32::from_gray(140)));
     let one = |k: usize| -> Vec<bool> {
         let mut v = vec![false; d.blocks.len()];
         v[k] = true;
@@ -501,7 +501,7 @@ fn design_shapes(
     let mut remaining = opt.limit;
     let mut skip_first = skip_first_needle;
     let mut last: Option<Pos2> = None;
-    let jump_stroke = Stroke::new(1.0, Color32::from_gray(140));
+    let jump_stroke = Stroke::new(1.0, opt.shown(Color32::from_gray(140)));
     let clip = clip.map(|c| c.expand(w * 2.0));
     let seen = |p: Pos2| clip.is_none_or(|c| c.contains(p));
     for (k, blk) in d.blocks.iter().enumerate() {
@@ -522,13 +522,14 @@ fn design_shapes(
             .moving
             .as_ref()
             .and_then(|(on, m)| on.get(k).copied().unwrap_or(false).then_some(*m));
-        let base = color32(blk.color);
         let shade = [
             mix(blk.color, [0, 0, 0], 0.5),
-            base,
+            color32(blk.color),
             mix(blk.color, [255, 255, 255], 0.45),
-        ];
-        let line = contrasting(blk.color, opt.background);
+        ]
+        .map(|c| opt.shown(c));
+        let base = shade[1];
+        let line = opt.shown(contrasting(blk.color, opt.background));
         for run in &blk.runs {
             if remaining == 0 {
                 return last;
@@ -814,6 +815,7 @@ mod tests {
                 moving: None,
                 copy: false,
                 hidden: None,
+                faded: false,
             };
             let view = View {
                 center: P::new(400.0, 100.0),
@@ -877,6 +879,7 @@ mod tests {
                     moving: moving.clone(),
                     copy,
                     hidden: None,
+                    faded: false,
                 };
                 let view = View {
                     center: P::new(400.0, 100.0),

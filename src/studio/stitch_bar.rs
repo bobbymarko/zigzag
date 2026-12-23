@@ -1474,26 +1474,57 @@ mod tests {
     }
 
     #[test]
-    fn the_fade_covers_the_thread_beyond_the_needle_points_at_full_zoom() {
-        use eframe::egui::{Color32, Rect, Shape};
+    fn stitches_still_to_sew_fade_and_nothing_under_them_does() {
+        use eframe::egui::{Color32, Shape};
         let mut h = studio();
         let s = h.state_mut();
         s.set_stitch_view(crate::canvas::StitchView::Thread);
-        s.ws.view.scale = 120.0;
-        s.prefs.preview_thread_mm = 0.4;
-        s.player = Some(0);
+        s.ed.doc.settings.cloth_look = Some(zigzag::cloth::Cloth::Denim);
+        s.ws.view_tools.grid = true;
         h.run_steps(2);
-        let s = h.state();
-        let [r, g, b] = s.ed.doc.settings.cloth;
-        let wash = Color32::from_rgba_unmultiplied(r, g, b, 190);
-        let bounds = s.design_bounds();
-        let screen = |p| s.ws.view.to_screen(s.ws.canvas_rect, p);
-        let needles = Rect::from_two_pos(screen(bounds.min), screen(bounds.max));
-        let radius = s.ws.view.scale * s.prefs.preview_thread_mm as f32 / 2.0;
-        assert!(radius > 6.0);
-        assert!(h.output().shapes.iter().any(|s| matches!(&s.shape,
-            Shape::Rect(r) if r.fill == wash && r.rect.contains_rect(needles.expand(radius))
-        )));
+        // What's drawn before the first stitches (the fabric, the grid) and
+        // over them that's as big as the design, and the stitches' colors.
+        let drawn = |h: &Harness<'_, Studio>| {
+            let (s, shapes) = (h.state(), &h.output().shapes);
+            let screen = |p| s.ws.view.to_screen(s.ws.canvas_rect, p);
+            let middle = screen(s.design_bounds().center());
+            let covers = shapes
+                .iter()
+                .filter(|c| matches!(&c.shape, Shape::Rect(r)
+                    if r.rect.contains(middle) && r.fill.a() > 0 && r.rect.width() > 60.0))
+                .count();
+            let meshes: Vec<_> = shapes
+                .iter()
+                .filter_map(|c| match &c.shape {
+                    Shape::Mesh(m) if c.clip_rect.contains(middle) && m.vertices.len() > 500 => Some(m.clone()),
+                    _ => None,
+                })
+                .collect();
+            (covers, meshes)
+        };
+        let (covers, whole) = drawn(&h);
+        h.state_mut().player = Some(1);
+        h.run_steps(2);
+        let (covers_part, faded) = drawn(&h);
+        assert_eq!(covers_part, covers, "nothing is laid over the fabric");
+        // The same stitches in the same places, each color most of the way
+        // to the fabric's.
+        assert!(!whole.is_empty());
+        let [r, g, b] = h.state().ed.doc.settings.cloth;
+        for (w, f) in whole.iter().zip(&faded) {
+            assert_eq!(w.vertices.len(), f.vertices.len());
+            for (w, f) in w.vertices.iter().zip(&f.vertices).filter(|(w, _)| w.color.a() == 255) {
+                assert_eq!(w.pos, f.pos);
+                let to = |c: u8, on: u8| (c as f32 + (on as f32 - c as f32) * 190.0 / 255.0).round() as u8;
+                assert_eq!(f.color, Color32::from_rgb(to(w.color.r(), r), to(w.color.g(), g), to(w.color.b(), b)));
+            }
+        }
+        // Stopped: as they were.
+        h.state_mut().stop_play();
+        h.run_steps(2);
+        let (_, again) = drawn(&h);
+        assert_eq!(again.len(), whole.len());
+        assert!(again.iter().zip(&whole).all(|(a, w)| a.vertices == w.vertices));
     }
 
     #[test]
