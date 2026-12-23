@@ -7,7 +7,8 @@
   frame maps) or a circle (the Mighty Hoop 4.375″ round, now in the menu, and
   BERNINA E 16 PRO's 90, 120 and 150 mm tubular hoops). The canvas and
   previews draw the sewing field in that shape, with the hoop's frame drawn
-  around it (12 mm wide, same shape), and the checks, Fit to Hoop, Shrink to
+  10 mm outside it (same shape) and the sewable boundary a grey line that
+  turns red when the design goes over it, and the checks, Fit to Hoop, Shrink to
   Fit and send-to-machine tests use it: a design whose corners fall outside
   a round or rounded hoop is now reported (`CORNER_OUT`), and one pushed
   outside even though it would fit centred says so and offers Center.

@@ -650,16 +650,18 @@ pub fn draw_hoop(
         egui::StrokeKind::Inside,
     );
     crate::cloth_view::fill(painter, r, radius, rect, view, cloth);
+    // The sewable area's boundary: a clear grey line, turning red when any
+    // part of the design goes over the sewing field (as Melco OS does).
     let edge = if over {
         p.error
     } else {
-        Color32::from_black_alpha(if p.dark { 90 } else { 45 })
+        Color32::from_rgb(128, 132, 138)
     };
     painter.rect_stroke(
         r,
         radius,
-        Stroke::new(if over { 2.0 } else { 1.0 }, edge),
-        egui::StrokeKind::Outside,
+        Stroke::new(if over { 2.5 } else { 1.5 }, edge),
+        egui::StrokeKind::Inside,
     );
     // Center mark, like the hoop's template sheet.
     let c = view.to_screen(rect, P::default());

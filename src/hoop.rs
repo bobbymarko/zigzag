@@ -38,10 +38,11 @@ pub struct Hoop {
 /// A corner this close counts as inside: floating-point slack, mm.
 const SLACK: f64 = 1e-6;
 
-/// How wide a hoop's frame is drawn around its sewing field, mm. Mighty
-/// Hoops' frames measure 9–12.5 mm from the frame maps; 12 mm is a fair
-/// drawing for any of them.
-pub const FRAME_MM: f64 = 12.0;
+/// The gutter between a hoop's sewing field and its inner edge, mm, and so
+/// how wide the frame is drawn around the sewing field: about 10 mm (a
+/// Mighty Hoop 10×10 is 245 × 245 mm inside for a 225 × 225 mm sewing area;
+/// the frame maps put the rim at 9–12.5 mm).
+pub const FRAME_MM: f64 = 10.0;
 
 impl Hoop {
     pub fn new(w: f64, h: f64, shape: HoopShape) -> Hoop {
