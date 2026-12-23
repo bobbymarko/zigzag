@@ -4459,6 +4459,9 @@ mod tests {
         let (mut h, _) = studio("brother-4x4");
         h.state_mut().wlan.sim_drives = Some(SimDrives::new());
         h.get_by_label("USB machine status").click();
+        // (The button moves once the drives are listed, which is on a
+        // thread: not while it's being clicked.)
+        until(&mut h, "listed", |s| s.drives_listed);
         h.run_steps(6);
         h.get_by_label("Use ZigZag Connect").click();
         h.run_steps(20);
