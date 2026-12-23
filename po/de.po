@@ -481,7 +481,7 @@ msgstr "Füllstich"
 msgid "Satin"
 msgstr "Satinstich"
 
-#: src/editor/tools/brush.rs src/studio/commands.rs src/studio/convert_review.rs src/studio/lettering.rs src/studio/trace_ui/controls.rs src/studio/widgets.rs
+#: src/editor/tools/brush.rs src/studio/commands.rs src/studio/convert_review.rs src/studio/dock.rs src/studio/lettering.rs src/studio/trace_ui/controls.rs src/studio/widgets.rs
 msgid "Run"
 msgstr "Geradstich"
 
@@ -1405,7 +1405,7 @@ msgstr "Kreuzstich"
 msgid "Manual"
 msgstr "Manuell"
 
-#: src/studio/mcp_chip.rs src/studio/remote.rs src/studio/settings.rs src/studio/simplify.rs src/studio/widgets.rs
+#: src/studio/dock.rs src/studio/mcp_chip.rs src/studio/remote.rs src/studio/settings.rs src/studio/simplify.rs src/studio/widgets.rs
 msgid "Off"
 msgstr "Aus"
 
@@ -6795,8 +6795,44 @@ msgid "Sews the tack-down alone, then the machine stops (Break Apart Appliqué).
 msgstr "Stickt nur das Heften, dann hält die Maschine an (Applikation zerlegen)."
 
 #: src/studio/dock.rs
-msgid "Sews the satin cover alone (Break Apart Appliqué)."
-msgstr "Stickt nur die Satin-Abdeckung (Applikation zerlegen)."
+msgid "Sews the cover alone (Break Apart Appliqué)."
+msgstr "Stickt nur die Abdeckung (Applikation zerlegen)."
+
+#: src/studio/dock.rs
+msgid "Cover stitch"
+msgstr "Abdeckstich"
+
+#: src/studio/dock.rs
+msgid "E stitch"
+msgstr "E-Stich"
+
+#: src/studio/dock.rs
+msgid "V stitch"
+msgstr "V-Stich"
+
+#: src/studio/dock.rs
+msgid "The stitch over the fabric's raw edge. Satin: a dense column. E stitch and V stitch: a line along the edge with prongs into the piece, which hold it down themselves, so there is no tack-down."
+msgstr "Der Stich über der offenen Stoffkante. Satin: eine dichte Raupe. E-Stich und V-Stich: eine Linie entlang der Kante mit Zacken ins Stück, die es selbst festhalten, also ohne Heftstich."
+
+#: src/studio/dock.rs
+msgid "Tack-down"
+msgstr "Heftstich"
+
+#: src/studio/dock.rs
+msgid "What holds the piece down before you trim it, with a stop after it. Run is sewn a little inside the edge so it always catches the piece. Off: cut the piece to shape before you lay it down."
+msgstr "Was das Stück festhält, bevor du es zurückschneidest, mit einem Halt danach. Geradstich wird etwas innerhalb der Kante gestickt, damit er das Stück immer erfasst. Aus: schneide das Stück vor dem Auflegen in Form."
+
+#: src/studio/dock.rs
+msgid "Reach"
+msgstr "Reichweite"
+
+#: src/studio/dock.rs
+msgid "How far the prongs reach into the piece"
+msgstr "Wie weit die Zacken ins Stück reichen"
+
+#: src/studio/dock.rs
+msgid "How far apart the prongs are along the edge"
+msgstr "Wie weit die Zacken entlang der Kante auseinanderliegen"
 
 #: src/studio/dock.rs
 msgid "Cover"
@@ -12798,6 +12834,10 @@ msgid "The latest release on GitHub isn't one ZigZag can update to."
 msgstr "Auf die neueste Version auf GitHub kann ZigZag nicht aktualisieren."
 
 #: src/studio/update.rs
+msgid "The update didn't pass its own check on this computer, so it wasn't installed ({error}). Nothing was changed."
+msgstr "Das Update hat seine eigene Prüfung auf diesem Computer nicht bestanden, daher wurde es nicht installiert ({error}). Nichts wurde geändert."
+
+#: src/studio/update.rs
 msgid "The update didn't pass its own check on this Mac, so it wasn't installed ({error}). Nothing was changed."
 msgstr "Das Update hat seine eigene Prüfung auf diesem Mac nicht bestanden, daher wurde es nicht installiert ({error}). Nichts wurde geändert."
 
@@ -12894,6 +12934,22 @@ msgid "Couldn't put the update in place ({error}), and the old ZigZag is now at 
 msgstr "Das Update konnte nicht eingesetzt werden ({error}), und das alte ZigZag liegt jetzt unter {old}. Bewege es zurück nach {app}."
 
 #: src/studio/update.rs
+msgid "Couldn't find ZigZag inside the download."
+msgstr "ZigZag wurde im Download nicht gefunden."
+
+#: src/studio/update.rs
+msgid "The download doesn't contain zigzag-studio."
+msgstr "Der Download enthält zigzag-studio nicht."
+
+#: src/studio/update.rs
+msgid "Couldn't read {folder} ({error})."
+msgstr "{folder} konnte nicht gelesen werden ({error})."
+
+#: src/studio/update.rs
+msgid "The version before this one isn't kept on this computer any more."
+msgstr "Die vorherige Version ist auf diesem Computer nicht mehr aufbewahrt."
+
+#: src/studio/update.rs
 msgid "The update is installed, but ZigZag couldn't reopen itself ({error}). Quit and open it again."
 msgstr "Das Update ist installiert, aber ZigZag konnte sich nicht neu öffnen ({error}). Beende ZigZag und öffne es wieder."
 
@@ -12904,6 +12960,10 @@ msgstr "Diese Kopie von ZigZag wurde aus dem Quellcode gebaut und sucht daher ni
 #: src/studio/update.rs
 msgid "ZigZag isn't running as an app here, so it can't replace itself."
 msgstr "ZigZag läuft hier nicht als App und kann sich daher nicht selbst ersetzen."
+
+#: src/studio/update.rs
+msgid "ZigZag isn't running from an extracted folder here, so it can't replace itself."
+msgstr "ZigZag läuft hier nicht aus einem entpackten Ordner und kann sich daher nicht selbst ersetzen."
 
 #: src/studio/update.rs
 msgid "{got} of {total} MB"
@@ -13072,6 +13132,10 @@ msgstr "Der Download für Windows ist noch nicht bereit. Versuche es in ein paar
 #: src/studio/update.rs
 msgid "Install and Relaunch"
 msgstr "Installieren und neu starten"
+
+#: src/studio/update.rs
+msgid "Downloads it, checks it, puts it in place of this one and opens it. Your open documents come back."
+msgstr "Lädt es herunter, prüft es, setzt es an die Stelle dieser Version und öffnet es. Deine offenen Dokumente kommen zurück."
 
 #: src/studio/update.rs
 msgid "Downloads it, checks it's signed by ZigZag's developer, puts it in place of this one and opens it. Your open documents come back."

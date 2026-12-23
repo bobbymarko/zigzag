@@ -26,6 +26,9 @@
 //!              (flat: its edge at 45 degrees, oval: lying flat), degrees: with its
 //!              line as that's turned, or by the Angle it's given
 //!   corner=C   how a satin line turns sharp corners: auto, hand, mitre or cap
+//!   tack=T     appliqué tack-down: off, zigzag (the default), e, v or run
+//!   cover=C    appliqué cover: satin (the default), e or v (these hold the
+//!              piece down themselves: no tack-down is sewn with them)
 //!   border     satin on a filled shape follows its outline instead of filling it
 //!              (couching: border=0 fills the shape with rows of yarn)
 //!   follow=F   contour fill's rows go round the outline (shape) or in circles (circle).
@@ -325,7 +328,7 @@ impl Join {
     }
 }
 
-/// One of an appliqué's three steps, sewn by an object of its own once
+/// One of an appliqué's steps, sewn by an object of its own once
 /// the appliqué is broken apart (Stitch › Appliqué › Break Apart Appliqué): its
 /// placement line, its tack-down, or its satin cover. `step=placement`,
 /// `step=tackdown`, `step=cover` in an id.
@@ -366,6 +369,17 @@ impl AppliqueStep {
         }
     }
 
+    /// The word its object's name ends with once the appliqué is broken
+    /// apart (`heart placement`).
+    pub fn word(self) -> &'static str {
+        match self {
+            AppliqueStep::Placement => "placement",
+            AppliqueStep::TackDown => "tack-down",
+            AppliqueStep::Cover => "cover",
+            AppliqueStep::Material => "material",
+        }
+    }
+
     /// Which of the appliqué's sewing steps it is (0, 1, 2; after them, the
     /// outline to cut by).
     pub fn index(self) -> usize {
@@ -375,6 +389,101 @@ impl AppliqueStep {
             AppliqueStep::Cover => 2,
             AppliqueStep::Material => 3,
         }
+    }
+}
+
+/// How an appliqué's piece is held down before it's trimmed and covered
+/// (PE-Design's tack-down stitches, plus a running line). `tack=v` in an
+/// id; unset, a narrow zigzag. Not sewn with an E or V stitch cover,
+/// which holds the piece down itself (see [`AppliqueCover::tacks`]).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub enum AppliqueTack {
+    /// No tack-down: the piece is cut to shape before it's laid down.
+    Off,
+    /// A narrow zigzag across the cut edge (ZigZag's tack-down before
+    /// there was a choice).
+    #[default]
+    Zigzag,
+    /// E stitch: a running line on the edge with prongs into the piece.
+    E,
+    /// V stitch: a running line on the edge with a V into the piece now
+    /// and then.
+    V,
+    /// A running line a little inside the edge, so it always catches the
+    /// piece.
+    Run,
+}
+
+impl AppliqueTack {
+    pub const ALL: [AppliqueTack; 5] = [
+        AppliqueTack::Off,
+        AppliqueTack::Zigzag,
+        AppliqueTack::E,
+        AppliqueTack::V,
+        AppliqueTack::Run,
+    ];
+
+    pub fn parse(s: &str) -> Option<AppliqueTack> {
+        match s {
+            "off" | "none" | "0" => Some(AppliqueTack::Off),
+            "zigzag" | "z" => Some(AppliqueTack::Zigzag),
+            "e" | "estitch" => Some(AppliqueTack::E),
+            "v" | "vstitch" => Some(AppliqueTack::V),
+            "run" | "running" => Some(AppliqueTack::Run),
+            _ => None,
+        }
+    }
+
+    pub fn name(self) -> &'static str {
+        match self {
+            AppliqueTack::Off => "off",
+            AppliqueTack::Zigzag => "zigzag",
+            AppliqueTack::E => "e",
+            AppliqueTack::V => "v",
+            AppliqueTack::Run => "run",
+        }
+    }
+}
+
+/// The stitch that covers an appliqué's raw edge (PE-Design's covering
+/// stitches). `cover=e` in an id; unset, satin.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub enum AppliqueCover {
+    /// A satin column over the edge.
+    #[default]
+    Satin,
+    /// E stitch (blanket stitch): a running line along the edge with
+    /// straight prongs into the piece.
+    E,
+    /// V stitch: a running line along the edge with a V into the piece
+    /// every so often.
+    V,
+}
+
+impl AppliqueCover {
+    pub const ALL: [AppliqueCover; 3] = [AppliqueCover::Satin, AppliqueCover::E, AppliqueCover::V];
+
+    pub fn parse(s: &str) -> Option<AppliqueCover> {
+        match s {
+            "satin" => Some(AppliqueCover::Satin),
+            "e" | "estitch" | "blanket" => Some(AppliqueCover::E),
+            "v" | "vstitch" => Some(AppliqueCover::V),
+            _ => None,
+        }
+    }
+
+    pub fn name(self) -> &'static str {
+        match self {
+            AppliqueCover::Satin => "satin",
+            AppliqueCover::E => "e",
+            AppliqueCover::V => "v",
+        }
+    }
+
+    /// Whether a tack-down is sewn before this cover: an E or a V stitch
+    /// holds the piece down itself, as in PE-Design.
+    pub fn tacks(self) -> bool {
+        self == AppliqueCover::Satin
     }
 }
 
@@ -583,6 +692,10 @@ pub struct Params {
     /// An appliqué sewing one of its steps alone (see [`AppliqueStep`]):
     /// `None`, all three, with a stop after the first two.
     pub step: Option<AppliqueStep>,
+    /// An appliqué's tack-down stitch (see [`AppliqueTack`]). `tack=run`.
+    pub applique_tack: Option<AppliqueTack>,
+    /// An appliqué's cover stitch (see [`AppliqueCover`]). `cover=e`.
+    pub applique_cover: Option<AppliqueCover>,
     /// The cut, stop or join said of this object was set by an agent,
     /// not by hand: the lists show it as they show what ZigZag decides
     /// (an agent's choices are automatic ones, made for the person).
@@ -812,6 +925,22 @@ pub mod defaults {
     pub const APPLIQUE_WIDTH: f64 = 3.0;
     /// An appliqué's tack-down zigzag, sewn centered on the cut edge, mm.
     pub const APPLIQUE_TACK_WIDTH: f64 = 1.2;
+    /// An E or V stitch appliqué cover: how far its prongs reach into the
+    /// piece, and how far apart they are, mm. A width or spacing kept from
+    /// a satin cover (its 0.4 mm density) is brought inside the ranges.
+    pub const APPLIQUE_E_WIDTH: f64 = 2.5;
+    pub const APPLIQUE_E_SPACING: f64 = 2.5;
+    pub const APPLIQUE_V_WIDTH: f64 = 3.0;
+    pub const APPLIQUE_V_SPACING: f64 = 4.0;
+    pub const APPLIQUE_PRONG_WIDTH_MM: std::ops::RangeInclusive<f64> = 1.0..=6.0;
+    pub const APPLIQUE_PRONG_SPACING_MM: std::ops::RangeInclusive<f64> = 1.5..=10.0;
+    /// An E or V stitch tack-down's prongs: reach and spacing, mm.
+    pub const APPLIQUE_TACK_PRONG: f64 = 1.5;
+    pub const APPLIQUE_TACK_E_SPACING: f64 = 2.5;
+    pub const APPLIQUE_TACK_V_SPACING: f64 = 4.0;
+    /// How far inside the cut edge a running tack-down is sewn, mm: far
+    /// enough that it catches the piece if it has shifted a little.
+    pub const APPLIQUE_TACK_RUN_INSET: f64 = 1.0;
     pub const CROSS_CELL: f64 = 2.5;
     pub const MEANDER_SPACING: f64 = 3.0;
     pub const RIPPLE_SPACING: f64 = 2.5;
@@ -928,6 +1057,8 @@ impl Params {
             trim,
             join,
             step,
+            applique_tack,
+            applique_cover,
             agent_set,
             letters,
             trim_before,
@@ -1031,6 +1162,8 @@ impl Params {
         trim.hash(h);
         join.hash(h);
         step.hash(h);
+        applique_tack.hash(h);
+        applique_cover.hash(h);
         agent_set.hash(h);
         letters.hash(h);
         trim_before.hash(h);
@@ -1292,6 +1425,43 @@ impl Params {
         let off = (w / 2.0 - defaults::APPLIQUE_TACK_WIDTH / 2.0).max(0.0) / w;
         let off = off.min(0.25) * 100.0;
         (50.0 - off)..=(50.0 + off)
+    }
+    /// The steps a whole appliqué is sewn in, in order: a stop after each
+    /// but the last. No tack-down where none is sewn (see
+    /// [`Params::applique_tack`]).
+    pub fn applique_steps(&self) -> Vec<AppliqueStep> {
+        let mut steps = vec![AppliqueStep::Placement];
+        if self.applique_tack().is_some() {
+            steps.push(AppliqueStep::TackDown);
+        }
+        steps.push(AppliqueStep::Cover);
+        steps
+    }
+    /// The stitch an appliqué's raw edge is covered with.
+    pub fn applique_cover(&self) -> AppliqueCover {
+        self.applique_cover.unwrap_or_default()
+    }
+    /// The tack-down an appliqué is sewn with: `None` when there's none,
+    /// switched off or not sewn under an E or V stitch cover.
+    pub fn applique_tack(&self) -> Option<AppliqueTack> {
+        let tack = self.applique_tack.unwrap_or_default();
+        (self.applique_cover().tacks() && tack != AppliqueTack::Off).then_some(tack)
+    }
+    /// An E or V stitch cover's prong reach and spacing, mm (see
+    /// [`defaults::APPLIQUE_E_WIDTH`]).
+    pub fn applique_prongs(&self) -> (f64, f64) {
+        let (w, sp) = match self.applique_cover() {
+            AppliqueCover::V => (defaults::APPLIQUE_V_WIDTH, defaults::APPLIQUE_V_SPACING),
+            _ => (defaults::APPLIQUE_E_WIDTH, defaults::APPLIQUE_E_SPACING),
+        };
+        let clamp = |v: f64, r: std::ops::RangeInclusive<f64>| v.clamp(*r.start(), *r.end());
+        (
+            clamp(self.width.unwrap_or(w), defaults::APPLIQUE_PRONG_WIDTH_MM),
+            clamp(
+                self.spacing_set().unwrap_or(sp),
+                defaults::APPLIQUE_PRONG_SPACING_MM,
+            ),
+        )
     }
     pub fn underlay_on(&self) -> bool {
         self.underlay.unwrap_or(defaults::UNDERLAY)
@@ -1660,6 +1830,8 @@ impl Params {
             join: child.join.or(self.join),
             // (An object's own: which step of its appliqué it is.)
             step: child.step,
+            applique_tack: child.applique_tack.or(self.applique_tack),
+            applique_cover: child.applique_cover.or(self.applique_cover),
             trim_before: child.trim_before.or(self.trim_before),
             hide: child.hide.or(self.hide),
             lock: child.lock.or(self.lock),
@@ -1884,6 +2056,8 @@ impl Params {
             "tol" => self.tolerance = num.map(|v| v.clamp(0.0, 1.0)),
             "join" => self.join = Join::parse(v),
             "step" => self.step = AppliqueStep::parse(v),
+            "tack" => self.applique_tack = AppliqueTack::parse(v),
+            "cover" => self.applique_cover = AppliqueCover::parse(v),
             "set" => self.agent_set = (v == "agent").then_some(true),
             "letters" => {
                 let said: Vec<(usize, Link)> = v
@@ -1966,6 +2140,12 @@ impl Params {
         }
         if let Some(st) = self.step {
             t.push(format!("step={}", st.name()));
+        }
+        if let Some(tack) = self.applique_tack {
+            t.push(format!("tack={}", tack.name()));
+        }
+        if let Some(cover) = self.applique_cover {
+            t.push(format!("cover={}", cover.name()));
         }
         if self.agent_set == Some(true) {
             t.push("set=agent".into());

@@ -1,6 +1,6 @@
 //! Updates: ZigZag looks at its latest release on GitHub, says when
-//! there's a newer one, and on macOS and installed Windows copies
-//! installs it and opens it again.
+//! there's a newer one, and on macOS, installed Windows copies and
+//! writable Linux copies installs it and opens it again.
 //!
 //! Nothing about how a release is made changes: it reads the release as
 //! `packaging/macos/publish-release.sh` publishes it (the tag `vX.Y.Z`, the
@@ -39,7 +39,10 @@
 //!
 //! Windows uses the signed Inno Setup installer, with a copy of Studio
 //! outside the install folder to wait for exit, update and watch startup.
-//! Portable Windows and Linux copies still open the release page.
+//! Linux extracts `ZigZag-X.Y.Z-x86_64-linux.tar.gz` after checking
+//! `SHA256SUMS-linux.txt` and `--self-check`, keeping the previous copy in
+//! `.ZigZag-previous` for rollback. Portable Windows and read-only Linux
+//! copies (such as Flatpak or system packages) still open the release page.
 
 #[cfg(windows)]
 pub(crate) mod windows;
@@ -126,6 +129,10 @@ pub fn release_from_json(v: &Value, os: &str) -> Option<Release> {
         "windows" => (
             format!("ZigZag-{name}-x86_64-windows-setup.exe"),
             "SHA256SUMS-windows.txt",
+        ),
+        "linux" => (
+            format!("ZigZag-{name}-x86_64-linux.tar.gz"),
+            "SHA256SUMS-linux.txt",
         ),
         _ => (String::new(), ""),
     };
@@ -290,6 +297,67 @@ pub fn running_app() -> Option<PathBuf> {
         .then(|| app.to_path_buf())
 }
 
+/// The extracted Linux release directory this is running from, when
+/// `zigzag-studio` sits alongside its bundled `fonts/` folder.
+pub fn running_linux_dir() -> Option<PathBuf> {
+    if !cfg!(target_os = "linux") {
+        return None;
+    }
+    let exe = std::env::current_exe().ok()?;
+    let exe = exe.canonicalize().unwrap_or(exe);
+    let dir = exe.parent()?;
+    (dir.join("zigzag-studio").is_file() && dir.join("fonts").is_dir())
+        .then(|| dir.to_path_buf())
+}
+
+/// Whether this Linux copy sits in a user-writable extracted directory
+/// (not Flatpak, `/usr`, `/app`, or `/snap`) and can replace itself.
+fn linux_install_writable() -> bool {
+    static WRITABLE: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *WRITABLE.get_or_init(|| {
+        if !cfg!(all(target_os = "linux", target_arch = "x86_64")) {
+            return false;
+        }
+        if Path::new("/.flatpak-info").exists() {
+            return false;
+        }
+        let Some(dir) = running_linux_dir() else {
+            return false;
+        };
+        if dir.starts_with("/usr") || dir.starts_with("/app") || dir.starts_with("/snap") {
+            return false;
+        }
+        let probe = dir.join(format!(".zigzag-write-probe-{}", std::process::id()));
+        if std::fs::OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .open(&probe)
+            .is_ok()
+        {
+            let _ = std::fs::remove_file(&probe);
+            true
+        } else {
+            false
+        }
+    })
+}
+
+fn linux_exe(install_dir: &Path) -> PathBuf {
+    install_dir.join("zigzag-studio")
+}
+
+/// Root path whose parent holds `.ZigZag-previous` and `.ZigZag-update-*`
+/// on macOS (`.../ZigZag.app`) and Linux (`.../zigzag/zigzag-studio`).
+fn state_root() -> Option<PathBuf> {
+    if cfg!(target_os = "macos") {
+        running_app()
+    } else if cfg!(target_os = "linux") {
+        running_linux_dir().map(|d| linux_exe(&d))
+    } else {
+        None
+    }
+}
+
 /// The Developer ID team an app is signed by, if it's signed by one.
 fn team_of(app: &Path) -> Option<String> {
     let out = Command::new("codesign")
@@ -349,17 +417,16 @@ pub fn self_check() -> i32 {
 /// program can wait on the system looking it over).
 const SELF_CHECK_WAIT: std::time::Duration = std::time::Duration::from_secs(60);
 
-/// Run the copy at `app` with `--self-check`, and hear that it's well.
+/// Run `exe` with `--self-check`, and hear that it's well.
 /// (`cancelled` is asked while it's waited for: the copy is stopped.)
-fn runs(app: &Path, cancelled: &dyn Fn() -> bool) -> Result<(), String> {
+fn run_self_check(exe: &Path, cancelled: &dyn Fn() -> bool) -> Result<String, String> {
     let not = |why: &str| {
         tr!(
-            "The update didn't pass its own check on this Mac, so it wasn't installed ({error}). Nothing was changed.",
+            "The update didn't pass its own check on this computer, so it wasn't installed ({error}). Nothing was changed.",
             error = why
         )
     };
-    let exe = plist(app, "CFBundleExecutable").ok_or_else(|| not("no program in it"))?;
-    let mut child = Command::new(app.join("Contents/MacOS").join(exe))
+    let mut child = Command::new(exe)
         .arg(SELF_CHECK)
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
@@ -391,10 +458,21 @@ fn runs(app: &Path, cancelled: &dyn Fn() -> bool) -> Result<(), String> {
         let _ = std::io::Read::read_to_string(&mut out, &mut said);
     }
     if status.success() && said.contains(SELF_CHECK_OK) {
-        Ok(())
+        Ok(said)
     } else {
         Err(not(&format!("{status}")))
     }
+}
+
+/// Run the copy at `app` with `--self-check`, and hear that it's well.
+fn runs(app: &Path, cancelled: &dyn Fn() -> bool) -> Result<(), String> {
+    let exe = plist(app, "CFBundleExecutable").ok_or_else(|| {
+        tr!(
+            "The update didn't pass its own check on this Mac, so it wasn't installed ({error}). Nothing was changed.",
+            error = "no program in it"
+        )
+    })?;
+    run_self_check(&app.join("Contents/MacOS").join(exe), cancelled).map(|_| ())
 }
 
 /// `14.6.1` as numbers, to compare.
@@ -489,8 +567,11 @@ fn developer_id_requirement(team: &str) -> Option<String> {
 ///   was gone back from).
 /// * [`KEPT_AT`]: when the old app was kept, which is what its fortnight
 ///   is counted from.
+/// * [`KEPT_VERSION`]: the version of the kept copy (for Linux, which has
+///   no Info.plist).
 pub const KEPT_DIR: &str = ".ZigZag-previous";
 const KEPT_APP: &str = "ZigZag.kept";
+const KEPT_VERSION: &str = "kept-version";
 const PENDING: &str = "pending";
 const PUT_BACK: &str = "put-back";
 const SKIP: &str = "skip";
@@ -524,6 +605,7 @@ fn keep_previous(app: &Path, old: &Path, version: &str) -> bool {
         && std::fs::write(keep.join(PENDING), version).is_ok()
         && std::fs::write(keep.join(KEPT_AT), since_1970(std::time::SystemTime::now()).to_string())
             .is_ok()
+        && std::fs::write(keep.join(KEPT_VERSION), env!("CARGO_PKG_VERSION")).is_ok()
         && std::fs::rename(old, keep.join(KEPT_APP)).is_ok();
     if !kept {
         let _ = std::fs::remove_dir_all(&keep);
@@ -567,8 +649,16 @@ fn failed_lately(app: &Path, now: std::time::SystemTime) -> Option<Version> {
 
 /// The version kept beside `app` to go back to, if there is one.
 pub fn previous(app: &Path) -> Option<Version> {
-    let kept = kept_dir(app)?.join(KEPT_APP);
-    parse_version(&plist(&kept, "CFBundleShortVersionString")?)
+    let keep = kept_dir(app)?;
+    let kept = keep.join(KEPT_APP);
+    if !kept.is_dir() {
+        return None;
+    }
+    if app.extension().is_some_and(|e| e == "app") {
+        parse_version(&plist(&kept, "CFBundleShortVersionString")?)
+    } else {
+        noted(app, KEPT_VERSION)
+    }
 }
 
 /// A version named by one of the kept folder's notes.
@@ -641,7 +731,7 @@ impl Drop for Scratch {
         // If both installing the new app and restoring the old one failed,
         // this is the only copy left. Keep it at the recovery path reported
         // to the user, while still detaching the downloaded image above.
-        if !self.dir.join("ZigZag-old.app").exists() {
+        if !has_old_backup(&self.dir) {
             let _ = std::fs::remove_dir_all(&self.dir);
         }
     }
@@ -680,6 +770,10 @@ pub fn staged(app: &Path) -> Option<(Version, PathBuf)> {
         .max_by_key(|(v, _)| *v)
 }
 
+fn has_old_backup(dir: &Path) -> bool {
+    dir.join("ZigZag-old.app").exists() || dir.join("ZigZag-old").exists()
+}
+
 /// Every staging folder beside `app` that holds an update ready to go in.
 /// (Not one with anything else in it: a download under way, or the old
 /// app after a change of places that went wrong.)
@@ -687,6 +781,7 @@ fn ready_stages(app: &Path) -> Vec<(Version, PathBuf)> {
     let Some(home) = app.parent() else {
         return Vec::new();
     };
+    let is_mac = app.extension().is_some_and(|e| e == "app");
     std::fs::read_dir(home)
         .into_iter()
         .flatten()
@@ -695,8 +790,12 @@ fn ready_stages(app: &Path) -> Vec<(Version, PathBuf)> {
         .filter_map(|e| {
             let dir = e.path();
             let version = parse_version(&std::fs::read_to_string(dir.join(READY)).ok()?)?;
-            (dir.join("ZigZag.app").is_dir() && !dir.join("ZigZag-old.app").exists())
-                .then_some((version, dir))
+            let staged_ok = if is_mac {
+                dir.join("ZigZag.app").is_dir()
+            } else {
+                dir.join("ZigZag/zigzag-studio").is_file()
+            };
+            (staged_ok && !has_old_backup(&dir)).then_some((version, dir))
         })
         .collect()
 }
@@ -715,9 +814,7 @@ fn unfinished_stages(app: &Path) -> Vec<PathBuf> {
         .filter_map(|e| e.ok())
         .filter(|e| e.file_name().to_string_lossy().starts_with(".ZigZag-update-"))
         .map(|e| e.path())
-        .filter(|dir| {
-            dir.is_dir() && !dir.join(READY).exists() && !dir.join("ZigZag-old.app").exists()
-        })
+        .filter(|dir| dir.is_dir() && !dir.join(READY).exists() && !has_old_backup(dir))
         .collect()
 }
 
@@ -1006,6 +1103,367 @@ fn relaunch_after_quit(pid: u32, app: &Path, leftovers: &Path, opener: &str) -> 
     relaunch_traced(pid, app, leftovers, opener, None)
 }
 
+/// Linux counterpart to [`prepare_mac`]: downloads the release `.tar.gz`,
+/// verifies its SHA-256 against `SHA256SUMS-linux.txt`, extracts it into a
+/// staging folder inside `install_dir`, and runs `zigzag-studio --self-check`.
+pub fn prepare_linux(
+    release: &Release,
+    install_dir: &Path,
+    got: &dyn Fn(u64),
+    cancelled: &dyn Fn() -> bool,
+) -> Result<PathBuf, String> {
+    let name = version_name(release.version);
+    let (Some(asset), Some(sums)) = (&release.asset, &release.sums) else {
+        return Err(by_hand(tr(
+            "This release doesn't have a download ZigZag can install by itself.",
+        )));
+    };
+    let stage = install_dir.join(format!(
+        ".ZigZag-update-{}-{}",
+        std::process::id(),
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map_or(0, |d| d.as_millis())
+    ));
+    std::fs::create_dir(&stage).map_err(|e| {
+        by_hand(&tr!(
+            "ZigZag can't write to {folder} ({error}), so it can't replace itself.",
+            folder = install_dir.display(),
+            error = e
+        ))
+    })?;
+    let scratch = Scratch {
+        dir: stage.clone(),
+        mounted: None,
+    };
+
+    let tarball = stage.join(&asset.name);
+    let listed = download(asset, sums, &tarball, got, cancelled)?;
+    let sum = run(Command::new("sha256sum").arg(&tarball))
+        .ok()
+        .and_then(|out| out.split_whitespace().next().map(str::to_ascii_lowercase))
+        .ok_or(tr("The download couldn't be checked."))?;
+    if sum != listed {
+        return Err(tr(
+            "The download doesn't match the release's checksum. Nothing was changed; try again later.",
+        )
+        .into());
+    }
+    if cancelled() {
+        return Err(CANCELLED.into());
+    }
+
+    let extracted = stage.join("extracted");
+    std::fs::create_dir(&extracted)
+        .map_err(|e| tr!("Couldn't open the download ({error}).", error = e))?;
+    run(Command::new("tar")
+        .args(["-xzf"])
+        .arg(&tarball)
+        .arg("-C")
+        .arg(&extracted))
+    .map_err(|e| tr!("Couldn't open the download ({error}).", error = e))?;
+
+    let expected = extracted.join(format!("ZigZag-{name}-x86_64-linux"));
+    let unpacked = if expected.is_dir() {
+        expected
+    } else {
+        std::fs::read_dir(&extracted)
+            .ok()
+            .and_then(|mut it| {
+                it.find_map(|e| e.ok().map(|e| e.path()).filter(|p| p.is_dir()))
+            })
+            .ok_or_else(|| tr("Couldn't find ZigZag inside the download."))?
+    };
+    let new_dir = stage.join("ZigZag");
+    std::fs::rename(&unpacked, &new_dir)
+        .map_err(|e| tr!("Couldn't copy the update into place ({error}).", error = e))?;
+    let _ = std::fs::remove_dir_all(&extracted);
+    let _ = std::fs::remove_file(&tarball);
+
+    let new_exe = new_dir.join("zigzag-studio");
+    if !new_exe.is_file() {
+        return Err(tr("The download doesn't contain zigzag-studio.").into());
+    }
+    let said = run_self_check(&new_exe, cancelled)?;
+    let expected_line = format!("{SELF_CHECK_OK} {name}");
+    if !said.lines().any(|l| l.trim() == expected_line) {
+        return Err(tr!(
+            "The download isn't ZigZag {version}, so it wasn't installed.",
+            version = name
+        ));
+    }
+    if cancelled() {
+        return Err(CANCELLED.into());
+    }
+
+    std::fs::write(stage.join(READY), &name)
+        .map_err(|e| tr!("Couldn't copy the update into place ({error}).", error = e))?;
+    std::mem::forget(scratch);
+    Ok(stage)
+}
+
+/// In the kept folder, the note of what the installed release is made of
+/// (one name from the top of its folder to a line). An update and a Go Back
+/// move only these: whatever else is in the install folder (a design saved
+/// there, say) is never touched.
+const SHIPPED: &str = "shipped";
+
+/// The names at the top of `dir`: what a release ships.
+fn shipped_names(dir: &Path) -> Result<Vec<std::ffi::OsString>, String> {
+    let entries = std::fs::read_dir(dir)
+        .map_err(|e| tr!("Couldn't read {folder} ({error}).", folder = dir.display(), error = e))?;
+    Ok(entries.flatten().map(|e| e.file_name()).collect())
+}
+
+/// What the release installed here is made of, as noted when it went in.
+fn noted_shipped(install_dir: &Path) -> Vec<std::ffi::OsString> {
+    kept_dir(&linux_exe(install_dir))
+        .and_then(|keep| std::fs::read_to_string(keep.join(SHIPPED)).ok())
+        .map(|t| t.lines().filter(|l| !l.is_empty()).map(Into::into).collect())
+        .unwrap_or_default()
+}
+
+/// Move each of `names` that's in `from` into `to`, putting back the ones
+/// already moved if one fails. The names moved.
+fn move_named(
+    from: &Path,
+    to: &Path,
+    names: &[std::ffi::OsString],
+) -> Result<Vec<std::ffi::OsString>, String> {
+    let mut moved = Vec::new();
+    for name in names {
+        let src = from.join(name);
+        if src.symlink_metadata().is_err() {
+            continue;
+        }
+        if let Err(e) = std::fs::rename(&src, to.join(name)) {
+            for m in moved.into_iter().rev() {
+                let _ = std::fs::rename(to.join(&m), from.join(&m));
+            }
+            return Err(format!("{e}"));
+        }
+        moved.push(name.clone());
+    }
+    Ok(moved)
+}
+
+fn aside_failed(e: impl std::fmt::Display) -> String {
+    by_hand(&tr!(
+        "ZigZag couldn't move itself aside ({error}), so it can't replace itself.",
+        error = e
+    ))
+}
+
+/// Linux counterpart to [`swap_mac`]: moves ZigZag's own files out of
+/// `install_dir` to `.ZigZag-previous/ZigZag.kept` and the staged release's
+/// into it, keeping the install path and any symlinks to it intact.
+/// Anything else in the folder stays where it is.
+pub fn swap_linux(stage: &Path, install_dir: &Path) -> Result<(), String> {
+    let new_dir = stage.join("ZigZag");
+    let name = std::fs::read_to_string(stage.join(READY))
+        .ok()
+        .filter(|_| new_dir.join("zigzag-studio").is_file())
+        .ok_or_else(|| by_hand(tr("The update that was ready isn't there any more.")))?;
+    let name = name.trim().to_string();
+    let shipped = shipped_names(&new_dir)?;
+    // (What the last update installed goes too: a file this release drops.)
+    let mut leaving = shipped.clone();
+    for n in noted_shipped(install_dir) {
+        if !leaving.contains(&n) {
+            leaving.push(n);
+        }
+    }
+
+    let old_dir = stage.join("ZigZag-old");
+    std::fs::create_dir(&old_dir).map_err(aside_failed)?;
+    let aside = match move_named(install_dir, &old_dir, &leaving) {
+        Ok(moved) => moved,
+        Err(e) => {
+            // (Nothing was moved: the empty folder doesn't stay to hold this
+            // update back, which can be tried again.)
+            let _ = std::fs::remove_dir(&old_dir);
+            return Err(aside_failed(e));
+        }
+    };
+    if let Err(e) = move_named(&new_dir, install_dir, &shipped) {
+        return Err(match move_named(&old_dir, install_dir, &aside) {
+            Ok(_) => {
+                let _ = std::fs::remove_dir(&old_dir);
+                tr!(
+                    "Couldn't put the update in place ({error}). Nothing was changed.",
+                    error = e
+                )
+            }
+            Err(_) => tr!(
+                "Couldn't put the update in place ({error}), and the old ZigZag is now at {old}. Move it back to {app}.",
+                error = e,
+                old = old_dir.display(),
+                app = install_dir.display()
+            ),
+        });
+    }
+    let _ = std::fs::remove_file(stage.join(READY));
+    if keep_previous(&linux_exe(install_dir), &old_dir, &name)
+        && let Some(keep) = kept_dir(&linux_exe(install_dir))
+    {
+        let list: String = shipped
+            .iter()
+            .map(|n| format!("{}\n", n.to_string_lossy()))
+            .collect();
+        let _ = std::fs::write(keep.join(SHIPPED), list);
+    }
+    Ok(())
+}
+
+/// Linux counterpart to [`go_back`]: ZigZag's own files now in `install_dir`
+/// go to `.ZigZag-previous/ZigZag.left` and the kept ones come back. Anything
+/// else in the folder (a design saved since the update) stays where it is.
+pub fn go_back_linux(install_dir: &Path) -> Result<PathBuf, String> {
+    let keep = kept_dir(&linux_exe(install_dir))
+        .ok_or(tr("ZigZag couldn't tell where it's installed."))?;
+    let kept = keep.join(KEPT_APP);
+    let current = noted_shipped(install_dir);
+    if !kept.join("zigzag-studio").is_file() || current.is_empty() {
+        return Err(by_hand(tr(
+            "The version before this one isn't kept on this computer any more.",
+        )));
+    }
+    let restoring = shipped_names(&kept)?;
+    let left = keep.join("ZigZag.left");
+    let _ = std::fs::remove_dir_all(&left);
+    std::fs::create_dir_all(&left).map_err(aside_failed)?;
+    let aside = match move_named(install_dir, &left, &current) {
+        Ok(moved) => moved,
+        Err(e) => {
+            let _ = std::fs::remove_dir(&left);
+            return Err(aside_failed(e));
+        }
+    };
+    if let Err(e) = move_named(&kept, install_dir, &restoring) {
+        return Err(match move_named(&left, install_dir, &aside) {
+            Ok(_) => {
+                let _ = std::fs::remove_dir(&left);
+                tr!(
+                    "Couldn't put the earlier version in place ({error}). Nothing was changed.",
+                    error = e
+                )
+            }
+            Err(_) => tr!(
+                "Couldn't put the earlier version in place ({error}), and this ZigZag is now at {old}. Move it back to {app}.",
+                error = e,
+                old = left.display(),
+                app = install_dir.display()
+            ),
+        });
+    }
+    let _ = std::fs::remove_dir_all(&kept);
+    let _ = std::fs::remove_file(keep.join(PENDING));
+    let _ = std::fs::remove_file(keep.join(KEPT_AT));
+    let _ = std::fs::remove_file(keep.join(KEPT_VERSION));
+    let _ = std::fs::remove_file(keep.join(SHIPPED));
+    let _ = std::fs::write(keep.join(SKIP), env!("CARGO_PKG_VERSION"));
+    Ok(left)
+}
+
+/// What the relaunched copy is told when it's the one just installed, as the
+/// version: so it can say, if it hands over to a ZigZag that's open already,
+/// that it did open (see [`handed_over`]).
+const WATCH_STARTUP: &str = "ZIGZAG_WATCH_STARTUP";
+
+/// The copy just installed found ZigZag open already and handed over to it
+/// (see `instance`), then exits at once: say it opened, as a first window
+/// would, or the script waiting on it takes this clean exit for a start that
+/// failed and puts the old version back over a good update.
+#[cfg(target_os = "linux")]
+pub(crate) fn handed_over() {
+    if std::env::var(WATCH_STARTUP).ok().as_deref() == Some(env!("CARGO_PKG_VERSION"))
+        && let Some(keep) = running_linux_dir().and_then(|d| kept_dir(&linux_exe(&d)))
+    {
+        let _ = std::fs::remove_file(keep.join(PENDING));
+    }
+}
+
+/// Linux counterpart to [`relaunch_after_quit`]: waits for `pid` to exit,
+/// cleans `leftovers`, launches `install_dir/zigzag-studio`, and if it exits
+/// within [`OPENS_WITHIN`] seconds with `.ZigZag-previous/pending` still
+/// present, restores `.ZigZag-previous/ZigZag.kept` and relaunches it.
+#[cfg_attr(not(any(test, target_os = "linux")), allow(dead_code))]
+fn relaunch_after_quit_linux(
+    pid: u32,
+    install_dir: &Path,
+    leftovers: &Path,
+) -> Result<(), String> {
+    relaunch_linux_traced(pid, install_dir, leftovers, None)
+}
+
+#[cfg_attr(not(any(test, target_os = "linux")), allow(dead_code))]
+fn relaunch_linux_traced(
+    pid: u32,
+    install_dir: &Path,
+    leftovers: &Path,
+    trace: Option<&Path>,
+) -> Result<(), String> {
+    let script = r#"while kill -0 "$1" 2>/dev/null; do sleep 0.2; done
+rm -rf "$3"
+exe="$2/zigzag-studio"
+keep="$4"
+if [ ! -e "$keep/pending" ]; then
+    nohup "$exe" >/dev/null 2>&1 &
+    exit 0
+fi
+began=$(date +%s)
+ZIGZAG_WATCH_STARTUP=$(cat "$keep/pending") "$exe" >/dev/null 2>&1
+[ -e "$keep/pending" ] || exit 0
+[ $(( $(date +%s) - began )) -lt "$5" ] || exit 0
+[ -d "$keep/ZigZag.kept" ] && [ -f "$keep/shipped" ] || exit 0
+mkdir -p "$keep/ZigZag.failed" || exit 0
+while IFS= read -r n; do
+    [ -n "$n" ] || continue
+    if [ -e "$2/$n" ] || [ -L "$2/$n" ]; then mv "$2/$n" "$keep/ZigZag.failed/" || true; fi
+done < "$keep/shipped"
+for f in "$keep/ZigZag.kept"/* "$keep/ZigZag.kept"/.[!.]* "$keep/ZigZag.kept"/..?*; do
+    [ -e "$f" ] || [ -L "$f" ] || continue
+    mv "$f" "$2/" || {
+        for r in "$keep/ZigZag.failed"/* "$keep/ZigZag.failed"/.[!.]* "$keep/ZigZag.failed"/..?*; do
+            [ -e "$r" ] || [ -L "$r" ] || continue
+            mv "$r" "$2/" || true
+        done
+        exit 1
+    }
+done
+mv "$keep/pending" "$keep/put-back"
+rm -rf "$keep/ZigZag.failed" "$keep/ZigZag.kept" "$keep/shipped"
+nohup "$exe" >/dev/null 2>&1 &"#;
+    let keep = kept_dir(&linux_exe(install_dir)).unwrap_or_default();
+    let said = trace
+        .and_then(|t| std::fs::File::create(t).ok())
+        .map_or_else(Stdio::null, Stdio::from);
+    let mut cmd = Command::new("/bin/sh");
+    #[cfg(unix)]
+    {
+        use std::os::unix::process::CommandExt;
+        cmd.process_group(0);
+    }
+    cmd.args(if trace.is_some() { &["-x", "-c"][..] } else { &["-c"][..] })
+        .args([script, "zigzag-update"])
+        .arg(pid.to_string())
+        .arg(install_dir)
+        .arg(leftovers)
+        .arg(keep)
+        .arg(OPENS_WITHIN.to_string())
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(said)
+        .spawn()
+        .map(|_| ())
+        .map_err(|e| {
+            tr!(
+                "The update is installed, but ZigZag couldn't reopen itself ({error}). Quit and open it again.",
+                error = e
+            )
+        })
+}
+
 /// [`relaunch_after_quit`], with each step it takes written to `trace`
 /// (for the tests to say what went wrong).
 fn relaunch_traced(
@@ -1143,9 +1601,13 @@ fn feed() -> Option<String> {
 fn can_install() -> bool {
     #[cfg(windows)]
     return windows::installed().is_some();
-    #[cfg(not(windows))]
+    #[cfg(target_os = "macos")]
+    return crate::platform::UPDATES;
+    #[cfg(target_os = "linux")]
+    return crate::platform::UPDATES && linux_install_writable();
+    #[cfg(not(any(windows, target_os = "macos", target_os = "linux")))]
     {
-        cfg!(target_os = "macos") && crate::platform::UPDATES
+        false
     }
 }
 
@@ -1388,7 +1850,7 @@ impl Updater {
         }
         #[cfg(windows)]
         windows::skip(version);
-        if let Some(keep) = running_app().and_then(|app| kept_dir(&app)) {
+        if let Some(keep) = state_root().and_then(|app| kept_dir(&app)) {
             let _ = std::fs::create_dir_all(&keep);
             let _ = std::fs::write(keep.join(SKIP), version_name(version));
         }
@@ -1431,14 +1893,26 @@ impl Updater {
     fn swap_and_relaunch(stage: &Path, release: &Release) -> Result<bool, String> {
         #[cfg(windows)]
         return windows::relaunch(stage, release);
-        #[cfg(not(windows))]
+        #[cfg(target_os = "macos")]
         {
             let _ = release;
             Self::swap_and_relaunch_mac(stage)
         }
+        #[cfg(target_os = "linux")]
+        {
+            let _ = release;
+            Self::swap_and_relaunch_linux(stage)
+        }
+        #[cfg(not(any(windows, target_os = "macos", target_os = "linux")))]
+        {
+            let _ = (stage, release);
+            Err(by_hand(tr(
+                "This release doesn't have a download ZigZag can install by itself.",
+            )))
+        }
     }
 
-    #[cfg(not(windows))]
+    #[cfg(target_os = "macos")]
     fn swap_and_relaunch_mac(stage: &Path) -> Result<bool, String> {
         let app = running_app().ok_or_else(|| {
             by_hand(tr("ZigZag isn't running as an app here, so it can't replace itself."))
@@ -1446,6 +1920,15 @@ impl Updater {
         let unsigned = std::env::var_os("ZIGZAG_UPDATE_UNSIGNED").is_some();
         swap_mac(stage, &app, unsigned)?;
         Ok(relaunch_after_quit(std::process::id(), &app, stage, "open").is_ok())
+    }
+
+    #[cfg(target_os = "linux")]
+    fn swap_and_relaunch_linux(stage: &Path) -> Result<bool, String> {
+        let dir = running_linux_dir().ok_or_else(|| {
+            by_hand(tr("ZigZag isn't running from an extracted folder here, so it can't replace itself."))
+        })?;
+        swap_linux(stage, &dir)?;
+        Ok(relaunch_after_quit_linux(std::process::id(), &dir, stage).is_ok())
     }
 
     /// Install the release that's available, and say when to quit: the
@@ -1470,7 +1953,7 @@ impl Updater {
             then_relaunch,
             #[cfg(windows)]
             Box::new(windows::prepare),
-            #[cfg(not(windows))]
+            #[cfg(target_os = "macos")]
             Box::new(|release, got, cancelled| {
                 let app = running_app().ok_or_else(|| {
                     by_hand(tr("ZigZag isn't running as an app here, so it can't replace itself."))
@@ -1482,6 +1965,22 @@ impl Updater {
                     clear_stage(&old);
                 }
                 prepare_mac(release, &app, unsigned, got, cancelled)
+            }),
+            #[cfg(target_os = "linux")]
+            Box::new(|release, got, cancelled| {
+                let dir = running_linux_dir().ok_or_else(|| {
+                    by_hand(tr("ZigZag isn't running from an extracted folder here, so it can't replace itself."))
+                })?;
+                for (_, old) in ready_stages(&linux_exe(&dir)) {
+                    clear_stage(&old);
+                }
+                prepare_linux(release, &dir, got, cancelled)
+            }),
+            #[cfg(not(any(windows, target_os = "macos", target_os = "linux")))]
+            Box::new(|_, _, _| {
+                Err(by_hand(tr(
+                    "This release doesn't have a download ZigZag can install by itself.",
+                )))
             }),
         );
     }
@@ -1591,7 +2090,7 @@ impl Updater {
                     }
                     #[cfg(windows)]
                     windows::failed(r.version);
-                    if let Some(app) = running_app() {
+                    if let Some(app) = state_root() {
                         note_failed(&app, r.version, std::time::SystemTime::now());
                     }
                     Status::Available(r)
@@ -1624,7 +2123,7 @@ impl Updater {
         if self.frames == 2 {
             #[cfg(windows)]
             windows::settle(self);
-            if let Some(app) = running_app() {
+            if let Some(app) = state_root() {
                 self.settle_at(&app);
             }
         }
@@ -1696,6 +2195,8 @@ impl Updater {
             if kept_long_enough(&keep, std::time::SystemTime::now()) {
                 let _ = std::fs::remove_dir_all(keep.join(KEPT_APP));
                 let _ = std::fs::remove_file(keep.join(KEPT_AT));
+                let _ = std::fs::remove_file(keep.join(KEPT_VERSION));
+                let _ = std::fs::remove_file(keep.join(SHIPPED));
             } else if let Ok(mut p) = found.lock() {
                 *p = previous(&app);
             }
@@ -1727,22 +2228,37 @@ impl Updater {
         Self::set(&status, Status::GoingBack(to), &ctx);
         std::thread::spawn(move || {
             let failed = |why: String| Status::Failed { release: None, why };
-            let unsigned = std::env::var_os("ZIGZAG_UPDATE_UNSIGNED").is_some();
-            let to = match running_app() {
-                None => failed(by_hand(tr(
-                    "ZigZag isn't running as an app here, so it can't replace itself.",
-                ))),
-                // (Back in place but not reopening by itself: said as that,
-                // not as a failure with the two already changed over.)
-                Some(app) => match go_back(&app, unsigned) {
-                    Err(why) => failed(why),
-                    Ok(left) => {
-                        match relaunch_after_quit(std::process::id(), &app, &left, "open") {
+            let to = if cfg!(target_os = "linux") {
+                match running_linux_dir() {
+                    None => failed(by_hand(tr(
+                        "ZigZag isn't running from an extracted folder here, so it can't replace itself.",
+                    ))),
+                    Some(dir) => match go_back_linux(&dir) {
+                        Err(why) => failed(why),
+                        Ok(left) => match relaunch_after_quit_linux(std::process::id(), &dir, &left) {
                             Ok(()) => Status::Relaunch,
                             Err(_) => Status::Swapped(to),
+                        },
+                    },
+                }
+            } else {
+                let unsigned = std::env::var_os("ZIGZAG_UPDATE_UNSIGNED").is_some();
+                match running_app() {
+                    None => failed(by_hand(tr(
+                        "ZigZag isn't running as an app here, so it can't replace itself.",
+                    ))),
+                    // (Back in place but not reopening by itself: said as that,
+                    // not as a failure with the two already changed over.)
+                    Some(app) => match go_back(&app, unsigned) {
+                        Err(why) => failed(why),
+                        Ok(left) => {
+                            match relaunch_after_quit(std::process::id(), &app, &left, "open") {
+                                Ok(()) => Status::Relaunch,
+                                Err(_) => Status::Swapped(to),
+                            }
                         }
-                    }
-                },
+                    },
+                }
             };
             Self::set(&status, to, &ctx);
         });
@@ -1881,7 +2397,7 @@ impl crate::app::Studio {
     pub(crate) fn update_tick(&mut self, ctx: &eframe::egui::Context) {
         // (Whatever the settings say: this is what tells the copy that
         // installed this one that it opened.)
-        if cfg!(any(target_os = "macos", windows)) && !self.updater.settle() {
+        if cfg!(any(target_os = "macos", target_os = "linux", windows)) && !self.updater.settle() {
             return;
         }
         if !self.updates_on || !self.prefs.auto_update {
@@ -1969,7 +2485,7 @@ impl crate::app::Studio {
                 tr("Checking…").to_string(),
                 quiet_fill,
                 p.text,
-                if cfg!(windows) {
+                if cfg!(windows) || cfg!(target_os = "linux") {
                     tr("Checking the update…")
                 } else {
                     tr("Checking the update is ZigZag's and runs on this Mac")
@@ -2089,9 +2605,7 @@ impl crate::app::Studio {
         let ctx = ui.ctx().clone();
         if main.clicked() {
             match &status {
-                Status::Available(r) if can_fetch(r) => {
-                    self.updater.fetch(&ctx)
-                }
+                Status::Available(r) if can_fetch(r) => self.updater.fetch(&ctx),
                 Status::Available(r) => open_page(&r.page),
                 Status::Ready { .. } => self.updater.relaunch(&ctx),
                 _ => self.updater.open = true,
@@ -2289,8 +2803,8 @@ impl crate::app::Studio {
         }
         let here = env!("CARGO_PKG_VERSION");
         let can_install = can_install();
-        let (mut close, mut install, mut download, mut cancel, mut again) =
-            (false, false, false, false, false);
+        let (mut close, mut install, mut download, mut cancel, mut again, mut skip) =
+            (false, false, false, false, false, false);
         let (mut back, mut quit) = (false, false);
         // Go Back to 0.1.14, while it's kept.
         let previous = self.updater.previous().filter(|_| can_install);
@@ -2370,7 +2884,11 @@ impl crate::app::Studio {
                                 again = dialog::primary(ui, tr("Try Again"), true).clicked();
                             } else if can_fetch(r) {
                                 install = dialog::primary(ui, tr("Install and Relaunch"), true)
-                                    .on_hover_text(tr("Downloads it, checks it's signed by ZigZag's developer, puts it in place of this one and opens it. Your open documents come back."))
+                                    .on_hover_text(if cfg!(target_os = "linux") {
+                                        tr("Downloads it, checks it, puts it in place of this one and opens it. Your open documents come back.")
+                                    } else {
+                                        tr("Downloads it, checks it's signed by ZigZag's developer, puts it in place of this one and opens it. Your open documents come back.")
+                                    })
                                     .clicked();
                             } else {
                                 download = dialog::primary(ui, tr("Download"), true)
@@ -2378,6 +2896,14 @@ impl crate::app::Studio {
                                     .clicked();
                             }
                             close = dialog::secondary(ui, tr("Later")).clicked();
+                            if !waiting && can_fetch(r) {
+                                download = dialog::secondary(ui, tr("Manual Download"))
+                                    .on_hover_text(tr("Opens the release on GitHub in your browser"))
+                                    .clicked();
+                            }
+                            skip = dialog::apart(ui, |ui| {
+                                dialog::secondary(ui, tr("Skip This Version")).clicked()
+                            });
                         });
                     }
                     Status::Ready { release: r, .. } => {
@@ -2395,6 +2921,12 @@ impl crate::app::Studio {
                                 .on_hover_text(tr("Puts the update in place and reopens ZigZag. Your open documents come back."))
                                 .clicked();
                             close = dialog::secondary(ui, tr("Later")).clicked();
+                            download = dialog::secondary(ui, tr("Manual Download"))
+                                .on_hover_text(tr("Opens the release on GitHub in your browser"))
+                                .clicked();
+                            skip = dialog::apart(ui, |ui| {
+                                dialog::secondary(ui, tr("Skip This Version")).clicked()
+                            });
                         });
                     }
                     Status::Downloading { release, got } => {
@@ -2402,7 +2934,12 @@ impl crate::app::Studio {
                             ui,
                             &tr!("Downloading ZigZag {version}…", version = version_name(release.version)),
                         );
+                        if !release.notes.is_empty() {
+                            notes(ui, &release.notes);
+                            ui.add_space(crate::theme::space::S);
+                        }
                         let of = release.asset.as_ref().map_or(0, |a| a.size);
+                        let bar_w = ui.available_width().max(NOTES_W);
                         ui.add(
                             egui::ProgressBar::new(if of > 0 {
                                 (*got as f32 / of as f32).clamp(0.0, 1.0)
@@ -2410,7 +2947,7 @@ impl crate::app::Studio {
                                 0.0
                             })
                             .desired_height(6.0)
-                            .desired_width(NOTES_W),
+                            .desired_width(bar_w),
                         );
                         dialog::body(ui, &megabytes(*got, of));
                         dialog::buttons(ui, |ui| {
@@ -2422,6 +2959,10 @@ impl crate::app::Studio {
                             ui,
                             &tr!("Installing ZigZag {version}…", version = version_name(r.version)),
                         );
+                        if !r.notes.is_empty() {
+                            notes(ui, &r.notes);
+                            ui.add_space(crate::theme::space::S);
+                        }
                         ui.horizontal(|ui| {
                             ui.spinner();
                             dialog::body(
@@ -2515,6 +3056,9 @@ impl crate::app::Studio {
         }
         if cancel {
             self.updater.cancel();
+        }
+        if skip && let Some(r) = self.updater.available() {
+            self.updater.skip_version(r.version);
         }
         // (Closing the window while it downloads leaves it downloading:
         // the toolbar says so, and opens the window again.)
@@ -3724,5 +4268,408 @@ mod tests {
             "with nothing left beside it"
         );
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn linux_release_selects_tarball_and_sums() {
+        let v = json!({
+            "tag_name": "v0.1.27",
+            "draft": false,
+            "prerelease": false,
+            "body": "Notes",
+            "html_url": "https://github.com/simpsoka/zigzag/releases/tag/v0.1.27",
+            "assets": [
+                {
+                    "name": "ZigZag-0.1.27-x86_64-linux.tar.gz",
+                    "browser_download_url": "https://github.com/simpsoka/zigzag/releases/download/v0.1.27/ZigZag-0.1.27-x86_64-linux.tar.gz",
+                    "size": 12345
+                },
+                {
+                    "name": "SHA256SUMS-linux.txt",
+                    "browser_download_url": "https://github.com/simpsoka/zigzag/releases/download/v0.1.27/SHA256SUMS-linux.txt",
+                    "size": 100
+                }
+            ]
+        });
+        let r = release_from_json(&v, "linux").unwrap();
+        assert_eq!(r.version, [0, 1, 27]);
+        assert_eq!(
+            r.asset.as_ref().map(|a| a.name.as_str()),
+            Some("ZigZag-0.1.27-x86_64-linux.tar.gz")
+        );
+        assert_eq!(
+            r.sums.as_deref(),
+            Some("https://github.com/simpsoka/zigzag/releases/download/v0.1.27/SHA256SUMS-linux.txt")
+        );
+    }
+
+    #[test]
+    fn linux_swap_and_go_back_move_only_zigzags_own_files() {
+        let root = std::env::temp_dir().join(format!("zigzag-linux-swap-test-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        let install = root.join("zigzag");
+        let stage = install.join(".ZigZag-update-1-1");
+        std::fs::create_dir_all(install.join("fonts")).unwrap();
+        std::fs::write(install.join("zigzag-studio"), "old-bin").unwrap();
+        std::fs::write(install.join("fonts/a.ttf"), "old-font").unwrap();
+        // Not ZigZag's: a design saved in the install folder, and a folder of them.
+        std::fs::write(install.join("my-design.svg"), "mine").unwrap();
+        std::fs::create_dir_all(install.join("designs")).unwrap();
+        std::fs::write(install.join("designs/bee.svg"), "bee").unwrap();
+
+        std::fs::create_dir_all(stage.join("ZigZag/fonts")).unwrap();
+        std::fs::write(stage.join("ZigZag/zigzag-studio"), "new-bin").unwrap();
+        std::fs::write(stage.join("ZigZag/fonts/a.ttf"), "new-font").unwrap();
+        std::fs::write(stage.join(READY), "9.9.9").unwrap();
+
+        swap_linux(&stage, &install).unwrap();
+        assert_eq!(std::fs::read_to_string(install.join("zigzag-studio")).unwrap(), "new-bin");
+        assert_eq!(std::fs::read_to_string(install.join("fonts/a.ttf")).unwrap(), "new-font");
+        assert!(previous(&linux_exe(&install)).is_some());
+        assert!(install.join(KEPT_DIR).join(PENDING).exists());
+        // What isn't ZigZag's stays where it is, and isn't kept as the old version.
+        assert_eq!(std::fs::read_to_string(install.join("my-design.svg")).unwrap(), "mine");
+        assert_eq!(std::fs::read_to_string(install.join("designs/bee.svg")).unwrap(), "bee");
+        let kept = install.join(KEPT_DIR).join(KEPT_APP);
+        assert!(kept.join("zigzag-studio").exists() && kept.join("fonts").exists());
+        assert!(!kept.join("my-design.svg").exists() && !kept.join("designs").exists());
+        assert!(!stage.join("ZigZag-old").exists());
+
+        // Saved since the update.
+        std::fs::write(install.join("saved-since.svg"), "later").unwrap();
+        let left = go_back_linux(&install).unwrap();
+        assert_eq!(std::fs::read_to_string(install.join("zigzag-studio")).unwrap(), "old-bin");
+        assert_eq!(std::fs::read_to_string(install.join("fonts/a.ttf")).unwrap(), "old-font");
+        assert!(left.join("zigzag-studio").exists());
+        assert!(!left.join("my-design.svg").exists() && !left.join("saved-since.svg").exists());
+        for kept_in_place in ["my-design.svg", "saved-since.svg", "designs/bee.svg"] {
+            assert!(install.join(kept_in_place).exists(), "{kept_in_place}");
+        }
+        assert!(install.join(KEPT_DIR).join(SKIP).exists());
+
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    /// A swap that can't move ZigZag's files aside leaves no `ZigZag-old`
+    /// behind: the update stays ready to try again, and is cleared when it's
+    /// overtaken.
+    #[cfg(unix)]
+    #[test]
+    fn a_failed_swap_on_linux_leaves_the_update_ready_to_try_again() {
+        use std::os::unix::fs::PermissionsExt;
+        let root = std::env::temp_dir().join(format!("zigzag-linux-failed-swap-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        let install = root.join("zigzag");
+        let stage = install.join(".ZigZag-update-1-1");
+        std::fs::create_dir_all(&install).unwrap();
+        std::fs::write(install.join("zigzag-studio"), "old-bin").unwrap();
+        std::fs::create_dir_all(stage.join("ZigZag")).unwrap();
+        std::fs::write(stage.join("ZigZag/zigzag-studio"), "new-bin").unwrap();
+        std::fs::write(stage.join(READY), "9.9.9").unwrap();
+
+        // (Nothing can be moved out of a folder that can't be written to.)
+        std::fs::set_permissions(&install, std::fs::Permissions::from_mode(0o555)).unwrap();
+        let result = swap_linux(&stage, &install);
+        std::fs::set_permissions(&install, std::fs::Permissions::from_mode(0o755)).unwrap();
+        if result.is_ok() {
+            // (Allowed to anyway, as root: nothing to see.)
+            let _ = std::fs::remove_dir_all(&root);
+            return;
+        }
+        assert_eq!(std::fs::read_to_string(install.join("zigzag-studio")).unwrap(), "old-bin");
+        assert!(!stage.join("ZigZag-old").exists(), "an empty ZigZag-old held the update back");
+        assert_eq!(ready_stages(&linux_exe(&install)).len(), 1, "still ready");
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn an_update_that_quits_without_opening_on_linux_restores_the_old_copy() {
+        use std::os::unix::fs::PermissionsExt;
+        let root = std::env::temp_dir().join(format!(
+            "zigzag-linux-put-back-test-{}",
+            std::process::id()
+        ));
+        let _ = std::fs::remove_dir_all(&root);
+        let install = root.join("zigzag");
+        let keep = install.join(KEPT_DIR);
+        std::fs::create_dir_all(install.join("fonts")).unwrap();
+        std::fs::create_dir_all(keep.join(KEPT_APP).join("fonts")).unwrap();
+        // Broken new binary: exits right away without clearing `pending`.
+        let new_bin = install.join("zigzag-studio");
+        std::fs::write(&new_bin, "#!/bin/sh\nexit 1\n").unwrap();
+        std::fs::set_permissions(&new_bin, std::fs::Permissions::from_mode(0o755)).unwrap();
+        std::fs::write(install.join("fonts/a.ttf"), "new-font").unwrap();
+        // Kept previous copy: writes a marker file when reopened.
+        let old_bin = keep.join(KEPT_APP).join("zigzag-studio");
+        std::fs::write(
+            &old_bin,
+            format!("#!/bin/sh\necho reopened > '{}'\n", root.join("reopened").display()),
+        )
+        .unwrap();
+        std::fs::set_permissions(&old_bin, std::fs::Permissions::from_mode(0o755)).unwrap();
+        std::fs::write(keep.join(KEPT_APP).join("fonts/a.ttf"), "old-font").unwrap();
+        std::fs::write(keep.join(PENDING), "9.9.9").unwrap();
+        std::fs::write(keep.join(SHIPPED), "zigzag-studio\nfonts\n").unwrap();
+        // Not ZigZag's: it stays through the rollback.
+        std::fs::write(install.join("my-design.svg"), "mine").unwrap();
+        std::thread::sleep(std::time::Duration::from_millis(300));
+
+        let mut running = Command::new("sleep").arg("30").spawn().unwrap();
+        let leftovers = install.join(".ZigZag-update-1-1");
+        std::fs::create_dir_all(&leftovers).unwrap();
+        let trace = root.join("trace");
+        relaunch_linux_traced(running.id(), &install, &leftovers, Some(&trace)).unwrap();
+        std::thread::sleep(std::time::Duration::from_millis(400));
+        assert!(!root.join("reopened").exists(), "waits for old pid");
+        running.kill().unwrap();
+        running.wait().unwrap();
+
+        assert!(
+            wait_for(|| keep.join(PUT_BACK).exists() && root.join("reopened").exists()),
+            "linux rollback trace: {}",
+            std::fs::read_to_string(&trace).unwrap_or_default()
+        );
+        assert_eq!(std::fs::read_to_string(install.join("fonts/a.ttf")).unwrap(), "old-font");
+        assert_eq!(std::fs::read_to_string(install.join("my-design.svg")).unwrap(), "mine");
+        assert!(!keep.join(PENDING).exists() && !keep.join(KEPT_APP).exists());
+        assert!(!leftovers.exists());
+
+        let mut u = Updater::default();
+        u.settle_at(&linux_exe(&install));
+        assert_eq!(u.status(), Status::PutBack([9, 9, 9]));
+        assert!(u.open);
+        assert_eq!(u.skip, Some([9, 9, 9]));
+
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    /// The new copy handing over to a ZigZag that's open already exits at
+    /// once: told it's the one just installed (`ZIGZAG_WATCH_STARTUP`), it says
+    /// it opened, and the good update isn't put back.
+    #[cfg(unix)]
+    #[test]
+    fn an_update_that_hands_over_to_an_open_zigzag_isnt_rolled_back() {
+        use std::os::unix::fs::PermissionsExt;
+        let root = std::env::temp_dir().join(format!(
+            "zigzag-linux-handover-test-{}",
+            std::process::id()
+        ));
+        let _ = std::fs::remove_dir_all(&root);
+        let install = root.join("zigzag");
+        let keep = install.join(KEPT_DIR);
+        std::fs::create_dir_all(keep.join(KEPT_APP)).unwrap();
+        std::fs::write(keep.join(KEPT_APP).join("zigzag-studio"), "old").unwrap();
+        let new_bin = install.join("zigzag-studio");
+        std::fs::write(
+            &new_bin,
+            format!(
+                "#!/bin/sh\n[ \"$ZIGZAG_WATCH_STARTUP\" = 9.9.9 ] && rm -f '{}'\nexit 0\n",
+                keep.join(PENDING).display()
+            ),
+        )
+        .unwrap();
+        std::fs::set_permissions(&new_bin, std::fs::Permissions::from_mode(0o755)).unwrap();
+        std::fs::write(keep.join(PENDING), "9.9.9").unwrap();
+        std::fs::write(keep.join(SHIPPED), "zigzag-studio\n").unwrap();
+        std::thread::sleep(std::time::Duration::from_millis(300));
+
+        let mut running = Command::new("true").spawn().unwrap();
+        running.wait().unwrap();
+        let leftovers = install.join(".ZigZag-update-1-1");
+        std::fs::create_dir_all(&leftovers).unwrap();
+        relaunch_linux_traced(running.id(), &install, &leftovers, None).unwrap();
+        assert!(wait_for(|| !leftovers.exists()));
+        std::thread::sleep(std::time::Duration::from_millis(800));
+        assert_eq!(
+            std::fs::read_to_string(&new_bin).unwrap().lines().next(),
+            Some("#!/bin/sh"),
+            "the new copy is still in place"
+        );
+        assert!(!keep.join(PUT_BACK).exists());
+        assert!(keep.join(KEPT_APP).exists(), "the old one is kept to go back to");
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn the_update_dialogs_buttons_keep_apart() {
+        use crate::app::Studio;
+        use egui_kittest::Harness;
+        use egui_kittest::kittest::Queryable;
+        use zigzag::i18n;
+
+        static FONTS: std::sync::OnceLock<
+            std::sync::Arc<egui_system_font_provider::SystemFontProvider>,
+        > = std::sync::OnceLock::new();
+        let release = Release {
+            version: [99, 0, 0],
+            notes: "- New feature.".into(),
+            page: DOWNLOAD_PAGE.into(),
+            asset: Some(Asset {
+                name: "ZigZag.tar.gz".into(),
+                url: String::new(),
+                size: 1000,
+            }),
+            sums: Some(String::new()),
+        };
+        let mut tight = Vec::new();
+        for code in std::iter::once(None).chain(i18n::LANGUAGES.iter().map(|l| Some(l.code))) {
+            i18n::set_thread_language(None);
+            let mut s = Studio::with_file(None, None);
+            s.updater.show(Status::Ready {
+                release: release.clone(),
+                stage: PathBuf::from("/nowhere"),
+            });
+            s.updater.open = true;
+            let mut h = Harness::builder()
+                .with_size(eframe::egui::Vec2::new(1400.0, 900.0))
+                .build_ui_state(|ui, s: &mut Studio| s.frame(ui), s);
+            i18n::set_thread_language(code);
+            crate::theme::install_look(&h.ctx);
+            h.ctx.add_font_provider(
+                FONTS
+                    .get_or_init(|| {
+                        std::sync::Arc::new(egui_system_font_provider::SystemFontProvider::new())
+                    })
+                    .clone(),
+            );
+            h.ctx
+                .set_missing_glyph_policy(eframe::egui::epaint::text::MissingGlyphPolicy::Tofu);
+            h.run_steps(4);
+            let labels = [
+                "Skip This Version",
+                "Manual Download",
+                "Later",
+                "Relaunch to Update",
+            ];
+            let at = labels.map(|n| {
+                h.query_all_by_label(tr(n))
+                    .last()
+                    .unwrap_or_else(|| panic!("missing {:?} in {code:?}", tr(n)))
+                    .rect()
+            });
+            for i in [0, 1, 2] {
+                let gap = at[i + 1].left() - at[i].right();
+                if gap < 7.5 {
+                    tight.push(format!(
+                        "{code:?}: {gap:.1} from {:?} to {:?}",
+                        tr(labels[i]),
+                        tr(labels[i + 1])
+                    ));
+                }
+            }
+        }
+        i18n::set_thread_language(None);
+        assert!(tight.is_empty(), "{tight:#?}");
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn prepare_linux_verifies_checksum_and_self_check_version() {
+        use std::io::{Read, Write};
+        use std::net::TcpListener;
+        use std::os::unix::fs::PermissionsExt;
+
+        let root = std::env::temp_dir().join(format!(
+            "zigzag-prepare-linux-test-{}",
+            std::process::id()
+        ));
+        let _ = std::fs::remove_dir_all(&root);
+        let install = root.join("install");
+        std::fs::create_dir_all(&install).unwrap();
+
+        let make_tar = |reported_ver: &str, archive_ver: &str| -> (Vec<u8>, String) {
+            let pkg_root = root.join(format!("pkg-{reported_ver}-{archive_ver}"));
+            let pkg = pkg_root.join(format!("ZigZag-{archive_ver}-x86_64-linux"));
+            std::fs::create_dir_all(&pkg).unwrap();
+            let bin = pkg.join("zigzag-studio");
+            std::fs::write(
+                &bin,
+                format!("#!/bin/sh\nif [ \"$1\" = --self-check ]; then echo 'zigzag-self-check ok {reported_ver}'; exit 0; fi\nexit 1\n"),
+            )
+            .unwrap();
+            std::fs::set_permissions(&bin, std::fs::Permissions::from_mode(0o755)).unwrap();
+            let tar_file = root.join(format!("ZigZag-{archive_ver}-x86_64-linux.tar.gz"));
+            assert!(
+                Command::new("tar")
+                    .args(["-czf"])
+                    .arg(&tar_file)
+                    .arg("-C")
+                    .arg(&pkg_root)
+                    .arg(format!("ZigZag-{archive_ver}-x86_64-linux"))
+                    .status()
+                    .unwrap()
+                    .success()
+            );
+            let sum = run(Command::new("sha256sum").arg(&tar_file))
+                .unwrap()
+                .split_whitespace()
+                .next()
+                .unwrap()
+                .to_string();
+            (std::fs::read(&tar_file).unwrap(), sum)
+        };
+
+        // 1. Mismatched binary version (0.1.27 inside a 9.9.9 tarball) is rejected.
+        let (bad_bytes, bad_sum) = make_tar("0.1.27", "9.9.9");
+        // 2. Matching binary version (9.9.9 inside a 9.9.9 tarball) succeeds.
+        let (ok_bytes, ok_sum) = make_tar("9.9.9", "9.9.9");
+
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let port = listener.local_addr().unwrap().port();
+        let server = std::thread::spawn(move || {
+            for _ in 0..4 {
+                let Ok((mut stream, _)) = listener.accept() else {
+                    break;
+                };
+                let mut req = [0u8; 1024];
+                let n = stream.read(&mut req).unwrap_or(0);
+                let line = String::from_utf8_lossy(&req[..n]);
+                let path = line.split_whitespace().nth(1).unwrap_or("");
+                let body: Vec<u8> = match path {
+                    "/bad.tar.gz" => bad_bytes.clone(),
+                    "/bad.sums" => format!("{bad_sum}  ZigZag-9.9.9-x86_64-linux.tar.gz\n").into_bytes(),
+                    "/ok.tar.gz" => ok_bytes.clone(),
+                    "/ok.sums" => format!("{ok_sum}  ZigZag-9.9.9-x86_64-linux.tar.gz\n").into_bytes(),
+                    _ => Vec::new(),
+                };
+                let header = format!(
+                    "HTTP/1.1 200 OK\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+                    body.len()
+                );
+                let _ = stream.write_all(header.as_bytes());
+                let _ = stream.write_all(&body);
+            }
+        });
+
+        let bad_rel = Release {
+            version: [9, 9, 9],
+            notes: String::new(),
+            page: DOWNLOAD_PAGE.into(),
+            asset: Some(Asset {
+                name: "ZigZag-9.9.9-x86_64-linux.tar.gz".into(),
+                url: format!("http://127.0.0.1:{port}/bad.tar.gz"),
+                size: 100,
+            }),
+            sums: Some(format!("http://127.0.0.1:{port}/bad.sums")),
+        };
+        let err = prepare_linux(&bad_rel, &install, &|_| {}, &|| false).unwrap_err();
+        assert!(err.contains("9.9.9"), "expected version mismatch error, got: {err}");
+
+        let ok_rel = Release {
+            asset: Some(Asset {
+                name: "ZigZag-9.9.9-x86_64-linux.tar.gz".into(),
+                url: format!("http://127.0.0.1:{port}/ok.tar.gz"),
+                size: 100,
+            }),
+            sums: Some(format!("http://127.0.0.1:{port}/ok.sums")),
+            ..bad_rel
+        };
+        let stage = prepare_linux(&ok_rel, &install, &|_| {}, &|| false).unwrap();
+        assert_eq!(std::fs::read_to_string(stage.join(READY)).unwrap(), "9.9.9");
+        assert!(stage.join("ZigZag/zigzag-studio").is_file());
+
+        let _ = server.join();
+        let _ = std::fs::remove_dir_all(&root);
     }
 }

@@ -483,7 +483,7 @@ msgstr "Dolgu"
 msgid "Satin"
 msgstr "Saten"
 
-#: src/editor/tools/brush.rs src/studio/commands.rs src/studio/convert_review.rs src/studio/lettering.rs src/studio/trace_ui/controls.rs src/studio/widgets.rs
+#: src/editor/tools/brush.rs src/studio/commands.rs src/studio/convert_review.rs src/studio/dock.rs src/studio/lettering.rs src/studio/trace_ui/controls.rs src/studio/widgets.rs
 msgid "Run"
 msgstr "Düz Dikiş"
 
@@ -1407,7 +1407,7 @@ msgstr "Kanaviçe"
 msgid "Manual"
 msgstr "Elle"
 
-#: src/studio/mcp_chip.rs src/studio/remote.rs src/studio/settings.rs src/studio/simplify.rs src/studio/widgets.rs
+#: src/studio/dock.rs src/studio/mcp_chip.rs src/studio/remote.rs src/studio/settings.rs src/studio/simplify.rs src/studio/widgets.rs
 msgid "Off"
 msgstr "Kapalı"
 
@@ -6797,8 +6797,44 @@ msgid "Sews the tack-down alone, then the machine stops (Break Apart Appliqué).
 msgstr "Yalnızca teyeli diker, sonra makine durur (Aplikeyi Ayır)."
 
 #: src/studio/dock.rs
-msgid "Sews the satin cover alone (Break Apart Appliqué)."
-msgstr "Yalnızca saten kaplamayı diker (Aplikeyi Ayır)."
+msgid "Sews the cover alone (Break Apart Appliqué)."
+msgstr "Yalnızca kaplamayı diker (Aplikeyi Ayır)."
+
+#: src/studio/dock.rs
+msgid "Cover stitch"
+msgstr "Kaplama dikişi"
+
+#: src/studio/dock.rs
+msgid "E stitch"
+msgstr "E dikişi"
+
+#: src/studio/dock.rs
+msgid "V stitch"
+msgstr "V dikişi"
+
+#: src/studio/dock.rs
+msgid "The stitch over the fabric's raw edge. Satin: a dense column. E stitch and V stitch: a line along the edge with prongs into the piece, which hold it down themselves, so there is no tack-down."
+msgstr "Kumaşın ham kenarı üzerindeki dikiş. Saten: sık bir sütun. E dikişi ve V dikişi: kenar boyunca parçanın içine uzanan dişleri olan bir çizgi; parçayı kendileri tutar, bu yüzden tutturma yoktur."
+
+#: src/studio/dock.rs
+msgid "Tack-down"
+msgstr "Tutturma"
+
+#: src/studio/dock.rs
+msgid "What holds the piece down before you trim it, with a stop after it. Run is sewn a little inside the edge so it always catches the piece. Off: cut the piece to shape before you lay it down."
+msgstr "Parçayı kesip düzeltmeden önce tutan dikiş, ardından bir duruş. Düz Dikiş, parçayı hep yakalaması için kenarın biraz içinden dikilir. Kapalı: parçayı yerleştirmeden önce şekline göre kesin."
+
+#: src/studio/dock.rs
+msgid "Reach"
+msgstr "Erişim"
+
+#: src/studio/dock.rs
+msgid "How far the prongs reach into the piece"
+msgstr "Dişlerin parçanın içine ne kadar uzandığı"
+
+#: src/studio/dock.rs
+msgid "How far apart the prongs are along the edge"
+msgstr "Dişlerin kenar boyunca aralığı"
 
 #: src/studio/dock.rs
 msgid "Cover"
@@ -12800,6 +12836,10 @@ msgid "The latest release on GitHub isn't one ZigZag can update to."
 msgstr "GitHub’daki en son sürüm, ZigZag’ın güncellenebileceği bir sürüm değil."
 
 #: src/studio/update.rs
+msgid "The update didn't pass its own check on this computer, so it wasn't installed ({error}). Nothing was changed."
+msgstr "Güncelleme bu bilgisayarda kendi denetimini geçemedi, bu yüzden yüklenmedi ({error}). Hiçbir şey değiştirilmedi."
+
+#: src/studio/update.rs
 msgid "The update didn't pass its own check on this Mac, so it wasn't installed ({error}). Nothing was changed."
 msgstr "Güncelleme bu Mac’te kendi denetimini geçemedi, bu yüzden yüklenmedi ({error}). Hiçbir şey değiştirilmedi."
 
@@ -12896,6 +12936,22 @@ msgid "Couldn't put the update in place ({error}), and the old ZigZag is now at 
 msgstr "Güncelleme yerine konamadı ({error}) ve eski ZigZag şimdi şurada: {old}. Onu geri taşıyın: {app}."
 
 #: src/studio/update.rs
+msgid "Couldn't find ZigZag inside the download."
+msgstr "İndirilen dosyada ZigZag bulunamadı."
+
+#: src/studio/update.rs
+msgid "The download doesn't contain zigzag-studio."
+msgstr "İndirilen dosya zigzag-studio içermiyor."
+
+#: src/studio/update.rs
+msgid "Couldn't read {folder} ({error})."
+msgstr "{folder} okunamadı ({error})."
+
+#: src/studio/update.rs
+msgid "The version before this one isn't kept on this computer any more."
+msgstr "Bundan önceki sürüm artık bu bilgisayarda saklanmıyor."
+
+#: src/studio/update.rs
 msgid "The update is installed, but ZigZag couldn't reopen itself ({error}). Quit and open it again."
 msgstr "Güncelleme yüklendi, ancak ZigZag kendini yeniden açamadı ({error}). Çıkıp yeniden açın."
 
@@ -12906,6 +12962,10 @@ msgstr "ZigZag'ın bu kopyası kaynak koddan derlendi, bu yüzden güncelleme ar
 #: src/studio/update.rs
 msgid "ZigZag isn't running as an app here, so it can't replace itself."
 msgstr "ZigZag burada bir uygulama olarak çalışmıyor, bu yüzden kendini değiştiremez."
+
+#: src/studio/update.rs
+msgid "ZigZag isn't running from an extracted folder here, so it can't replace itself."
+msgstr "ZigZag burada çıkarılmış bir klasörden çalışmıyor, bu yüzden kendini değiştiremez."
 
 #: src/studio/update.rs
 msgid "{got} of {total} MB"
@@ -13074,6 +13134,10 @@ msgstr "Windows indirmesi henüz hazır değil. Birkaç dakika sonra tekrar dene
 #: src/studio/update.rs
 msgid "Install and Relaunch"
 msgstr "Yükle ve Yeniden Başlat"
+
+#: src/studio/update.rs
+msgid "Downloads it, checks it, puts it in place of this one and opens it. Your open documents come back."
+msgstr "İndirir, denetler, bunun yerine koyar ve açar. Açık belgeleriniz geri gelir."
 
 #: src/studio/update.rs
 msgid "Downloads it, checks it's signed by ZigZag's developer, puts it in place of this one and opens it. Your open documents come back."

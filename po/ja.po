@@ -483,7 +483,7 @@ msgstr "タタミ"
 msgid "Satin"
 msgstr "サテン"
 
-#: src/editor/tools/brush.rs src/studio/commands.rs src/studio/convert_review.rs src/studio/lettering.rs src/studio/trace_ui/controls.rs src/studio/widgets.rs
+#: src/editor/tools/brush.rs src/studio/commands.rs src/studio/convert_review.rs src/studio/dock.rs src/studio/lettering.rs src/studio/trace_ui/controls.rs src/studio/widgets.rs
 msgid "Run"
 msgstr "ランニング"
 
@@ -1407,7 +1407,7 @@ msgstr "クロスステッチ"
 msgid "Manual"
 msgstr "手動"
 
-#: src/studio/mcp_chip.rs src/studio/remote.rs src/studio/settings.rs src/studio/simplify.rs src/studio/widgets.rs
+#: src/studio/dock.rs src/studio/mcp_chip.rs src/studio/remote.rs src/studio/settings.rs src/studio/simplify.rs src/studio/widgets.rs
 msgid "Off"
 msgstr "オフ"
 
@@ -6714,8 +6714,44 @@ msgid "Sews the tack-down alone, then the machine stops (Break Apart Appliqué).
 msgstr "仮止めだけを縫い、その後ミシンが止まります（アップリケを分解）。"
 
 #: src/studio/dock.rs
-msgid "Sews the satin cover alone (Break Apart Appliqué)."
-msgstr "サテンのカバーだけを縫います（アップリケを分解）。"
+msgid "Sews the cover alone (Break Apart Appliqué)."
+msgstr "カバーだけを縫います（アップリケを分解）。"
+
+#: src/studio/dock.rs
+msgid "Cover stitch"
+msgstr "カバーステッチ"
+
+#: src/studio/dock.rs
+msgid "E stitch"
+msgstr "Eステッチ"
+
+#: src/studio/dock.rs
+msgid "V stitch"
+msgstr "Vステッチ"
+
+#: src/studio/dock.rs
+msgid "The stitch over the fabric's raw edge. Satin: a dense column. E stitch and V stitch: a line along the edge with prongs into the piece, which hold it down themselves, so there is no tack-down."
+msgstr "布の切り端を覆うステッチ。サテン：密な柱。EステッチとVステッチ：縁に沿った線と、布片の内側へ伸びる爪。爪が布片を押さえるので、押さえ縫いはありません。"
+
+#: src/studio/dock.rs
+msgid "Tack-down"
+msgstr "押さえ縫い"
+
+#: src/studio/dock.rs
+msgid "What holds the piece down before you trim it, with a stop after it. Run is sewn a little inside the edge so it always catches the piece. Off: cut the piece to shape before you lay it down."
+msgstr "切りそろえる前に布片を押さえる縫い。そのあとで停止します。ランニングは縁の少し内側を縫うので、必ず布片にかかります。オフ：置く前に布片を形どおりに切っておきます。"
+
+#: src/studio/dock.rs
+msgid "Reach"
+msgstr "届く長さ"
+
+#: src/studio/dock.rs
+msgid "How far the prongs reach into the piece"
+msgstr "爪が布片の内側へ届く長さ"
+
+#: src/studio/dock.rs
+msgid "How far apart the prongs are along the edge"
+msgstr "縁に沿った爪の間隔"
 
 #: src/studio/dock.rs
 msgid "Cover"
@@ -12655,6 +12691,10 @@ msgid "The latest release on GitHub isn't one ZigZag can update to."
 msgstr "GitHub の最新リリースは、ZigZag がアップデートできるものではありません。"
 
 #: src/studio/update.rs
+msgid "The update didn't pass its own check on this computer, so it wasn't installed ({error}). Nothing was changed."
+msgstr "アップデートがこのコンピューターでの自己チェックに通らなかったため、インストールしませんでした（{error}）。何も変更していません。"
+
+#: src/studio/update.rs
 msgid "The update didn't pass its own check on this Mac, so it wasn't installed ({error}). Nothing was changed."
 msgstr "アップデートがこの Mac での自己チェックに通らなかったため、インストールしませんでした（{error}）。何も変更していません。"
 
@@ -12751,6 +12791,22 @@ msgid "Couldn't put the update in place ({error}), and the old ZigZag is now at 
 msgstr "アップデートを配置できませんでした（{error}）。古い ZigZag は現在 {old} にあります。{app} に戻してください。"
 
 #: src/studio/update.rs
+msgid "Couldn't find ZigZag inside the download."
+msgstr "ダウンロード内に ZigZag が見つかりませんでした。"
+
+#: src/studio/update.rs
+msgid "The download doesn't contain zigzag-studio."
+msgstr "ダウンロードに zigzag-studio が含まれていません。"
+
+#: src/studio/update.rs
+msgid "Couldn't read {folder} ({error})."
+msgstr "{folder} を読み取れませんでした（{error}）。"
+
+#: src/studio/update.rs
+msgid "The version before this one isn't kept on this computer any more."
+msgstr "1 つ前のバージョンは、もうこのコンピューターに保管されていません。"
+
+#: src/studio/update.rs
 msgid "The update is installed, but ZigZag couldn't reopen itself ({error}). Quit and open it again."
 msgstr "アップデートはインストールされましたが、ZigZag は自身を開き直せませんでした（{error}）。終了してもう一度開いてください。"
 
@@ -12761,6 +12817,10 @@ msgstr "このZigZagはソースからビルドされたため、アップデー
 #: src/studio/update.rs
 msgid "ZigZag isn't running as an app here, so it can't replace itself."
 msgstr "ここでは ZigZag がアプリとして実行されていないため、自身を置き換えられません。"
+
+#: src/studio/update.rs
+msgid "ZigZag isn't running from an extracted folder here, so it can't replace itself."
+msgstr "ここでは ZigZag が展開されたフォルダーから実行されていないため、自身を置き換えられません。"
 
 #: src/studio/update.rs
 msgid "{got} of {total} MB"
@@ -12929,6 +12989,10 @@ msgstr "Windows 版はまだダウンロードできません。数分後にも�
 #: src/studio/update.rs
 msgid "Install and Relaunch"
 msgstr "インストールして再起動"
+
+#: src/studio/update.rs
+msgid "Downloads it, checks it, puts it in place of this one and opens it. Your open documents come back."
+msgstr "ダウンロードして確認し、このアプリと置き換えて開きます。開いている書類は元に戻ります。"
 
 #: src/studio/update.rs
 msgid "Downloads it, checks it's signed by ZigZag's developer, puts it in place of this one and opens it. Your open documents come back."

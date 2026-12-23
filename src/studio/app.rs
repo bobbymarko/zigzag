@@ -4302,6 +4302,8 @@ pub(crate) enum Setting {
     Brush,
     BrushAngle,
     CornerStyle,
+    AppliqueTack,
+    AppliqueCover,
     Motif,
     Tile,
     Layout,
@@ -4313,7 +4315,7 @@ pub(crate) enum Setting {
 }
 
 impl Setting {
-    pub(crate) const ALL: [Setting; 53] = [
+    pub(crate) const ALL: [Setting; 55] = [
         Setting::Angle,
         Setting::Spacing,
         Setting::Len,
@@ -4359,6 +4361,8 @@ impl Setting {
         Setting::Brush,
         Setting::BrushAngle,
         Setting::CornerStyle,
+        Setting::AppliqueTack,
+        Setting::AppliqueCover,
         Setting::Motif,
         Setting::Tile,
         Setting::Layout,
@@ -4520,6 +4524,13 @@ impl Setting {
             Setting::Brush => {
                 kind == Kind::Satin && both(&satin_on_its_line)
                     && p.satin_brush.unwrap_or_default() != q.satin_brush.unwrap_or_default()
+            }
+            Setting::AppliqueTack => {
+                kind == Kind::Applique
+                    && p.applique_tack.unwrap_or_default() != q.applique_tack.unwrap_or_default()
+            }
+            Setting::AppliqueCover => {
+                kind == Kind::Applique && p.applique_cover() != q.applique_cover()
             }
             Setting::CornerStyle => {
                 kind == Kind::Satin
@@ -4689,7 +4700,8 @@ pub(crate) fn share_changes_with(
         style: Style, colors: Colors, sett: Sett, cell: Cell, fade: Fade,
         stagger: Stagger, randomness: Randomness, feather: Feather, feather_side: FeatherSide,
         feather_position: FeatherPosition,
-        contrast: Contrast, dark: Sews, no_background: Background, tolerance: Tolerance
+        contrast: Contrast, dark: Sews, no_background: Background, tolerance: Tolerance,
+        applique_tack: AppliqueTack, applique_cover: AppliqueCover
     );
     // (Made a spiral or rings, each goes round what it did.)
     if now.spiral != was.spiral || set == Some(Setting::Spiral) {

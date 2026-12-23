@@ -483,7 +483,7 @@ msgstr "填充"
 msgid "Satin"
 msgstr "缎纹"
 
-#: src/editor/tools/brush.rs src/studio/commands.rs src/studio/convert_review.rs src/studio/lettering.rs src/studio/trace_ui/controls.rs src/studio/widgets.rs
+#: src/editor/tools/brush.rs src/studio/commands.rs src/studio/convert_review.rs src/studio/dock.rs src/studio/lettering.rs src/studio/trace_ui/controls.rs src/studio/widgets.rs
 msgid "Run"
 msgstr "平针"
 
@@ -1407,7 +1407,7 @@ msgstr "十字绣"
 msgid "Manual"
 msgstr "手动"
 
-#: src/studio/mcp_chip.rs src/studio/remote.rs src/studio/settings.rs src/studio/simplify.rs src/studio/widgets.rs
+#: src/studio/dock.rs src/studio/mcp_chip.rs src/studio/remote.rs src/studio/settings.rs src/studio/simplify.rs src/studio/widgets.rs
 msgid "Off"
 msgstr "关"
 
@@ -6714,8 +6714,44 @@ msgid "Sews the tack-down alone, then the machine stops (Break Apart Appliqué).
 msgstr "只绣固定线，然后机器停止（拆分贴布绣）。"
 
 #: src/studio/dock.rs
-msgid "Sews the satin cover alone (Break Apart Appliqué)."
-msgstr "只绣缎纹包边（拆分贴布绣）。"
+msgid "Sews the cover alone (Break Apart Appliqué)."
+msgstr "只绣包边（拆分贴布绣）。"
+
+#: src/studio/dock.rs
+msgid "Cover stitch"
+msgstr "包边针法"
+
+#: src/studio/dock.rs
+msgid "E stitch"
+msgstr "E 字针"
+
+#: src/studio/dock.rs
+msgid "V stitch"
+msgstr "V 字针"
+
+#: src/studio/dock.rs
+msgid "The stitch over the fabric's raw edge. Satin: a dense column. E stitch and V stitch: a line along the edge with prongs into the piece, which hold it down themselves, so there is no tack-down."
+msgstr "盖住布料毛边的针迹。缎面：一条密实的柱。E 字针和 V 字针：沿边的一条线，带伸入布片的齿，它们自己就能固定布片，所以没有固定线。"
+
+#: src/studio/dock.rs
+msgid "Tack-down"
+msgstr "固定线"
+
+#: src/studio/dock.rs
+msgid "What holds the piece down before you trim it, with a stop after it. Run is sewn a little inside the edge so it always catches the piece. Off: cut the piece to shape before you lay it down."
+msgstr "在你修剪布片前把它固定住的针迹，之后会停止。平针绣在边缘稍内侧，确保总能缝住布片。关：放上布片前先把它剪成形状。"
+
+#: src/studio/dock.rs
+msgid "Reach"
+msgstr "伸入距离"
+
+#: src/studio/dock.rs
+msgid "How far the prongs reach into the piece"
+msgstr "齿伸入布片的距离"
+
+#: src/studio/dock.rs
+msgid "How far apart the prongs are along the edge"
+msgstr "齿沿边缘的间距"
 
 #: src/studio/dock.rs
 msgid "Cover"
@@ -12655,6 +12691,10 @@ msgid "The latest release on GitHub isn't one ZigZag can update to."
 msgstr "GitHub 上的最新版本不是 ZigZag 可以更新到的版本。"
 
 #: src/studio/update.rs
+msgid "The update didn't pass its own check on this computer, so it wasn't installed ({error}). Nothing was changed."
+msgstr "更新未通过在这台电脑上的自检，因此未安装（{error}）。未做任何更改。"
+
+#: src/studio/update.rs
 msgid "The update didn't pass its own check on this Mac, so it wasn't installed ({error}). Nothing was changed."
 msgstr "更新未通过在这台 Mac 上的自检，因此未安装（{error}）。未做任何更改。"
 
@@ -12751,6 +12791,22 @@ msgid "Couldn't put the update in place ({error}), and the old ZigZag is now at 
 msgstr "无法将更新放到位（{error}），旧的 ZigZag 现在位于 {old}。请将它移回 {app}。"
 
 #: src/studio/update.rs
+msgid "Couldn't find ZigZag inside the download."
+msgstr "在下载内容中找不到 ZigZag。"
+
+#: src/studio/update.rs
+msgid "The download doesn't contain zigzag-studio."
+msgstr "下载内容中不包含 zigzag-studio。"
+
+#: src/studio/update.rs
+msgid "Couldn't read {folder} ({error})."
+msgstr "无法读取 {folder}（{error}）。"
+
+#: src/studio/update.rs
+msgid "The version before this one isn't kept on this computer any more."
+msgstr "这台电脑上已不再保留上一个版本。"
+
+#: src/studio/update.rs
 msgid "The update is installed, but ZigZag couldn't reopen itself ({error}). Quit and open it again."
 msgstr "更新已安装，但 ZigZag 无法自行重新打开（{error}）。请退出后再打开。"
 
@@ -12761,6 +12817,10 @@ msgstr "这份 ZigZag 是从源代码构建的，因此不会检查更新。请�
 #: src/studio/update.rs
 msgid "ZigZag isn't running as an app here, so it can't replace itself."
 msgstr "ZigZag 在这里不是作为应用运行的，因此无法替换自身。"
+
+#: src/studio/update.rs
+msgid "ZigZag isn't running from an extracted folder here, so it can't replace itself."
+msgstr "ZigZag 在这里不是从解压文件夹运行的，因此无法替换自身。"
 
 #: src/studio/update.rs
 msgid "{got} of {total} MB"
@@ -12929,6 +12989,10 @@ msgstr "Windows 版尚未准备好供下载。请在几分钟后重试。"
 #: src/studio/update.rs
 msgid "Install and Relaunch"
 msgstr "安装并重新启动"
+
+#: src/studio/update.rs
+msgid "Downloads it, checks it, puts it in place of this one and opens it. Your open documents come back."
+msgstr "下载并检查更新，用它替换当前版本并打开。你打开的文稿会恢复。"
 
 #: src/studio/update.rs
 msgid "Downloads it, checks it's signed by ZigZag's developer, puts it in place of this one and opens it. Your open documents come back."

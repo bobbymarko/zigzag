@@ -847,6 +847,8 @@ pub fn with_more_props(mut tool: Value) -> Value {
         "underlay_length_mm": { "type": ["number", "null"], "description": "One length in mm (1 to 7) for all active fill passes or satin center and contour. Null restores each default (2 mm edge walk, 3 mm rows, 2.5 mm satin). When the two fill lengths differ, settings reports null and lists both in underlay_lengths_mm." },
         "underlay_angle_deg": { "type": ["number", "null"], "description": "Fill underlay row angle relative to the top fill direction in degrees (-90 to 90; null restores 90, perpendicular to the top fill)." },
         "satin_brush": { "type": ["string", "null"], "enum": ["round", "flat", "oval", "tapered", null], "description": "The brush a satin stroke or border is drawn with; width_mm is its widest. Round (the default; null puts it back): one width all along. Flat: a nib held at 45 degrees, as in calligraphy, wide one way and half as wide the other. Oval: the same, softer, widest on upright lines. Tapered: thin at both ends. The nib turns with the object. A satin between two rails, and the columns of a filled shape, aren't changed by it." },
+        "applique_cover": { "type": ["string", "null"], "enum": ["satin", "e", "v", null], "description": "An appliqué's cover stitch, over the fabric's raw edge (PE-Design's covering stitch). Satin (the default; null puts it back): a satin column, width_mm wide. E: E stitch (blanket stitch), a running line on the edge with straight prongs into the piece. V: V stitch, the same line with a V into the piece every so often. For E and V, width_mm is how far the prongs reach in (1 to 6) and spacing_mm how far apart they are (1.5 to 10). E and V hold the piece down themselves, so no tack-down is sewn with them. Choosing another cover puts width_mm and spacing_mm back to that cover's own." },
+        "applique_tack": { "type": ["string", "null"], "enum": ["off", "zigzag", "e", "v", "run", null], "description": "An appliqué's tack-down, which holds the piece before it's trimmed (with a satin cover only: an E or V cover has none). Zigzag (the default; null puts it back): a narrow zigzag on the edge. E or V: E or V stitch on the edge, prongs into the piece. Run: a running line 1 mm inside the edge, so it catches the piece even if it shifted. Off: no tack-down and no stop for it; the piece is cut to shape before it's laid down." },
         "satin_corner": { "type": ["string", "null"], "enum": ["auto", "hand", "mitre", "cap", null], "description": "How a satin stroke or border turns the sharp corners of its line (45 to 150 degrees of turn), as Pulse names them. Auto (the default; null puts it back): one column all the way round, its stitches fanning round the inside. Hand (Hand Sewn Corner): the column into the corner runs on square to the far side of the next, which starts square against it. Mitre (Mitered Corner): both columns end on the line from the inside of the corner to its outside point, their stitches square and meeting along it. Cap (Capped Corner): both end square where they meet inside, and a cap of its own covers the corner, its point cut off. A tapered brush always turns as Auto does." },
         "satin_brush_angle": { "type": ["number", "null"], "description": "The angle a flat or an oval satin_brush's edge is held at, degrees, like a calligraphy pen: 0 lying flat, 90 upright, anticlockwise as it's seen (45 leans like a slash). Lines across the edge sew at width_mm, lines along it thin. null: the brush's own (flat 45, oval 0). Choosing another satin_brush puts it back to that brush's own. Turning the object turns it too." },
         "satin_position_pct": { "type": ["number", "null"], "description": "Where a satin stroke or border sits on its line, 0 to 100: 0 all outside the edge, 50 centered on it (the default; null puts it back), 100 all inside. On a closed shape or a border, 100 is always inside. On an open line, 100 is left of the way it runs from its start to its end (a line drawn left to right goes up), and 100 − x puts it on the other side. An appliqué's cover takes it too, held to 25 to 75 (less on a cover under 3 mm wide) so it always covers the fabric's raw edge and the tack-down, which stay on the edge; get_design gives the position it's sewn at. A satin between two rails, and the columns of a filled shape, aren't moved by it." },
@@ -1283,27 +1285,40 @@ impl Workspace {
                     "width_mm".into(),
                     json!(p.width.unwrap_or(crate::params::defaults::APPLIQUE_WIDTH)),
                 );
-                settings.insert("spacing_mm".into(), json!(p.satin_spacing(&f)));
-                settings.insert("satin_position_pct".into(), json!(p.applique_position_pct()));
+                let cover = p.applique_cover();
+                settings.insert("applique_cover".into(), json!(cover.name()));
+                if cover == crate::params::AppliqueCover::Satin {
+                    settings.insert("spacing_mm".into(), json!(p.satin_spacing(&f)));
+                    settings.insert(
+                        "satin_position_pct".into(),
+                        json!(p.applique_position_pct()),
+                    );
+                    let tack = p.applique_tack.unwrap_or_default();
+                    settings.insert("applique_tack".into(), json!(tack.name()));
+                } else {
+                    let (width, spacing) = p.applique_prongs();
+                    settings.insert("width_mm".into(), json!(width));
+                    settings.insert("spacing_mm".into(), json!(spacing));
+                }
                 match p.step {
                     None => {
-                        settings.insert(
-                            "steps".into(),
-                            json!([
-                                "placement line",
-                                "stop: lay fabric",
-                                "tack-down",
-                                "stop: trim fabric",
-                                "satin cover"
-                            ]),
-                        );
+                        let mut steps = vec!["placement line", "stop: lay fabric"];
+                        if p.applique_tack().is_some() {
+                            steps.extend(["tack-down", "stop: trim fabric"]);
+                        }
+                        steps.push(match cover {
+                            crate::params::AppliqueCover::Satin => "satin cover",
+                            crate::params::AppliqueCover::E => "E stitch cover",
+                            crate::params::AppliqueCover::V => "V stitch cover",
+                        });
+                        settings.insert("steps".into(), json!(steps));
                     }
                     // (Broken apart: this object sews one step alone.)
                     Some(st) => {
                         let what = match st {
                             crate::params::AppliqueStep::Placement => "placement line",
                             crate::params::AppliqueStep::TackDown => "tack-down",
-                            crate::params::AppliqueStep::Cover | crate::params::AppliqueStep::Material => "satin cover",
+                            crate::params::AppliqueStep::Cover | crate::params::AppliqueStep::Material => "cover",
                         };
                         settings.insert("step".into(), json!(what));
                     }
@@ -3652,6 +3667,40 @@ impl Workspace {
                 _ => Some(v.as_str().and_then(crate::stitch::satin::SatinBrush::parse)
                     .ok_or("`satin_brush` must be round, flat, oval or tapered")?),
             });
+        }
+        if let Some(v) = args.get("applique_cover") {
+            use crate::params::AppliqueCover;
+            let cover = match v {
+                Value::Null => None,
+                _ => Some(
+                    v.as_str()
+                        .and_then(AppliqueCover::parse)
+                        .ok_or("`applique_cover` must be satin, e or v")?,
+                ),
+            }
+            .filter(|c| *c != AppliqueCover::Satin);
+            if cover != p.applique_cover {
+                // (A satin's width and density aren't a line of prongs'.)
+                if args.get("width_mm").is_none() {
+                    p.width = None;
+                }
+                if args.get("spacing_mm").is_none() {
+                    p.spacing = None;
+                }
+            }
+            p.applique_cover = cover;
+        }
+        if let Some(v) = args.get("applique_tack") {
+            use crate::params::AppliqueTack;
+            p.applique_tack = match v {
+                Value::Null => None,
+                _ => Some(
+                    v.as_str()
+                        .and_then(AppliqueTack::parse)
+                        .ok_or("`applique_tack` must be off, zigzag, e, v or run")?,
+                ),
+            }
+            .filter(|t| *t != AppliqueTack::Zigzag);
         }
         if let Some(v) = args.get("satin_corner") {
             use crate::stitch::satin::SatinCorner;

@@ -20,7 +20,8 @@ is needed. Alpine/musl and ARM Linux are not supported by this download.
 File dialogs use XDG Desktop Portal and your desktop's portal backend
 (GNOME, KDE, or GTK), with Zenity for message dialogs and as a fallback.
 Bluetooth requires a working Bluetooth adapter, BlueZ, and system D-Bus.
-ZigZag Connect, your account and update checks use curl; opening the download page uses xdg-open.
+ZigZag Connect, your account and update checks use curl, and update downloads use
+curl, tar and sha256sum; opening the download page uses xdg-open.
 
 On Ubuntu, install the runtime dependencies if they are missing:
 
@@ -56,8 +57,18 @@ zigzag-studio.png). Designs it opens from links are saved in
 
 Updates and checksums
 ---------------------
-Help > Check for Updates opens the latest download page. Extract the new
-version into a new folder and replace the previous installation yourself.
+When ZigZag runs from a folder you can write to (not from /usr, /snap or a
+Flatpak), the toolbar's Update button downloads the new version, checks it
+against SHA256SUMS-linux.txt and by running it once, then Relaunch to Update
+swaps ZigZag's own files in that folder and reopens it with your documents.
+Anything else you keep in the folder is left alone. The previous version is
+kept in .ZigZag-previous for two weeks (Go Back to it from the Update menu or
+Help > Check for Updates), and is put back by itself if the new one doesn't
+open.
+
+From anywhere else, the Update button and Help > Check for Updates open the
+latest download page: extract the new version into a new folder and replace
+the previous installation yourself.
 
 Download SHA256SUMS-linux.txt beside the archive and verify it before
 extracting:

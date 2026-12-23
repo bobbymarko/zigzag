@@ -7469,17 +7469,123 @@ impl Studio {
                 use zigzag::params::AppliqueStep;
                 if let Some(step) = steps_alike.flatten() {
                     let said = match step {
-                        AppliqueStep::Placement => tr("Sews the placement line alone, then the machine stops (Break Apart Appliqué)."),
-                        AppliqueStep::TackDown => tr("Sews the tack-down alone, then the machine stops (Break Apart Appliqué)."),
-                        AppliqueStep::Cover | AppliqueStep::Material => tr("Sews the satin cover alone (Break Apart Appliqué)."),
+                        AppliqueStep::Placement => tr(
+                            "Sews the placement line alone, then the machine stops (Break Apart Appliqué).",
+                        ),
+                        AppliqueStep::TackDown => tr(
+                            "Sews the tack-down alone, then the machine stops (Break Apart Appliqué).",
+                        ),
+                        AppliqueStep::Cover | AppliqueStep::Material => tr("Sews the cover alone (Break Apart Appliqué)."),
                     };
                     fm.row("", |ui, _| {
                         let dim = pal_ui(ui).secondary;
                         ui.add(egui::Label::new(egui::RichText::new(said).size(11.0).color(dim)).wrap());
                     });
                 }
+                // How the piece is held down and its edge covered
+                // (PE-Design's tack-down and covering stitches): on a whole
+                // appliqué, whose steps they are.
+                use zigzag::params::{AppliqueCover, AppliqueTack};
+                let whole = steps_alike == Some(None);
+                if whole && fm.basic() {
+                    fm.row(tr("Cover stitch"), |ui, lid| {
+                        let many = mixed.has(Setting::AppliqueCover);
+                        let now = pr.applique_cover();
+                        let name = |c: AppliqueCover| match c {
+                            AppliqueCover::Satin => tr("Satin"),
+                            AppliqueCover::E => tr("E stitch"),
+                            AppliqueCover::V => tr("V stitch"),
+                        };
+                        let label = if many { theme::MIXED } else { name(now) };
+                        egui::ComboBox::from_id_salt("applique-cover")
+                            .selected_text(theme::value_text(ui, label))
+                            .width(ui.available_width().min(ui.spacing().combo_width))
+                            .truncate()
+                            .show_ui(ui, |ui| {
+                                for c in AppliqueCover::ALL {
+                                    if ui.selectable_label(!many && now == c, name(c)).clicked() {
+                                        if c != now {
+                                            // (A satin's width and density
+                                            // aren't a line of prongs'.)
+                                            pr.width = None;
+                                            pr.spacing = None;
+                                        }
+                                        pr.applique_cover = (c != AppliqueCover::Satin).then_some(c);
+                                        mixed.set(Setting::AppliqueCover, true);
+                                        ui.close();
+                                    }
+                                }
+                            })
+                            .response
+                            .labelled_by(lid)
+                            .on_hover_text(tr("The stitch over the fabric's raw edge. Satin: a dense column. E stitch and V stitch: a line along the edge with prongs into the piece, which hold it down themselves, so there is no tack-down."));
+                    });
+                }
+                if whole && fm.basic() && pr.applique_cover().tacks() {
+                    fm.row(tr("Tack-down"), |ui, lid| {
+                        let many = mixed.has(Setting::AppliqueTack);
+                        let now = pr.applique_tack.unwrap_or_default();
+                        let name = |t: AppliqueTack| match t {
+                            AppliqueTack::Off => tr("Off"),
+                            AppliqueTack::Zigzag => tr("Zigzag"),
+                            AppliqueTack::E => tr("E stitch"),
+                            AppliqueTack::V => tr("V stitch"),
+                            AppliqueTack::Run => tr("Run"),
+                        };
+                        let label = if many { theme::MIXED } else { name(now) };
+                        egui::ComboBox::from_id_salt("applique-tack")
+                            .selected_text(theme::value_text(ui, label))
+                            .width(ui.available_width().min(ui.spacing().combo_width))
+                            .truncate()
+                            .show_ui(ui, |ui| {
+                                for t in AppliqueTack::ALL {
+                                    if ui.selectable_label(!many && now == t, name(t)).clicked() {
+                                        pr.applique_tack = (t != AppliqueTack::Zigzag).then_some(t);
+                                        mixed.set(Setting::AppliqueTack, true);
+                                        ui.close();
+                                    }
+                                }
+                            })
+                            .response
+                            .labelled_by(lid)
+                            .on_hover_text(tr("What holds the piece down before you trim it, with a stop after it. Run is sewn a little inside the edge so it always catches the piece. Off: cut the piece to shape before you lay it down."));
+                    });
+                }
                 let cover = steps_alike.is_none_or(|s| s.is_none_or(|s| s == AppliqueStep::Cover));
-                if cover && fm.basic() {
+                let satin = pr.applique_cover() == AppliqueCover::Satin;
+                if cover && !satin && fm.basic() {
+                    let (w, sp) = match pr.applique_cover() {
+                        AppliqueCover::V => {
+                            (defaults::APPLIQUE_V_WIDTH, defaults::APPLIQUE_V_SPACING)
+                        }
+                        _ => (defaults::APPLIQUE_E_WIDTH, defaults::APPLIQUE_E_SPACING),
+                    };
+                    set_row(
+                        fm,
+                        &mixed,
+                        Setting::Width,
+                        tr("Reach"),
+                        &mut pr.width,
+                        w,
+                        defaults::APPLIQUE_PRONG_WIDTH_MM,
+                        " mm",
+                        0.1,
+                        tr("How far the prongs reach into the piece"),
+                    );
+                    set_row(
+                        fm,
+                        &mixed,
+                        Setting::Spacing,
+                        tr("Spacing"),
+                        &mut pr.spacing,
+                        sp,
+                        defaults::APPLIQUE_PRONG_SPACING_MM,
+                        " mm",
+                        0.1,
+                        tr("How far apart the prongs are along the edge"),
+                    );
+                }
+                if cover && satin && fm.basic() {
                     set_row(
                         fm,
                         &mixed,
@@ -7495,7 +7601,10 @@ impl Studio {
                 }
                 // (A little off the cut edge, inside or out: never so far
                 // that the raw edge or the tack-down shows.)
-                if cover && fm.advanced(pr.satin_position.is_some() || mixed.has(Setting::Position)) {
+                if cover
+                    && satin
+                    && fm.advanced(pr.satin_position.is_some() || mixed.has(Setting::Position))
+                {
                     let range = pr.applique_position_range();
                     set_row(
                         fm,
@@ -7510,7 +7619,10 @@ impl Studio {
                         tr("Where the cover sits on the cut edge: under 50 more outside, over 50 more inside. It always covers the raw edge and the tack-down"),
                     );
                 }
-                if cover && fm.advanced(pr.spacing.is_some() || mixed.has(Setting::Spacing)) {
+                if cover
+                    && satin
+                    && fm.advanced(pr.spacing.is_some() || mixed.has(Setting::Spacing))
+                {
                     set_row(
                         fm,
                         &mixed,
@@ -7524,7 +7636,8 @@ impl Studio {
                         "",
                     );
                 }
-                if cover && fm.advanced(!pr.underlay_on() || mixed.has(Setting::Underlay)) {
+                if cover && satin && fm.advanced(!pr.underlay_on() || mixed.has(Setting::Underlay))
+                {
                     fm.row(tr("Underlay"), |ui, _| {
                         let many = mixed.has(Setting::Underlay);
                         let clicked = underlay_box(ui, pr, tr("Under the cover"), many);

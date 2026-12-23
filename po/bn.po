@@ -483,7 +483,7 @@ msgstr "ফিল"
 msgid "Satin"
 msgstr "সাটিন"
 
-#: src/editor/tools/brush.rs src/studio/commands.rs src/studio/convert_review.rs src/studio/lettering.rs src/studio/trace_ui/controls.rs src/studio/widgets.rs
+#: src/editor/tools/brush.rs src/studio/commands.rs src/studio/convert_review.rs src/studio/dock.rs src/studio/lettering.rs src/studio/trace_ui/controls.rs src/studio/widgets.rs
 msgid "Run"
 msgstr "রান"
 
@@ -1407,7 +1407,7 @@ msgstr "ক্রস-স্টিচ"
 msgid "Manual"
 msgstr "ম্যানুয়াল"
 
-#: src/studio/mcp_chip.rs src/studio/remote.rs src/studio/settings.rs src/studio/simplify.rs src/studio/widgets.rs
+#: src/studio/dock.rs src/studio/mcp_chip.rs src/studio/remote.rs src/studio/settings.rs src/studio/simplify.rs src/studio/widgets.rs
 msgid "Off"
 msgstr "বন্ধ"
 
@@ -6797,8 +6797,44 @@ msgid "Sews the tack-down alone, then the machine stops (Break Apart Appliqué).
 msgstr "শুধু ট্যাক-ডাউন সেলাই করে, তারপর মেশিন থামে (অ্যাপ্লিক ভাঙুন)।"
 
 #: src/studio/dock.rs
-msgid "Sews the satin cover alone (Break Apart Appliqué)."
-msgstr "শুধু সাটিন কভার সেলাই করে (অ্যাপ্লিক ভাঙুন)।"
+msgid "Sews the cover alone (Break Apart Appliqué)."
+msgstr "শুধু কভার সেলাই করে (অ্যাপ্লিক ভাঙুন)।"
+
+#: src/studio/dock.rs
+msgid "Cover stitch"
+msgstr "কভার স্টিচ"
+
+#: src/studio/dock.rs
+msgid "E stitch"
+msgstr "E স্টিচ"
+
+#: src/studio/dock.rs
+msgid "V stitch"
+msgstr "V স্টিচ"
+
+#: src/studio/dock.rs
+msgid "The stitch over the fabric's raw edge. Satin: a dense column. E stitch and V stitch: a line along the edge with prongs into the piece, which hold it down themselves, so there is no tack-down."
+msgstr "কাপড়ের কাঁচা কিনারার উপরের স্টিচ। সাটিন: একটি ঘন কলাম। E স্টিচ ও V স্টিচ: কিনারা বরাবর একটি লাইন, যার দাঁত টুকরোর ভেতরে যায় এবং নিজেরাই টুকরোটি আটকে রাখে, তাই ট্যাক-ডাউন নেই।"
+
+#: src/studio/dock.rs
+msgid "Tack-down"
+msgstr "ট্যাক-ডাউন"
+
+#: src/studio/dock.rs
+msgid "What holds the piece down before you trim it, with a stop after it. Run is sewn a little inside the edge so it always catches the piece. Off: cut the piece to shape before you lay it down."
+msgstr "ছাঁটার আগে টুকরোটি আটকে রাখার সেলাই, পরে একটি স্টপ। রান কিনারার একটু ভেতরে সেলাই হয়, যাতে সবসময় টুকরোটি ধরে। বন্ধ: রাখার আগে টুকরোটি আকার মতো কেটে নিন।"
+
+#: src/studio/dock.rs
+msgid "Reach"
+msgstr "পৌঁছানো"
+
+#: src/studio/dock.rs
+msgid "How far the prongs reach into the piece"
+msgstr "দাঁত টুকরোর ভেতরে কতদূর যায়"
+
+#: src/studio/dock.rs
+msgid "How far apart the prongs are along the edge"
+msgstr "কিনারা বরাবর দাঁতের মধ্যে দূরত্ব"
 
 #: src/studio/dock.rs
 msgid "Cover"
@@ -12800,6 +12836,10 @@ msgid "The latest release on GitHub isn't one ZigZag can update to."
 msgstr "GitHub-এর সর্বশেষ রিলিজে ZigZag আপডেট করা যায় না।"
 
 #: src/studio/update.rs
+msgid "The update didn't pass its own check on this computer, so it wasn't installed ({error}). Nothing was changed."
+msgstr "আপডেটটি এই কম্পিউটারে নিজের যাচাইয়ে পাস করেনি, তাই ইনস্টল হয়নি ({error})। কিছু বদলায়নি।"
+
+#: src/studio/update.rs
 msgid "The update didn't pass its own check on this Mac, so it wasn't installed ({error}). Nothing was changed."
 msgstr "আপডেটটি এই Mac-এ নিজের যাচাইয়ে পাস করেনি, তাই ইনস্টল হয়নি ({error})। কিছু বদলায়নি।"
 
@@ -12896,6 +12936,22 @@ msgid "Couldn't put the update in place ({error}), and the old ZigZag is now at 
 msgstr "আপডেট বসানো যায়নি ({error}), আর পুরোনো ZigZag এখন {old}-এ আছে। এটি আবার {app}-এ সরান।"
 
 #: src/studio/update.rs
+msgid "Couldn't find ZigZag inside the download."
+msgstr "ডাউনলোডের ভেতরে ZigZag পাওয়া যায়নি।"
+
+#: src/studio/update.rs
+msgid "The download doesn't contain zigzag-studio."
+msgstr "ডাউনলোডে zigzag-studio নেই।"
+
+#: src/studio/update.rs
+msgid "Couldn't read {folder} ({error})."
+msgstr "{folder} পড়া যায়নি ({error})।"
+
+#: src/studio/update.rs
+msgid "The version before this one isn't kept on this computer any more."
+msgstr "এর আগের সংস্করণ আর এই কম্পিউটারে রাখা নেই।"
+
+#: src/studio/update.rs
 msgid "The update is installed, but ZigZag couldn't reopen itself ({error}). Quit and open it again."
 msgstr "আপডেট ইনস্টল হয়েছে, কিন্তু ZigZag নিজেকে আবার খুলতে পারেনি ({error})। বন্ধ করে আবার খুলুন।"
 
@@ -12906,6 +12962,10 @@ msgstr "ZigZag-এর এই কপি সোর্স থেকে বিল্
 #: src/studio/update.rs
 msgid "ZigZag isn't running as an app here, so it can't replace itself."
 msgstr "ZigZag এখানে অ্যাপ হিসেবে চলছে না, তাই নিজেকে বদলাতে পারে না।"
+
+#: src/studio/update.rs
+msgid "ZigZag isn't running from an extracted folder here, so it can't replace itself."
+msgstr "ZigZag এখানে এক্সট্র্যাক্ট করা ফোল্ডার থেকে চলছে না, তাই নিজেকে বদলাতে পারে না।"
 
 #: src/studio/update.rs
 msgid "{got} of {total} MB"
@@ -13074,6 +13134,10 @@ msgstr "Windows-এর ডাউনলোডটি এখনও প্রস্�
 #: src/studio/update.rs
 msgid "Install and Relaunch"
 msgstr "ইনস্টল করে রিস্টার্ট"
+
+#: src/studio/update.rs
+msgid "Downloads it, checks it, puts it in place of this one and opens it. Your open documents come back."
+msgstr "ডাউনলোড করে, যাচাই করে, এর জায়গায় বসিয়ে খোলে। আপনার খোলা ডকুমেন্টগুলো ফিরে আসে।"
 
 #: src/studio/update.rs
 msgid "Downloads it, checks it's signed by ZigZag's developer, puts it in place of this one and opens it. Your open documents come back."

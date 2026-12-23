@@ -3486,6 +3486,18 @@ fn spiral_runs(
 /// through every corner rather than across it), and a corner's prong
 /// points between its two sides.
 pub fn blanket(line: &[P], closed: bool, spacing: f64, width: f64, side: f64) -> Polyline {
+    pronged(line, closed, spacing, width, side, false)
+}
+
+/// V stitch (PE-Design's): [`blanket`]'s running line, with a V into the
+/// `side` every `spacing` in place of each straight prong: the line steps
+/// off to the V's point, `width` in, and back to the line a little further
+/// on.
+pub fn v_stitch(line: &[P], closed: bool, spacing: f64, width: f64, side: f64) -> Polyline {
+    pronged(line, closed, spacing, width, side, true)
+}
+
+fn pronged(line: &[P], closed: bool, spacing: f64, width: f64, side: f64, v: bool) -> Polyline {
     let mut base: Polyline = Vec::with_capacity(line.len() + 1);
     for &q in line {
         if base.last().is_none_or(|l: &P| l.dist(q) > 1e-6) {
@@ -3529,10 +3541,20 @@ pub fn blanket(line: &[P], closed: bool, spacing: f64, width: f64, side: f64) ->
         .map(|w| crate::geom::sample_by_arclength(&base[w[0]..=w[1]], spacing))
         .filter(|s| s.len() >= 2)
         .collect();
-    let prong = |out: &mut Polyline, q: P, dir: P| {
-        out.push(q);
-        out.push(q + dir * (width * side));
-        out.push(q);
+    // (A V's two feet: on the line, either side of where a prong would be.)
+    let foot = (width * 0.35).min(spacing * 0.3);
+    // (`into` and `from` are the line's way in to `q` and on from it, so
+    // at a corner each foot stays on its own side of the corner.)
+    let prong = |out: &mut Polyline, q: P, dir: P, into: P, from: P| {
+        if v {
+            out.push(q - into * foot);
+            out.push(q + dir * (width * side));
+            out.push(q + from * foot);
+        } else {
+            out.push(q);
+            out.push(q + dir * (width * side));
+            out.push(q);
+        }
     };
     // The prong at a corner: between the two sides' (or the one before
     // the corner's, where the line doubles back on itself).
@@ -3553,19 +3575,22 @@ pub fn blanket(line: &[P], closed: bool, spacing: f64, width: f64, side: f64) ->
                 // corner's prong: only the line's first point is new.
                 if j == 0 {
                     match stretches.last().filter(|_| wraps) {
-                        Some(prev) => prong(&mut out, *q, between(prev[prev.len() - 1].1, *t)),
-                        None => prong(&mut out, *q, t.perp()),
+                        Some(prev) => {
+                            let before = prev[prev.len() - 1].1;
+                            prong(&mut out, *q, between(before, *t), before, *t)
+                        }
+                        None => prong(&mut out, *q, t.perp(), *t, *t),
                     }
                 }
             } else if k < last {
-                prong(&mut out, *q, t.perp());
+                prong(&mut out, *q, t.perp(), *t, *t);
             } else if let Some(next) = stretches.get(j + 1) {
-                prong(&mut out, *q, between(*t, next[0].1));
+                prong(&mut out, *q, between(*t, next[0].1), *t, next[0].1);
             } else if closed {
                 // Back at the start, whose prong is sewn already.
                 out.push(*q);
             } else {
-                prong(&mut out, *q, t.perp());
+                prong(&mut out, *q, t.perp(), *t, *t);
             }
         }
     }
@@ -3702,7 +3727,13 @@ fn narrow_lines(part: Vec<Polyline>, least: f64) -> Vec<(Polyline, bool)> {
 }
 
 /// Appliqué: placement line, stop, tack-down, stop, satin cover.
-fn applique_runs(rings: &[Polyline], shape: &Shape, opt: &PlanOptions) -> ShapeRuns {
+fn applique_runs(
+    rings: &[Polyline],
+    rule: FillRule,
+    shape: &Shape,
+    opt: &PlanOptions,
+) -> ShapeRuns {
+    use crate::params::{AppliqueCover, AppliqueStep, AppliqueTack};
     let p = &shape.params;
     let f = &opt.fabric;
     let closed: Vec<&Polyline> = rings.iter().filter(|r| r.len() >= 3).collect();
@@ -3710,71 +3741,133 @@ fn applique_runs(rings: &[Polyline], shape: &Shape, opt: &PlanOptions) -> ShapeR
         .iter()
         .map(|r| Piece::ring(running(r, true, mm(2.5), 1)))
         .collect();
-    let tack_params = SatinParams {
-        spacing: 25.0,
-        pull: 0.0,
-        underlay: 0,
-        underlay_inset: satin::UNDERLAY_INSET,
-        underlay_spacing: satin::ZIGZAG_UNDERLAY_SPACING,
-        run_len: 25.0,
-        short_stitches: false,
-        split: None,
-        split_random: 0.0,
-        edges: [0.; 2],
-        style: Default::default(),
-        lean: 0.0,
-        even: false,
-        rows: None,
+    // A line of prongs on each ring's edge, pointing into the piece.
+    let prongs = |v: bool, spacing: f64, width: f64| -> Vec<Piece> {
+        closed
+            .iter()
+            .map(|r| {
+                let side = prongs_inward(rings, rule, r);
+                let line = if v {
+                    v_stitch(r, true, mm(spacing), mm(width), side)
+                } else {
+                    blanket(r, true, mm(spacing), mm(width), side)
+                };
+                Piece::fixed(line)
+            })
+            .collect()
     };
-    let tack: Vec<Piece> = closed
-        .iter()
-        .map(|r| {
-            Piece::fixed(satin::column(
-                &satin::rails_from_centerline(r, true, mm(defaults::APPLIQUE_TACK_WIDTH)),
-                &tack_params,
-            ))
-        })
-        .collect();
-    let w = mm(p.width.unwrap_or(defaults::APPLIQUE_WIDTH));
-    let cover_params = SatinParams {
-        spacing: mm(p.satin_spacing_for(f, w / 10.0)),
-        pull: mm(p.satin_pull(f)),
-        underlay: if p.underlay_on() { underlay::CENTER } else { 0 },
-        underlay_inset: satin::UNDERLAY_INSET,
-        underlay_spacing: satin::ZIGZAG_UNDERLAY_SPACING,
-        run_len: mm(2.5),
-        short_stitches: p.short_stitches_on(),
-        split: p.satin_split().map(mm),
-        split_random: p.satin_split_random(),
-        edges: [0.; 2],
-        style: Default::default(),
-        lean: 0.0,
-        even: p.satin_even(),
-        rows: None,
+    let tack: Option<Vec<Piece>> = p.applique_tack().map(|tack| match tack {
+        AppliqueTack::Zigzag | AppliqueTack::Off => {
+            let tack_params = SatinParams {
+                spacing: 25.0,
+                pull: 0.0,
+                underlay: 0,
+                underlay_inset: satin::UNDERLAY_INSET,
+                underlay_spacing: satin::ZIGZAG_UNDERLAY_SPACING,
+                run_len: 25.0,
+                short_stitches: false,
+                split: None,
+                split_random: 0.0,
+                edges: [0.; 2],
+                style: Default::default(),
+                lean: 0.0,
+                even: false,
+                rows: None,
+            };
+            closed
+                .iter()
+                .map(|r| {
+                    Piece::fixed(satin::column(
+                        &satin::rails_from_centerline(r, true, mm(defaults::APPLIQUE_TACK_WIDTH)),
+                        &tack_params,
+                    ))
+                })
+                .collect()
+        }
+        AppliqueTack::E => prongs(
+            false,
+            defaults::APPLIQUE_TACK_E_SPACING,
+            defaults::APPLIQUE_TACK_PRONG,
+        ),
+        AppliqueTack::V => prongs(
+            true,
+            defaults::APPLIQUE_TACK_V_SPACING,
+            defaults::APPLIQUE_TACK_PRONG,
+        ),
+        // (A little inside the cut edge, so it catches the piece even if
+        // it has shifted. A ring too small to have an inside keeps to its
+        // edge.)
+        AppliqueTack::Run => {
+            let owned: Vec<Polyline> = closed.iter().map(|r| r.to_vec()).collect();
+            let inset =
+                crate::boolean::offset(&owned, rule, -mm(defaults::APPLIQUE_TACK_RUN_INSET));
+            let lines = if inset.is_empty() { owned } else { inset };
+            lines
+                .iter()
+                .filter(|r| r.len() >= 3)
+                .map(|r| Piece::ring(running(r, true, mm(2.5), 1)))
+                .collect()
+        }
+    });
+    let cover: Vec<Piece> = match p.applique_cover() {
+        AppliqueCover::Satin => {
+            let w = mm(p.width.unwrap_or(defaults::APPLIQUE_WIDTH));
+            let cover_params = SatinParams {
+                spacing: mm(p.satin_spacing_for(f, w / 10.0)),
+                pull: mm(p.satin_pull(f)),
+                underlay: if p.underlay_on() { underlay::CENTER } else { 0 },
+                underlay_inset: satin::UNDERLAY_INSET,
+                underlay_spacing: satin::ZIGZAG_UNDERLAY_SPACING,
+                run_len: mm(2.5),
+                short_stitches: p.short_stitches_on(),
+                split: p.satin_split().map(mm),
+                split_random: p.satin_split_random(),
+                edges: [0.; 2],
+                style: Default::default(),
+                lean: 0.0,
+                even: p.satin_even(),
+                rows: None,
+            };
+            // (The cover may be moved a little off the edge, inside or out; the
+            // placement line and the tack-down stay on it, where the fabric is
+            // cut, and the cover's underlay goes with the cover.)
+            let at = p.applique_position_pct() / 100.0;
+            closed
+                .iter()
+                .map(|r| {
+                    Piece::fixed(satin::column(
+                        &satin::rails_from_centerline_at(r, true, w, ring_position(&closed, r, at)),
+                        &cover_params,
+                    ))
+                })
+                .collect()
+        }
+        // (On the cut edge, the prongs into the piece: they hold it down
+        // themselves, so there's no tack-down before them.)
+        cover @ (AppliqueCover::E | AppliqueCover::V) => {
+            let (width, spacing) = p.applique_prongs();
+            prongs(cover == AppliqueCover::V, spacing, width)
+        }
     };
-    // (The cover may be moved a little off the edge, inside or out; the
-    // placement line and the tack-down stay on it, where the fabric is
-    // cut, and the cover's underlay goes with the cover.)
-    let at = p.applique_position_pct() / 100.0;
-    let cover: Vec<Piece> = closed
-        .iter()
-        .map(|r| {
-            Piece::fixed(satin::column(
-                &satin::rails_from_centerline_at(r, true, w, ring_position(&closed, r, at)),
-                &cover_params,
-            ))
-        })
-        .collect();
     // (One step alone, once the appliqué is broken apart: its stops are
-    // its objects' own.)
+    // its objects' own. A tack-down that isn't sewn sews nothing.)
     if let Some(step) = p.step {
-        let mut groups = vec![placement, tack, cover];
-        return ShapeRuns::new(vec![groups.swap_remove(step.index())], None);
+        let group = match step {
+            AppliqueStep::Placement => placement,
+            AppliqueStep::TackDown => tack.unwrap_or_default(),
+            AppliqueStep::Cover | AppliqueStep::Material => cover,
+        };
+        return ShapeRuns::new(vec![group], None);
     }
+    // A stop before each step after the first: to lay the piece on, and
+    // (with a tack-down) to trim it.
+    let mut groups = vec![placement];
+    groups.extend(tack);
+    groups.push(cover);
     ShapeRuns {
-        groups: vec![placement, tack, cover],
+        stops: (1..groups.len()).collect(),
+        groups,
         area: None,
-        stops: vec![1, 2],
         colors: Vec::new(),
         islands: Vec::new(),
         tops: Vec::new(),
@@ -4052,7 +4145,7 @@ fn shape_runs(
             };
             ShapeRuns::new(vec![pieces], None)
         }
-        (Geometry::Fill { rings, .. }, Kind::Applique) => applique_runs(rings, shape, opt),
+        (Geometry::Fill { rings, rule }, Kind::Applique) => applique_runs(rings, *rule, shape, opt),
         (
             Geometry::Fill { rings, rule },
             Kind::Meander | Kind::Cross | Kind::Tartan,
@@ -13844,13 +13937,127 @@ mod tests {
     }
 
     #[test]
+    fn an_applique_is_sewn_with_the_tack_down_and_cover_asked_for() {
+        use crate::params::{AppliqueCover, AppliqueStep, AppliqueTack};
+        // A 30 mm square patch.
+        let base = shape(fill(sq(0.0, 0.0, 300.0)), Kind::Applique, [0; 3]);
+        let opt = PlanOptions::default();
+        let runs = |s: &Shape| {
+            let Geometry::Fill { rings, rule } = &s.geometry else {
+                unreachable!()
+            };
+            let sr = applique_runs(rings, *rule, s, &opt);
+            let groups: Vec<Vec<Polyline>> = sr
+                .groups
+                .iter()
+                .map(|g| g.iter().map(|p| p.pts.clone()).collect())
+                .collect();
+            (groups, sr.stops)
+        };
+        let with = |tack: Option<AppliqueTack>, cover: Option<AppliqueCover>| {
+            let mut s = base.clone();
+            (s.params.applique_tack, s.params.applique_cover) = (tack, cover);
+            runs(&s)
+        };
+        // How far inside the square a point is (negative: outside).
+        let inside = |q: &P| q.x.min(300.0 - q.x).min(q.y).min(300.0 - q.y);
+        let reach = |g: &[Polyline]| {
+            let d: Vec<f64> = g.iter().flatten().map(inside).collect();
+            (
+                d.iter().copied().fold(f64::INFINITY, f64::min),
+                d.iter().copied().fold(f64::NEG_INFINITY, f64::max),
+            )
+        };
+        // Unsaid is as before: placement, stop, zigzag, stop, satin.
+        let (stock, stops) = runs(&base);
+        assert_eq!((stock.len(), stops), (3, vec![1, 2]));
+        assert_eq!(
+            with(Some(AppliqueTack::Zigzag), Some(AppliqueCover::Satin)).0,
+            stock,
+            "the defaults said aloud"
+        );
+        // A tack-down of each kind, between the same placement line and cover.
+        for tack in [AppliqueTack::E, AppliqueTack::V, AppliqueTack::Run] {
+            let (g, stops) = with(Some(tack), None);
+            assert_eq!((g.len(), stops), (3, vec![1, 2]), "{tack:?}");
+            assert_eq!((&g[0], &g[2]), (&stock[0], &stock[2]), "{tack:?}");
+            assert_ne!(g[1], stock[1], "{tack:?}");
+            let (lo, hi) = reach(&g[1]);
+            match tack {
+                // On the edge, prongs 1.5 mm into the piece.
+                AppliqueTack::E | AppliqueTack::V => {
+                    assert!(lo > -0.5 && (hi - 15.0).abs() < 0.5, "{tack:?} {lo} {hi}")
+                }
+                // 1 mm inside the edge all the way round.
+                _ => assert!((lo - 10.0).abs() < 0.5 && hi < 150.0, "{lo} {hi}"),
+            }
+        }
+        // No tack-down: one stop, to lay the piece (cut to shape) on.
+        let (g, stops) = with(Some(AppliqueTack::Off), None);
+        assert_eq!((g.len(), stops), (2, vec![1]));
+        assert_eq!((&g[0], &g[1]), (&stock[0], &stock[2]));
+        // An E or V stitch cover holds the piece itself: no tack-down, whatever's said.
+        for cover in [AppliqueCover::E, AppliqueCover::V] {
+            for tack in [None, Some(AppliqueTack::Run)] {
+                let (g, stops) = with(tack, Some(cover));
+                assert_eq!((g.len(), stops), (2, vec![1]), "{cover:?}");
+                assert_eq!(g[0], stock[0]);
+                // Its line on the edge, its prongs into the piece.
+                let (lo, hi) = reach(&g[1]);
+                let w = if cover == AppliqueCover::E {
+                    25.0
+                } else {
+                    30.0
+                };
+                assert!(lo > -0.5 && (hi - w).abs() < 0.5, "{cover:?} {lo} {hi}");
+            }
+        }
+        // E's prongs straight in; V's points between two feet on the edge.
+        let (e, _) = with(None, Some(AppliqueCover::E));
+        let (v, _) = with(None, Some(AppliqueCover::V));
+        let tips = |g: &[Polyline]| g.iter().flatten().filter(|q| inside(q) > 20.0).count();
+        assert!(
+            tips(&e[1]) > tips(&v[1]),
+            "V stitch's points are further apart"
+        );
+        let line = &v[1][0];
+        let k = line.iter().position(|q| inside(q) > 20.0).unwrap();
+        let (a, b) = (line[k - 1], line[k + 1]);
+        assert!(
+            inside(&a).abs() < 0.5 && inside(&b).abs() < 0.5 && a.dist(b) > 10.0,
+            "{a:?} {b:?}"
+        );
+        // Broken apart, a tack-down that isn't sewn sews nothing.
+        let mut s = base.clone();
+        s.params.applique_cover = Some(AppliqueCover::E);
+        s.params.step = Some(AppliqueStep::TackDown);
+        assert!(runs(&s).0.iter().all(|g| g.is_empty()));
+        // And it's what's read back from an id.
+        let p = Params::parse("applique tack=run cover=v");
+        assert_eq!(
+            (p.applique_tack, p.applique_cover),
+            (Some(AppliqueTack::Run), Some(AppliqueCover::V))
+        );
+        assert!(
+            p.tokens().contains(&"tack=run".to_string())
+                && p.tokens().contains(&"cover=v".to_string())
+        );
+    }
+
+    #[test]
     fn an_applique_cover_moves_off_its_edge_only_as_far_as_still_covers_it() {
         // A 30 mm square patch with the stock 3 mm cover.
         let mut s = shape(fill(sq(0.0, 0.0, 300.0)), Kind::Applique, [0; 3]);
         let opt = PlanOptions::default();
         let runs = |s: &Shape| -> Vec<Vec<Polyline>> {
-            let Geometry::Fill { rings, .. } = &s.geometry else { unreachable!() };
-            applique_runs(rings, s, &opt).groups.iter().map(|g| g.iter().map(|p| p.pts.clone()).collect()).collect()
+            let Geometry::Fill { rings, .. } = &s.geometry else {
+                unreachable!()
+            };
+            applique_runs(rings, FillRule::NonZero, s, &opt)
+                .groups
+                .iter()
+                .map(|g| g.iter().map(|p| p.pts.clone()).collect())
+                .collect()
         };
         // How far outside the square a point is (negative: inside).
         let out = |q: &P| (-q.x).max(q.x - 300.0).max(-q.y).max(q.y - 300.0);

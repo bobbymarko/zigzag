@@ -483,7 +483,7 @@ msgstr "Tatami"
 msgid "Satin"
 msgstr "Satin"
 
-#: src/editor/tools/brush.rs src/studio/commands.rs src/studio/convert_review.rs src/studio/lettering.rs src/studio/trace_ui/controls.rs src/studio/widgets.rs
+#: src/editor/tools/brush.rs src/studio/commands.rs src/studio/convert_review.rs src/studio/dock.rs src/studio/lettering.rs src/studio/trace_ui/controls.rs src/studio/widgets.rs
 msgid "Run"
 msgstr "Mũi chạy"
 
@@ -1407,7 +1407,7 @@ msgstr "Chữ thập"
 msgid "Manual"
 msgstr "Thủ công"
 
-#: src/studio/mcp_chip.rs src/studio/remote.rs src/studio/settings.rs src/studio/simplify.rs src/studio/widgets.rs
+#: src/studio/dock.rs src/studio/mcp_chip.rs src/studio/remote.rs src/studio/settings.rs src/studio/simplify.rs src/studio/widgets.rs
 msgid "Off"
 msgstr "Tắt"
 
@@ -6714,8 +6714,44 @@ msgid "Sews the tack-down alone, then the machine stops (Break Apart Appliqué).
 msgstr "Chỉ thêu đường chặn vải, rồi máy dừng (Tách lớp đắp vải)."
 
 #: src/studio/dock.rs
-msgid "Sews the satin cover alone (Break Apart Appliqué)."
-msgstr "Chỉ thêu viền phủ satin (Tách lớp đắp vải)."
+msgid "Sews the cover alone (Break Apart Appliqué)."
+msgstr "Chỉ thêu viền phủ (Tách lớp đắp vải)."
+
+#: src/studio/dock.rs
+msgid "Cover stitch"
+msgstr "Mũi viền phủ"
+
+#: src/studio/dock.rs
+msgid "E stitch"
+msgstr "Mũi E"
+
+#: src/studio/dock.rs
+msgid "V stitch"
+msgstr "Mũi V"
+
+#: src/studio/dock.rs
+msgid "The stitch over the fabric's raw edge. Satin: a dense column. E stitch and V stitch: a line along the edge with prongs into the piece, which hold it down themselves, so there is no tack-down."
+msgstr "Mũi thêu phủ mép vải thô. Satin: một cột dày. Mũi E và mũi V: một đường dọc mép với các răng đâm vào miếng vải, tự giữ miếng vải nên không cần đường chặn vải."
+
+#: src/studio/dock.rs
+msgid "Tack-down"
+msgstr "Đường chặn vải"
+
+#: src/studio/dock.rs
+msgid "What holds the piece down before you trim it, with a stop after it. Run is sewn a little inside the edge so it always catches the piece. Off: cut the piece to shape before you lay it down."
+msgstr "Đường giữ miếng vải trước khi bạn cắt tỉa, có một điểm dừng sau đó. Mũi chạy được thêu hơi vào trong mép để luôn bắt được miếng vải. Tắt: cắt miếng vải đúng hình trước khi đặt xuống."
+
+#: src/studio/dock.rs
+msgid "Reach"
+msgstr "Độ vươn"
+
+#: src/studio/dock.rs
+msgid "How far the prongs reach into the piece"
+msgstr "Răng vươn vào miếng vải bao xa"
+
+#: src/studio/dock.rs
+msgid "How far apart the prongs are along the edge"
+msgstr "Khoảng cách giữa các răng dọc theo mép"
 
 #: src/studio/dock.rs
 msgid "Cover"
@@ -12655,6 +12691,10 @@ msgid "The latest release on GitHub isn't one ZigZag can update to."
 msgstr "ZigZag không cập nhật được lên bản mới nhất trên GitHub."
 
 #: src/studio/update.rs
+msgid "The update didn't pass its own check on this computer, so it wasn't installed ({error}). Nothing was changed."
+msgstr "Bản cập nhật không qua được bước tự kiểm tra trên máy tính này nên chưa được cài ({error}). Không có gì thay đổi."
+
+#: src/studio/update.rs
 msgid "The update didn't pass its own check on this Mac, so it wasn't installed ({error}). Nothing was changed."
 msgstr "Bản cập nhật không qua được bước tự kiểm tra trên máy Mac này nên chưa được cài ({error}). Không có gì thay đổi."
 
@@ -12751,6 +12791,22 @@ msgid "Couldn't put the update in place ({error}), and the old ZigZag is now at 
 msgstr "Không đưa được bản cập nhật vào chỗ ({error}), và bản ZigZag cũ đang ở {old}. Hãy chuyển về {app}."
 
 #: src/studio/update.rs
+msgid "Couldn't find ZigZag inside the download."
+msgstr "Không tìm thấy ZigZag trong tệp tải về."
+
+#: src/studio/update.rs
+msgid "The download doesn't contain zigzag-studio."
+msgstr "Tệp tải về không có zigzag-studio."
+
+#: src/studio/update.rs
+msgid "Couldn't read {folder} ({error})."
+msgstr "Không đọc được {folder} ({error})."
+
+#: src/studio/update.rs
+msgid "The version before this one isn't kept on this computer any more."
+msgstr "Phiên bản trước không còn lưu trên máy tính này."
+
+#: src/studio/update.rs
 msgid "The update is installed, but ZigZag couldn't reopen itself ({error}). Quit and open it again."
 msgstr "Đã cài bản cập nhật, nhưng ZigZag không tự mở lại được ({error}). Hãy thoát rồi mở lại."
 
@@ -12761,6 +12817,10 @@ msgstr "Bản ZigZag này được dựng từ mã nguồn nên không tìm bả
 #: src/studio/update.rs
 msgid "ZigZag isn't running as an app here, so it can't replace itself."
 msgstr "ZigZag ở đây không chạy như một ứng dụng nên không tự thay thế được."
+
+#: src/studio/update.rs
+msgid "ZigZag isn't running from an extracted folder here, so it can't replace itself."
+msgstr "ZigZag ở đây không chạy từ thư mục giải nén nên không tự thay thế được."
 
 #: src/studio/update.rs
 msgid "{got} of {total} MB"
@@ -12929,6 +12989,10 @@ msgstr "Bản tải xuống dành cho Windows chưa sẵn sàng. Hãy thử lạ
 #: src/studio/update.rs
 msgid "Install and Relaunch"
 msgstr "Cài và mở lại"
+
+#: src/studio/update.rs
+msgid "Downloads it, checks it, puts it in place of this one and opens it. Your open documents come back."
+msgstr "Tải về, kiểm tra, thay cho bản này rồi mở. Các tài liệu đang mở sẽ trở lại."
 
 #: src/studio/update.rs
 msgid "Downloads it, checks it's signed by ZigZag's developer, puts it in place of this one and opens it. Your open documents come back."

@@ -483,7 +483,7 @@ msgstr "채우기"
 msgid "Satin"
 msgstr "새틴"
 
-#: src/editor/tools/brush.rs src/studio/commands.rs src/studio/convert_review.rs src/studio/lettering.rs src/studio/trace_ui/controls.rs src/studio/widgets.rs
+#: src/editor/tools/brush.rs src/studio/commands.rs src/studio/convert_review.rs src/studio/dock.rs src/studio/lettering.rs src/studio/trace_ui/controls.rs src/studio/widgets.rs
 msgid "Run"
 msgstr "런"
 
@@ -1407,7 +1407,7 @@ msgstr "크로스 스티치"
 msgid "Manual"
 msgstr "수동"
 
-#: src/studio/mcp_chip.rs src/studio/remote.rs src/studio/settings.rs src/studio/simplify.rs src/studio/widgets.rs
+#: src/studio/dock.rs src/studio/mcp_chip.rs src/studio/remote.rs src/studio/settings.rs src/studio/simplify.rs src/studio/widgets.rs
 msgid "Off"
 msgstr "끔"
 
@@ -6714,8 +6714,44 @@ msgid "Sews the tack-down alone, then the machine stops (Break Apart Appliqué).
 msgstr "가봉만 박은 뒤 기계가 멈춥니다(아플리케 분리)."
 
 #: src/studio/dock.rs
-msgid "Sews the satin cover alone (Break Apart Appliqué)."
-msgstr "새틴 덮개만 박습니다(아플리케 분리)."
+msgid "Sews the cover alone (Break Apart Appliqué)."
+msgstr "덮개만 박습니다(아플리케 분리)."
+
+#: src/studio/dock.rs
+msgid "Cover stitch"
+msgstr "덮개 스티치"
+
+#: src/studio/dock.rs
+msgid "E stitch"
+msgstr "E 스티치"
+
+#: src/studio/dock.rs
+msgid "V stitch"
+msgstr "V 스티치"
+
+#: src/studio/dock.rs
+msgid "The stitch over the fabric's raw edge. Satin: a dense column. E stitch and V stitch: a line along the edge with prongs into the piece, which hold it down themselves, so there is no tack-down."
+msgstr "원단의 잘린 가장자리를 덮는 스티치. 새틴: 촘촘한 기둥. E 스티치와 V 스티치: 가장자리를 따라가는 선과 조각 안쪽으로 들어가는 갈래로, 스스로 조각을 고정하므로 고정 스티치가 없습니다."
+
+#: src/studio/dock.rs
+msgid "Tack-down"
+msgstr "고정 스티치"
+
+#: src/studio/dock.rs
+msgid "What holds the piece down before you trim it, with a stop after it. Run is sewn a little inside the edge so it always catches the piece. Off: cut the piece to shape before you lay it down."
+msgstr "다듬기 전에 조각을 고정하는 스티치로, 뒤에 정지가 있습니다. 런은 가장자리보다 조금 안쪽에 박아 항상 조각을 잡습니다. 끔: 올리기 전에 조각을 모양대로 자르세요."
+
+#: src/studio/dock.rs
+msgid "Reach"
+msgstr "깊이"
+
+#: src/studio/dock.rs
+msgid "How far the prongs reach into the piece"
+msgstr "갈래가 조각 안쪽으로 들어가는 길이"
+
+#: src/studio/dock.rs
+msgid "How far apart the prongs are along the edge"
+msgstr "가장자리를 따라 갈래 사이의 간격"
 
 #: src/studio/dock.rs
 msgid "Cover"
@@ -12655,6 +12691,10 @@ msgid "The latest release on GitHub isn't one ZigZag can update to."
 msgstr "GitHub의 최신 릴리스는 ZigZag에서 업데이트할 수 있는 것이 아닙니다."
 
 #: src/studio/update.rs
+msgid "The update didn't pass its own check on this computer, so it wasn't installed ({error}). Nothing was changed."
+msgstr "업데이트가 이 컴퓨터에서 자체 검사를 통과하지 못해 설치하지 않았습니다({error}). 아무것도 변경되지 않았습니다."
+
+#: src/studio/update.rs
 msgid "The update didn't pass its own check on this Mac, so it wasn't installed ({error}). Nothing was changed."
 msgstr "업데이트가 이 Mac에서 자체 검사를 통과하지 못해 설치하지 않았습니다({error}). 아무것도 변경되지 않았습니다."
 
@@ -12751,6 +12791,22 @@ msgid "Couldn't put the update in place ({error}), and the old ZigZag is now at 
 msgstr "업데이트를 제자리에 놓을 수 없었고({error}), 이전 ZigZag는 현재 {old}에 있습니다. {app}(으)로 다시 옮기십시오."
 
 #: src/studio/update.rs
+msgid "Couldn't find ZigZag inside the download."
+msgstr "다운로드 안에서 ZigZag를 찾을 수 없습니다."
+
+#: src/studio/update.rs
+msgid "The download doesn't contain zigzag-studio."
+msgstr "다운로드에 zigzag-studio가 포함되어 있지 않습니다."
+
+#: src/studio/update.rs
+msgid "Couldn't read {folder} ({error})."
+msgstr "{folder}을(를) 읽을 수 없습니다({error})."
+
+#: src/studio/update.rs
+msgid "The version before this one isn't kept on this computer any more."
+msgstr "이전 버전이 더 이상 이 컴퓨터에 보관되어 있지 않습니다."
+
+#: src/studio/update.rs
 msgid "The update is installed, but ZigZag couldn't reopen itself ({error}). Quit and open it again."
 msgstr "업데이트는 설치되었지만 ZigZag를 다시 열 수 없습니다({error}). 종료한 다음 다시 여십시오."
 
@@ -12761,6 +12817,10 @@ msgstr "이 ZigZag는 소스에서 빌드되어 업데이트를 확인하지 않
 #: src/studio/update.rs
 msgid "ZigZag isn't running as an app here, so it can't replace itself."
 msgstr "여기서는 ZigZag가 앱으로 실행되고 있지 않아 스스로를 교체할 수 없습니다."
+
+#: src/studio/update.rs
+msgid "ZigZag isn't running from an extracted folder here, so it can't replace itself."
+msgstr "여기서는 ZigZag가 압축 해제된 폴더에서 실행되고 있지 않아 스스로를 교체할 수 없습니다."
 
 #: src/studio/update.rs
 msgid "{got} of {total} MB"
@@ -12929,6 +12989,10 @@ msgstr "Windows용 다운로드가 아직 준비되지 않았습니다. 몇 분 
 #: src/studio/update.rs
 msgid "Install and Relaunch"
 msgstr "설치 후 다시 열기"
+
+#: src/studio/update.rs
+msgid "Downloads it, checks it, puts it in place of this one and opens it. Your open documents come back."
+msgstr "다운로드하고 확인한 뒤 현재 버전을 교체하고 엽니다. 열려 있던 문서는 다시 열립니다."
 
 #: src/studio/update.rs
 msgid "Downloads it, checks it's signed by ZigZag's developer, puts it in place of this one and opens it. Your open documents come back."

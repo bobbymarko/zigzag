@@ -4,7 +4,7 @@
 
 use crate::app::Studio;
 use zigzag::document::Sewn;
-use zigzag::params::Kind;
+use zigzag::params::{AppliqueStep, Kind};
 use zigzag::{tr, trn};
 
 impl Studio {
@@ -80,7 +80,11 @@ impl Studio {
                     Sewn::Apart => trn!(
                         "Broke it into its placement line, tack-down and cover, sewn as before with a stop after the first two. Each step's thread and settings are its own.",
                         "Broke {n} appliqués into their placement lines, tack-downs and covers, sewn as before. Each step's thread and settings are its own.",
-                        n = new.len() / 3
+                        n = new
+                            .iter()
+                            .filter(|&&i| self.ed.doc.shapes[i].params.step
+                                == Some(AppliqueStep::Placement))
+                            .count()
                     ),
                 };
                 if texts > 0 {

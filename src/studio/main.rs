@@ -303,6 +303,8 @@ fn main() -> eframe::Result {
             instance::Start::HandedOver => {
                 #[cfg(windows)]
                 update::windows::handed_over();
+                #[cfg(target_os = "linux")]
+                update::handed_over();
                 return Ok(());
             }
             instance::Start::Alone => {}

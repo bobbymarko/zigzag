@@ -96,14 +96,16 @@ impl Document {
             }
             bail!("{why}");
         }
-        // Each whole one: itself the placement line, and two copies of it
-        // the tack-down and the cover, just after it in the sewing order.
-        let mut broken: Vec<[usize; 3]> = Vec::new();
+        // Each whole one: itself its first step (the placement line), and
+        // a copy of it for each step after (the tack-down, if one is sewn,
+        // and the cover), just after it in the sewing order.
+        let mut broken: Vec<Vec<usize>> = Vec::new();
         for uid in whole {
             let Some(i) = self.index_of_uid(uid) else { continue };
             let name = self.name_of(i);
+            let wanted = self.shapes[i].params.applique_steps();
             let mut copies = Vec::new();
-            for _ in 0..2 {
+            for _ in 1..wanted.len() {
                 let i = self.index_of_uid(uid).expect("still there");
                 let made = self.copy_beside(i)?;
                 // (An outline the element has stays with the original only.)
@@ -120,29 +122,32 @@ impl Document {
                 copies.push(fill.ok_or_else(|| anyhow::anyhow!("couldn't copy {name}"))?);
             }
             let i = self.index_of_uid(uid).expect("still there");
-            let [tack, cover] = [copies[0], copies[1]];
             // What's said of the appliqué as a whole goes with its last step.
             let (trim, stop, join) = {
                 let p = &self.shapes[i].params;
                 (p.trim, p.stop, p.join)
             };
-            for (u, st) in [(uid, AppliqueStep::Placement), (tack, AppliqueStep::TackDown), (cover, AppliqueStep::Cover)] {
+            let made: Vec<(usize, AppliqueStep)> = std::iter::once(uid)
+                .chain(copies.iter().copied())
+                .zip(wanted.iter().copied())
+                .collect();
+            let last = made.len() - 1;
+            for (n, &(u, st)) in made.iter().enumerate() {
                 let k = self.index_of_uid(u).expect("made");
                 let p = &mut self.shapes[k].params;
                 p.step = Some(st);
-                if st == AppliqueStep::Cover {
+                if n == last {
                     (p.trim, p.stop, p.join) = (trim, stop, join);
-                    p.trim_before = None;
-                    p.via = None;
                 } else {
                     (p.trim, p.stop, p.join) = (None, Some(true), None);
-                    if st == AppliqueStep::TackDown {
-                        p.trim_before = None;
-                        p.via = None;
-                    }
+                }
+                // (How the thread comes to the appliqué is its first step's.)
+                if n > 0 {
+                    p.trim_before = None;
+                    p.via = None;
                 }
             }
-            self.move_after(&[tack, cover], uid);
+            self.move_after(&copies, uid);
             // Filter out words that `Document::rename` refuses (e.g. `tl-*` or
             // stitch-setting tokens inside an imported SVG id).
             let safe_words: Vec<&str> = name
@@ -154,18 +159,25 @@ impl Document {
             } else {
                 safe_words.join(" ")
             };
-            for (u, word) in [(uid, "placement"), (tack, "tack-down"), (cover, "cover")] {
+            for &(u, st) in &made {
                 let k = self.index_of_uid(u).expect("made");
-                self.rename(k, &format!("{safe_name} {word}"))?;
+                self.rename(k, &format!("{safe_name} {}", st.word()))?;
             }
-            broken.push([uid, tack, cover]);
-            steps.extend([(uid, AppliqueStep::Placement), (tack, AppliqueStep::TackDown), (cover, AppliqueStep::Cover)]);
+            broken.push(made.iter().map(|&(u, _)| u).collect());
+            steps.extend(made);
         }
         if !together {
             for b in &broken {
                 let idx: Vec<usize> = b.iter().filter_map(|&u| self.index_of_uid(u)).collect();
                 let name = self.name_of(idx[0]);
-                let name = name.strip_suffix("_placement").unwrap_or(&name).to_string();
+                let first = self.shapes[idx[0]]
+                    .params
+                    .step
+                    .map_or("placement", |st| st.word());
+                let name = name
+                    .strip_suffix(&format!("_{first}"))
+                    .unwrap_or(&name)
+                    .to_string();
                 let g = self.group_in_place(&idx)?;
                 self.rename_group(&g, &format!("{name} appliqué"))?;
             }
@@ -192,7 +204,10 @@ impl Document {
         // another after it: a join that a stop had kept from showing would
         // be sewn from one piece to the next.
         let reordered = !in_order.iter().map(|(u, _)| u).eq(&order);
-        for st in [AppliqueStep::Placement, AppliqueStep::TackDown] {
+        for st in AppliqueStep::ALL
+            .into_iter()
+            .filter(|&st| st != AppliqueStep::Cover)
+        {
             let list = of.get(&st).cloned().unwrap_or_default();
             for (n, u) in list.iter().enumerate() {
                 let k = self.index_of_uid(*u).expect("there");
@@ -606,6 +621,111 @@ mod tests {
         for i in made {
             assert_eq!(named_doc.shapes[i].params.kind, Some(Kind::Applique));
         }
+    }
+
+    #[test]
+    fn an_applique_without_a_tack_down_breaks_into_two_steps() {
+        use crate::params::{AppliqueCover, AppliqueTack};
+        for (tack, cover) in [
+            (None, Some(AppliqueCover::E)),
+            (Some(AppliqueTack::Off), None),
+        ] {
+            let mut d = doc();
+            let leaf = named(&d, "leaf");
+            (
+                d.shapes[leaf].params.applique_tack,
+                d.shapes[leaf].params.applique_cover,
+            ) = (tack, cover);
+            d.sync().unwrap();
+            let before = d.plan();
+            let made = d.break_apart_applique(&[leaf], Sewn::Apart).unwrap();
+            assert_eq!(
+                steps_of(&d, &made),
+                [AppliqueStep::Placement, AppliqueStep::Cover]
+            );
+            let names: Vec<String> = made.iter().map(|&i| d.name_of(i)).collect();
+            assert_eq!(names, ["leaf_placement", "leaf_cover"]);
+            assert_eq!(
+                made.iter()
+                    .map(|&i| d.shapes[i].params.stop)
+                    .collect::<Vec<_>>(),
+                [Some(true), None]
+            );
+            // Stitch for stitch, stop for stop, as before, and once read back.
+            assert_eq!(sewn(&d.plan()), sewn(&before));
+            let back = Document::from_svg(&d.to_svg().unwrap(), "t", None).unwrap();
+            assert_eq!(sewn(&back.plan()), sewn(&before));
+        }
+    }
+
+    #[test]
+    fn appliques_with_and_without_tack_downs_are_sewn_together() {
+        use crate::params::AppliqueCover;
+        let mut d = doc();
+        let (leaf, moon) = (named(&d, "leaf"), named(&d, "moon"));
+        d.shapes[moon].params.applique_cover = Some(AppliqueCover::V);
+        d.sync().unwrap();
+        let made = d
+            .break_apart_applique(&[leaf, moon], Sewn::Together)
+            .unwrap();
+        let names: Vec<String> = made.iter().map(|&i| d.name_of(i)).collect();
+        assert_eq!(
+            names,
+            [
+                "leaf_placement",
+                "moon_placement",
+                "leaf_tack-down",
+                "leaf_cover",
+                "moon_cover"
+            ]
+        );
+        assert_eq!(
+            made.iter()
+                .map(|&i| d.shapes[i].params.stop)
+                .collect::<Vec<_>>(),
+            [None, Some(true), Some(true), None, None],
+            "a stop to lay both pieces, and one to trim the one tacked down"
+        );
+        let blue = d
+            .plan()
+            .blocks
+            .iter()
+            .filter(|b| b.color == [0x33, 0x66, 0x99])
+            .count();
+        assert_eq!(blue, 3);
+        // Only V stitch pieces: one stop in all, the tack-downs' stop with none to make.
+        let mut d = doc();
+        let (leaf, moon) = (named(&d, "leaf"), named(&d, "moon"));
+        for i in [leaf, moon] {
+            d.shapes[i].params.applique_cover = Some(AppliqueCover::V);
+        }
+        d.sync().unwrap();
+        let made = d
+            .break_apart_applique(&[leaf, moon], Sewn::EachPiece)
+            .unwrap();
+        assert_eq!(
+            steps_of(&d, &made),
+            [
+                AppliqueStep::Placement,
+                AppliqueStep::Placement,
+                AppliqueStep::Cover,
+                AppliqueStep::Cover
+            ]
+        );
+        assert_eq!(
+            made.iter()
+                .map(|&i| d.shapes[i].params.stop)
+                .collect::<Vec<_>>(),
+            [None, Some(true), None, None]
+        );
+        assert_eq!(
+            d.plan()
+                .blocks
+                .iter()
+                .filter(|b| b.color == [0x33, 0x66, 0x99])
+                .count(),
+            2
+        );
     }
 
     fn text(d: &mut Document, text: &str, at: (f64, f64)) -> usize {
