@@ -8585,7 +8585,7 @@ msgstr "Das Studio wurde mit --no-mcp gestartet. Starte es ohne, damit Agenten a
 msgid "Agents can still work headless, on a document no one sees: zigzag-studio --mcp-stdio."
 msgstr "Agenten können weiterhin ohne Fenster arbeiten, an einem Dokument, das niemand sieht: zigzag-studio --mcp-stdio."
 
-#: src/studio/mcp_chip.rs src/studio/rehearse/live.rs src/studio/wlan.rs src/studio/wlan/connect.rs src/studio/wlan/connect/setup.rs
+#: src/studio/mcp_chip.rs src/studio/rehearse/live.rs src/studio/wlan.rs src/studio/wlan/connect.rs
 msgid "Address"
 msgstr "Adresse"
 
@@ -13274,24 +13274,44 @@ msgid "No files on the stick."
 msgstr "Keine Dateien auf dem Stick."
 
 #: src/studio/wlan/connect/nearby.rs
-msgid "No stick answered at {address}. Check the address on the stick's screen, under the code, and that this computer is on the same Wi-Fi."
-msgstr "Unter {address} hat kein Stick geantwortet. Prüfe die Adresse auf dem Bildschirm des Sticks unter dem Code und ob dieser Computer im selben WLAN ist."
+msgid "ZigZag needs curl to reach the stick"
+msgstr "ZigZag braucht curl, um den Stick zu erreichen"
 
 #: src/studio/wlan/connect/nearby.rs
-msgid "Found a stick, but couldn't connect to it. Turn off any VPN, and check that a firewall isn't blocking ZigZag."
-msgstr "Stick gefunden, aber keine Verbindung möglich. Schalte ein VPN aus und prüfe, ob eine Firewall ZigZag blockiert."
+msgid "Install curl, then try again."
+msgstr "Installiere curl und versuche es erneut."
 
 #: src/studio/wlan/connect/nearby.rs
-msgid "Couldn't find a stick on this network. Check that it's plugged in, and that this computer is on the same Wi-Fi and not a guest network. Turn off any VPN. Or enter the stick's address: it's on its screen, under the code."
-msgstr "Kein Stick in diesem Netzwerk gefunden. Prüfe, ob er eingesteckt ist und dieser Computer im selben WLAN und nicht in einem Gastnetz ist. Schalte ein VPN aus. Oder gib die Adresse des Sticks ein: Sie steht auf seinem Bildschirm unter dem Code."
+msgid "No stick answered at {address}"
+msgstr "Unter {address} hat kein Stick geantwortet"
 
 #: src/studio/wlan/connect/nearby.rs
-msgid "Found {name}, but it has no code to pair with now. Hold BOOT for two seconds and let go, then enter the new digits here within five minutes. Entering a code on the stick's own page uses it up."
-msgstr "{name} gefunden, aber ohne gültigen Code zum Koppeln. Halte BOOT zwei Sekunden gedrückt, lass los und gib die neuen Ziffern innerhalb von fünf Minuten hier ein. Ein Code, der auf der Seite des Sticks eingegeben wurde, ist verbraucht."
+msgid "Check the address on the stick's screen."
+msgstr "Prüfe die Adresse auf seinem Bildschirm."
 
 #: src/studio/wlan/connect/nearby.rs
-msgid "Also check that ZigZag is on in System Settings › Privacy & Security › Local Network."
-msgstr "Prüfe auch, ob ZigZag unter Systemeinstellungen › Datenschutz & Sicherheit › Lokales Netzwerk eingeschaltet ist."
+msgid "Found a stick, but couldn't connect"
+msgstr "Stick gefunden, aber keine Verbindung"
+
+#: src/studio/wlan/connect/nearby.rs
+msgid "A VPN or firewall may be in the way."
+msgstr "Vielleicht stört ein VPN oder eine Firewall."
+
+#: src/studio/wlan/connect/nearby.rs
+msgid "No stick found yet"
+msgstr "Noch kein Stick gefunden"
+
+#: src/studio/wlan/connect/nearby.rs
+msgid "Is it on the same Wi-Fi? You can also enter the address on its screen."
+msgstr "Ist er im selben WLAN? Du kannst auch die Adresse auf seinem Bildschirm eingeben."
+
+#: src/studio/wlan/connect/nearby.rs
+msgid "{name} needs a new code"
+msgstr "{name} braucht einen neuen Code"
+
+#: src/studio/wlan/connect/nearby.rs
+msgid "Hold BOOT for two seconds, then enter the new digits."
+msgstr "Halte BOOT zwei Sekunden gedrückt und gib dann die neuen Ziffern ein."
 
 #: src/studio/wlan/connect/nearby.rs
 msgid "More than one stick is showing a code. Pair them one at a time."
@@ -13512,6 +13532,14 @@ msgstr "Was ist ZigZag Connect?"
 #: src/studio/wlan.rs src/studio/wlan/connect.rs
 msgid "Local Network Permission"
 msgstr "Zugriff aufs lokale Netzwerk"
+
+#: src/studio/wlan.rs src/studio/wlan/connect.rs
+msgid "System Settings opens at Privacy & Security. Open Local Network there."
+msgstr "Die Systemeinstellungen öffnen sich bei „Datenschutz & Sicherheit“. Öffne dort „Lokales Netzwerk“."
+
+#: src/studio/wlan/connect.rs
+msgid "Manual Address"
+msgstr "Adresse manuell eingeben"
 
 #: src/studio/wlan/connect.rs
 msgid "Pair a stick"
@@ -13842,10 +13870,6 @@ msgstr "Auswerfen fehlgeschlagen: {error}"
 #: src/studio/wlan.rs
 msgid "Didn't send: {error}"
 msgstr "Nicht gesendet: {error}"
-
-#: src/studio/wlan.rs
-msgid "System Settings opens at Privacy & Security. Open Local Network there."
-msgstr "Die Systemeinstellungen öffnen sich bei „Datenschutz & Sicherheit“. Öffne dort „Lokales Netzwerk“."
 
 #: src/studio/wlan.rs
 msgid "Privacy & Security"

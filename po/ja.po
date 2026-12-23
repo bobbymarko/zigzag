@@ -8488,7 +8488,7 @@ msgstr "スタジオは --no-mcp で起動されました。エージェント�
 msgid "Agents can still work headless, on a document no one sees: zigzag-studio --mcp-stdio."
 msgstr "エージェントは、誰にも見えない書類でヘッドレスに作業することもできます：zigzag-studio --mcp-stdio。"
 
-#: src/studio/mcp_chip.rs src/studio/rehearse/live.rs src/studio/wlan.rs src/studio/wlan/connect.rs src/studio/wlan/connect/setup.rs
+#: src/studio/mcp_chip.rs src/studio/rehearse/live.rs src/studio/wlan.rs src/studio/wlan/connect.rs
 msgid "Address"
 msgstr "アドレス"
 
@@ -13133,24 +13133,44 @@ msgid "No files on the stick."
 msgstr "スティックにファイルがありません。"
 
 #: src/studio/wlan/connect/nearby.rs
-msgid "No stick answered at {address}. Check the address on the stick's screen, under the code, and that this computer is on the same Wi-Fi."
-msgstr "{address} で応答する USB メモリがありません。USB メモリの画面でコードの下にあるアドレスと、このコンピュータが同じ Wi-Fi に接続されていることを確認してください。"
+msgid "ZigZag needs curl to reach the stick"
+msgstr "USB メモリに接続するには curl が必要です"
 
 #: src/studio/wlan/connect/nearby.rs
-msgid "Found a stick, but couldn't connect to it. Turn off any VPN, and check that a firewall isn't blocking ZigZag."
-msgstr "USB メモリが見つかりましたが、接続できませんでした。VPN をオフにし、ファイアウォールが ZigZag をブロックしていないか確認してください。"
+msgid "Install curl, then try again."
+msgstr "curl をインストールしてから再試行してください。"
 
 #: src/studio/wlan/connect/nearby.rs
-msgid "Couldn't find a stick on this network. Check that it's plugged in, and that this computer is on the same Wi-Fi and not a guest network. Turn off any VPN. Or enter the stick's address: it's on its screen, under the code."
-msgstr "このネットワークで USB メモリが見つかりません。USB メモリが差し込まれていること、このコンピュータがゲスト用ではなく同じ Wi-Fi に接続されていることを確認してください。VPN はオフにしてください。または、USB メモリの画面でコードの下にあるアドレスを入力してください。"
+msgid "No stick answered at {address}"
+msgstr "{address} で応答する USB メモリがありません"
 
 #: src/studio/wlan/connect/nearby.rs
-msgid "Found {name}, but it has no code to pair with now. Hold BOOT for two seconds and let go, then enter the new digits here within five minutes. Entering a code on the stick's own page uses it up."
-msgstr "{name} が見つかりましたが、ペアリングに使えるコードがありません。BOOT を 2 秒間長押しして離し、5 分以内に新しい数字をここに入力してください。USB メモリ自身のページで入力したコードは使えなくなります。"
+msgid "Check the address on the stick's screen."
+msgstr "画面のアドレスを確認してください。"
 
 #: src/studio/wlan/connect/nearby.rs
-msgid "Also check that ZigZag is on in System Settings › Privacy & Security › Local Network."
-msgstr "「システム設定」›「プライバシーとセキュリティ」›「ローカルネットワーク」で ZigZag がオンになっていることも確認してください。"
+msgid "Found a stick, but couldn't connect"
+msgstr "USB メモリが見つかりましたが、接続できませんでした"
+
+#: src/studio/wlan/connect/nearby.rs
+msgid "A VPN or firewall may be in the way."
+msgstr "VPN かファイアウォールが原因かもしれません。"
+
+#: src/studio/wlan/connect/nearby.rs
+msgid "No stick found yet"
+msgstr "USB メモリがまだ見つかりません"
+
+#: src/studio/wlan/connect/nearby.rs
+msgid "Is it on the same Wi-Fi? You can also enter the address on its screen."
+msgstr "同じ Wi-Fi に接続されていますか？画面のアドレスを入力することもできます。"
+
+#: src/studio/wlan/connect/nearby.rs
+msgid "{name} needs a new code"
+msgstr "{name} の新しいコードが必要です"
+
+#: src/studio/wlan/connect/nearby.rs
+msgid "Hold BOOT for two seconds, then enter the new digits."
+msgstr "BOOT を 2 秒間長押ししてから、新しい数字を入力してください。"
 
 #: src/studio/wlan/connect/nearby.rs
 msgid "More than one stick is showing a code. Pair them one at a time."
@@ -13371,6 +13391,14 @@ msgstr "ZigZag Connectとは？"
 #: src/studio/wlan.rs src/studio/wlan/connect.rs
 msgid "Local Network Permission"
 msgstr "ローカルネットワークのアクセス許可"
+
+#: src/studio/wlan.rs src/studio/wlan/connect.rs
+msgid "System Settings opens at Privacy & Security. Open Local Network there."
+msgstr "システム設定が「プライバシーとセキュリティ」で開きます。そこで「ローカルネットワーク」を開いてください。"
+
+#: src/studio/wlan/connect.rs
+msgid "Manual Address"
+msgstr "アドレスを手動で入力"
 
 #: src/studio/wlan/connect.rs
 msgid "Pair a stick"
@@ -13700,10 +13728,6 @@ msgstr "取り出せませんでした：{error}"
 #: src/studio/wlan.rs
 msgid "Didn't send: {error}"
 msgstr "送信しませんでした：{error}"
-
-#: src/studio/wlan.rs
-msgid "System Settings opens at Privacy & Security. Open Local Network there."
-msgstr "システム設定が「プライバシーとセキュリティ」で開きます。そこで「ローカルネットワーク」を開いてください。"
 
 #: src/studio/wlan.rs
 msgid "Privacy & Security"

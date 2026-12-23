@@ -8587,7 +8587,7 @@ msgstr "Lo studio è stato avviato con --no-mcp. Avvialo senza per lasciare che 
 msgid "Agents can still work headless, on a document no one sees: zigzag-studio --mcp-stdio."
 msgstr "Gli agenti possono comunque lavorare senza interfaccia, su un documento che nessuno vede: zigzag-studio --mcp-stdio."
 
-#: src/studio/mcp_chip.rs src/studio/rehearse/live.rs src/studio/wlan.rs src/studio/wlan/connect.rs src/studio/wlan/connect/setup.rs
+#: src/studio/mcp_chip.rs src/studio/rehearse/live.rs src/studio/wlan.rs src/studio/wlan/connect.rs
 msgid "Address"
 msgstr "Indirizzo"
 
@@ -13276,24 +13276,44 @@ msgid "No files on the stick."
 msgstr "Nessun file sulla chiavetta."
 
 #: src/studio/wlan/connect/nearby.rs
-msgid "No stick answered at {address}. Check the address on the stick's screen, under the code, and that this computer is on the same Wi-Fi."
-msgstr "Nessuna chiavetta ha risposto all’indirizzo {address}. Controlla l’indirizzo sullo schermo della chiavetta, sotto il codice, e che questo computer sia sullo stesso Wi-Fi."
+msgid "ZigZag needs curl to reach the stick"
+msgstr "ZigZag ha bisogno di curl per raggiungere la chiavetta"
 
 #: src/studio/wlan/connect/nearby.rs
-msgid "Found a stick, but couldn't connect to it. Turn off any VPN, and check that a firewall isn't blocking ZigZag."
-msgstr "Chiavetta trovata, ma impossibile collegarsi. Disattiva eventuali VPN e controlla che un firewall non blocchi ZigZag."
+msgid "Install curl, then try again."
+msgstr "Installa curl e riprova."
 
 #: src/studio/wlan/connect/nearby.rs
-msgid "Couldn't find a stick on this network. Check that it's plugged in, and that this computer is on the same Wi-Fi and not a guest network. Turn off any VPN. Or enter the stick's address: it's on its screen, under the code."
-msgstr "Nessuna chiavetta trovata su questa rete. Controlla che sia inserita e che questo computer sia sullo stesso Wi-Fi e non su una rete ospiti. Disattiva eventuali VPN. Oppure inserisci l’indirizzo della chiavetta: è sul suo schermo, sotto il codice."
+msgid "No stick answered at {address}"
+msgstr "Nessuna chiavetta ha risposto all’indirizzo {address}"
 
 #: src/studio/wlan/connect/nearby.rs
-msgid "Found {name}, but it has no code to pair with now. Hold BOOT for two seconds and let go, then enter the new digits here within five minutes. Entering a code on the stick's own page uses it up."
-msgstr "{name} trovata, ma ora non ha un codice per l’abbinamento. Tieni premuto BOOT per due secondi e rilascialo, poi inserisci qui le nuove cifre entro cinque minuti. Un codice inserito nella pagina della chiavetta non è più utilizzabile."
+msgid "Check the address on the stick's screen."
+msgstr "Controlla l’indirizzo sul suo schermo."
 
 #: src/studio/wlan/connect/nearby.rs
-msgid "Also check that ZigZag is on in System Settings › Privacy & Security › Local Network."
-msgstr "Controlla anche che ZigZag sia attivo in Impostazioni di Sistema › Privacy e sicurezza › Rete locale."
+msgid "Found a stick, but couldn't connect"
+msgstr "Chiavetta trovata, ma impossibile collegarsi"
+
+#: src/studio/wlan/connect/nearby.rs
+msgid "A VPN or firewall may be in the way."
+msgstr "Forse una VPN o un firewall lo impedisce."
+
+#: src/studio/wlan/connect/nearby.rs
+msgid "No stick found yet"
+msgstr "Ancora nessuna chiavetta trovata"
+
+#: src/studio/wlan/connect/nearby.rs
+msgid "Is it on the same Wi-Fi? You can also enter the address on its screen."
+msgstr "È sullo stesso Wi-Fi? Puoi anche inserire l’indirizzo sul suo schermo."
+
+#: src/studio/wlan/connect/nearby.rs
+msgid "{name} needs a new code"
+msgstr "{name} ha bisogno di un nuovo codice"
+
+#: src/studio/wlan/connect/nearby.rs
+msgid "Hold BOOT for two seconds, then enter the new digits."
+msgstr "Tieni premuto BOOT per due secondi, poi inserisci le nuove cifre."
 
 #: src/studio/wlan/connect/nearby.rs
 msgid "More than one stick is showing a code. Pair them one at a time."
@@ -13514,6 +13534,14 @@ msgstr "Cos’è ZigZag Connect?"
 #: src/studio/wlan.rs src/studio/wlan/connect.rs
 msgid "Local Network Permission"
 msgstr "Permesso rete locale"
+
+#: src/studio/wlan.rs src/studio/wlan/connect.rs
+msgid "System Settings opens at Privacy & Security. Open Local Network there."
+msgstr "Impostazioni di Sistema si apre su Privacy e sicurezza. Apri lì Rete locale."
+
+#: src/studio/wlan/connect.rs
+msgid "Manual Address"
+msgstr "Indirizzo manuale"
 
 #: src/studio/wlan/connect.rs
 msgid "Pair a stick"
@@ -13844,10 +13872,6 @@ msgstr "Impossibile espellerla: {error}"
 #: src/studio/wlan.rs
 msgid "Didn't send: {error}"
 msgstr "Non inviato: {error}"
-
-#: src/studio/wlan.rs
-msgid "System Settings opens at Privacy & Security. Open Local Network there."
-msgstr "Impostazioni di Sistema si apre su Privacy e sicurezza. Apri lì Rete locale."
 
 #: src/studio/wlan.rs
 msgid "Privacy & Security"

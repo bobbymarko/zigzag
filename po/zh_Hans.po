@@ -8488,7 +8488,7 @@ msgstr "工作室是以 --no-mcp 启动的。不带该参数启动，即可让�
 msgid "Agents can still work headless, on a document no one sees: zigzag-studio --mcp-stdio."
 msgstr "智能体仍可在无界面模式下处理无人查看的文稿：zigzag-studio --mcp-stdio。"
 
-#: src/studio/mcp_chip.rs src/studio/rehearse/live.rs src/studio/wlan.rs src/studio/wlan/connect.rs src/studio/wlan/connect/setup.rs
+#: src/studio/mcp_chip.rs src/studio/rehearse/live.rs src/studio/wlan.rs src/studio/wlan/connect.rs
 msgid "Address"
 msgstr "地址"
 
@@ -13133,24 +13133,44 @@ msgid "No files on the stick."
 msgstr "U 盘中没有文件。"
 
 #: src/studio/wlan/connect/nearby.rs
-msgid "No stick answered at {address}. Check the address on the stick's screen, under the code, and that this computer is on the same Wi-Fi."
-msgstr "{address} 没有 U 盘响应。请检查 U 盘屏幕上代码下方的地址，并确认这台电脑连接的是同一 Wi-Fi。"
+msgid "ZigZag needs curl to reach the stick"
+msgstr "ZigZag 需要 curl 才能连接到 U 盘"
 
 #: src/studio/wlan/connect/nearby.rs
-msgid "Found a stick, but couldn't connect to it. Turn off any VPN, and check that a firewall isn't blocking ZigZag."
-msgstr "找到了 U 盘，但无法连接。请关闭 VPN，并检查防火墙是否阻止了 ZigZag。"
+msgid "Install curl, then try again."
+msgstr "请安装 curl 后重试。"
 
 #: src/studio/wlan/connect/nearby.rs
-msgid "Couldn't find a stick on this network. Check that it's plugged in, and that this computer is on the same Wi-Fi and not a guest network. Turn off any VPN. Or enter the stick's address: it's on its screen, under the code."
-msgstr "在此网络上找不到 U 盘。请确认 U 盘已插好，且这台电脑连接的是同一 Wi-Fi，而不是访客网络。请关闭 VPN。也可以输入 U 盘的地址：它显示在屏幕上的代码下方。"
+msgid "No stick answered at {address}"
+msgstr "{address} 没有 U 盘响应"
 
 #: src/studio/wlan/connect/nearby.rs
-msgid "Found {name}, but it has no code to pair with now. Hold BOOT for two seconds and let go, then enter the new digits here within five minutes. Entering a code on the stick's own page uses it up."
-msgstr "找到了 {name}，但它目前没有可用于配对的代码。按住 BOOT 两秒后松开，然后在五分钟内在此输入新的数字。在 U 盘自己的页面上输入过的代码不能再用于配对。"
+msgid "Check the address on the stick's screen."
+msgstr "请检查 U 盘屏幕上的地址。"
 
 #: src/studio/wlan/connect/nearby.rs
-msgid "Also check that ZigZag is on in System Settings › Privacy & Security › Local Network."
-msgstr "另请确认 ZigZag 已在“系统设置”›“隐私与安全性”›“本地网络”中打开。"
+msgid "Found a stick, but couldn't connect"
+msgstr "找到了 U 盘，但无法连接"
+
+#: src/studio/wlan/connect/nearby.rs
+msgid "A VPN or firewall may be in the way."
+msgstr "可能是 VPN 或防火墙的原因。"
+
+#: src/studio/wlan/connect/nearby.rs
+msgid "No stick found yet"
+msgstr "还没有找到 U 盘"
+
+#: src/studio/wlan/connect/nearby.rs
+msgid "Is it on the same Wi-Fi? You can also enter the address on its screen."
+msgstr "它连接的是同一 Wi-Fi 吗？也可以输入屏幕上的地址。"
+
+#: src/studio/wlan/connect/nearby.rs
+msgid "{name} needs a new code"
+msgstr "{name} 需要新的代码"
+
+#: src/studio/wlan/connect/nearby.rs
+msgid "Hold BOOT for two seconds, then enter the new digits."
+msgstr "按住 BOOT 两秒，然后输入新的数字。"
 
 #: src/studio/wlan/connect/nearby.rs
 msgid "More than one stick is showing a code. Pair them one at a time."
@@ -13371,6 +13391,14 @@ msgstr "什么是 ZigZag Connect？"
 #: src/studio/wlan.rs src/studio/wlan/connect.rs
 msgid "Local Network Permission"
 msgstr "本地网络权限"
+
+#: src/studio/wlan.rs src/studio/wlan/connect.rs
+msgid "System Settings opens at Privacy & Security. Open Local Network there."
+msgstr "“系统设置”会打开“隐私与安全性”。在那里打开“本地网络”。"
+
+#: src/studio/wlan/connect.rs
+msgid "Manual Address"
+msgstr "手动输入地址"
 
 #: src/studio/wlan/connect.rs
 msgid "Pair a stick"
@@ -13700,10 +13728,6 @@ msgstr "无法推出：{error}"
 #: src/studio/wlan.rs
 msgid "Didn't send: {error}"
 msgstr "未发送：{error}"
-
-#: src/studio/wlan.rs
-msgid "System Settings opens at Privacy & Security. Open Local Network there."
-msgstr "“系统设置”会打开“隐私与安全性”。在那里打开“本地网络”。"
 
 #: src/studio/wlan.rs
 msgid "Privacy & Security"

@@ -8587,7 +8587,7 @@ msgstr "স্টুডিও --no-mcp দিয়ে চালু করা �
 msgid "Agents can still work headless, on a document no one sees: zigzag-studio --mcp-stdio."
 msgstr "এজেন্ট তবু পর্দার আড়ালে, কেউ দেখে না এমন ডকুমেন্টে কাজ করতে পারে: zigzag-studio --mcp-stdio।"
 
-#: src/studio/mcp_chip.rs src/studio/rehearse/live.rs src/studio/wlan.rs src/studio/wlan/connect.rs src/studio/wlan/connect/setup.rs
+#: src/studio/mcp_chip.rs src/studio/rehearse/live.rs src/studio/wlan.rs src/studio/wlan/connect.rs
 msgid "Address"
 msgstr "ঠিকানা"
 
@@ -13276,24 +13276,44 @@ msgid "No files on the stick."
 msgstr "স্টিকে কোনো ফাইল নেই।"
 
 #: src/studio/wlan/connect/nearby.rs
-msgid "No stick answered at {address}. Check the address on the stick's screen, under the code, and that this computer is on the same Wi-Fi."
-msgstr "{address} ঠিকানায় কোনো স্টিক সাড়া দেয়নি। স্টিকের স্ক্রিনে কোডের নিচের ঠিকানাটি এবং এই কম্পিউটার একই ওয়াই-ফাইয়ে আছে কি না দেখুন।"
+msgid "ZigZag needs curl to reach the stick"
+msgstr "স্টিকের সঙ্গে যোগাযোগ করতে ZigZag-এর curl দরকার"
 
 #: src/studio/wlan/connect/nearby.rs
-msgid "Found a stick, but couldn't connect to it. Turn off any VPN, and check that a firewall isn't blocking ZigZag."
-msgstr "স্টিক পাওয়া গেছে, কিন্তু সংযোগ করা যায়নি। VPN বন্ধ করুন এবং ফায়ারওয়াল ZigZag-কে আটকাচ্ছে কি না দেখুন।"
+msgid "Install curl, then try again."
+msgstr "curl ইনস্টল করে আবার চেষ্টা করুন।"
 
 #: src/studio/wlan/connect/nearby.rs
-msgid "Couldn't find a stick on this network. Check that it's plugged in, and that this computer is on the same Wi-Fi and not a guest network. Turn off any VPN. Or enter the stick's address: it's on its screen, under the code."
-msgstr "এই নেটওয়ার্কে কোনো স্টিক পাওয়া যায়নি। স্টিকটি লাগানো আছে কি না এবং এই কম্পিউটার গেস্ট নেটওয়ার্কে নয়, একই ওয়াই-ফাইয়ে আছে কি না দেখুন। VPN বন্ধ করুন। অথবা স্টিকের ঠিকানা লিখুন: সেটি তার স্ক্রিনে কোডের নিচে আছে।"
+msgid "No stick answered at {address}"
+msgstr "{address} ঠিকানায় কোনো স্টিক সাড়া দেয়নি"
 
 #: src/studio/wlan/connect/nearby.rs
-msgid "Found {name}, but it has no code to pair with now. Hold BOOT for two seconds and let go, then enter the new digits here within five minutes. Entering a code on the stick's own page uses it up."
-msgstr "{name} পাওয়া গেছে, কিন্তু এখন পেয়ার করার মতো কোনো কোড নেই। BOOT দুই সেকেন্ড চেপে ধরে ছেড়ে দিন, তারপর পাঁচ মিনিটের মধ্যে নতুন সংখ্যাগুলো এখানে লিখুন। স্টিকের নিজের পেজে লেখা কোড আর ব্যবহার করা যায় না।"
+msgid "Check the address on the stick's screen."
+msgstr "তার স্ক্রিনের ঠিকানাটি দেখুন।"
 
 #: src/studio/wlan/connect/nearby.rs
-msgid "Also check that ZigZag is on in System Settings › Privacy & Security › Local Network."
-msgstr "সিস্টেম সেটিংস › Privacy & Security › Local Network-এ ZigZag চালু আছে কি না তাও দেখুন।"
+msgid "Found a stick, but couldn't connect"
+msgstr "স্টিক পাওয়া গেছে, কিন্তু সংযোগ করা যায়নি"
+
+#: src/studio/wlan/connect/nearby.rs
+msgid "A VPN or firewall may be in the way."
+msgstr "VPN বা ফায়ারওয়াল বাধা দিচ্ছে হয়তো।"
+
+#: src/studio/wlan/connect/nearby.rs
+msgid "No stick found yet"
+msgstr "এখনও কোনো স্টিক পাওয়া যায়নি"
+
+#: src/studio/wlan/connect/nearby.rs
+msgid "Is it on the same Wi-Fi? You can also enter the address on its screen."
+msgstr "সেটি কি একই ওয়াই-ফাইয়ে আছে? তার স্ক্রিনের ঠিকানাটিও লিখতে পারেন।"
+
+#: src/studio/wlan/connect/nearby.rs
+msgid "{name} needs a new code"
+msgstr "{name}-এর নতুন কোড দরকার"
+
+#: src/studio/wlan/connect/nearby.rs
+msgid "Hold BOOT for two seconds, then enter the new digits."
+msgstr "BOOT দুই সেকেন্ড চেপে ধরুন, তারপর নতুন সংখ্যাগুলো লিখুন।"
 
 #: src/studio/wlan/connect/nearby.rs
 msgid "More than one stick is showing a code. Pair them one at a time."
@@ -13514,6 +13534,14 @@ msgstr "ZigZag Connect কী?"
 #: src/studio/wlan.rs src/studio/wlan/connect.rs
 msgid "Local Network Permission"
 msgstr "লোকাল নেটওয়ার্কের অনুমতি"
+
+#: src/studio/wlan.rs src/studio/wlan/connect.rs
+msgid "System Settings opens at Privacy & Security. Open Local Network there."
+msgstr "সিস্টেম সেটিংস Privacy & Security-তে খোলে। সেখানে Local Network খুলুন।"
+
+#: src/studio/wlan/connect.rs
+msgid "Manual Address"
+msgstr "নিজে ঠিকানা দিন"
 
 #: src/studio/wlan/connect.rs
 msgid "Pair a stick"
@@ -13844,10 +13872,6 @@ msgstr "ইজেক্ট করা যায়নি: {error}"
 #: src/studio/wlan.rs
 msgid "Didn't send: {error}"
 msgstr "পাঠানো যায়নি: {error}"
-
-#: src/studio/wlan.rs
-msgid "System Settings opens at Privacy & Security. Open Local Network there."
-msgstr "সিস্টেম সেটিংস Privacy & Security-তে খোলে। সেখানে Local Network খুলুন।"
 
 #: src/studio/wlan.rs
 msgid "Privacy & Security"

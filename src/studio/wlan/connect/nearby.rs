@@ -8,6 +8,7 @@
 //! The digits cross the network as they do from the stick's page: in the
 //! clear, good for five minutes, and no use for pairing afterwards.
 use super::*;
+use super::setup::Screen;
 use zigzag_ecp::net;
 
 /// The app's own way out (the system's curl), for requests to a stick.
@@ -37,16 +38,20 @@ pub(super) fn account_code(digits: &str, at: Option<&str>) -> Result<String, Mis
 /// Why there's no stick to pair with, in words for the person.
 #[derive(Debug, PartialEq)]
 pub(super) struct Miss {
+    /// In a few words, over `why`.
+    pub(super) title: Option<String>,
     pub(super) why: String,
     /// It wasn't found by looking: its address, on its screen, may do.
     pub(super) ask_address: bool,
     /// Nothing answered: a Mac may be keeping ZigZag from the network.
     pub(super) unreached: bool,
+    /// The picture of the stick beside it.
+    pub(super) screen: Screen,
 }
 
 impl From<String> for Miss {
     fn from(why: String) -> Self {
-        Self { why, ask_address: false, unreached: false }
+        Self { title: None, why, ask_address: false, unreached: false, screen: Screen::Code }
     }
 }
 
@@ -72,7 +77,23 @@ pub(super) fn find(at: Option<&str>, known: &[(String, String)]) -> Result<(net:
         let asked: Vec<_> = addresses.iter().map(|a| s.spawn(move || net::describe(&Out, a).ok().map(|i| (i, a.clone())))).collect();
         asked.into_iter().filter_map(|t| t.join().ok().flatten()).collect()
     });
+    if answered.is_empty() && !announced.is_empty() && no_curl() {
+        return Err(Miss {
+            title: Some(tr("ZigZag needs curl to reach the stick").into()),
+            why: tr("Install curl, then try again.").into(),
+            ask_address: false,
+            unreached: false,
+            screen: Screen::Blocked,
+        });
+    }
     choose(at, &announced, answered, known)
+}
+
+/// Every request goes through the system's curl, which a Mac and Windows
+/// always have, and some Linux desktops don't.
+fn no_curl() -> bool {
+    cfg!(target_os = "linux")
+        && std::process::Command::new("curl").arg("--version").output().is_err_and(|e| e.kind() == std::io::ErrorKind::NotFound)
 }
 
 /// Which of the sticks that `answered` to pair with, or what to say: a
@@ -92,30 +113,24 @@ fn choose(at: Option<&str>, announced: &[String], mut answered: Vec<(net::Info, 
     let new: Vec<_> = closed.iter().filter(|(i, _)| !known.iter().any(|(id, _)| *id == i.id)).collect();
     let ask_address = at.is_none() && new.is_empty();
     let names = |of: &[&(net::Info, String)]| of.iter().map(|(i, _)| i.name.as_str()).collect::<Vec<_>>().join(", ");
-    let (why, unreached) = if !new.is_empty() {
-        (no_code(&names(&new)), false)
+    let ((title, why), screen) = if !new.is_empty() {
+        (no_code(&names(&new)), Screen::NoCode)
     } else if announced.iter().any(|a| !closed.iter().any(|(_, c)| c == a)) {
-        let why = match at {
-            Some(at) => with_permission(tr!("No stick answered at {address}. Check the address on the stick's screen, under the code, and that this computer is on the same Wi-Fi.", address = at)),
-            None => with_permission(tr("Found a stick, but couldn't connect to it. Turn off any VPN, and check that a firewall isn't blocking ZigZag.").into()),
-        };
-        (why, true)
+        match at {
+            Some(at) => ((tr!("No stick answered at {address}", address = at), tr("Check the address on the stick's screen.")), Screen::Missing),
+            None => ((tr("Found a stick, but couldn't connect").into(), tr("A VPN or firewall may be in the way.")), Screen::Blocked),
+        }
     } else if !closed.is_empty() {
-        (no_code(&names(&closed.iter().collect::<Vec<_>>())), false)
+        (no_code(&names(&closed.iter().collect::<Vec<_>>())), Screen::NoCode)
     } else {
-        (with_permission(tr("Couldn't find a stick on this network. Check that it's plugged in, and that this computer is on the same Wi-Fi and not a guest network. Turn off any VPN. Or enter the stick's address: it's on its screen, under the code.").into()), true)
+        ((tr("No stick found yet").into(), tr("Is it on the same Wi-Fi? You can also enter the address on its screen.")), Screen::Missing)
     };
-    Err(Miss { why, ask_address, unreached })
+    Err(Miss { title: Some(title), why: why.into(), ask_address, unreached: screen != Screen::NoCode, screen })
 }
 
-fn no_code(name: &str) -> String {
-    tr!("Found {name}, but it has no code to pair with now. Hold BOOT for two seconds and let go, then enter the new digits here within five minutes. Entering a code on the stick's own page uses it up.", name = name)
-}
-
-/// A Mac can keep ZigZag from the network without a word to it.
-fn with_permission(why: String) -> String {
-    let mac = tr("Also check that ZigZag is on in System Settings › Privacy & Security › Local Network.");
-    if cfg!(target_os = "macos") { format!("{why} {mac}") } else { why }
+/// (It ran out, or was used up on the stick's own page.)
+fn no_code(name: &str) -> (String, &'static str) {
+    (tr!("{name} needs a new code", name = name), tr("Hold BOOT for two seconds, then enter the new digits."))
 }
 
 /// A stick's address as typed or pasted: the numbers on its screen, or
@@ -198,18 +213,18 @@ mod tests {
         let known = [("old".to_string(), "10.0.0.9".to_string())];
         // Found, with its code used up or run out.
         let miss = choose(None, &at(&["10.0.0.2"]), vec![stick("new", "10.0.0.2", false)], &known).unwrap_err();
-        assert!(miss.why.contains("Found stick-new") && !miss.ask_address && !miss.unreached, "{miss:?}");
+        assert!(miss.title.as_deref() == Some("stick-new needs a new code") && !miss.ask_address && !miss.unreached && miss.screen == Screen::NoCode, "{miss:?}");
         // Nothing at all, and one that's announced but can't be reached.
         let none = choose(None, &[], vec![], &[]).unwrap_err();
-        assert!(none.why.starts_with("Couldn't find a stick") && none.ask_address && none.unreached, "{none:?}");
+        assert!(none.title.as_deref() == Some("No stick found yet") && none.ask_address && none.unreached && none.screen == Screen::Missing, "{none:?}");
         let silent = choose(None, &at(&["10.0.0.2"]), vec![], &[]).unwrap_err();
-        assert!(silent.why.starts_with("Found a stick, but couldn't connect") && silent.ask_address, "{silent:?}");
+        assert!(silent.title.as_deref() == Some("Found a stick, but couldn't connect") && silent.ask_address && silent.screen == Screen::Blocked, "{silent:?}");
         // Only one paired before: the new one may have been missed.
         let old = choose(None, &at(&["10.0.0.9"]), vec![stick("old", "10.0.0.9", false)], &known).unwrap_err();
-        assert!(old.why.contains("Found stick-old") && old.ask_address && !old.unreached, "{old:?}");
+        assert!(old.title.as_deref() == Some("stick-old needs a new code") && old.ask_address && !old.unreached, "{old:?}");
         // At an address the person gave.
         let there = choose(Some("10.0.0.5"), &at(&["10.0.0.5"]), vec![], &known).unwrap_err();
-        assert!(there.why.contains("No stick answered at 10.0.0.5") && there.unreached, "{there:?}");
+        assert!(there.title.as_deref() == Some("No stick answered at 10.0.0.5") && there.unreached && there.screen == Screen::Missing, "{there:?}");
     }
 
     #[test]

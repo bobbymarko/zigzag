@@ -8488,7 +8488,7 @@ msgstr "Studio được khởi động với --no-mcp. Khởi động lại khô
 msgid "Agents can still work headless, on a document no one sees: zigzag-studio --mcp-stdio."
 msgstr "Trợ lý vẫn làm ngầm được, trên một tài liệu không hiện ra: zigzag-studio --mcp-stdio."
 
-#: src/studio/mcp_chip.rs src/studio/rehearse/live.rs src/studio/wlan.rs src/studio/wlan/connect.rs src/studio/wlan/connect/setup.rs
+#: src/studio/mcp_chip.rs src/studio/rehearse/live.rs src/studio/wlan.rs src/studio/wlan/connect.rs
 msgid "Address"
 msgstr "Địa chỉ"
 
@@ -13133,24 +13133,44 @@ msgid "No files on the stick."
 msgstr "Không có tệp trên USB."
 
 #: src/studio/wlan/connect/nearby.rs
-msgid "No stick answered at {address}. Check the address on the stick's screen, under the code, and that this computer is on the same Wi-Fi."
-msgstr "Không có USB nào trả lời tại {address}. Kiểm tra địa chỉ trên màn hình USB, bên dưới mã, và máy tính này có dùng cùng mạng Wi-Fi không."
+msgid "ZigZag needs curl to reach the stick"
+msgstr "ZigZag cần curl để kết nối với USB"
 
 #: src/studio/wlan/connect/nearby.rs
-msgid "Found a stick, but couldn't connect to it. Turn off any VPN, and check that a firewall isn't blocking ZigZag."
-msgstr "Đã tìm thấy USB nhưng không thể kết nối. Hãy tắt VPN và kiểm tra xem tường lửa có chặn ZigZag không."
+msgid "Install curl, then try again."
+msgstr "Hãy cài đặt curl rồi thử lại."
 
 #: src/studio/wlan/connect/nearby.rs
-msgid "Couldn't find a stick on this network. Check that it's plugged in, and that this computer is on the same Wi-Fi and not a guest network. Turn off any VPN. Or enter the stick's address: it's on its screen, under the code."
-msgstr "Không tìm thấy USB nào trên mạng này. Kiểm tra xem USB đã được cắm chưa và máy tính này có dùng cùng mạng Wi-Fi, không phải mạng khách. Hãy tắt VPN. Hoặc nhập địa chỉ của USB: địa chỉ nằm trên màn hình USB, bên dưới mã."
+msgid "No stick answered at {address}"
+msgstr "Không có USB nào trả lời tại {address}"
 
 #: src/studio/wlan/connect/nearby.rs
-msgid "Found {name}, but it has no code to pair with now. Hold BOOT for two seconds and let go, then enter the new digits here within five minutes. Entering a code on the stick's own page uses it up."
-msgstr "Đã tìm thấy {name} nhưng hiện không có mã để ghép đôi. Giữ BOOT trong hai giây rồi thả ra, sau đó nhập các chữ số mới tại đây trong vòng năm phút. Mã đã nhập trên trang của USB sẽ không dùng lại được."
+msgid "Check the address on the stick's screen."
+msgstr "Kiểm tra địa chỉ trên màn hình USB."
 
 #: src/studio/wlan/connect/nearby.rs
-msgid "Also check that ZigZag is on in System Settings › Privacy & Security › Local Network."
-msgstr "Cũng kiểm tra xem ZigZag đã được bật trong Cài đặt hệ thống › Quyền riêng tư & Bảo mật › Mạng cục bộ chưa."
+msgid "Found a stick, but couldn't connect"
+msgstr "Đã tìm thấy USB nhưng không thể kết nối"
+
+#: src/studio/wlan/connect/nearby.rs
+msgid "A VPN or firewall may be in the way."
+msgstr "Có thể do VPN hoặc tường lửa."
+
+#: src/studio/wlan/connect/nearby.rs
+msgid "No stick found yet"
+msgstr "Chưa tìm thấy USB"
+
+#: src/studio/wlan/connect/nearby.rs
+msgid "Is it on the same Wi-Fi? You can also enter the address on its screen."
+msgstr "USB có dùng cùng mạng Wi-Fi không? Bạn cũng có thể nhập địa chỉ trên màn hình USB."
+
+#: src/studio/wlan/connect/nearby.rs
+msgid "{name} needs a new code"
+msgstr "{name} cần mã mới"
+
+#: src/studio/wlan/connect/nearby.rs
+msgid "Hold BOOT for two seconds, then enter the new digits."
+msgstr "Giữ BOOT trong hai giây, rồi nhập các chữ số mới."
 
 #: src/studio/wlan/connect/nearby.rs
 msgid "More than one stick is showing a code. Pair them one at a time."
@@ -13371,6 +13391,14 @@ msgstr "ZigZag Connect là gì?"
 #: src/studio/wlan.rs src/studio/wlan/connect.rs
 msgid "Local Network Permission"
 msgstr "Quyền mạng cục bộ"
+
+#: src/studio/wlan.rs src/studio/wlan/connect.rs
+msgid "System Settings opens at Privacy & Security. Open Local Network there."
+msgstr "Cài đặt hệ thống mở ở mục Quyền riêng tư & Bảo mật. Mở Mạng cục bộ ở đó."
+
+#: src/studio/wlan/connect.rs
+msgid "Manual Address"
+msgstr "Địa chỉ thủ công"
 
 #: src/studio/wlan/connect.rs
 msgid "Pair a stick"
@@ -13700,10 +13728,6 @@ msgstr "Không tháo được: {error}"
 #: src/studio/wlan.rs
 msgid "Didn't send: {error}"
 msgstr "Chưa gửi được: {error}"
-
-#: src/studio/wlan.rs
-msgid "System Settings opens at Privacy & Security. Open Local Network there."
-msgstr "Cài đặt hệ thống mở ở mục Quyền riêng tư & Bảo mật. Mở Mạng cục bộ ở đó."
 
 #: src/studio/wlan.rs
 msgid "Privacy & Security"

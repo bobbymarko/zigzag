@@ -8587,7 +8587,7 @@ msgstr "O estúdio foi iniciado com --no-mcp. Inicie sem isso para deixar os age
 msgid "Agents can still work headless, on a document no one sees: zigzag-studio --mcp-stdio."
 msgstr "Os agentes ainda podem trabalhar sem interface, num documento que ninguém vê: zigzag-studio --mcp-stdio."
 
-#: src/studio/mcp_chip.rs src/studio/rehearse/live.rs src/studio/wlan.rs src/studio/wlan/connect.rs src/studio/wlan/connect/setup.rs
+#: src/studio/mcp_chip.rs src/studio/rehearse/live.rs src/studio/wlan.rs src/studio/wlan/connect.rs
 msgid "Address"
 msgstr "Endereço"
 
@@ -13276,24 +13276,44 @@ msgid "No files on the stick."
 msgstr "Nenhum arquivo no pendrive."
 
 #: src/studio/wlan/connect/nearby.rs
-msgid "No stick answered at {address}. Check the address on the stick's screen, under the code, and that this computer is on the same Wi-Fi."
-msgstr "Nenhum pen drive respondeu em {address}. Verifique o endereço na tela do pen drive, abaixo do código, e se este computador está no mesmo Wi-Fi."
+msgid "ZigZag needs curl to reach the stick"
+msgstr "O ZigZag precisa do curl para acessar o pen drive"
 
 #: src/studio/wlan/connect/nearby.rs
-msgid "Found a stick, but couldn't connect to it. Turn off any VPN, and check that a firewall isn't blocking ZigZag."
-msgstr "Um pen drive foi encontrado, mas não foi possível conectar. Desative qualquer VPN e verifique se um firewall não está bloqueando o ZigZag."
+msgid "Install curl, then try again."
+msgstr "Instale o curl e tente novamente."
 
 #: src/studio/wlan/connect/nearby.rs
-msgid "Couldn't find a stick on this network. Check that it's plugged in, and that this computer is on the same Wi-Fi and not a guest network. Turn off any VPN. Or enter the stick's address: it's on its screen, under the code."
-msgstr "Nenhum pen drive foi encontrado nesta rede. Verifique se ele está conectado e se este computador está no mesmo Wi-Fi, e não em uma rede de convidados. Desative qualquer VPN. Ou digite o endereço do pen drive: ele está na tela, abaixo do código."
+msgid "No stick answered at {address}"
+msgstr "Nenhum pen drive respondeu em {address}"
 
 #: src/studio/wlan/connect/nearby.rs
-msgid "Found {name}, but it has no code to pair with now. Hold BOOT for two seconds and let go, then enter the new digits here within five minutes. Entering a code on the stick's own page uses it up."
-msgstr "{name} foi encontrado, mas não tem um código para emparelhar agora. Mantenha BOOT pressionado por dois segundos e solte; depois digite aqui os novos dígitos em até cinco minutos. Um código digitado na página do próprio pen drive não serve mais."
+msgid "Check the address on the stick's screen."
+msgstr "Verifique o endereço na tela dele."
 
 #: src/studio/wlan/connect/nearby.rs
-msgid "Also check that ZigZag is on in System Settings › Privacy & Security › Local Network."
-msgstr "Verifique também se o ZigZag está ativado em Ajustes do Sistema › Privacidade e Segurança › Rede Local."
+msgid "Found a stick, but couldn't connect"
+msgstr "Um pen drive foi encontrado, mas não foi possível conectar"
+
+#: src/studio/wlan/connect/nearby.rs
+msgid "A VPN or firewall may be in the way."
+msgstr "Uma VPN ou um firewall pode estar impedindo."
+
+#: src/studio/wlan/connect/nearby.rs
+msgid "No stick found yet"
+msgstr "Nenhum pen drive encontrado ainda"
+
+#: src/studio/wlan/connect/nearby.rs
+msgid "Is it on the same Wi-Fi? You can also enter the address on its screen."
+msgstr "Ele está no mesmo Wi-Fi? Você também pode digitar o endereço que aparece na tela dele."
+
+#: src/studio/wlan/connect/nearby.rs
+msgid "{name} needs a new code"
+msgstr "{name} precisa de um novo código"
+
+#: src/studio/wlan/connect/nearby.rs
+msgid "Hold BOOT for two seconds, then enter the new digits."
+msgstr "Mantenha BOOT pressionado por dois segundos e digite os novos dígitos."
 
 #: src/studio/wlan/connect/nearby.rs
 msgid "More than one stick is showing a code. Pair them one at a time."
@@ -13514,6 +13534,14 @@ msgstr "O que é o ZigZag Connect?"
 #: src/studio/wlan.rs src/studio/wlan/connect.rs
 msgid "Local Network Permission"
 msgstr "Permissão de rede local"
+
+#: src/studio/wlan.rs src/studio/wlan/connect.rs
+msgid "System Settings opens at Privacy & Security. Open Local Network there."
+msgstr "Os Ajustes do Sistema abrem em Privacidade e Segurança. Abra Rede Local ali."
+
+#: src/studio/wlan/connect.rs
+msgid "Manual Address"
+msgstr "Endereço manual"
 
 #: src/studio/wlan/connect.rs
 msgid "Pair a stick"
@@ -13844,10 +13872,6 @@ msgstr "Não foi possível ejetar: {error}"
 #: src/studio/wlan.rs
 msgid "Didn't send: {error}"
 msgstr "Não enviado: {error}"
-
-#: src/studio/wlan.rs
-msgid "System Settings opens at Privacy & Security. Open Local Network there."
-msgstr "Os Ajustes do Sistema abrem em Privacidade e Segurança. Abra Rede Local ali."
 
 #: src/studio/wlan.rs
 msgid "Privacy & Security"

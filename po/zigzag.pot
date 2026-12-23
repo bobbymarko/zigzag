@@ -8584,7 +8584,7 @@ msgstr ""
 msgid "Agents can still work headless, on a document no one sees: zigzag-studio --mcp-stdio."
 msgstr ""
 
-#: src/studio/mcp_chip.rs src/studio/rehearse/live.rs src/studio/wlan.rs src/studio/wlan/connect.rs src/studio/wlan/connect/setup.rs
+#: src/studio/mcp_chip.rs src/studio/rehearse/live.rs src/studio/wlan.rs src/studio/wlan/connect.rs
 msgid "Address"
 msgstr ""
 
@@ -13272,23 +13272,43 @@ msgid "No files on the stick."
 msgstr ""
 
 #: src/studio/wlan/connect/nearby.rs
-msgid "No stick answered at {address}. Check the address on the stick's screen, under the code, and that this computer is on the same Wi-Fi."
+msgid "ZigZag needs curl to reach the stick"
 msgstr ""
 
 #: src/studio/wlan/connect/nearby.rs
-msgid "Found a stick, but couldn't connect to it. Turn off any VPN, and check that a firewall isn't blocking ZigZag."
+msgid "Install curl, then try again."
 msgstr ""
 
 #: src/studio/wlan/connect/nearby.rs
-msgid "Couldn't find a stick on this network. Check that it's plugged in, and that this computer is on the same Wi-Fi and not a guest network. Turn off any VPN. Or enter the stick's address: it's on its screen, under the code."
+msgid "No stick answered at {address}"
 msgstr ""
 
 #: src/studio/wlan/connect/nearby.rs
-msgid "Found {name}, but it has no code to pair with now. Hold BOOT for two seconds and let go, then enter the new digits here within five minutes. Entering a code on the stick's own page uses it up."
+msgid "Check the address on the stick's screen."
 msgstr ""
 
 #: src/studio/wlan/connect/nearby.rs
-msgid "Also check that ZigZag is on in System Settings › Privacy & Security › Local Network."
+msgid "Found a stick, but couldn't connect"
+msgstr ""
+
+#: src/studio/wlan/connect/nearby.rs
+msgid "A VPN or firewall may be in the way."
+msgstr ""
+
+#: src/studio/wlan/connect/nearby.rs
+msgid "No stick found yet"
+msgstr ""
+
+#: src/studio/wlan/connect/nearby.rs
+msgid "Is it on the same Wi-Fi? You can also enter the address on its screen."
+msgstr ""
+
+#: src/studio/wlan/connect/nearby.rs
+msgid "{name} needs a new code"
+msgstr ""
+
+#: src/studio/wlan/connect/nearby.rs
+msgid "Hold BOOT for two seconds, then enter the new digits."
 msgstr ""
 
 #: src/studio/wlan/connect/nearby.rs
@@ -13509,6 +13529,14 @@ msgstr ""
 
 #: src/studio/wlan.rs src/studio/wlan/connect.rs
 msgid "Local Network Permission"
+msgstr ""
+
+#: src/studio/wlan.rs src/studio/wlan/connect.rs
+msgid "System Settings opens at Privacy & Security. Open Local Network there."
+msgstr ""
+
+#: src/studio/wlan/connect.rs
+msgid "Manual Address"
 msgstr ""
 
 #: src/studio/wlan/connect.rs
@@ -13839,10 +13867,6 @@ msgstr ""
 
 #: src/studio/wlan.rs
 msgid "Didn't send: {error}"
-msgstr ""
-
-#: src/studio/wlan.rs
-msgid "System Settings opens at Privacy & Security. Open Local Network there."
 msgstr ""
 
 #: src/studio/wlan.rs

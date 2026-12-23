@@ -8587,7 +8587,7 @@ msgstr "Stüdyo --no-mcp ile başlatıldı. Ajanların tuvalde çalışabilmesi 
 msgid "Agents can still work headless, on a document no one sees: zigzag-studio --mcp-stdio."
 msgstr "Ajanlar yine de arayüzsüz, kimsenin görmediği bir belgede çalışabilir: zigzag-studio --mcp-stdio."
 
-#: src/studio/mcp_chip.rs src/studio/rehearse/live.rs src/studio/wlan.rs src/studio/wlan/connect.rs src/studio/wlan/connect/setup.rs
+#: src/studio/mcp_chip.rs src/studio/rehearse/live.rs src/studio/wlan.rs src/studio/wlan/connect.rs
 msgid "Address"
 msgstr "Adres"
 
@@ -13276,24 +13276,44 @@ msgid "No files on the stick."
 msgstr "Bellekte dosya yok."
 
 #: src/studio/wlan/connect/nearby.rs
-msgid "No stick answered at {address}. Check the address on the stick's screen, under the code, and that this computer is on the same Wi-Fi."
-msgstr "{address} adresinde hiçbir USB bellek yanıt vermedi. USB belleğin ekranında, kodun altındaki adresi ve bu bilgisayarın aynı Wi-Fi ağında olduğunu kontrol edin."
+msgid "ZigZag needs curl to reach the stick"
+msgstr "ZigZag’in USB belleğe ulaşması için curl gerekiyor"
 
 #: src/studio/wlan/connect/nearby.rs
-msgid "Found a stick, but couldn't connect to it. Turn off any VPN, and check that a firewall isn't blocking ZigZag."
-msgstr "Bir USB bellek bulundu ama bağlanılamadı. VPN varsa kapatın ve güvenlik duvarının ZigZag’i engellemediğini kontrol edin."
+msgid "Install curl, then try again."
+msgstr "curl’ü yükleyip tekrar deneyin."
 
 #: src/studio/wlan/connect/nearby.rs
-msgid "Couldn't find a stick on this network. Check that it's plugged in, and that this computer is on the same Wi-Fi and not a guest network. Turn off any VPN. Or enter the stick's address: it's on its screen, under the code."
-msgstr "Bu ağda USB bellek bulunamadı. Takılı olduğunu ve bu bilgisayarın misafir ağında değil, aynı Wi-Fi ağında olduğunu kontrol edin. VPN varsa kapatın. Ya da USB belleğin adresini girin: ekranında, kodun altında yazar."
+msgid "No stick answered at {address}"
+msgstr "{address} adresinde hiçbir USB bellek yanıt vermedi"
 
 #: src/studio/wlan/connect/nearby.rs
-msgid "Found {name}, but it has no code to pair with now. Hold BOOT for two seconds and let go, then enter the new digits here within five minutes. Entering a code on the stick's own page uses it up."
-msgstr "{name} bulundu ama şu anda eşleştirme için geçerli bir kodu yok. BOOT düğmesini iki saniye basılı tutup bırakın, ardından yeni rakamları beş dakika içinde buraya girin. USB belleğin kendi sayfasına girilen kod yeniden kullanılamaz."
+msgid "Check the address on the stick's screen."
+msgstr "Ekranındaki adresi kontrol edin."
 
 #: src/studio/wlan/connect/nearby.rs
-msgid "Also check that ZigZag is on in System Settings › Privacy & Security › Local Network."
-msgstr "Sistem Ayarları › Gizlilik ve Güvenlik › Yerel Ağ bölümünde ZigZag’in açık olduğunu da kontrol edin."
+msgid "Found a stick, but couldn't connect"
+msgstr "Bir USB bellek bulundu ama bağlanılamadı"
+
+#: src/studio/wlan/connect/nearby.rs
+msgid "A VPN or firewall may be in the way."
+msgstr "Bir VPN veya güvenlik duvarı engelliyor olabilir."
+
+#: src/studio/wlan/connect/nearby.rs
+msgid "No stick found yet"
+msgstr "Henüz USB bellek bulunamadı"
+
+#: src/studio/wlan/connect/nearby.rs
+msgid "Is it on the same Wi-Fi? You can also enter the address on its screen."
+msgstr "Aynı Wi-Fi ağında mı? Ekranındaki adresi de girebilirsiniz."
+
+#: src/studio/wlan/connect/nearby.rs
+msgid "{name} needs a new code"
+msgstr "{name} için yeni bir kod gerekiyor"
+
+#: src/studio/wlan/connect/nearby.rs
+msgid "Hold BOOT for two seconds, then enter the new digits."
+msgstr "BOOT düğmesini iki saniye basılı tutun, ardından yeni rakamları girin."
 
 #: src/studio/wlan/connect/nearby.rs
 msgid "More than one stick is showing a code. Pair them one at a time."
@@ -13514,6 +13534,14 @@ msgstr "ZigZag Connect nedir?"
 #: src/studio/wlan.rs src/studio/wlan/connect.rs
 msgid "Local Network Permission"
 msgstr "Yerel Ağ İzni"
+
+#: src/studio/wlan.rs src/studio/wlan/connect.rs
+msgid "System Settings opens at Privacy & Security. Open Local Network there."
+msgstr "Sistem Ayarları, Gizlilik ve Güvenlik’te açılır. Orada Yerel Ağ’ı açın."
+
+#: src/studio/wlan/connect.rs
+msgid "Manual Address"
+msgstr "Elle Adres Girme"
 
 #: src/studio/wlan/connect.rs
 msgid "Pair a stick"
@@ -13844,10 +13872,6 @@ msgstr "Çıkarılamadı: {error}"
 #: src/studio/wlan.rs
 msgid "Didn't send: {error}"
 msgstr "Gönderilemedi: {error}"
-
-#: src/studio/wlan.rs
-msgid "System Settings opens at Privacy & Security. Open Local Network there."
-msgstr "Sistem Ayarları, Gizlilik ve Güvenlik’te açılır. Orada Yerel Ağ’ı açın."
 
 #: src/studio/wlan.rs
 msgid "Privacy & Security"

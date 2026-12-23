@@ -306,8 +306,16 @@ pub(super) struct Panel {
     pub(super) code: String,
     /// The stick's address, asked for once looking hasn't found it.
     address: Option<String>,
+    /// Its field is unfolded.
+    address_open: bool,
     /// The last try to pair reached no stick (see `nearby::Miss`).
     unreached: bool,
+    /// `error` only says what to try next in pairing: not said in red.
+    advice: bool,
+    /// Its heading, if it has one of its own.
+    heading: Option<String>,
+    /// What the picture of the stick shows with it.
+    screen: setup::Screen,
     confirm: Option<Install>,
     adding: bool,
     listed: bool,
@@ -388,6 +396,7 @@ impl Panel {
         }
         self.code.clear();
         self.address = None;
+        self.address_open = false;
         self.confirm = None;
         self.adding = false;
         if self.pairing_machine.is_none() {
@@ -408,15 +417,20 @@ impl Panel {
                 .is_some_and(|until| Instant::now() < until)
     }
 
-    /// The address given for the stick is one, or none is given.
+    /// The address given for the stick, unless it's folded away.
+    fn given(&self) -> Option<&str> {
+        self.address.as_deref().filter(|a| self.address_open && !a.trim().is_empty())
+    }
+
+    /// It reads as one, or none is given.
     fn address_reads(&self) -> bool {
-        self.address.as_deref().is_none_or(|a| a.trim().is_empty() || nearby::address(a).is_some())
+        self.given().is_none_or(|a| nearby::address(a).is_some())
     }
 
     fn start(&mut self, ctx: &egui::Context, login: Login, code: Option<String>) {
         let (asks_status, error) = (code.is_none(), self.error.take());
         let email = self.email.clone();
-        let at = self.address.as_deref().and_then(nearby::address);
+        let at = self.given().and_then(nearby::address);
         self.run(ctx, move |nearby| login.request(&email, code, at.as_deref(), nearby));
         self.asks_status = asks_status;
         if asks_status {
@@ -435,6 +449,9 @@ impl Panel {
         self.asks_status = false;
         self.error = None;
         self.unreached = false;
+        self.advice = false;
+        self.heading = None;
+        self.screen = setup::Screen::Code;
         let ctx = ctx.clone();
         std::thread::spawn(move || {
             let reply = request(&|local| {
@@ -497,6 +514,9 @@ impl Panel {
                         self.address.get_or_insert_default();
                     }
                     self.unreached = miss.unreached;
+                    self.advice = true;
+                    self.heading = miss.title;
+                    self.screen = miss.screen;
                     Err(miss.why)
                 }
                 other => other,
@@ -565,6 +585,7 @@ impl Panel {
                     self.adding = false;
                     self.code.clear();
                     self.address = None;
+                    self.address_open = false;
                     self.refresh = Some(Instant::now() + Duration::from_secs(2));
                 }
                 Err(e) => {
@@ -610,35 +631,95 @@ fn settings_title(ui: &mut egui::Ui) {
     ui.add_space(12.);
 }
 
-/// Where the stick is, once looking for it hasn't found it.
-fn address_field(ui: &mut egui::Ui, address: &mut String, enabled: bool) -> egui::Response {
-    ui.add_enabled(
+/// What may help when no stick was reached, on one line: the Mac's switch
+/// that may be why, and the stick's address, whose field this folds away
+/// and opens ([`address_field`]; it isn't used while it's away). Whether
+/// it was opened just now.
+fn ways(ui: &mut egui::Ui, panel: &mut Panel) -> bool {
+    let permission = cfg!(target_os = "macos") && panel.error.is_some() && panel.unreached;
+    if !permission && panel.address.is_none() {
+        return false;
+    }
+    let mut opened = false;
+    ui.horizontal_wrapped(|ui| {
+        ui.spacing_mut().item_spacing.x = 14.;
+        if permission {
+            let link = ui.scope(|ui| super::underlined_on(ui, tr("Local Network Permission"), 0.0));
+            // (macOS has no address for the page itself.)
+            link.response.on_hover_text(tr("System Settings opens at Privacy & Security. Open Local Network there."));
+            if link.inner {
+                super::open_local_network();
+            }
+        }
+        if panel.address.is_none() {
+            return;
+        }
+        // As the link beside it looks, with an arrow for its fold.
+        let p = pal_ui(ui);
+        let (text, arrow) = (tr("Manual Address"), 10.);
+        let mut format = text_format(11.5, p.secondary);
+        format.underline = egui::Stroke::new(1.0, p.secondary);
+        let words = ui.painter().layout_job(egui::text::LayoutJob::single_section(text.to_owned(), format));
+        let size = words.size() + Vec2::new(3. + arrow, 0.);
+        let (r, fold) = ui.allocate_exact_size(size, egui::Sense::click());
+        let open = panel.address_open;
+        fold.widget_info(|| egui::WidgetInfo::selected(egui::Role::DisclosureTriangle, true, open, text));
+        let color = if fold.has_focus() { p.text } else { p.secondary };
+        ui.painter().galley(r.left_top(), words, color);
+        let at = egui::Rect::from_center_size(Pos2::new(r.right() - arrow / 2., r.center().y), Vec2::splat(arrow));
+        crate::icons::paint(ui.painter(), at, if open { Icon::ChevronDown } else { Icon::ChevronRight }, color);
+        if fold.on_hover_cursor(egui::CursorIcon::PointingHand).clicked() {
+            panel.address_open = !open;
+            opened = !open;
+        }
+    });
+    opened
+}
+
+/// The stick's address, for while its fold is open.
+fn address_field(ui: &mut egui::Ui, address: &mut String, margin: egui::Margin, enabled: bool, opened: bool) {
+    let field = ui.add_enabled(
         enabled,
         egui::TextEdit::singleline(address)
             .id_salt("device-address")
             .hint_text("192.168.1.23")
             .char_limit(80)
+            .margin(margin)
             .desired_width(177.0),
-    )
-}
-
-/// The way to the Mac's switch for it, under what it may have caused.
-fn permission_link(ui: &mut egui::Ui, panel: &Panel) {
-    if cfg!(target_os = "macos")
-        && panel.unreached
-        && panel.error.is_some()
-        && super::underlined_on(ui, tr("Local Network Permission"), 0.0)
-    {
-        super::open_local_network();
+    );
+    field.widget_info(|| {
+        let mut info = egui::WidgetInfo::text_edit(enabled, "", address.as_str(), "192.168.1.23");
+        info.label = Some(tr("Address").to_owned());
+        info
+    });
+    if opened {
+        field.request_focus();
     }
 }
 
+/// What went wrong, or what to try next, under a heading: `title` (and its
+/// size) unless it has its own.
+fn said(ui: &mut egui::Ui, panel: &Panel, title: Option<(&str, f32)>) {
+    let Some(error) = &panel.error else { return };
+    let p = pal_ui(ui);
+    if let Some((title, size)) = title {
+        ui.label(egui::RichText::new(panel.heading.as_deref().unwrap_or(title)).size(size).strong());
+    }
+    ui.colored_label(if panel.advice { p.text } else { p.error }, error);
+}
+
 fn pair_form(ui: &mut egui::Ui, panel: &mut Panel, busy: bool) -> Option<String> {
-    ui.strong(tr("Pair a stick"));
-    ui.label(tr("With the screen facing you and the USB plug pointing down, hold BOOT, the button on the left, for two seconds and let go. Then enter the eight digits it shows."));
-    if let Some(address) = &mut panel.address {
-        settings::row(ui, tr("Address"), |ui, label| {
-            address_field(ui, address, !busy).labelled_by(label);
+    if panel.error.is_some() && panel.advice {
+        said(ui, panel, Some((tr("Pair a stick"), egui::TextStyle::Body.resolve(ui.style()).size)));
+    } else {
+        ui.strong(tr("Pair a stick"));
+        ui.label(tr("With the screen facing you and the USB plug pointing down, hold BOOT, the button on the left, for two seconds and let go. Then enter the eight digits it shows."));
+    }
+    let opened = ways(ui, panel);
+    ui.add_space(4.);
+    if panel.address_open && let Some(address) = &mut panel.address {
+        settings::row(ui, tr("Address"), |ui, _| {
+            address_field(ui, address, egui::Margin::symmetric(4, 2), !busy, opened);
         });
     }
     settings::row(ui, tr("Code"), |ui, label| {
@@ -842,6 +923,7 @@ impl Studio {
                         panel.adding = !panel.adding;
                         panel.code.clear();
                         panel.address = None;
+                        panel.address_open = false;
                     }
                 }
                 if busy {
@@ -993,14 +1075,13 @@ impl Studio {
         if let Some((id, machine)) = assignment {
             panel.assign(&id, &machine);
         }
-        if panel.confirm.is_none()
-            && let Some(error) = &panel.error
-        {
-            ui.colored_label(pal_ui(ui).error, error);
-            permission_link(ui, panel);
-        }
         // Offline sticks stay paired. Don't flash an empty form during the first lookup.
-        let pair = if panel.adding || (!has_sticks && (panel.listed || panel.error.is_some())) {
+        let form = panel.adding || (!has_sticks && (panel.listed || panel.error.is_some()));
+        // (What to try next in pairing is said in the form.)
+        if panel.confirm.is_none() && !(form && panel.advice) {
+            said(ui, panel, None);
+        }
+        let pair = if form {
             ui.separator();
             pair_form(ui, panel, busy)
         } else {
@@ -1676,36 +1757,61 @@ mod tests {
         h.run_steps(6);
         h.get_by_label("Continue to pairing").click();
         h.run_steps(6);
-        assert!(h.query_by_label("Address").is_none(), "only once it's needed");
+        assert!(h.query_by_label("Manual Address").is_none(), "only once it's needed");
         let (tx, rx) = mpsc::channel();
-        tx.send(Ok(Reply::NotFound(nearby::Miss { why: "Couldn't find it".into(), ask_address: true, unreached: true }))).unwrap();
+        tx.send(Ok(Reply::NotFound(nearby::Miss { title: Some("Nowhere".into()), why: "Couldn't find it".into(), ask_address: true, unreached: true, screen: setup::Screen::Missing }))).unwrap();
         let s = h.state_mut();
         s.wlan.connect.code = "12345678".into();
         s.wlan.connect.pending = Some(rx);
         s.wlan.setup.pairing = true;
         h.run_steps(6);
-        h.get_by_label("Couldn't find it");
+        // In place of the instructions, with the code close under it.
+        let below = h.get_by_label("Couldn't find it").rect().bottom();
+        let fields = |h: &egui_kittest::Harness<'_, Studio>| h.get_all_by_role(egui::accesskit::Role::TextInput).map(|n| n.rect()).filter(|r| r.top() > below).collect::<Vec<_>>();
+        h.get_by_label("Nowhere");
+        assert!(h.query_by_label("Enter the pairing code").is_none());
+        let code = fields(&h);
+        assert_eq!(code.len(), 1, "{code:?}");
         // (Only a Mac has the permission, and the link to it.)
         assert_eq!(h.query_by_label("Local Network Permission").is_some(), cfg!(target_os = "macos"));
-        assert!(h.query_all_by_label("Address").count() > 0);
+        // The address is folded away over the code, and opens in place.
+        let fold = h.get_by_label("Manual Address").rect();
+        assert!(fold.top() >= below && (0. ..20.).contains(&(code[0].top() - fold.bottom())), "{below} {fold:?} {code:?}");
+        h.get_by_label("Manual Address").click();
+        h.run_steps(4);
+        let mut open = fields(&h);
+        open.sort_by(|a, b| a.top().total_cmp(&b.top()));
+        // On a line of its own, with room above and below it.
+        assert!(open.len() == 2 && open[0].top() - fold.bottom() >= 8. && open[1].top() - open[0].bottom() >= 10., "{fold:?} {open:?}");
+        assert_eq!((open[0].left(), open[0].width()), (open[1].left(), open[1].width()), "as wide as the code");
+        if let Some(link) = h.query_by_label("Local Network Permission") {
+            assert!((link.rect().center().y - fold.center().y).abs() < 3. && fold.left() > link.rect().right(), "on one line");
+        }
+        assert!(h.state().wlan.connect.address_open);
         assert_eq!(h.state().wlan.connect.code, "12345678", "the code is kept for the next try");
         // Every try that reaches nothing says so again, link and all; one
         // that found the stick has no use for it.
         for unreached in [true, false, true] {
             let (tx, rx) = mpsc::channel();
-            tx.send(Ok(Reply::NotFound(nearby::Miss { why: "Still not".into(), ask_address: false, unreached }))).unwrap();
+            tx.send(Ok(Reply::NotFound(nearby::Miss { title: None, why: "Still not".into(), ask_address: false, unreached, screen: setup::Screen::Code }))).unwrap();
             let s = h.state_mut();
             s.wlan.connect.pending = Some(rx);
             s.wlan.setup.pairing = true;
             h.run_steps(6);
             h.get_by_label("Still not");
+            h.get_by_label("Enter the pairing code");
             assert_eq!(h.query_by_label("Local Network Permission").is_some(), unreached && cfg!(target_os = "macos"));
         }
+        assert!(h.state().wlan.connect.advice, "not said in red");
         assert!(h.state().wlan.connect.address_reads(), "none given: look again");
         h.state_mut().wlan.connect.address = Some("192.168.1".into());
         assert!(!h.state().wlan.connect.address_reads());
         h.state_mut().wlan.connect.address = Some("192.168.1.23".into());
         assert!(h.state().wlan.connect.address_reads());
+        assert_eq!(h.state().wlan.connect.given(), Some("192.168.1.23"));
+        h.state_mut().wlan.connect.address_open = false;
+        assert_eq!(h.state().wlan.connect.given(), None, "folded away, it isn't used");
+        h.state_mut().wlan.connect.address_open = true;
         h.run_steps(4);
         // The longest of what it says leaves the address and buttons in view.
         let why = nearby::find(None, &[]).unwrap_err().why;

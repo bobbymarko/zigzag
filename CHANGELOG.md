@@ -29,6 +29,8 @@
   its code has run out or been used, it found the stick but couldn't
   connect to it, or it found no stick at all. Each says what to try. On a
   Mac, a link opens System Settings for the Local Network permission.
+- On Linux, a stick is found with a firewall such as ufw on. If curl isn't
+  installed, ZigZag says so.
 - If ZigZag can't find the stick, you can enter the address on the stick's
   screen instead.
 

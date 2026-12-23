@@ -8488,7 +8488,7 @@ msgstr "스튜디오가 --no-mcp로 시작되었습니다. 에이전트가 캔�
 msgid "Agents can still work headless, on a document no one sees: zigzag-studio --mcp-stdio."
 msgstr "에이전트는 화면 없이 보이지 않는 문서에서도 작업할 수 있습니다: zigzag-studio --mcp-stdio."
 
-#: src/studio/mcp_chip.rs src/studio/rehearse/live.rs src/studio/wlan.rs src/studio/wlan/connect.rs src/studio/wlan/connect/setup.rs
+#: src/studio/mcp_chip.rs src/studio/rehearse/live.rs src/studio/wlan.rs src/studio/wlan/connect.rs
 msgid "Address"
 msgstr "주소"
 
@@ -13133,24 +13133,44 @@ msgid "No files on the stick."
 msgstr "스틱에 파일이 없습니다."
 
 #: src/studio/wlan/connect/nearby.rs
-msgid "No stick answered at {address}. Check the address on the stick's screen, under the code, and that this computer is on the same Wi-Fi."
-msgstr "{address}에서 응답하는 USB 메모리가 없습니다. USB 메모리 화면의 코드 아래에 있는 주소와 이 컴퓨터가 같은 Wi-Fi에 연결되어 있는지 확인하세요."
+msgid "ZigZag needs curl to reach the stick"
+msgstr "USB 메모리에 연결하려면 curl이 필요합니다"
 
 #: src/studio/wlan/connect/nearby.rs
-msgid "Found a stick, but couldn't connect to it. Turn off any VPN, and check that a firewall isn't blocking ZigZag."
-msgstr "USB 메모리를 찾았지만 연결할 수 없습니다. VPN을 끄고 방화벽이 ZigZag를 차단하는지 확인하세요."
+msgid "Install curl, then try again."
+msgstr "curl을 설치한 후 다시 시도하세요."
 
 #: src/studio/wlan/connect/nearby.rs
-msgid "Couldn't find a stick on this network. Check that it's plugged in, and that this computer is on the same Wi-Fi and not a guest network. Turn off any VPN. Or enter the stick's address: it's on its screen, under the code."
-msgstr "이 네트워크에서 USB 메모리를 찾을 수 없습니다. USB 메모리가 꽂혀 있는지, 이 컴퓨터가 게스트 네트워크가 아닌 같은 Wi-Fi에 연결되어 있는지 확인하세요. VPN을 끄세요. 또는 USB 메모리 화면의 코드 아래에 있는 주소를 입력하세요."
+msgid "No stick answered at {address}"
+msgstr "{address}에서 응답하는 USB 메모리가 없습니다"
 
 #: src/studio/wlan/connect/nearby.rs
-msgid "Found {name}, but it has no code to pair with now. Hold BOOT for two seconds and let go, then enter the new digits here within five minutes. Entering a code on the stick's own page uses it up."
-msgstr "{name}을(를) 찾았지만 지금 페어링할 수 있는 코드가 없습니다. BOOT를 2초간 눌렀다 놓은 다음 5분 안에 새 숫자를 여기에 입력하세요. USB 메모리 자체 페이지에 입력한 코드는 다시 사용할 수 없습니다."
+msgid "Check the address on the stick's screen."
+msgstr "화면의 주소를 확인하세요."
 
 #: src/studio/wlan/connect/nearby.rs
-msgid "Also check that ZigZag is on in System Settings › Privacy & Security › Local Network."
-msgstr "시스템 설정 › 개인정보 보호 및 보안 › 로컬 네트워크에서 ZigZag가 켜져 있는지도 확인하세요."
+msgid "Found a stick, but couldn't connect"
+msgstr "USB 메모리를 찾았지만 연결할 수 없습니다"
+
+#: src/studio/wlan/connect/nearby.rs
+msgid "A VPN or firewall may be in the way."
+msgstr "VPN이나 방화벽 때문일 수 있습니다."
+
+#: src/studio/wlan/connect/nearby.rs
+msgid "No stick found yet"
+msgstr "아직 USB 메모리를 찾지 못했습니다"
+
+#: src/studio/wlan/connect/nearby.rs
+msgid "Is it on the same Wi-Fi? You can also enter the address on its screen."
+msgstr "같은 Wi-Fi에 연결되어 있나요? 화면의 주소를 입력해도 됩니다."
+
+#: src/studio/wlan/connect/nearby.rs
+msgid "{name} needs a new code"
+msgstr "{name}에 새 코드가 필요합니다"
+
+#: src/studio/wlan/connect/nearby.rs
+msgid "Hold BOOT for two seconds, then enter the new digits."
+msgstr "BOOT를 2초간 누른 다음 새 숫자를 입력하세요."
 
 #: src/studio/wlan/connect/nearby.rs
 msgid "More than one stick is showing a code. Pair them one at a time."
@@ -13371,6 +13391,14 @@ msgstr "ZigZag Connect란?"
 #: src/studio/wlan.rs src/studio/wlan/connect.rs
 msgid "Local Network Permission"
 msgstr "로컬 네트워크 권한"
+
+#: src/studio/wlan.rs src/studio/wlan/connect.rs
+msgid "System Settings opens at Privacy & Security. Open Local Network there."
+msgstr "시스템 설정의 개인정보 보호 및 보안이 열립니다. 거기서 로컬 네트워크를 여십시오."
+
+#: src/studio/wlan/connect.rs
+msgid "Manual Address"
+msgstr "주소 직접 입력"
 
 #: src/studio/wlan/connect.rs
 msgid "Pair a stick"
@@ -13700,10 +13728,6 @@ msgstr "추출할 수 없습니다: {error}"
 #: src/studio/wlan.rs
 msgid "Didn't send: {error}"
 msgstr "보내지 못했습니다: {error}"
-
-#: src/studio/wlan.rs
-msgid "System Settings opens at Privacy & Security. Open Local Network there."
-msgstr "시스템 설정의 개인정보 보호 및 보안이 열립니다. 거기서 로컬 네트워크를 여십시오."
 
 #: src/studio/wlan.rs
 msgid "Privacy & Security"

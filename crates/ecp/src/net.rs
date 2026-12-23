@@ -264,6 +264,8 @@ fn ask_the_network(wait: Duration) -> Vec<std::net::Ipv4Addr> {
             let _ = s.set_read_timeout(Some(Duration::from_millis(100)));
         })
         .collect();
+    #[cfg(target_os = "linux")]
+    let shared = shared_port();
     let mut found: Vec<Ipv4Addr> = Vec::new();
     let (start, mut asked) = (Instant::now(), 0);
     let mut buf = [0u8; 4096];
@@ -273,9 +275,17 @@ fn ask_the_network(wait: Duration) -> Vec<std::net::Ipv4Addr> {
             for s in &sockets {
                 let _ = s.send_to(&query, group);
             }
+            #[cfg(target_os = "linux")]
+            for s in &shared {
+                let _ = s.send_to(&query, group);
+            }
             asked += 1;
         }
-        for s in &sockets {
+        #[cfg(target_os = "linux")]
+        let sockets = sockets.iter().chain(&shared);
+        #[cfg(not(target_os = "linux"))]
+        let sockets = sockets.iter();
+        for s in sockets {
             let Ok((n, std::net::SocketAddr::V4(from))) = s.recv_from(&mut buf) else { continue };
             if answers(&buf[..n]) && !found.contains(from.ip()) {
                 found.push(*from.ip());
@@ -283,6 +293,29 @@ fn ask_the_network(wait: Duration) -> Vec<std::net::Ipv4Addr> {
         }
     }
     found
+}
+
+/// The same question from mDNS's own port, one socket for each network. A
+/// stick answers our own port directly, and a Linux firewall (ufw,
+/// firewalld) drops that: it doesn't take it for the answer to a question
+/// that went to a group. Asked from this port, it answers the group, which
+/// they let in. The port is shared with Avahi, or whatever else has it.
+#[cfg(target_os = "linux")]
+fn shared_port() -> Vec<std::net::UdpSocket> {
+    use socket2::{Domain, Protocol, Socket, Type};
+    use std::net::{Ipv4Addr, SocketAddrV4};
+    let open = |mine: &Ipv4Addr| -> std::io::Result<std::net::UdpSocket> {
+        let s = Socket::new(Domain::IPV4, Type::DGRAM, Some(Protocol::UDP))?;
+        s.set_reuse_address(true)?;
+        s.bind(&SocketAddrV4::new(Ipv4Addr::UNSPECIFIED, 5353).into())?;
+        s.join_multicast_v4(&Ipv4Addr::new(224, 0, 0, 251), mine)?;
+        s.set_multicast_if_v4(mine)?;
+        // (As mDNS asks of what's sent from its port.)
+        s.set_multicast_ttl_v4(255)?;
+        s.set_read_timeout(Some(Duration::from_millis(100)))?;
+        Ok(s.into())
+    };
+    local_addresses().iter().filter_map(|a| open(a).ok()).collect()
 }
 
 /// This computer's own addresses on the networks it can reach: the one
