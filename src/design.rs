@@ -7097,6 +7097,13 @@ fn plan_shown(name: &str, shapes: &[Shape], opt: &PlanOptions, cache: &mut PlanC
                             (i, piece.nearest_start(e).0, false, 0.0)
                         } else {
                             let alt = d_alt < d;
+                            // (A satin's column the end point is partway
+                            // along finishes there: see [`sewn_toward`].)
+                            let nearest = if is_satin && piece.column.is_some() {
+                                finishes_from(piece, e)
+                            } else {
+                                d.min(d_alt)
+                            };
                             let begins = if alt {
                                 piece.alt.as_ref().and_then(|a| a.first())
                             } else {
@@ -7106,7 +7113,7 @@ fn plan_shown(name: &str, shapes: &[Shape], opt: &PlanOptions, cache: &mut PlanC
                                 (Some(f), Some(&b)) => f.dist(b),
                                 _ => 0.0,
                             };
-                            (i, d.min(d_alt), alt, far)
+                            (i, nearest, alt, far)
                         }
                     })
                     .collect();
@@ -7144,16 +7151,28 @@ fn plan_shown(name: &str, shapes: &[Shape], opt: &PlanOptions, cache: &mut PlanC
             if let Some(rows) = fill_sewing.take() {
                 fill_sewn.borrow_mut().extend(rows);
             }
+            // (With an end point, the column it's on comes last: the order's
+            // of the others. Not of a line turned round its corners, whose
+            // columns come as they go round it, nor of linked letters, each
+            // of which is left where the next begins.)
+            let kept_last = ender.filter(|&(i, _)| {
+                !guided_satin
+                    && !cornered_shape
+                    && joined.is_none()
+                    && group[i].column.is_some()
+                    && !letter_marks.is_some_and(|marks| marks.iter().any(|m| m.link_reach().is_some()))
+            });
             let columns = if is_satin
                 && gi == last_group
                 && sr.colors.is_empty()
                 && start_at.is_none()
-                && end_at.is_none()
+                && (end_at.is_none() || kept_last.is_some())
                 && group.len() >= 2
             {
                 let ks = satin_data.get_or_init(|| kept.satin(shape));
                 let from = cursor.filter(|_| !block.runs.is_empty() && !force_trim);
-                let reach = (next_reach.is_some() && lines.is_empty())
+                // (With an end point it's left there, whatever the order.)
+                let reach = (next_reach.is_some() && lines.is_empty() && kept_last.is_none())
                     .then_some(&reaches_next as &dyn Fn(P) -> bool);
                 let drawn = joined.is_some() || ks.guided;
                 // (A linked text's letters: the glyph each piece is of, by
@@ -7354,6 +7373,98 @@ fn plan_shown(name: &str, shapes: &[Shape], opt: &PlanOptions, cache: &mut PlanC
                 let (mut expected, mut searches) = (None, 0);
                 // (The steps those searches took between them.)
                 let mut searched = 0;
+                if let Some(((last, alt), e)) = kept_last.zip(end_at) {
+                    let others: Vec<usize> = (0..group.len()).filter(|&i| i != last).collect();
+                    // (From either end, where it's sewn toward the end point
+                    // from both; else the way that ends there.)
+                    let ways: &[bool] = match (&group[last].alt, alt) {
+                        (None, _) => &[false],
+                        (Some(_), _) if sewn_toward(&group[last], false, e, opt.min_stitch).is_some() => &[false, true],
+                        (Some(_), false) => &[false],
+                        (Some(_), true) => &[true],
+                    };
+                    // An order of the others tried out, then that one: its
+                    // cuts and where. The fewest so far is kept.
+                    let mut consider = |order: PieceOrder| -> (usize, Vec<usize>) {
+                        let mut fewest = (usize::MAX, Vec::new());
+                        for &turned in ways {
+                            let mut order = order.clone();
+                            order.push((last, turned, None));
+                            let tried = try_out(&order);
+                            if best.as_ref().is_none_or(|b| tried.0 < b.0) {
+                                best = Some((tried.0, order));
+                            }
+                            if tried.0 < fewest.0 {
+                                fewest = tried;
+                            }
+                        }
+                        fewest
+                    };
+                    // Going to the nearest each time, then the orders a
+                    // search finds that leave the thread beside that one.
+                    let mut left = others.clone();
+                    let mut here = from.unwrap_or(group[left[0]].pts[0]);
+                    let mut nearest: PieceOrder = Vec::with_capacity(group.len());
+                    while !left.is_empty() {
+                        let begins = |i: usize| {
+                            let alt = group[i].alt.as_ref().map(|alt| (here.dist(alt[0]), true));
+                            std::iter::once((here.dist(group[i].pts[0]), false)).chain(alt)
+                        };
+                        let Some((k, turned)) = (0..left.len())
+                            .flat_map(|k| begins(left[k]).map(move |(d, turned)| (d, k, turned)))
+                            .min_by(|a, b| a.0.total_cmp(&b.0))
+                            .map(|(_, k, turned)| (k, turned))
+                        else {
+                            break;
+                        };
+                        let i = left.remove(k);
+                        let sewn = group[i].alt.as_ref().filter(|_| turned).unwrap_or(&group[i].pts);
+                        here = sewn.last().copied().unwrap_or(here);
+                        nearest.push((i, turned, None));
+                    }
+                    let mut fewest = consider(nearest).0;
+                    if let [i] = others[..] {
+                        for turned in [false, true] {
+                            if fewest > 0 && (!turned || group[i].alt.is_some()) {
+                                fewest = fewest.min(consider(vec![(i, turned, None)]).0);
+                            }
+                        }
+                    } else if fewest > 0 {
+                        let ground = group[last].column.and_then(|(c, _)| ks.columns.get(*ks.by_column.get(c)?));
+                        let beside = |p: P| {
+                            ground.is_some_and(|rings| {
+                                crate::geom::point_inside(rings, FillRule::EvenOdd, p)
+                                    || rings.iter().any(|r| dist_to_ring(r, p) <= opt.max_jump_no_trim)
+                            })
+                        };
+                        let pieces: Vec<Piece> = others.iter().map(|&i| group[i].clone()).collect();
+                        let prep = ColumnOrderPrep::new(&pieces, ks, from, opt, drawn);
+                        for _ in 0..ORDER_SEARCHES {
+                            let Some(plan) = prep.as_ref().and_then(|p| p.plan(Some(&beside), &known, kept, None))
+                            else {
+                                break;
+                            };
+                            let (cuts, cut_at) =
+                                consider(plan.order.iter().map(|&(k, turned, to)| (others[k], turned, to)).collect());
+                            let mut learned = false;
+                            for (k, &step) in plan.steps.iter().enumerate() {
+                                learned |= known.insert(step, cut_at.contains(&k)).is_none();
+                            }
+                            fewest = fewest.min(cuts);
+                            (expected, searches) = (Some(plan.expected), searches + 1);
+                            searched += plan.searched;
+                            // (As the search with no end point, below.)
+                            if fewest == 0
+                                || pieces.len() > SEARCH_COLUMNS
+                                || cuts == plan.expected
+                                || !learned
+                                || searched >= ORDER_SEARCH_STEPS
+                            {
+                                break;
+                            }
+                        }
+                    }
+                }
                 // A line turned round its corners in columns: they come
                 // in the order they go round it, each beginning where the
                 // one before ends, so there's no order to search for. One
@@ -7547,6 +7658,7 @@ fn plan_shown(name: &str, shapes: &[Shape], opt: &PlanOptions, cache: &mut PlanC
                     group.push(piece);
                 }
                 planned = true;
+                ender = None;
                 // Link Letters: a letter that ends further from where the
                 // next begins than its text links has its last column
                 // split to finish beside it (see [`link_pieces`]), for the
@@ -7664,6 +7776,82 @@ fn plan_shown(name: &str, shapes: &[Shape], opt: &PlanOptions, cache: &mut PlanC
                 && (start_at.is_some() || end_at.is_some())
                 && !group.is_empty()
             {
+                let turn = |p: &mut Piece| {
+                    if let Some(alt) = p.alt.take() {
+                        p.alt = Some(std::mem::replace(&mut p.pts, alt));
+                        std::mem::swap(&mut p.sewn, &mut p.alt_sewn);
+                        std::mem::swap(&mut p.under.0, &mut p.under.1);
+                        if let Some((_, t)) = &mut p.column {
+                            *t = !*t;
+                        }
+                    }
+                };
+                // (With an end point: those on one side of the region it's
+                // in, in their order; those on the other, from the far end
+                // back, the thread carried there under them; and that one
+                // last. Each left at the side the next is on.)
+                if let Some(e) = end_at.filter(|_| group.len() > 1) {
+                    let near: Vec<f64> = group.iter().map(|p| finishes_from(p, e)).collect();
+                    let least = near.iter().copied().fold(f64::INFINITY, f64::min);
+                    // (At where two meet, either would do: the first.)
+                    let k = near.iter().position(|&d| d <= least + END_TIE).unwrap_or(0);
+                    let n = group.len();
+                    // (Each region's sides toward the first and the last of
+                    // them, by where the next one is: which way it's drawn
+                    // says little, nor does where it begins. With its
+                    // underlay sewn out and the satin back over it, that's
+                    // the side it finishes at; with none, the other.)
+                    let sides = |p: &Piece| {
+                        let last = p.pts[p.pts.len() - 1];
+                        [last, p.alt.as_ref().and_then(|alt| alt.last()).copied().unwrap_or(p.pts[0])]
+                    };
+                    let ends: Vec<[P; 2]> = (0..n)
+                        .map(|i| {
+                            let [a, b] = sides(&group[i]);
+                            let to = |p: P, j: usize| sides(&group[j]).iter().map(|q| q.dist(p)).fold(f64::INFINITY, f64::min);
+                            let b_is_on = if i + 1 < n { to(b, i + 1) < to(a, i + 1) } else { to(a, i - 1) < to(b, i - 1) };
+                            if b_is_on { [a, b] } else { [b, a] }
+                        })
+                        .collect();
+                    let back_first = k + 1 < n
+                        && (k == 0 || start_at.or(cursor).is_some_and(|s| s.dist(ends[n - 1][1]) < s.dist(ends[0][0])));
+                    let mut back: Vec<Piece> = group.drain(k + 1..).rev().collect();
+                    let mut last = group.remove(k);
+                    let mut on = std::mem::take(&mut group);
+                    let leaves = |p: &Piece, to: P| -> bool {
+                        let far = |pts: &Polyline| pts.last().map_or(f64::INFINITY, |q| q.dist(to));
+                        p.alt.as_ref().is_some_and(|alt| far(alt) < far(&p.pts))
+                    };
+                    for (p, [_, on]) in on.iter_mut().zip(&ends) {
+                        if leaves(p, *on) {
+                            turn(p);
+                        }
+                    }
+                    for (p, [back, _]) in back.iter_mut().zip(ends.iter().rev()) {
+                        if leaves(p, *back) {
+                            turn(p);
+                        }
+                    }
+                    // (Partway along, it's sewn from the side the thread
+                    // comes from, then back from the other.)
+                    let from_end = if back_first { on.is_empty() } else { !back.is_empty() };
+                    let far = ends[k][usize::from(!from_end)];
+                    let partway = sewn_toward(&last, false, e, opt.min_stitch).is_some();
+                    if leaves(&last, if partway { far } else { e }) {
+                        turn(&mut last);
+                    }
+                    let (first, then) = if back_first { (back, on) } else { (on, back) };
+                    group = first.into_iter().chain(then).chain([last]).collect();
+                    planned = true;
+                    ender = None;
+                }
+            }
+            if !planned
+                && guided_satin
+                && gi == last_group
+                && (start_at.is_some() || end_at.is_some())
+                && !group.is_empty()
+            {
                 let fwd_score = {
                     let s_cost = start_at
                         .or(cursor)
@@ -7736,13 +7924,15 @@ fn plan_shown(name: &str, shapes: &[Shape], opt: &PlanOptions, cache: &mut PlanC
                     (0, f64::INFINITY, false, 0);
                 let from_start = here_is_start;
                 // (The one piece left, sewn toward the end point. Also the
-                // first, a fill's is sewn so all the same, begun from the
-                // start point under its own rows still to be sewn; a
-                // column or a line, with nothing to hide the way from
-                // the start, from the start.)
+                // first, a fill's or a satin's column is sewn so all the
+                // same, begun from the start point under its own rows still
+                // to be sewn; a line, with nothing to hide the way from the
+                // start, from the start.)
                 let finishing = group.len() == 1
                     && ender.is_some()
-                    && (!from_start || shape.params.kind.unwrap_or(Kind::Fill) == Kind::Fill);
+                    && (!from_start
+                        || shape.params.kind.unwrap_or(Kind::Fill) == Kind::Fill
+                        || (is_satin && group[0].column.is_some()));
                 let held = if group.len() > 1 {
                     ender.map(|(i, _)| i)
                 } else {
@@ -7794,8 +7984,30 @@ fn plan_shown(name: &str, shapes: &[Shape], opt: &PlanOptions, cache: &mut PlanC
                     }
                     if finishing {
                         // Whichever way ends nearest the end point.
-                        let (_, alt) = ender.unwrap();
-                        (best, best_alt, best_at) = (i, alt && piece.alt.is_some(), 0);
+                        let (_, mut turned) = ender.unwrap();
+                        // (A satin's column turned back beside it ends there
+                        // both ways: from the end that's nearer, of those the
+                        // thread gets to uncut.)
+                        if is_satin
+                            && let (Some(e), Some(alt)) = (end_at, &piece.alt)
+                            && sewn_toward(piece, false, e, opt.min_stitch).is_some()
+                        {
+                            let (a, b) = (piece.pts[0], alt[0]);
+                            turned = here.dist(b) < here.dist(a);
+                            if !from_start && cursor.is_some() && !block.runs.is_empty() && !force_trim {
+                                let taken = blend_taken.borrow().clone();
+                                let mut uncut = |to: P| {
+                                    let (way, shows) = connect(here, to, false, same_shape);
+                                    way.is_some() && !shows
+                                };
+                                let (near, far) = if turned { (b, a) } else { (a, b) };
+                                if !uncut(near) && uncut(far) {
+                                    turned = !turned;
+                                }
+                                *blend_taken.borrow_mut() = taken;
+                            }
+                        }
+                        (best, best_alt, best_at) = (i, turned && piece.alt.is_some(), 0);
                         if piece.ring
                             && let Some(e) = end_at
                         {
@@ -7814,12 +8026,24 @@ fn plan_shown(name: &str, shapes: &[Shape], opt: &PlanOptions, cache: &mut PlanC
                         }
                     }
                 }
-                let last_piece = group.len() == 1;
-                let piece = if planned {
+                let mut last_piece = group.len() == 1;
+                let mut piece = if planned {
                     group.remove(0)
                 } else {
                     group.swap_remove(best)
                 };
+                // (A satin's last column, with the end point partway along
+                // it: as far as there, and then the rest back to it.)
+                if last_piece
+                    && is_satin
+                    && gi == last_group
+                    && let Some(e) = end_at
+                    && let Some((as_far, back)) = sewn_toward(&piece, best_alt, e, opt.min_stitch)
+                {
+                    piece = as_far;
+                    group.push(back);
+                    (last_piece, best_alt, planned, ender) = (false, false, true, None);
+                }
                 // (That moved the last piece into the gap: the one kept
                 // for the end, if it was last.)
                 if let Some((held, _)) = &mut ender
@@ -7956,28 +8180,37 @@ fn plan_shown(name: &str, shapes: &[Shape], opt: &PlanOptions, cache: &mut PlanC
                 // Begin at the start point: a few stitches from it to the
                 // first row, hidden under the fill: straight there, or
                 // where that would leave the shape, round the inside of
-                // its outline (a satin or run just starts at its nearest
-                // end).
+                // its outline. (A satin's column with neither way there, a
+                // line's say, with no outline to keep to: down its own
+                // middle. A run just starts at its nearest end.)
                 if from_start
                     && let Some(st) = start_at
                     // (Circles go round it.)
                     && !(shape.params.kind == Some(Kind::Contour) && shape.params.contour_follow() == Follow::Circle)
-                    && solid_ends(st, pts[0])
-                    && let Some(g) = travel_area()
                     && st.dist(pts[0]) > opt.min_stitch
                 {
-                    let lead: Option<Vec<P>> = if g.segment_inside(st, pts[0], 2.0) {
-                        let n = (st.dist(pts[0]) / 30.0).ceil() as usize;
-                        Some((0..n).map(|k| st.lerp(pts[0], k as f64 / n as f64)).collect())
-                    } else {
-                        round(st, pts[0]).map(|mut way| {
-                            way.pop();
-                            way.insert(0, st);
-                            way
-                        })
-                    };
+                    let within = travel_area().filter(|_| solid_ends(st, pts[0]));
+                    let lead: Option<Vec<P>> = within.and_then(|g| {
+                        if g.segment_inside(st, pts[0], 2.0) {
+                            let n = (st.dist(pts[0]) / 30.0).ceil() as usize;
+                            Some((0..n).map(|k| st.lerp(pts[0], k as f64 / n as f64)).collect())
+                        } else {
+                            round(st, pts[0]).map(|mut way| {
+                                way.pop();
+                                way.insert(0, st);
+                                way
+                            })
+                        }
+                    });
+                    let lead = lead.or_else(|| {
+                        let satin = satin_data.get_or_init(|| kept.satin(shape));
+                        let (rails, _) = satin.sewn.get(satin_sewing?)?.as_ref().ok()?;
+                        lead_down(rails, st, pts[0], opt.min_stitch)
+                    });
                     if let Some(lead) = lead {
-                        if under > 0 {
+                        // (Under a satin's column, whether or not it has
+                        // underlay of its own.)
+                        if under > 0 || satin_sewing.is_some() {
                             under = under.saturating_add(lead.len());
                         }
                         pts.splice(0..0, lead);
@@ -9403,6 +9636,127 @@ fn along_middle(base: &[P], i: usize, to: usize, min_stitch: f64) -> Polyline {
     way
 }
 
+/// Leave the end of `way` no nearer `next`, what's sewn after it, than a
+/// stitch's length, without stretching the last stitch to it past
+/// [`SPLIT_RUN`].
+fn short_of(way: &mut Polyline, next: P, min_stitch: f64) {
+    let min_gap = 2.0 * min_stitch.max(1.0);
+    while way.len() > 1
+        && way.last().is_some_and(|p| p.dist(next) < min_gap)
+        && way[way.len() - 2].dist(next) <= SPLIT_RUN
+    {
+        way.pop();
+    }
+}
+
+/// A column (as `a`'s points sew it) in two, for the thread to finish at its
+/// point `k` in place of its end: sewn as far as there; then `way`, the
+/// thread along the middle of the rest to its far end (marked as underlay:
+/// it's under the stitches still to come), and those sewn back to `k`. The
+/// same stitches as before, either side of it.
+fn turned_back(a: &Piece, k: usize, way: Polyline, min_stitch: f64) -> (Piece, Piece) {
+    let pts = a.sewn.as_ref().unwrap_or(&a.pts);
+    let mut back = vec![pts[k]];
+    back.extend(way);
+    short_of(&mut back, pts[pts.len() - 1], min_stitch);
+    let run = back.len();
+    back.extend(pts[k..].iter().rev().copied());
+    let mut first = Piece::fixed(pts[..=k].to_vec());
+    first.column = a.column;
+    first.under = (a.under.0, 0);
+    first.glyph = a.glyph;
+    let mut last = Piece::fixed(back);
+    last.column = a.column.map(|(c, t)| (c, !t));
+    last.under = (run, 0);
+    last.glyph = a.glyph;
+    (first, last)
+}
+
+/// Where the rows of a column's top stitching end (their places in `pts`,
+/// the first `under` of them underlay): each point the thread turns back
+/// at, and not those a long stitch is split at on its way across.
+fn row_ends(pts: &[P], under: usize) -> Vec<usize> {
+    let n = pts.len();
+    let mut ends: Vec<usize> = Vec::with_capacity(n.saturating_sub(under));
+    ends.extend((under < n).then_some(under));
+    ends.extend((under + 1..n.saturating_sub(1)).filter(|&k| (pts[k] - pts[k - 1]).dot(pts[k + 1] - pts[k]) < 0.0));
+    ends.extend((under + 1 < n).then(|| n - 1));
+    ends
+}
+
+/// Where a column (`pts`, the first `under` of them underlay) is turned
+/// back to finish beside `to`, a point partway along it: the row's end
+/// nearest it, among its [`row_ends`]. `None` where that's at an end of the
+/// column, which it's sewn to anyway.
+fn turn_beside(pts: &[P], ends: &[usize], to: P) -> Option<usize> {
+    let nearest = (0..ends.len()).min_by(|&a, &b| pts[ends[a]].dist(to).total_cmp(&pts[ends[b]].dist(to)))?;
+    // (Two rows on either side of it, and as much of the column as any part
+    // of one cut in two has.)
+    if nearest < 2 || nearest + 3 > ends.len() {
+        return None;
+    }
+    let mid = |k: usize| pts[ends[k]].lerp(pts[ends[k + 1]], 0.5);
+    let long = |from: usize, to: usize| (from..to).map(|k| mid(k).dist(mid(k + 1))).sum::<f64>();
+    (long(0, nearest - 1) >= THROUGH_PART && long(nearest, ends.len() - 2) >= THROUGH_PART).then_some(nearest)
+}
+
+/// A satin's column (from its other end, `turned`) that the satin's end
+/// point, `to`, is partway along, sewn toward it from both of its ends (see
+/// [`turned_back`]): not from one to the other, and then on to the end
+/// point in a line of running stitch over the satin just sewn. `None`
+/// where it's at an end of the column.
+fn sewn_toward(piece: &Piece, turned: bool, to: P, min_stitch: f64) -> Option<(Piece, Piece)> {
+    let (c, t) = piece.column?;
+    let (pts, under) = match (&piece.alt, turned) {
+        (Some(alt), true) => (piece.alt_sewn.as_ref().unwrap_or(alt), piece.under.1),
+        _ => (piece.sewn.as_ref().unwrap_or(&piece.pts), piece.under.0),
+    };
+    let ends = row_ends(pts, under);
+    let at = turn_beside(pts, &ends, to)?;
+    // (Along the middle of its rows: of the pieces a long stitch is split
+    // into, the middles would go from side to side.)
+    let rows: Polyline = ends.iter().map(|&k| pts[k]).collect();
+    let way = along_middle(&rows, at, rows.len() - 2, min_stitch);
+    let mut whole = Piece::fixed(pts.clone());
+    whole.column = Some((c, t != turned));
+    whole.under = (under, 0);
+    whole.glyph = piece.glyph;
+    Some(turned_back(&whole, ends[at], way, min_stitch))
+}
+
+/// The thread from `from`, a point partway along a column, down its middle
+/// to `to`, where it's sewn from: under the column, which is still to be
+/// sewn. `None` where `from` is beside that end.
+fn lead_down(rails: &Rails, from: P, to: P, min_stitch: f64) -> Option<Polyline> {
+    let middle: Polyline = satin::pairs(rails, 5.0).into_iter().map(|(a, b)| a.lerp(b, 0.5)).collect();
+    let nearest = |p: P| (0..middle.len()).min_by(|&a, &b| middle[a].dist(p).total_cmp(&middle[b].dist(p)));
+    let (i, j) = (nearest(from)?, nearest(to)?);
+    let mut way: Polyline = if i <= j { middle[i..=j].to_vec() } else { middle[j..=i].iter().rev().copied().collect() };
+    if crate::geom::polyline_length(&way) < THROUGH_PART {
+        return None;
+    }
+    way[0] = from;
+    let mut way = crate::geom::stitch_along(&way, SPLIT_RUN, 2.0);
+    short_of(&mut way, to, min_stitch);
+    Some(way)
+}
+
+/// How near `to` a satin's column can finish: at whichever end, or partway
+/// along it (see [`sewn_toward`]).
+fn finishes_from(piece: &Piece, to: P) -> f64 {
+    let along = |pts: &Polyline, under: usize| {
+        let ends = row_ends(pts, under);
+        turn_beside(pts, &ends, to).map(|k| pts[ends[k]].dist(to))
+    };
+    let last = |pts: &Polyline| pts.last().map(|q| q.dist(to));
+    [Some((&piece.pts, piece.under.0)), piece.alt.as_ref().map(|alt| (alt, piece.under.1))]
+        .into_iter()
+        .flatten()
+        .flat_map(|(pts, under)| [last(pts), along(pts, under)])
+        .flatten()
+        .fold(f64::INFINITY, f64::min)
+}
+
 /// Two columns of a linked text, `a` sewn last in one letter and `b` first
 /// in the next, joined where they come nearest, if that's within `reach`:
 /// `a` to finish there and `b` to begin there. `a` in two where its end is
@@ -9515,36 +9869,7 @@ fn link_pieces(
     if d > reach + 2e-6 || (x.is_none() && y.is_none()) {
         return None;
     }
-    // (A way's last point no nearer what follows than a stitch's length,
-    // without stretching the final travel stitch past SPLIT_RUN.)
-    let min_gap = 2.0 * min_stitch.max(1.0);
-    let onto = |way: &mut Polyline, next: P| {
-        while way.len() > 1
-            && way.last().is_some_and(|p| p.dist(next) < min_gap)
-            && way[way.len() - 2].dist(next) <= SPLIT_RUN
-        {
-            way.pop();
-        }
-    };
-    let left = x.map(|j| {
-        // Keep the cross-stitch `sa[j] -> sa[j + 1]` in `first`, start `last`
-        // at `sa[j + 1]`, run back along the middle under the remaining rows
-        // (tagged as underlay), and sew `sa[j + 1..]` in reverse back to `sa[j + 1]`.
-        let mut back = vec![sa[j + 1]];
-        back.extend(along_middle(sa, j + 1, na - 2, min_stitch));
-        onto(&mut back, sa[na - 1]);
-        let run = back.len();
-        back.extend(sa[j + 1..].iter().rev().copied());
-        let mut first = Piece::fixed(sa[..=j + 1].to_vec());
-        first.column = a.column;
-        first.under = (a.under.0, 0);
-        first.glyph = a.glyph;
-        let mut last = Piece::fixed(back);
-        last.column = a.column.map(|(c, t)| (c, !t));
-        last.under = (run, 0);
-        last.glyph = a.glyph;
-        (first, last)
-    });
+    let left = x.map(|j| turned_back(a, j + 1, along_middle(sa, j + 1, na - 2, min_stitch), min_stitch));
     let entered = match y {
         Some(i) => {
             // (Toward the end the column begins at: its top stitching may
@@ -9567,7 +9892,7 @@ fn link_pieces(
             };
             let mut way = vec![sb[i]];
             way.extend(along_middle(sb, i, to, min_stitch));
-            onto(&mut way, sb[0]);
+            short_of(&mut way, sb[0], min_stitch);
             let run = way.len();
             way.extend(sb.iter().copied());
             let mut p = Piece::fixed(way);
@@ -13066,6 +13391,225 @@ mod tests {
             assert!(pts[0].dist(start) < NEAR, "{start:?} to {end:?}: {:?}", pts[0]);
             assert!(pts.last().unwrap().dist(end) < NEAR, "{start:?} to {end:?}");
         }
+    }
+
+    /// The needle points of a design's one block, each with what it's of.
+    fn layered(d: &Design) -> Vec<(P, crate::edited::Layer)> {
+        assert_eq!(d.blocks.len(), 1);
+        (0..d.blocks[0].runs.len())
+            .flat_map(|r| {
+                let pts = &d.blocks[0].runs[r].pts;
+                pts.iter().copied().zip(d.shape_layers(0, r, 0, pts.len()))
+            })
+            .collect()
+    }
+
+    /// How many finished rows of a satin the thread is sewn over: what each
+    /// stitch crosses of the top stitches sewn before it. (Rows side by side
+    /// share a needle point at most: they don't cross.)
+    fn over_finished_satin(pts: &[(P, crate::edited::Layer)]) -> usize {
+        let mut rows: Vec<(P, P)> = Vec::new();
+        let mut over = 0;
+        for w in pts.windows(2) {
+            over += crossings(&[w[0].0, w[1].0], &rows);
+            if w[0].1 == crate::edited::Layer::Top && w[1].1 == crate::edited::Layer::Top {
+                rows.push((w[0].0, w[1].0));
+            }
+        }
+        over
+    }
+
+    /// Its top stitches, to compare whichever order they're sewn in.
+    fn top_points(pts: &[(P, crate::edited::Layer)]) -> Vec<(i64, i64)> {
+        let mut top: Vec<(i64, i64)> = pts
+            .iter()
+            .filter(|p| p.1 == crate::edited::Layer::Top)
+            .map(|p| ((p.0.x * 100.0).round() as i64, (p.0.y * 100.0).round() as i64))
+            .collect();
+        top.sort_unstable();
+        top.dedup();
+        top
+    }
+
+    /// A satin 6 mm wide and two inches tall, as a customer drew it, with
+    /// its end point at its foot, moved halfway up its side: sewn up to
+    /// there from the foot and down to it from the top, the thread carried
+    /// to the top under the stitches still to come. Never the whole column
+    /// and then a line of running stitch over it to the end point.
+    #[test]
+    fn a_satin_is_sewn_toward_its_end_point_from_both_its_ends() {
+        let bar = rect(0.0, 0.0, 60.0, 508.0);
+        let filled = shape(fill(bar.clone()), Kind::Satin, [0; 3]);
+        let line = stroke(&[(30.0, 0.0), (30.0, 508.0)], 60.0, Kind::Satin);
+        let (top, foot) = (P::new(30.0, 0.0), P::new(30.0, 508.0));
+        for (what, sh, underlay) in [
+            ("a filled bar", &filled, true),
+            ("a filled bar, no underlay", &filled, false),
+            ("a line", &line, true),
+            ("a line, no underlay", &line, false),
+        ] {
+            let mut sh = sh.clone();
+            sh.params.underlay = Some(underlay);
+            // (Sewn whole, from either end: which its rows are spaced from.)
+            let wholes = [top, foot].map(|e| {
+                let mut sh = sh.clone();
+                sh.params.end = outline_param(&sh.geometry, e);
+                layered(&plan("p", &[sh], &PlanOptions::default()))
+            });
+            for start in [None, Some(top), Some(foot), Some(P::new(60.0, 254.0)), Some(P::new(0.0, 100.0))] {
+                for end in [P::new(60.0, 254.0), P::new(0.0, 127.0), P::new(60.0, 480.0), top, foot] {
+                    let mut sh = sh.clone();
+                    sh.params.start = start.and_then(|s| outline_param(&sh.geometry, s));
+                    sh.params.end = outline_param(&sh.geometry, end);
+                    let end = end_point(&sh).unwrap();
+                    let d = plan("p", &[sh.clone()], &PlanOptions::default());
+                    let pts = layered(&d);
+                    let case = format!("{what}, {start:?} to {end:?}");
+                    assert_eq!(d.trim_count(), 0, "{case}");
+                    assert!(pts.last().unwrap().0.dist(end) < NEAR, "{case}: ends at {:?}", pts.last());
+                    // (To an end point at one of its ends, the last stitch
+                    // may go along its last row to it.)
+                    assert!(over_finished_satin(&pts) <= 1, "{case}: over {} rows", over_finished_satin(&pts));
+                    if let Some(s) = sh.params.start.and_then(|t| outline_at(&sh.geometry, t)) {
+                        // (At an end of a line, it's a corner of its column.)
+                        assert!(pts[0].0.dist(s) < 33.0, "{case}: begins at {:?}", pts[0]);
+                    }
+                    // The same rows, whatever order they're sewn in.
+                    let now = top_points(&pts);
+                    let moved = wholes
+                        .iter()
+                        .map(|w| top_points(w).iter().filter(|q| now.binary_search(q).is_err()).count())
+                        .min()
+                        .unwrap();
+                    assert!(moved <= 2, "{case}: {moved} top stitches aren't where they were");
+                    assert!(pts.len() < wholes[0].len() + 60, "{case}: {} stitches", pts.len());
+                }
+            }
+        }
+    }
+
+    /// The same on a curve, round a ring, and in every way a satin's rows
+    /// are sewn: split where they're long, evenly, in an S, as a zigzag.
+    #[test]
+    fn a_satin_of_any_kind_is_sewn_toward_its_end_point() {
+        use crate::stitch::satin::SatinStyle;
+        let bend: Vec<(f64, f64)> = (0..=40)
+            .map(|k| {
+                let a = std::f64::consts::PI * k as f64 / 40.0;
+                (200.0 - 200.0 * a.cos(), 200.0 * a.sin())
+            })
+            .collect();
+        let mut ring = stroke(&bend, 40.0, Kind::Satin);
+        ring.geometry = Geometry::Stroke {
+            lines: vec![(
+                (0..60)
+                    .map(|k| {
+                        let a = std::f64::consts::TAU * k as f64 / 60.0;
+                        P::new(150.0 * a.cos(), 150.0 * a.sin())
+                    })
+                    .collect(),
+                true,
+            )],
+            width: 40.0,
+        };
+        let straight = |width: f64| stroke(&[(0.0, 0.0), (0.0, 400.0)], width, Kind::Satin);
+        let with = |mut sh: Shape, set: &dyn Fn(&mut Params)| {
+            set(&mut sh.params);
+            sh
+        };
+        let cases: Vec<(&str, Shape)> = vec![
+            ("a bend", stroke(&bend, 40.0, Kind::Satin)),
+            ("a ring", ring),
+            ("split rows", with(straight(110.0), &|p| p.split = Some(4.0))),
+            ("even rows", with(stroke(&bend, 60.0, Kind::Satin), &|p| p.even = Some(true))),
+            ("an S-stitch", with(straight(50.0), &|p| p.style = Some(SatinStyle::SStitch))),
+            ("a zigzag", with(straight(50.0), &|p| p.style = Some(SatinStyle::Zigzag))),
+            ("no underlay", with(straight(30.0), &|p| p.underlay = Some(false))),
+        ];
+        for (what, sh) in cases {
+            // (An S-stitch's rows bulge over the ones beside them as it is,
+            // and over the thread where it turns back.)
+            let own = over_finished_satin(&layered(&plan("p", &[sh.clone()], &PlanOptions::default())));
+            for t in [0.2, 0.5, 0.7] {
+                let mut sh = sh.clone();
+                sh.params.end = Some(t);
+                let end = end_point(&sh).unwrap();
+                let d = plan("p", &[sh], &PlanOptions::default());
+                let pts = layered(&d);
+                let over = over_finished_satin(&pts);
+                assert_eq!(d.trim_count(), 0, "{what} to {t}");
+                assert!(pts.last().unwrap().0.dist(end) < NEAR, "{what} to {t}: ends at {:?}", pts.last());
+                assert!(over <= own + own / 100 + 2, "{what} to {t}: over {over} rows, {own} of them its own");
+            }
+        }
+    }
+
+    /// A satin divided into regions keeps their order as far as its end
+    /// point; the ones past it are sewn back to it from the far end.
+    #[test]
+    fn a_divided_satin_is_sewn_toward_its_end_point() {
+        use crate::stitch::satin_guides::SatinGuides;
+        let mut sh = shape(fill(rect(0.0, 0.0, 40.0, 480.0)), Kind::Satin, [0; 3]);
+        let mut guides = SatinGuides::new(crate::bezier::from_svg_d("M0 0H40V480H0Z"));
+        // (Divided at three places, with a stitch direction in each region.)
+        for (slice, y) in [(true, 120.0), (true, 240.0), (true, 360.0), (false, 60.0), (false, 180.0), (false, 300.0), (false, 420.0)] {
+            let beads = [P::new(0.0, y), P::new(40.0, y)].map(|p| guides.nearest(p).unwrap().0);
+            guides.add(slice, beads);
+        }
+        assert!(guides.rails().is_ok());
+        sh.satin_guides = Some(guides);
+        // (With no underlay and no end point, the thread is cut between its
+        // regions: never more than that with one.)
+        let cuts = [false, true].map(|underlay| {
+            let mut sh = sh.clone();
+            sh.params.underlay = Some(underlay);
+            let whole = plan("p", &[sh], &PlanOptions::default());
+            assert_eq!(whole.satin_columns.len(), 4, "{:?}", whole.satin_columns);
+            whole.trim_count()
+        });
+        assert_eq!(cuts[1], 0);
+        for start in [None, Some(P::new(20.0, 0.0)), Some(P::new(20.0, 480.0))] {
+            for (y, underlay) in [60.0, 180.0, 240.0, 300.0, 420.0].into_iter().flat_map(|y| [(y, false), (y, true)]) {
+                let mut sh = sh.clone();
+                sh.params.underlay = Some(underlay);
+                sh.params.start = start.and_then(|s| outline_param(&sh.geometry, s));
+                let end = P::new(40.0, y);
+                sh.params.end = outline_param(&sh.geometry, end);
+                let d = plan("p", &[sh], &PlanOptions::default());
+                let pts = layered(&d);
+                let (over, case) = (over_finished_satin(&pts), format!("{start:?} to {y}, underlay {underlay}"));
+                let order: Vec<usize> = d.satin_columns.iter().map(|c| c.1).collect();
+                assert!(d.trim_count() <= cuts[underlay as usize], "{case}: {} cuts, {order:?}", d.trim_count());
+                assert!(pts.last().unwrap().0.dist(end) < 12.0, "{case}: ends at {:?}, {order:?}", pts.last());
+                // (Regions lap where they meet: a step over those rows.)
+                assert!(over <= 6, "{case}: over {over} rows, {order:?}");
+            }
+        }
+    }
+
+    /// A satin of several columns with an end point on one of them: the
+    /// others are sewn in an order that keeps the thread uncut, as with no
+    /// end point, and that one last, toward the point.
+    #[test]
+    fn a_satin_of_columns_is_sewn_toward_its_end_point_with_few_cuts() {
+        // (An E.)
+        let e = [(100, 100), (450, 100), (450, 170), (170, 170), (170, 320), (400, 320), (400, 390), (170, 390), (170, 550), (450, 550), (450, 620), (100, 620), (100, 100)];
+        let mut sh = shape(fill(e.map(|(x, y)| P::new(x as f64, y as f64)).to_vec()), Kind::Satin, [0; 3]);
+        sh.params.underlay = Some(true);
+        let whole = plan("p", &[sh.clone()], &PlanOptions::default());
+        assert!(whole.satin_columns.len() >= 4, "{:?}", whole.satin_columns);
+        let mut cuts = Vec::new();
+        for t in [0.1, 0.25, 0.4, 0.55, 0.7, 0.85] {
+            let mut sh = sh.clone();
+            sh.params.end = Some(t);
+            let end = outline_at(&sh.geometry, t).unwrap();
+            let d = plan("p", &[sh], &PlanOptions::default());
+            let last = layered(&d).last().unwrap().0;
+            assert!(last.dist(end) < 40.0, "{t}: ends {:.0} from it", last.dist(end));
+            cuts.push(d.trim_count());
+        }
+        // (Going to the nearest column each time: 3, 3, 2, 0, 2 and 0.)
+        assert!(cuts.iter().sum::<usize>() <= 2, "{cuts:?} cuts, {} with no end point", whole.trim_count());
     }
 
     /// The piece kept back to end on stays kept back while the others are

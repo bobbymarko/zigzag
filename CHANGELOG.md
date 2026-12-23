@@ -45,6 +45,17 @@
   plain default one. Designs already saved with one come back right when
   you open them. Thanks to Steven Horner.
 
+### Satin
+
+- A satin with its **End** point partway along is sewn toward it from both
+  ends, and finishes there. Before, the whole satin was sewn first, then a
+  line of running stitches went over the top of it to the point. Now the
+  thread gets to the far end out of sight, under stitches still to come,
+  each time you move the point. Letters and other satins of several columns
+  do the same, and are cut less often on the way.
+- A satin line begins at its **Start** point when that's partway along, not
+  at the nearest end.
+
 ### Grid
 
 - **View › Snap to Grid** turns snapping off while the grid stays showing.

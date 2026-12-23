@@ -769,7 +769,7 @@ mod tests {
                 d.shapes[0].params.end = end;
                 let plan = d.plan();
                 assert!(plan.notes.is_empty(), "{:?}", plan.notes);
-                assert_eq!(plan.trim_count(), 0);
+                assert_eq!(plan.trim_count(), 0, "{start:?} {end:?}: {:?}", plan.satin_columns);
                 let pts: Vec<P> = plan.blocks.iter().flat_map(|b| &b.runs).flat_map(|r| r.pts.iter().copied()).collect();
                 let at = |t: f64| P::new(0.0, if t == top { -50.0 } else { 50.0 });
                 if let Some(t) = start {
