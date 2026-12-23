@@ -839,8 +839,10 @@ impl Studio {
         self.wlan.page = Page::Connect;
     }
 
+    /// The link to set a stick up. (Not for a machine with Wi-Fi of its
+    /// own, which has no need of one: Settings can still pair it.)
     pub(in crate::wlan) fn use_connect_link(&self, ui: &mut Ui) -> bool {
-        if self.offers_connect() && !self.has_connect_stick() {
+        if self.offers_connect() && !self.sends_wifi() && !self.has_connect_stick() {
             let text = tr("Use ZigZag Connect");
             let r = ui
                 .add(

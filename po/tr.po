@@ -7852,7 +7852,7 @@ msgstr "Sorunlar düzeltilirken tasarım değişti, bu yüzden düzeltmeler uygu
 msgid "drag or delete the picked points"
 msgstr "seçili noktaları sürükleyin veya silin"
 
-#: src/studio/issue_spot.rs src/studio/simplify.rs
+#: src/studio/issue_spot.rs src/studio/simplify.rs src/studio/wlan.rs
 msgid "{n} of {total}"
 msgstr "{n} / {total}"
 
@@ -13988,20 +13988,16 @@ msgid "Send the design to this machine"
 msgstr "Tasarımı bu makineye gönder"
 
 #: src/studio/wlan.rs
-msgid "Connecting"
-msgstr "Bağlanıyor"
-
-#: src/studio/wlan.rs
-msgid "Looking on this network · {k} of {of} addresses"
-msgstr "Bu ağda aranıyor · {k} / {of} adres"
-
-#: src/studio/wlan.rs
 msgid "The machine to send to. Click to choose another"
 msgstr "Gönderilecek makine. Başka birini seçmek için tıklayın"
 
 #: src/studio/wlan.rs
 msgid "0 of {n} found"
 msgstr "{n} adresten 0 bulundu"
+
+#: src/studio/wlan.rs
+msgid "Looking on this network · {k} of {of} addresses"
+msgstr "Bu ağda aranıyor · {k} / {of} adres"
 
 #: src/studio/wlan.rs
 msgid "Every address on this computer's network was asked whether it's a machine that takes designs. A network searched a moment ago answers at once."
@@ -14136,10 +14132,6 @@ msgstr "Yerel Ağ: ZigZag’ın anahtarı açık"
 #: src/studio/wlan.rs
 msgid "Look again for a machine"
 msgstr "Yeniden makine ara"
-
-#: src/studio/wlan.rs
-msgid "No machine to send to yet"
-msgstr "Henüz gönderilecek makine yok"
 
 #: src/studio/wlan.rs
 msgid "Didn't answer. Is it on and awake?"

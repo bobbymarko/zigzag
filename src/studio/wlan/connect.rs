@@ -1437,7 +1437,7 @@ mod tests {
         h.state_mut().choose_machine(Some("brother-5x7"));
         h.run_steps(5);
         assert!(h.query_by_label("ZigZag Connect · Workshop").is_none());
-        h.get_by_label("Use ZigZag Connect");
+        assert!(h.query_by_label("Use ZigZag Connect").is_none(), "it has Wi-Fi");
         let saved = std::mem::take(&mut h.state_mut().wlan.connect.sticks);
         h.state_mut().wlan.connect.listed = true;
         h.state_mut().open_settings(Section::Connect);

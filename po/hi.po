@@ -7852,7 +7852,7 @@ msgstr "समस्याएँ ठीक होते समय डिज़�
 msgid "drag or delete the picked points"
 msgstr "चुने हुए पॉइंट ड्रैग करें या हटाएँ"
 
-#: src/studio/issue_spot.rs src/studio/simplify.rs
+#: src/studio/issue_spot.rs src/studio/simplify.rs src/studio/wlan.rs
 msgid "{n} of {total}"
 msgstr "{total} में से {n}"
 
@@ -13988,20 +13988,16 @@ msgid "Send the design to this machine"
 msgstr "डिज़ाइन इस मशीन पर भेजें"
 
 #: src/studio/wlan.rs
-msgid "Connecting"
-msgstr "कनेक्ट हो रहा है"
-
-#: src/studio/wlan.rs
-msgid "Looking on this network · {k} of {of} addresses"
-msgstr "इस नेटवर्क पर ढूँढा जा रहा है · {of} में से {k} पते"
-
-#: src/studio/wlan.rs
 msgid "The machine to send to. Click to choose another"
 msgstr "इस मशीन पर भेजा जाएगा। दूसरी चुनने के लिए क्लिक करें"
 
 #: src/studio/wlan.rs
 msgid "0 of {n} found"
 msgstr "{n} में से 0 मिलीं"
+
+#: src/studio/wlan.rs
+msgid "Looking on this network · {k} of {of} addresses"
+msgstr "इस नेटवर्क पर ढूँढा जा रहा है · {of} में से {k} पते"
 
 #: src/studio/wlan.rs
 msgid "Every address on this computer's network was asked whether it's a machine that takes designs. A network searched a moment ago answers at once."
@@ -14136,10 +14132,6 @@ msgstr "स्थानीय नेटवर्क: ZigZag का स्वि�
 #: src/studio/wlan.rs
 msgid "Look again for a machine"
 msgstr "मशीन फिर से ढूँढें"
-
-#: src/studio/wlan.rs
-msgid "No machine to send to yet"
-msgstr "अभी भेजने के लिए कोई मशीन नहीं है"
 
 #: src/studio/wlan.rs
 msgid "Didn't answer. Is it on and awake?"

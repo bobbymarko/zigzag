@@ -7763,7 +7763,7 @@ msgstr "修复问题期间图案已被更改，因此未应用修复。"
 msgid "drag or delete the picked points"
 msgstr "拖动或删除选中的点"
 
-#: src/studio/issue_spot.rs src/studio/simplify.rs
+#: src/studio/issue_spot.rs src/studio/simplify.rs src/studio/wlan.rs
 msgid "{n} of {total}"
 msgstr "{n} / {total}"
 
@@ -13841,20 +13841,16 @@ msgid "Send the design to this machine"
 msgstr "将图案发送到这台机器"
 
 #: src/studio/wlan.rs
-msgid "Connecting"
-msgstr "正在连接"
-
-#: src/studio/wlan.rs
-msgid "Looking on this network · {k} of {of} addresses"
-msgstr "正在此网络上查找 · 第 {k} 个地址，共 {of} 个"
-
-#: src/studio/wlan.rs
 msgid "The machine to send to. Click to choose another"
 msgstr "要发送到的机器。点击可选择其他机器"
 
 #: src/studio/wlan.rs
 msgid "0 of {n} found"
 msgstr "{n} 个中找到 0 个"
+
+#: src/studio/wlan.rs
+msgid "Looking on this network · {k} of {of} addresses"
+msgstr "正在此网络上查找 · 第 {k} 个地址，共 {of} 个"
 
 #: src/studio/wlan.rs
 msgid "Every address on this computer's network was asked whether it's a machine that takes designs. A network searched a moment ago answers at once."
@@ -13988,10 +13984,6 @@ msgstr "本地网络：ZigZag 的开关已打开"
 #: src/studio/wlan.rs
 msgid "Look again for a machine"
 msgstr "重新查找机器"
-
-#: src/studio/wlan.rs
-msgid "No machine to send to yet"
-msgstr "还没有可发送到的机器"
 
 #: src/studio/wlan.rs
 msgid "Didn't answer. Is it on and awake?"

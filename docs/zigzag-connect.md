@@ -8,7 +8,7 @@
 
 ## Connect a stick in Studio
 
-1. Choose your machine in the **Document** panel before pairing. Click the machine icon in the status bar, then **Use ZigZag Connect** beside **Instructions**.
+1. Choose your machine in the **Document** panel before pairing. Click the machine icon in the status bar, then **Use ZigZag Connect** beside **Instructions**. For a machine with Wi-Fi of its own, use **Settings → ZigZag Connect** instead.
 2. Follow the Wi-Fi instructions on the stick. With the screen facing you and the USB plug pointing down, hold **BOOT**, the button on the left, for two seconds and let go. Enter the eight digits the stick shows and choose **Pair**. The stick is paired once: with no account it works on this network, and when you’re signed in ZigZag adds it to your account as well, to send from anywhere. A stick on firmware before 0.2.17 has no eight-digit pairing: sign in and enter the six characters it shows under **Add to ZigZag**.
 3. A blue **Z** beside a machine means it has a paired stick, even when the stick is offline. ZigZag remembers the assignment on this computer. In **Settings → ZigZag Connect**, you can pair a stick, check its status and firmware, or change its machine.
 4. While a newly paired stick comes online, **Connecting…** replaces the Send button for up to 20 seconds. If it still says **Offline**, check the stick’s Wi-Fi connection and refresh the list.
@@ -80,6 +80,7 @@ Open **File → Send to Machine**. Keep the existing design thumbnail, dimension
 | Situation | What appears in the existing list |
 | --- | --- |
 | No direct USB connection found | Keep **Not found**, **Instructions**, and **Refresh**. Place a blue **Use ZigZag Connect** link immediately after Instructions. |
+| Machine with Wi-Fi of its own | Leave out **Use ZigZag Connect**, found or not. A stick already paired with it still appears. |
 | Compatible Wi-Fi machine or USB cable found | Keep the existing destination and **Send** controls. No account or additional setup is required. |
 | Stick paired with the selected machine | Show a stick icon, the machine name, **ZigZag Connect** with the stick label, and **Send**. Suppress the redundant **Not found** row. |
 | Multiple matching sticks | Show one destination per stick. Give each its own Send action and transfer result. Keep other machines’ sticks out of the list. |

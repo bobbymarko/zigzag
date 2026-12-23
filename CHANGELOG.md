@@ -61,9 +61,12 @@
   installed, ZigZag says so.
 - If ZigZag can't find the stick, you can enter the address on the stick's
   screen instead.
-- In **Send to Machine**, **Use ZigZag Connect** stays in one place while
-  ZigZag looks for a machine plugged in by USB. It used to move as you
-  went to click it.
+- **Send to Machine** no longer offers **Use ZigZag Connect** for a machine
+  with Wi-Fi of its own. A stick you've already paired with one still
+  shows, and you can pair one in **Settings › ZigZag Connect**.
+- In the same window, **Instructions**, **Refresh** and **Use ZigZag
+  Connect** stay in one place while ZigZag looks for your machine. They
+  used to move when it wasn't found.
 
 ### Mac App Store
 

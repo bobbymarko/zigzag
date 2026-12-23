@@ -7763,7 +7763,7 @@ msgstr "문제를 수정하는 동안 디자인이 변경되어 수정이 적용
 msgid "drag or delete the picked points"
 msgstr "선택한 점을 끌거나 삭제"
 
-#: src/studio/issue_spot.rs src/studio/simplify.rs
+#: src/studio/issue_spot.rs src/studio/simplify.rs src/studio/wlan.rs
 msgid "{n} of {total}"
 msgstr "{n} / {total}"
 
@@ -13841,20 +13841,16 @@ msgid "Send the design to this machine"
 msgstr "디자인을 이 자수기로 보내기"
 
 #: src/studio/wlan.rs
-msgid "Connecting"
-msgstr "연결 중"
-
-#: src/studio/wlan.rs
-msgid "Looking on this network · {k} of {of} addresses"
-msgstr "이 네트워크 검색 중 · 주소 {k}/{of}"
-
-#: src/studio/wlan.rs
 msgid "The machine to send to. Click to choose another"
 msgstr "보낼 자수기입니다. 클릭하여 다른 자수기 선택"
 
 #: src/studio/wlan.rs
 msgid "0 of {n} found"
 msgstr "{n}개 중 0개"
+
+#: src/studio/wlan.rs
+msgid "Looking on this network · {k} of {of} addresses"
+msgstr "이 네트워크 검색 중 · 주소 {k}/{of}"
 
 #: src/studio/wlan.rs
 msgid "Every address on this computer's network was asked whether it's a machine that takes designs. A network searched a moment ago answers at once."
@@ -13988,10 +13984,6 @@ msgstr "로컬 네트워크: ZigZag 스위치 켜짐"
 #: src/studio/wlan.rs
 msgid "Look again for a machine"
 msgstr "자수기 다시 찾기"
-
-#: src/studio/wlan.rs
-msgid "No machine to send to yet"
-msgstr "아직 보낼 자수기 없음"
 
 #: src/studio/wlan.rs
 msgid "Didn't answer. Is it on and awake?"

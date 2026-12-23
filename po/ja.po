@@ -7763,7 +7763,7 @@ msgstr "問題の修正中にデザインが変更されたため、修正は適
 msgid "drag or delete the picked points"
 msgstr "選択した点をドラッグするか削除"
 
-#: src/studio/issue_spot.rs src/studio/simplify.rs
+#: src/studio/issue_spot.rs src/studio/simplify.rs src/studio/wlan.rs
 msgid "{n} of {total}"
 msgstr "{total} 中 {n}"
 
@@ -13841,20 +13841,16 @@ msgid "Send the design to this machine"
 msgstr "デザインをこのミシンに送信"
 
 #: src/studio/wlan.rs
-msgid "Connecting"
-msgstr "接続中"
-
-#: src/studio/wlan.rs
-msgid "Looking on this network · {k} of {of} addresses"
-msgstr "このネットワークを検索中 · {of} 個中 {k} 個のアドレス"
-
-#: src/studio/wlan.rs
 msgid "The machine to send to. Click to choose another"
 msgstr "送信先のミシン。クリックして別のミシンを選択"
 
 #: src/studio/wlan.rs
 msgid "0 of {n} found"
 msgstr "{n} 件中 0 件"
+
+#: src/studio/wlan.rs
+msgid "Looking on this network · {k} of {of} addresses"
+msgstr "このネットワークを検索中 · {of} 個中 {k} 個のアドレス"
 
 #: src/studio/wlan.rs
 msgid "Every address on this computer's network was asked whether it's a machine that takes designs. A network searched a moment ago answers at once."
@@ -13988,10 +13984,6 @@ msgstr "ローカルネットワーク：ZigZag のスイッチをオン"
 #: src/studio/wlan.rs
 msgid "Look again for a machine"
 msgstr "ミシンをもう一度探す"
-
-#: src/studio/wlan.rs
-msgid "No machine to send to yet"
-msgstr "送信先のミシンがまだありません"
 
 #: src/studio/wlan.rs
 msgid "Didn't answer. Is it on and awake?"

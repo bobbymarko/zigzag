@@ -7852,7 +7852,7 @@ msgstr "Le dessin a été modifié pendant la correction de ses problèmes : les
 msgid "drag or delete the picked points"
 msgstr "faites glisser ou supprimez les points choisis"
 
-#: src/studio/issue_spot.rs src/studio/simplify.rs
+#: src/studio/issue_spot.rs src/studio/simplify.rs src/studio/wlan.rs
 msgid "{n} of {total}"
 msgstr "{n} sur {total}"
 
@@ -13988,20 +13988,16 @@ msgid "Send the design to this machine"
 msgstr "Envoyer le dessin à cette machine"
 
 #: src/studio/wlan.rs
-msgid "Connecting"
-msgstr "Connexion"
-
-#: src/studio/wlan.rs
-msgid "Looking on this network · {k} of {of} addresses"
-msgstr "Recherche sur ce réseau · {k} adresses sur {of}"
-
-#: src/studio/wlan.rs
 msgid "The machine to send to. Click to choose another"
 msgstr "La machine de destination. Cliquez pour en choisir une autre"
 
 #: src/studio/wlan.rs
 msgid "0 of {n} found"
 msgstr "0 sur {n} trouvée"
+
+#: src/studio/wlan.rs
+msgid "Looking on this network · {k} of {of} addresses"
+msgstr "Recherche sur ce réseau · {k} adresses sur {of}"
 
 #: src/studio/wlan.rs
 msgid "Every address on this computer's network was asked whether it's a machine that takes designs. A network searched a moment ago answers at once."
@@ -14136,10 +14132,6 @@ msgstr "Réseau local : l’interrupteur de ZigZag activé"
 #: src/studio/wlan.rs
 msgid "Look again for a machine"
 msgstr "Rechercher à nouveau une machine"
-
-#: src/studio/wlan.rs
-msgid "No machine to send to yet"
-msgstr "Aucune machine vers laquelle envoyer pour l’instant"
 
 #: src/studio/wlan.rs
 msgid "Didn't answer. Is it on and awake?"

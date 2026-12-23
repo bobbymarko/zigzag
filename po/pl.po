@@ -7941,7 +7941,7 @@ msgstr "Projekt został zmieniony podczas naprawiania problemów, więc poprawki
 msgid "drag or delete the picked points"
 msgstr "przeciągnij lub usuń wybrane punkty"
 
-#: src/studio/issue_spot.rs src/studio/simplify.rs
+#: src/studio/issue_spot.rs src/studio/simplify.rs src/studio/wlan.rs
 msgid "{n} of {total}"
 msgstr "{n} z {total}"
 
@@ -14135,20 +14135,16 @@ msgid "Send the design to this machine"
 msgstr "Wyślij projekt do tej maszyny"
 
 #: src/studio/wlan.rs
-msgid "Connecting"
-msgstr "Łączenie"
-
-#: src/studio/wlan.rs
-msgid "Looking on this network · {k} of {of} addresses"
-msgstr "Szukanie w tej sieci · {k} z {of} adresów"
-
-#: src/studio/wlan.rs
 msgid "The machine to send to. Click to choose another"
 msgstr "Maszyna, do której wysyłasz. Kliknij, aby wybrać inną"
 
 #: src/studio/wlan.rs
 msgid "0 of {n} found"
 msgstr "Znaleziono 0 z {n}"
+
+#: src/studio/wlan.rs
+msgid "Looking on this network · {k} of {of} addresses"
+msgstr "Szukanie w tej sieci · {k} z {of} adresów"
 
 #: src/studio/wlan.rs
 msgid "Every address on this computer's network was asked whether it's a machine that takes designs. A network searched a moment ago answers at once."
@@ -14284,10 +14280,6 @@ msgstr "Sieć lokalna: przełącznik ZigZag włączony"
 #: src/studio/wlan.rs
 msgid "Look again for a machine"
 msgstr "Poszukaj ponownie maszyny"
-
-#: src/studio/wlan.rs
-msgid "No machine to send to yet"
-msgstr "Na razie nie ma maszyny, do której można wysłać"
 
 #: src/studio/wlan.rs
 msgid "Didn't answer. Is it on and awake?"
