@@ -134,9 +134,20 @@
   rows go round inner corners, like the top of a heart, in a curve or stay
   **Sharp**. **Join at** is where its rings are joined and **Center** what
   its circles go round: set either to **Custom** and drag its marker.
+- With an **End** point, a contour is sewn from the middle out and finishes
+  on its outside ring, beside the point. Before, it finished in the middle
+  and a line of stitches went out across the rings. A spiral that starts at
+  the edge still finishes in the middle, whatever its End point.
 - Agents can set `contour_follow`, `contour_rows`, `contour_rings`,
   `contour_start`, `contour_corners`, `contour_join_mm` and
   `contour_center_mm`.
+
+### Meander and Cross-stitch
+
+- Meander and cross-stitch fills begin at their **Start** point and finish
+  at their **End** point with nothing sewn across the fill to get there.
+  With both, the thread goes from one to the other over the fill's own
+  lines. Before, a straight line crossed the fill to each point.
 
 ### Appliqué
 
