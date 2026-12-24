@@ -2,6 +2,9 @@
 
 ## 0.1.28 — unreleased
 
+Happy holidays, and thank you to everyone who contributed to this release:
+Maarten Thomassen, Pedro Henrique, Steven Horner and wesleydanieell.
+
 ### Editable stitch files
 
 - Open a stitch file (PES, DST, EXP, JEF, VP3…) and edit it like any other
