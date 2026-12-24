@@ -661,7 +661,7 @@ msgstr "Raster"
 msgid "Snap to Grid"
 msgstr "Am Raster ausrichten"
 
-#: src/studio/commands.rs
+#: src/studio/commands.rs src/studio/settings.rs
 msgid "Smart Guides"
 msgstr "Smarte Hilfslinien"
 
@@ -10089,6 +10089,22 @@ msgstr "Deaktiviert werden unter „Stich“ und „Dokument“ nur Einstellunge
 #: src/studio/settings.rs
 msgid "More, at the bottom of a panel, has the rest. The Compact layout always keeps its less used settings there."
 msgstr "„Mehr“ unten in einem Bedienfeld zeigt die übrigen. In der kompakten Anordnung liegen selten genutzte Einstellungen immer dort."
+
+#: src/studio/settings.rs
+msgid "Pen and Curvature"
+msgstr "Stift und Kurvatur"
+
+#: src/studio/settings.rs
+msgid "Snap to guides and other objects"
+msgstr "An Hilfslinien und anderen Objekten einrasten"
+
+#: src/studio/settings.rs
+msgid "Snap to the grid"
+msgstr "Am Raster einrasten"
+
+#: src/studio/settings.rs
+msgid "These settings apply to the Pen and Curvature tools only; other tools keep their snapping."
+msgstr "Diese Einstellungen gelten nur für Stift und Kurvatur; andere Werkzeuge rasten weiter ein."
 
 #: src/studio/settings.rs
 msgid "Theme"

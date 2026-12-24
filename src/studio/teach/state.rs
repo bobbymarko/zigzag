@@ -67,6 +67,8 @@ impl Studio {
         serde_json::json!({
             "grid": v.grid, "needle_points": v.points, "density_map": v.density,
             "sewing_order": v.order_labels, "smart_guides": self.prefs.smart_guides,
+            "pen_smart_guides": self.prefs.pen_smart_guides,
+            "pen_grid": self.prefs.pen_grid,
             "jump_stitches": self.prefs.show_jumps, "edit_direction": self.prefs.edit_direction,
             "edit_connections": self.prefs.edit_connections,
             "display": match v.stitch_view {
@@ -88,6 +90,8 @@ impl Studio {
             ("density_map", &mut v.density),
             ("sewing_order", &mut v.order_labels),
             ("smart_guides", &mut self.prefs.smart_guides),
+            ("pen_smart_guides", &mut self.prefs.pen_smart_guides),
+            ("pen_grid", &mut self.prefs.pen_grid),
             ("jump_stitches", &mut self.prefs.show_jumps),
             ("edit_direction", &mut self.prefs.edit_direction),
             ("edit_connections", &mut self.prefs.edit_connections),

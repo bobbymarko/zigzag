@@ -462,6 +462,15 @@ mod tests {
         s.set_tool_option(&Change::Choose("mode", 1));
         assert_eq!(s.ws.view_tools.pen_mode, crate::view_tools::PenMode::Manual);
     }
+
+    #[test]
+    fn pen_and_curvature_snapping_lives_in_settings_not_in_their_bars() {
+        let mut s = studio(Tool::Pen);
+        assert_eq!(s.tool_bar().unwrap().id, "pen");
+        assert_eq!(ids(&s.tool_bar().unwrap()), ["mode"]);
+        s.set_tool(Tool::Curvature);
+        assert!(s.tool_bar().is_none());
+    }
 }
 
 #[cfg(test)]

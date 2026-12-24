@@ -663,7 +663,7 @@ msgstr "グリッド"
 msgid "Snap to Grid"
 msgstr "グリッドにスナップ"
 
-#: src/studio/commands.rs
+#: src/studio/commands.rs src/studio/settings.rs
 msgid "Smart Guides"
 msgstr "スマートガイド"
 
@@ -9967,6 +9967,22 @@ msgstr "オフにすると、ステッチパネルと書類パネルには多く
 #: src/studio/settings.rs
 msgid "More, at the bottom of a panel, has the rest. The Compact layout always keeps its less used settings there."
 msgstr "残りの設定は、パネル下部の「もっと見る」にあります。コンパクトレイアウトでは、あまり使わない設定は常にそこにあります。"
+
+#: src/studio/settings.rs
+msgid "Pen and Curvature"
+msgstr "ペンと曲率"
+
+#: src/studio/settings.rs
+msgid "Snap to guides and other objects"
+msgstr "ガイドや他のオブジェクトにスナップ"
+
+#: src/studio/settings.rs
+msgid "Snap to the grid"
+msgstr "グリッドにスナップ"
+
+#: src/studio/settings.rs
+msgid "These settings apply to the Pen and Curvature tools only; other tools keep their snapping."
+msgstr "これらの設定はペンと曲率ツールにのみ適用されます。他のツールのスナップは変わりません。"
 
 #: src/studio/settings.rs
 msgid "Theme"

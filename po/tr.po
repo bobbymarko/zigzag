@@ -663,7 +663,7 @@ msgstr "Izgara"
 msgid "Snap to Grid"
 msgstr "Izgaraya hizala"
 
-#: src/studio/commands.rs
+#: src/studio/commands.rs src/studio/settings.rs
 msgid "Smart Guides"
 msgstr "Akıllı Kılavuzlar"
 
@@ -10091,6 +10091,22 @@ msgstr "Kapalıyken Dikiş ve Belge panelleri çoğu tasarımın gerektirdiği b
 #: src/studio/settings.rs
 msgid "More, at the bottom of a panel, has the rest. The Compact layout always keeps its less used settings there."
 msgstr "Diğerleri, panelin altındaki “Daha fazla” düğmesindedir. Sıkışık yerleşimde az kullanılan ayarlar her zaman oradadır."
+
+#: src/studio/settings.rs
+msgid "Pen and Curvature"
+msgstr "Kalem ve eğri"
+
+#: src/studio/settings.rs
+msgid "Snap to guides and other objects"
+msgstr "Kılavuzlara ve diğer nesnelere yapıştır"
+
+#: src/studio/settings.rs
+msgid "Snap to the grid"
+msgstr "Izgaraya yapıştır"
+
+#: src/studio/settings.rs
+msgid "These settings apply to the Pen and Curvature tools only; other tools keep their snapping."
+msgstr "Bu ayarlar yalnızca kalem ve eğri için geçerlidir; diğer araçlar yaslamaya devam eder."
 
 #: src/studio/settings.rs
 msgid "Theme"

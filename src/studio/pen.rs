@@ -378,6 +378,60 @@ mod tests {
             apex,
             "snapped onto the anchor"
         );
+
+        // Turning Smart Guides off for the Pen (and Curvature) in Settings
+        // turns that off: a click stays where it was put.
+        h.key_press(Key::Escape);
+        h.run_steps(2);
+        h.state_mut().prefs.pen_smart_guides = false;
+        h.run_steps(1);
+        let raw = h.state().ws.view.to_design(h.state().ws.canvas_rect, near);
+        click(&mut h, near);
+        let placed = h.state().ws.view_tools.pen[0].p;
+        assert_eq!(placed, raw);
+        assert!(placed.dist(apex) > 0.5, "didn't snap to the anchor: {placed:?}");
+
+        // Back on, it snaps again.
+        h.key_press(Key::Escape);
+        h.run_steps(2);
+        h.state_mut().prefs.pen_smart_guides = true;
+        h.run_steps(1);
+        click(&mut h, near);
+        assert_eq!(h.state().ws.view_tools.pen[0].p, apex);
+    }
+
+    #[test]
+    fn turning_pen_grid_snap_off_places_points_where_clicked() {
+        let mut h = studio();
+        h.state_mut().ws.view_tools.grid = true;
+        h.run_steps(2);
+        let c = h.state().ws.canvas_rect.center();
+        let probe = h.state().ws.view.to_design(h.state().ws.canvas_rect, c + Vec2::new(120.0, 90.0));
+        let target = h.state().ws.snap_to_grid(probe);
+        let at = h.state().ws.view.to_screen(
+            h.state().ws.canvas_rect,
+            target + P::new(0.03, 0.02),
+        );
+        let raw = h.state().ws.view.to_design(h.state().ws.canvas_rect, at);
+        assert_eq!(h.state().ws.snap_to_grid(raw), target);
+        let base = h.state().ws.view.to_design(h.state().ws.canvas_rect, c);
+        assert!(target.dist(base) > h.state().ws.snap_tol() * 2.0);
+
+        click(&mut h, at);
+        assert_eq!(h.state().ws.view_tools.pen[0].p, target, "snapped to the grid");
+
+        // Only the grid snap is turned off: smart guides stay on.
+        h.key_press(Key::Escape);
+        h.run_steps(2);
+        h.state_mut().prefs.pen_grid = false;
+        assert!(h.state().prefs.pen_smart_guides && !h.state().prefs.pen_grid);
+        h.run_steps(1);
+        click(&mut h, at);
+        assert_eq!(
+            h.state().ws.view_tools.pen[0].p,
+            raw,
+            "stayed where clicked with grid snapping off"
+        );
     }
 
     fn scr(h: &Harness<'_, Studio>, p: P) -> Pos2 {

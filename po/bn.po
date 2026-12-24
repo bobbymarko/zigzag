@@ -663,7 +663,7 @@ msgstr "গ্রিড"
 msgid "Snap to Grid"
 msgstr "গ্রিডে স্ন্যাপ করুন"
 
-#: src/studio/commands.rs
+#: src/studio/commands.rs src/studio/settings.rs
 msgid "Smart Guides"
 msgstr "স্মার্ট গাইড"
 
@@ -10091,6 +10091,22 @@ msgstr "বন্ধ থাকলে স্টিচ ও ডকুমেন্�
 #: src/studio/settings.rs
 msgid "More, at the bottom of a panel, has the rest. The Compact layout always keeps its less used settings there."
 msgstr "বাকিগুলো প্যানেলের নিচে ‘আরও’-তে থাকে। কমপ্যাক্ট লেআউটে কম ব্যবহৃত সেটিংস সব সময় সেখানেই থাকে।"
+
+#: src/studio/settings.rs
+msgid "Pen and Curvature"
+msgstr "পেন ও কার্ভেচার"
+
+#: src/studio/settings.rs
+msgid "Snap to guides and other objects"
+msgstr "গাইড ও অন্যান্য বস্তুতে স্ন্যাপ করুন"
+
+#: src/studio/settings.rs
+msgid "Snap to the grid"
+msgstr "গ্রিডে স্ন্যাপ করুন"
+
+#: src/studio/settings.rs
+msgid "These settings apply to the Pen and Curvature tools only; other tools keep their snapping."
+msgstr "এই সেটিংস শুধু পেন ও কার্ভেচারের জন্য প্রযোজ্য; অন্য টুলগুলোর স্ন্যাপ অপরিবর্তিত থাকে।"
 
 #: src/studio/settings.rs
 msgid "Theme"

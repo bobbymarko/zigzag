@@ -663,7 +663,7 @@ msgstr "ग्रिड"
 msgid "Snap to Grid"
 msgstr "ग्रिड पर स्नैप करें"
 
-#: src/studio/commands.rs
+#: src/studio/commands.rs src/studio/settings.rs
 msgid "Smart Guides"
 msgstr "स्मार्ट गाइड"
 
@@ -10091,6 +10091,22 @@ msgstr "बंद होने पर स्टिच और डॉक्यू�
 #: src/studio/settings.rs
 msgid "More, at the bottom of a panel, has the rest. The Compact layout always keeps its less used settings there."
 msgstr "बाकी सब पैनल के नीचे “और” में है। कॉम्पैक्ट लेआउट कम इस्तेमाल होने वाली सेटिंग हमेशा वहीं रखता है।"
+
+#: src/studio/settings.rs
+msgid "Pen and Curvature"
+msgstr "पेन और कर्वेचर"
+
+#: src/studio/settings.rs
+msgid "Snap to guides and other objects"
+msgstr "गाइड और अन्य वस्तुओं पर स्नैप करें"
+
+#: src/studio/settings.rs
+msgid "Snap to the grid"
+msgstr "ग्रिड पर स्नैप करें"
+
+#: src/studio/settings.rs
+msgid "These settings apply to the Pen and Curvature tools only; other tools keep their snapping."
+msgstr "ये सेटिंग्स केवल पेन और कर्वेचर पर लागू होती हैं; अन्य टूल के स्नैप कोई बदलाव नहीं करते।"
 
 #: src/studio/settings.rs
 msgid "Theme"

@@ -663,7 +663,7 @@ msgstr "Raster"
 msgid "Snap to Grid"
 msgstr "Uitlijnen op raster"
 
-#: src/studio/commands.rs
+#: src/studio/commands.rs src/studio/settings.rs
 msgid "Smart Guides"
 msgstr "Slimme hulplijnen"
 
@@ -10091,6 +10091,22 @@ msgstr "Uit: de panelen Steek en Document tonen de paar instellingen die de mees
 #: src/studio/settings.rs
 msgid "More, at the bottom of a panel, has the rest. The Compact layout always keeps its less used settings there."
 msgstr "‘Meer’, onder aan een paneel, bevat de rest. In de compacte indeling staan minder gebruikte instellingen daar altijd."
+
+#: src/studio/settings.rs
+msgid "Pen and Curvature"
+msgstr "Pen en kromming"
+
+#: src/studio/settings.rs
+msgid "Snap to guides and other objects"
+msgstr "Aan hulplijnen en andere objecten koppelen"
+
+#: src/studio/settings.rs
+msgid "Snap to the grid"
+msgstr "Aan het raster koppelen"
+
+#: src/studio/settings.rs
+msgid "These settings apply to the Pen and Curvature tools only; other tools keep their snapping."
+msgstr "Deze instellingen gelden alleen voor de pen en kromming; andere gereedschappen blijven uitlijnen."
 
 #: src/studio/settings.rs
 msgid "Theme"

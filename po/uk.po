@@ -669,7 +669,7 @@ msgstr "Сітка"
 msgid "Snap to Grid"
 msgstr "Прив’язувати до сітки"
 
-#: src/studio/commands.rs
+#: src/studio/commands.rs src/studio/settings.rs
 msgid "Smart Guides"
 msgstr "Розумні напрямні"
 
@@ -10620,6 +10620,22 @@ msgstr "Якщо вимкнено, на панелях «Стібки» та «�
 #: src/studio/settings.rs
 msgid "More, at the bottom of a panel, has the rest. The Compact layout always keeps its less used settings there."
 msgstr "Решта параметрів доступна в розділі «Більше» внизу панелі. У компактному режимі там завжди містяться параметри, які використовуються рідше."
+
+#: src/studio/settings.rs
+msgid "Pen and Curvature"
+msgstr "Перо та крива"
+
+#: src/studio/settings.rs
+msgid "Snap to guides and other objects"
+msgstr "Прив'язувати до напрямних та інших об'єктів"
+
+#: src/studio/settings.rs
+msgid "Snap to the grid"
+msgstr "Прив'язувати до сітки"
+
+#: src/studio/settings.rs
+msgid "These settings apply to the Pen and Curvature tools only; other tools keep their snapping."
+msgstr "Ці налаштування стосуються лише пера та кривої; інші інструменти прилипають як раніше."
 
 #: src/studio/settings.rs
 msgid "Theme"

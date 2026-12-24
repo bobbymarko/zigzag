@@ -663,7 +663,7 @@ msgstr "Grille"
 msgid "Snap to Grid"
 msgstr "Aligner sur la grille"
 
-#: src/studio/commands.rs
+#: src/studio/commands.rs src/studio/settings.rs
 msgid "Smart Guides"
 msgstr "Repères commentés"
 
@@ -10091,6 +10091,22 @@ msgstr "Désactivé, les panneaux Point et Document affichent les quelques régl
 #: src/studio/settings.rs
 msgid "More, at the bottom of a panel, has the rest. The Compact layout always keeps its less used settings there."
 msgstr "« Plus », en bas d’un panneau, contient les autres. Dans la disposition compacte, les réglages les moins utilisés y sont toujours."
+
+#: src/studio/settings.rs
+msgid "Pen and Curvature"
+msgstr "Stylo et courbure"
+
+#: src/studio/settings.rs
+msgid "Snap to guides and other objects"
+msgstr "Aligner sur les repères et d'autres objets"
+
+#: src/studio/settings.rs
+msgid "Snap to the grid"
+msgstr "Aligner sur la grille"
+
+#: src/studio/settings.rs
+msgid "These settings apply to the Pen and Curvature tools only; other tools keep their snapping."
+msgstr "Ces réglages s'appliquent au stylo et à la courbure uniquement ; les autres outils gardent leur magnétisme."
 
 #: src/studio/settings.rs
 msgid "Theme"

@@ -663,7 +663,7 @@ msgstr "격자"
 msgid "Snap to Grid"
 msgstr "격자에 맞추기"
 
-#: src/studio/commands.rs
+#: src/studio/commands.rs src/studio/settings.rs
 msgid "Smart Guides"
 msgstr "고급 안내선"
 
@@ -9967,6 +9967,22 @@ msgstr "끄면 스티치 및 문서 패널에 대부분의 디자인에 필요�
 #: src/studio/settings.rs
 msgid "More, at the bottom of a panel, has the rest. The Compact layout always keeps its less used settings there."
 msgstr "나머지 설정은 패널 아래의 ‘더 보기’에 있습니다. 간결한 배치에서는 자주 쓰지 않는 설정이 항상 그곳에 있습니다."
+
+#: src/studio/settings.rs
+msgid "Pen and Curvature"
+msgstr "펜 및 곡률"
+
+#: src/studio/settings.rs
+msgid "Snap to guides and other objects"
+msgstr "안내선 및 다른 객체에 맞추기"
+
+#: src/studio/settings.rs
+msgid "Snap to the grid"
+msgstr "격자에 맞추기"
+
+#: src/studio/settings.rs
+msgid "These settings apply to the Pen and Curvature tools only; other tools keep their snapping."
+msgstr "이 설정은 펜 및 곡률 도구에만 적용됩니다. 다른 도구의 스냅은 그대로입니다."
 
 #: src/studio/settings.rs
 msgid "Theme"

@@ -564,6 +564,43 @@ mod tests {
     }
 
     #[test]
+    fn turning_curvatures_smart_guides_off_places_points_where_clicked() {
+        let mut h = studio();
+        let doc = zigzag::document::Document::from_svg(
+            r##"<svg xmlns="http://www.w3.org/2000/svg" width="40mm" height="40mm" viewBox="0 0 40 40">
+                <rect id="square" x="10" y="10" width="10" height="10" fill="#aa0000"/>
+            </svg>"##,
+            "target",
+            None,
+        )
+        .unwrap();
+        h.state_mut().set_document(doc);
+        h.state_mut().set_selection(&[]);
+        h.run_steps(3);
+        assert_eq!(h.state().ws.tool, Tool::Curvature);
+        let corner = h.state().ed.doc.edit_path(0).unwrap()[0].anchors[0].p;
+        let near = on_screen(&h, corner) + Vec2::new(4.0, 3.0);
+        let raw = h.state().ws.view.to_design(h.state().ws.canvas_rect, near);
+        h.state_mut().prefs.pen_smart_guides = false;
+        h.run_steps(1);
+        click(&mut h, near);
+        let pts = &h.state().ws.view_tools.curve.pts;
+        assert_eq!(pts.len(), 1);
+        assert_eq!(pts[0].0, raw);
+        assert!(raw.dist(corner) > 0.5, "didn't snap to the corner: {:?}", pts[0].0);
+
+        // Back on, a new path snaps to the corner.
+        h.key_press(Key::Escape);
+        h.run_steps(2);
+        h.state_mut().prefs.pen_smart_guides = true;
+        h.run_steps(1);
+        click(&mut h, near);
+        let pts = &h.state().ws.view_tools.curve.pts;
+        assert_eq!(pts.len(), 1);
+        assert_eq!(pts[0].0, corner);
+    }
+
+    #[test]
     fn escape_lets_go_of_the_end_and_a_click_away_draws_a_new_path() {
         let mut h = studio();
         let at = line(&mut h);

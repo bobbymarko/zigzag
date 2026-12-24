@@ -660,7 +660,7 @@ msgstr ""
 msgid "Snap to Grid"
 msgstr ""
 
-#: src/studio/commands.rs
+#: src/studio/commands.rs src/studio/settings.rs
 msgid "Smart Guides"
 msgstr ""
 
@@ -10086,6 +10086,22 @@ msgstr ""
 
 #: src/studio/settings.rs
 msgid "More, at the bottom of a panel, has the rest. The Compact layout always keeps its less used settings there."
+msgstr ""
+
+#: src/studio/settings.rs
+msgid "Pen and Curvature"
+msgstr ""
+
+#: src/studio/settings.rs
+msgid "Snap to guides and other objects"
+msgstr ""
+
+#: src/studio/settings.rs
+msgid "Snap to the grid"
+msgstr ""
+
+#: src/studio/settings.rs
+msgid "These settings apply to the Pen and Curvature tools only; other tools keep their snapping."
 msgstr ""
 
 #: src/studio/settings.rs

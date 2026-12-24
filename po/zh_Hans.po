@@ -663,7 +663,7 @@ msgstr "网格"
 msgid "Snap to Grid"
 msgstr "对齐网格"
 
-#: src/studio/commands.rs
+#: src/studio/commands.rs src/studio/settings.rs
 msgid "Smart Guides"
 msgstr "智能参考线"
 
@@ -9967,6 +9967,22 @@ msgstr "关闭时，“针迹”和“文稿”面板只显示大多数图案需
 #: src/studio/settings.rs
 msgid "More, at the bottom of a panel, has the rest. The Compact layout always keeps its less used settings there."
 msgstr "其余设置在面板底部的“更多”中。在紧凑布局中，不常用的设置始终在那里。"
+
+#: src/studio/settings.rs
+msgid "Pen and Curvature"
+msgstr "钢笔与曲率"
+
+#: src/studio/settings.rs
+msgid "Snap to guides and other objects"
+msgstr "吸附到参考线和其他对象"
+
+#: src/studio/settings.rs
+msgid "Snap to the grid"
+msgstr "吸附到网格"
+
+#: src/studio/settings.rs
+msgid "These settings apply to the Pen and Curvature tools only; other tools keep their snapping."
+msgstr "这些设置仅适用于钢笔和曲率工具；其他工具保持原有吸附。"
 
 #: src/studio/settings.rs
 msgid "Theme"

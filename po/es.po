@@ -663,7 +663,7 @@ msgstr "Cuadrícula"
 msgid "Snap to Grid"
 msgstr "Ajustar a la cuadrícula"
 
-#: src/studio/commands.rs
+#: src/studio/commands.rs src/studio/settings.rs
 msgid "Smart Guides"
 msgstr "Guías inteligentes"
 
@@ -10091,6 +10091,22 @@ msgstr "Desactivado, los paneles Puntada y Documento muestran los pocos ajustes 
 #: src/studio/settings.rs
 msgid "More, at the bottom of a panel, has the rest. The Compact layout always keeps its less used settings there."
 msgstr "«Más», al pie de cada panel, contiene el resto. En la disposición compacta, los ajustes menos usados están siempre ahí."
+
+#: src/studio/settings.rs
+msgid "Pen and Curvature"
+msgstr "Pluma y curvatura"
+
+#: src/studio/settings.rs
+msgid "Snap to guides and other objects"
+msgstr "Ajustar a las guías y otros objetos"
+
+#: src/studio/settings.rs
+msgid "Snap to the grid"
+msgstr "Ajustar a la cuadrícula"
+
+#: src/studio/settings.rs
+msgid "These settings apply to the Pen and Curvature tools only; other tools keep their snapping."
+msgstr "Estos ajustes solo se aplican a la pluma y la curvatura; las demás herramientas mantienen su ajuste."
 
 #: src/studio/settings.rs
 msgid "Theme"

@@ -663,7 +663,7 @@ msgstr "Siatka"
 msgid "Snap to Grid"
 msgstr "Przyciągaj do siatki"
 
-#: src/studio/commands.rs
+#: src/studio/commands.rs src/studio/settings.rs
 msgid "Smart Guides"
 msgstr "Inteligentne linie"
 
@@ -10215,6 +10215,22 @@ msgstr "Wyłączone: panele Ścieg i Dokument pokazują tylko kilka ustawień po
 #: src/studio/settings.rs
 msgid "More, at the bottom of a panel, has the rest. The Compact layout always keeps its less used settings there."
 msgstr "Pozostałe są pod przyciskiem „Więcej” na dole panelu. W układzie kompaktowym rzadziej używane ustawienia są tam zawsze."
+
+#: src/studio/settings.rs
+msgid "Pen and Curvature"
+msgstr "Pióro i krzywizna"
+
+#: src/studio/settings.rs
+msgid "Snap to guides and other objects"
+msgstr "Przyciągaj do linii i innych obiektów"
+
+#: src/studio/settings.rs
+msgid "Snap to the grid"
+msgstr "Przyciągaj do siatki"
+
+#: src/studio/settings.rs
+msgid "These settings apply to the Pen and Curvature tools only; other tools keep their snapping."
+msgstr "Te ustawienia dotyczą tylko pióra i krzywizny; inne narzędzia nadal przyciągają."
 
 #: src/studio/settings.rs
 msgid "Theme"

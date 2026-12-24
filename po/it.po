@@ -663,7 +663,7 @@ msgstr "Griglia"
 msgid "Snap to Grid"
 msgstr "Aggancia alla griglia"
 
-#: src/studio/commands.rs
+#: src/studio/commands.rs src/studio/settings.rs
 msgid "Smart Guides"
 msgstr "Guide sensibili"
 
@@ -10091,6 +10091,22 @@ msgstr "Disattivato, i pannelli Punto e Documento mostrano le poche impostazioni
 #: src/studio/settings.rs
 msgid "More, at the bottom of a panel, has the rest. The Compact layout always keeps its less used settings there."
 msgstr "«Altro», in fondo a un pannello, contiene le altre. Nella disposizione compatta, le impostazioni meno usate sono sempre lì."
+
+#: src/studio/settings.rs
+msgid "Pen and Curvature"
+msgstr "Penna e curvatura"
+
+#: src/studio/settings.rs
+msgid "Snap to guides and other objects"
+msgstr "Aggancia a guide e altri oggetti"
+
+#: src/studio/settings.rs
+msgid "Snap to the grid"
+msgstr "Aggancia alla griglia"
+
+#: src/studio/settings.rs
+msgid "These settings apply to the Pen and Curvature tools only; other tools keep their snapping."
+msgstr "Queste impostazioni valgono solo per penna e curvatura; gli altri strumenti mantengono l'aggancio."
 
 #: src/studio/settings.rs
 msgid "Theme"
