@@ -173,6 +173,13 @@
 - Thanks to Maarten Thomassen for the covers, tack-downs, steps and Add
   Appliqué Around.
 
+### Blanket stitch
+
+- A **Blanket** stitch with an **End** point stays on its own line all the
+  way there. Around a closed shape it's sewn from that point and back to it.
+  Along an open line it's sewn whole, then goes back over the line to the
+  point. Before, a line of stitches went straight across the shape.
+
 ### Sewing order
 
 - **Offset Path** sews its new shape just before the one it's made from,

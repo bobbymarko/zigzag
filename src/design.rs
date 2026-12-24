@@ -3613,19 +3613,64 @@ fn prongs_inward(rings: &[Polyline], rule: FillRule, r: &[P]) -> f64 {
         .unwrap_or(1.0)
 }
 
+/// A blanket stitch along open line `line`, prongs to its `side`, that
+/// finishes at the point of it nearest `to`: sewn whole, to the end that's
+/// nearer there, and then back along the line, in stitches of the line's
+/// own. Straight to `to` from the end of a line that bends, it would show.
+/// With a start point, `from`, it begins at the end by that instead, unless
+/// that's little nearer and it'd go back over much more of the line.
+fn blanket_to(line: &Polyline, spacing: f64, width: f64, side: f64, from: Option<P>, to: P) -> Polyline {
+    let long = crate::geom::polyline_length(line);
+    let along = |p: P| nearest_along(line, p).1;
+    // (How far `from` is from the end it begins at counts twice over how
+    // far it goes back.)
+    let begun = from.map_or([0.0; 2], |p| [2.0 * along(p), 2.0 * (long - along(p))]);
+    let turned = begun[1] + along(to) < begun[0] + long - along(to);
+    let mut line = line.clone();
+    if turned {
+        line.reverse();
+    }
+    let mut out = blanket(&line, false, spacing, width, if turned { -side } else { side });
+    // (From its end, as far as `to`.)
+    let mut left = if turned { along(to) } else { long - along(to) };
+    let mut back: Polyline = line.last().copied().into_iter().collect();
+    for w in line.windows(2).rev() {
+        let d = w[0].dist(w[1]);
+        if left <= d {
+            back.push(if d > 0.0 { w[1].lerp(w[0], left / d) } else { w[0] });
+            break;
+        }
+        back.push(w[0]);
+        left -= d;
+    }
+    if crate::geom::polyline_length(&back) > 1e-6 {
+        out.extend(running(&back, false, spacing.min(mm(2.5)), 1).into_iter().skip(1));
+    }
+    out
+}
+
 fn blanket_pieces(shape: &Shape, geometry: &Geometry) -> Vec<Piece> {
     let p = &shape.params;
     let sp = mm(p.spacing_set().unwrap_or(defaults::BLANKET_SPACING));
     let w = mm(p.width.unwrap_or(defaults::BLANKET_WIDTH));
+    let point = |t: Option<f64>| t.and_then(|t| outline_at(&shape.geometry, t));
+    let (start, end) = (point(p.start), point(p.end));
     match geometry {
-        Geometry::Fill { rings, rule } => rings
-            .iter()
-            .filter(|r| r.len() >= 3)
-            .map(|r| {
-                // Prongs point into the shape.
-                Piece::fixed(blanket(r, true, sp, w, prongs_inward(rings, *rule, r)))
-            })
-            .collect(),
+        Geometry::Fill { rings, rule } => {
+            let closed: Vec<&Polyline> = rings.iter().filter(|r| r.len() >= 3).collect();
+            // (Round the ring its end point is on from there and back.)
+            let begun = match end {
+                Some(e) => begun_at(&closed, e, sp / 2.0),
+                None => closed.into_iter().cloned().collect(),
+            };
+            begun
+                .iter()
+                .map(|r| {
+                    // Prongs point into the shape.
+                    Piece::fixed(blanket(r, true, sp, w, prongs_inward(rings, *rule, r)))
+                })
+                .collect()
+        }
         Geometry::Stroke { lines, .. } => {
             // A shape's outline: prongs into the shape too, whichever way
             // its path was drawn (a hole's count as outside: where one
@@ -3639,15 +3684,29 @@ fn blanket_pieces(shape: &Shape, geometry: &Geometry) -> Vec<Piece> {
             } else {
                 Vec::new()
             };
+            // (The line its end point is on.)
+            let ender = end.and_then(|e| {
+                (0..lines.len())
+                    .filter(|&k| lines[k].0.len() >= 2)
+                    .map(|k| (k, nearest_along(&closed_up(&lines[k].0, lines[k].1), e).0))
+                    .min_by(|a, b| a.1.total_cmp(&b.1))
+                    .map(|(k, _)| (k, e))
+            });
             lines
                 .iter()
-                .map(|(l, c)| {
+                .enumerate()
+                .map(|(k, (l, c))| {
                     let side = if shape.outline && *c && l.len() >= 3 {
                         prongs_inward(&rings, FillRule::EvenOdd, l)
                     } else {
                         1.0
                     };
-                    Piece::fixed(blanket(l, *c, sp, w, side))
+                    let line = match ender.filter(|&(last, _)| last == k) {
+                        Some((_, e)) if *c && l.len() >= 3 => blanket(&begun_at(&[l], e, sp / 2.0)[0], true, sp, w, side),
+                        Some((_, e)) if !*c => blanket_to(l, sp, w, side, start, e),
+                        _ => blanket(l, *c, sp, w, side),
+                    };
+                    Piece::fixed(line)
                 })
                 .collect()
         }
@@ -3726,29 +3785,31 @@ fn narrow_lines(part: Vec<Polyline>, least: f64) -> Vec<(Polyline, bool)> {
         .collect()
 }
 
+/// `line`, back to its first point if it's `closed`.
+fn closed_up(line: &Polyline, closed: bool) -> Polyline {
+    let mut line = line.clone();
+    if closed && line.first() != line.last() {
+        line.extend(line.first().copied());
+    }
+    line
+}
+
 /// Closed lines, for stitching that goes once round each and finishes where
 /// it began: the one nearest `at` begun there, the others as they are. At
 /// a point of the line's own if there's one within `keep` of it: a corner
 /// that near would be too close to the line's end to be sewn as one.
 fn begun_at(rings: &[&Polyline], at: P, keep: f64) -> Vec<Polyline> {
     let mut out: Vec<Polyline> = rings.iter().map(|r| r.to_vec()).collect();
-    let round = |r: &Polyline| -> Polyline {
-        let mut round = r.clone();
-        if round.first() != round.last() {
-            round.extend(r.first().copied());
-        }
-        round
-    };
     let Some((i, along)) = rings
         .iter()
-        .map(|r| nearest_along(&round(r), at))
+        .map(|r| nearest_along(&closed_up(r, true), at))
         .enumerate()
         .min_by(|a, b| a.1.0.total_cmp(&b.1.0))
         .map(|(i, (_, along))| (i, along))
     else {
         return out;
     };
-    let mut ring = round(&out[i]);
+    let mut ring = closed_up(&out[i], true);
     // (The side it's on, from its point `k`: `t` of the way along.)
     let (mut k, mut left) = (0, along);
     while k + 2 < ring.len() && left > ring[k].dist(ring[k + 1]) {
@@ -13725,6 +13786,88 @@ mod tests {
                         assert!(sewn.abs_diff(of) <= 8, "{case}: {sewn} stitches, {of} with no end point");
                         assert!(now <= cuts, "{case}: {now} cuts, {cuts} with no end point");
                     }
+                }
+            }
+        }
+    }
+
+    /// A blanket stitch gets to its end point along its own line: round a
+    /// closed one from there and back to it, and back over an open one from
+    /// whichever end is nearer. Never straight across the shape.
+    #[test]
+    fn a_blanket_reaches_its_end_point_along_its_line() {
+        let circle = |r: f64, turns: bool| -> Polyline {
+            (0..72)
+                .map(|k| {
+                    let a = std::f64::consts::TAU * f64::from(if turns { 71 - k } else { k }) / 72.0;
+                    P::new(250.0 + r * a.cos(), 250.0 + r * a.sin())
+                })
+                .collect()
+        };
+        let ring = Geometry::Fill { rings: vec![circle(250.0, false), circle(100.0, true)], rule: FillRule::EvenOdd };
+        let closed = Geometry::Stroke { lines: vec![(rect(0.0, 0.0, 400.0, 400.0), true)], width: 4.0 };
+        let bend: Vec<(f64, f64)> = (0..=56)
+            .map(|k| {
+                let a = (40.0 + 5.0 * f64::from(k)).to_radians();
+                (200.0 * a.cos(), 200.0 * a.sin())
+            })
+            .collect();
+        let shapes = [
+            ("a square", shape(fill(rect(0.0, 0.0, 400.0, 400.0)), Kind::Blanket, [0; 3]), true),
+            ("a ring", shape(ring, Kind::Blanket, [0; 3]), true),
+            ("a closed line", shape(closed, Kind::Blanket, [0; 3]), true),
+            ("a bend", stroke(&bend, 4.0, Kind::Blanket), false),
+            ("a zigzag line", stroke(&[(0.0, 400.0), (100.0, 0.0), (250.0, 380.0), (400.0, 20.0)], 4.0, Kind::Blanket), false),
+            ("a straight line", stroke(&[(0.0, 0.0), (400.0, 0.0)], 4.0, Kind::Blanket), false),
+        ];
+        for (what, sh, closed) in shapes {
+            let lines: Vec<Polyline> = match &sh.geometry {
+                Geometry::Fill { rings, .. } => rings.iter().map(|r| [&r[..], &r[..1]].concat()).collect(),
+                Geometry::Stroke { lines, .. } => {
+                    lines.iter().map(|(l, c)| if *c { [&l[..], &l[..1]].concat() } else { l.clone() }).collect()
+                }
+            };
+            let off = |p: P| lines.iter().map(|l| nearest_along(l, p).0).fold(f64::INFINITY, f64::min);
+            let sewn = |sh: &Shape| -> (Vec<Polyline>, usize) {
+                let d = plan("p", &[sh.clone()], &PlanOptions::default());
+                (d.blocks.iter().flat_map(|b| &b.runs).map(|r| r.pts.clone()).collect(), d.trim_count())
+            };
+            let long = |runs: &[Polyline]| runs.iter().map(|r| crate::geom::polyline_length(r)).sum::<f64>();
+            let tips = |runs: &[Polyline]| -> Polyline { runs.iter().flatten().copied().filter(|&p| off(p) > 15.0).collect() };
+            let (whole, cuts) = sewn(&sh);
+            assert!(tips(&whole).len() > 10, "{what}");
+            // (At a corner, just past one, and partway along.)
+            for t in [0.0, 0.1, 0.25, 0.253, 0.4, 0.62, 0.9, 0.9999] {
+                for start in [None, Some(0.05), Some(0.6), Some(0.95)] {
+                    let mut sh = sh.clone();
+                    (sh.params.start, sh.params.end) = (start, Some(t));
+                    let end = end_point(&sh).unwrap();
+                    let (runs, now) = sewn(&sh);
+                    let case = format!("{what}, {start:?} to {t}");
+                    let last = *runs.last().unwrap().last().unwrap();
+                    assert!(last.dist(end) <= NEAR, "{case}: ends at {last:?}, not {end:?}");
+                    let strays = runs.iter().flat_map(|r| r.windows(2)).map(|w| off(w[0].lerp(w[1], 0.5))).fold(0.0, f64::max);
+                    assert!(strays < 16.0, "{case}: {strays:.0} off its line");
+                    assert_eq!(now, cuts, "{case}: cuts");
+                    // (Back over no more of an open line than it has to.)
+                    let line = crate::geom::polyline_length(&lines[0]);
+                    let back = match start {
+                        _ if closed => 60.0,
+                        None => line * t.min(1.0 - t) + 10.0,
+                        // (Begun partway, not from the end it finishes at.)
+                        Some(0.6) if t > 0.7 => line * (1.0 - t) + 10.0,
+                        Some(s) => line * (if s < 0.5 { 1.0 - t } else { t }) + 10.0,
+                    };
+                    let more = long(&runs) - long(&whole);
+                    assert!(more <= back, "{case}: {more:.0} more thread, not {back:.0}");
+                    // Its prongs on the side they were, and an open line's
+                    // where they were.
+                    let (now, were) = (tips(&runs), tips(&whole));
+                    for q in &now {
+                        let near = were.iter().map(|w| w.dist(*q)).fold(f64::INFINITY, f64::min);
+                        assert!(near < if closed { 20.0 } else { 1.0 }, "{case}: a prong at {q:?}, {near:.0} from any before");
+                    }
+                    assert!(now.len().abs_diff(were.len()) <= if closed { 2 } else { 0 }, "{case}: {} prongs, not {}", now.len(), were.len());
                 }
             }
         }
