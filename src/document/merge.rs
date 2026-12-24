@@ -16,7 +16,7 @@ use crate::boolean::{self, PathOp};
 use crate::geom::{Bounds, P, Polyline};
 use crate::params::{Kind, Params};
 use crate::svg::{self, Geometry, Part};
-use anyhow::{Result, anyhow, bail};
+use anyhow::{Context, Result, anyhow, bail};
 use std::collections::{HashMap, HashSet};
 
 /// Pieces this close (units: 0.1 mm) count as touching, as in Pathfinder
@@ -269,7 +269,17 @@ impl Document {
                 Some((i, job.path.clone()))
             })
             .collect();
+        // (A line that doesn't say it isn't filled is, black, once there's
+        // an area to it: a straight one had none.)
+        let plain: HashSet<String> = edits
+            .iter()
+            .map(|&(i, _)| &self.shapes[i])
+            .filter(|s| s.part == Part::Stroke && !s.id.is_empty())
+            .filter(|s| !self.shapes.iter().any(|o| o.part == Part::Fill && o.id == s.id))
+            .map(|s| s.id.clone())
+            .collect();
         self.set_paths(&edits)?;
+        self.leave_unfilled(&plain)?;
         if !doomed_uids.is_empty() {
             let doomed = self.uid_indices(&doomed_uids);
             let with_outlines = self.with_outlines(&doomed);
@@ -279,6 +289,38 @@ impl Document {
         let mut made = self.uid_indices(&keeper_uids);
         made.sort_unstable();
         Ok(made)
+    }
+}
+
+impl Document {
+    /// Say of each of the elements `ids` that has come to be filled that it
+    /// isn't.
+    fn leave_unfilled(&mut self, ids: &HashSet<String>) -> Result<()> {
+        let filled: HashSet<&str> = self
+            .shapes
+            .iter()
+            .filter(|s| s.part == Part::Fill && ids.contains(&s.id))
+            .map(|s| s.id.as_str())
+            .collect();
+        if filled.is_empty() {
+            return Ok(());
+        }
+        let doc = crate::svg::parse_xml(&self.xml).context("parsing document")?;
+        let by_id = super::elements_by_id(&doc);
+        let writes: Vec<_> = filled
+            .iter()
+            .filter_map(|id| super::own_style_write(*by_id.get(id)?, "fill", "fill:none"))
+            .collect();
+        drop(by_id);
+        drop(doc);
+        let uids: HashMap<_, _> = self
+            .shapes
+            .iter()
+            .filter(|s| !(s.part == Part::Fill && ids.contains(&s.id)))
+            .map(|s| ((s.id.clone(), s.part), s.uid))
+            .collect();
+        self.xml = super::apply_edits(&self.xml, writes);
+        self.import(&uids)
     }
 }
 
@@ -1564,6 +1606,34 @@ mod tests {
         let again = Document::from_svg(&d.to_svg().unwrap(), "t", None).unwrap();
         assert_eq!(again.shapes.len(), 1);
         assert_eq!(again.shapes[0].params.kind, Some(Kind::Run));
+    }
+
+    /// SVG fills a path black unless it says otherwise. Two straight lines
+    /// that don't say have no area to fill; the bent one they make has.
+    #[test]
+    fn merged_lines_are_not_filled() {
+        for paint in [
+            r##"stroke="#cc0000" stroke-width="0.3""##,
+            r##"style="fill:#00cc00;stroke:#cc0000;stroke-width:0.3""##,
+            r##"class="drawn""##,
+        ] {
+            let at = |id: &str, d: &str| format!(r#"<path id="{id}" d="{d}" {paint}/>"#);
+            let mut d = doc(&format!(
+                "<style>.drawn{{fill:blue;stroke:#cc0000;stroke-width:0.3}}</style>{}{}{}",
+                at("a_run", "M5 5 L25 5"),
+                at("b_run", "M25 5 L25 25"),
+                at("c_run", "M25 25 L5 25"),
+            ));
+            assert_eq!(d.shapes.len(), 3, "{paint}");
+            let made = d.merge_runs(&[0, 1, 2]).unwrap();
+            assert_eq!((made.len(), d.shapes.len()), (1, 1), "{paint}: {}", d.xml);
+            assert!(matches!(d.shapes[0].geometry, Geometry::Stroke { .. }));
+            assert!((line_length(&d, 0) - 60.0).abs() < 0.1, "{paint}");
+            assert_eq!(d.shapes[0].params.kind, Some(Kind::Run));
+            // The same once it's saved and opened.
+            let again = Document::from_svg(&d.to_svg().unwrap(), "t", None).unwrap();
+            assert_eq!(again.shapes.len(), 1, "{paint}");
+        }
     }
 
     #[test]

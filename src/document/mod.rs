@@ -2114,6 +2114,16 @@ pub(super) fn stroke_style_write(
     n: roxmltree::Node,
     decl: &str,
 ) -> Option<(std::ops::Range<usize>, String)> {
+    own_style_write(n, "stroke", decl)
+}
+
+/// The same for whichever properties begin with `prefix`: `decl` in place of
+/// any element `n` has.
+pub(super) fn own_style_write(
+    n: roxmltree::Node,
+    prefix: &str,
+    decl: &str,
+) -> Option<(std::ops::Range<usize>, String)> {
     if !STROKED.contains(&n.tag_name().name()) {
         return None;
     }
@@ -2128,7 +2138,7 @@ pub(super) fn stroke_style_write(
                 .map(str::trim)
                 .filter(|d| {
                     let name = d.split(':').next().unwrap_or("").trim();
-                    !d.is_empty() && !name.to_ascii_lowercase().starts_with("stroke")
+                    !d.is_empty() && !name.to_ascii_lowercase().starts_with(prefix)
                 })
                 .collect();
             decls.push(decl);
