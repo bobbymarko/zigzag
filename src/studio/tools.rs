@@ -617,7 +617,7 @@ pub fn tool_specs() -> Value {
                     "machine": { "type": "string", "description": "The machine the design is for: an id or name from list_machines, or \"none\". The machine is the app's, not each document's: every open document and new one is set up for it, as when the user chooses one. Sets the hoop to the machine's default (a design already in one of its hoops stays there) unless hoop is given too, sets min_stitch_mm and lock to the machine's (the usual ones if it has none) unless given too, and makes the machine's file format the default for export." },
                     "min_stitch_mm": { "type": "number", "description": "No stitch shorter than this (0.1 to 1 mm; 0.3 is the usual), for machines that drop short stitches. Fill rows closer together than this are sewn in alternating passes and other short stitches merged, in the plan and in exported files. Choosing a machine sets it." },
                     "lock": { "type": ["object", "string"], "description": "The lock (tie-in and tie-off) stitches in exported files: style back (back and forth), triangle or none; each stitch's length (0.2 to 2 mm, never shorter than min_stitch_mm); how many (twos for back, threes for triangle). The usual is back, 0.4 mm, 4. A style alone may be given as text. Choosing a machine sets it.", "properties": { "style": { "type": "string", "enum": ["back", "triangle", "none"] }, "length_mm": { "type": "number" }, "count": { "type": "integer" } } },
-                    "hoop": { "type": "string", "description": format!("The hoop's sewing field, width by height in mm. Standard hoops: {}. Any other size is a custom hoop, e.g. 150x220 (each side 10 to 1000 mm).", hoops.join(", ")) },
+                    "hoop": { "type": "string", "description": format!("The hoop's sewing field, width by height in mm. Standard hoops: {}. Any other size is a custom hoop, e.g. 150x220 (each side 10 to 1000 mm). One that isn't a rectangle has its shape after its size, as list_machines gives it, e.g. 130x130 round.", hoops.join(", ")) },
                     "remove_overlaps": { "type": "boolean", "description": "Skip fill hidden under later objects." },
                     "hat_order": { "type": "boolean", "description": "Sew center-out and bottom-up (for caps)." },
                     "group_colors": { "type": "boolean", "description": "Sew each thread in as few blocks as what's on top of what allows (default true). False: objects are sewn exactly as listed, one thread change wherever the thread differs." },
@@ -2472,7 +2472,7 @@ mod tests {
     fn fix_issues_fixes_what_needs_no_judgement_in_one_undo_step() {
         let mut s = fixable();
         let said = |s: &Studio, what: &str| s.ed.issues.iter().any(|i| i.message.starts_with(what));
-        for what in ["Narrow for a fill", "Too small to fill", "Stitches too long: this satin", "Design fits the hoop but isn't centered"] {
+        for what in ["Narrow for a fill", "Too small to fill", "Stitches too long: this satin", "Outside the hoop's sewing field where it sits"] {
             assert!(said(&s, what), "{what}: {:?}", s.ed.issues);
         }
         assert!(s.ws.has_fixes(&s.ed));
@@ -2488,7 +2488,7 @@ mod tests {
         // In the hoop, and nothing left of what was fixed.
         let b = s.ed.design.bounds();
         assert!(b.min.x >= -500.0 && b.max.x <= 500.0 && b.min.y >= -500.0 && b.max.y <= 500.0, "{b:?}");
-        for what in ["Narrow for a fill", "Too small to fill", "Stitches too long: this satin", "Design fits the hoop but isn't centered"] {
+        for what in ["Narrow for a fill", "Too small to fill", "Stitches too long: this satin", "Outside the hoop's sewing field where it sits"] {
             assert!(!said(&s, what), "{what}: {:?}", s.ed.issues);
         }
         assert!(s.ws.status.starts_with("Fixed 4 issues"), "{}", s.ws.status);

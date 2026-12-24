@@ -1100,8 +1100,12 @@ impl Studio {
                 format!("Too big for this machine: it sews up to {size}.")
             ));
         }
-        past(self.hoop_dims(), 0.0)
-            .then(|| said!(shown, tr("Too big for the hoop."), "Too big for the hoop."))
+        // (Against the stitches in a round hoop, or one with rounded
+        // corners: a round badge fits where its box's corners don't.)
+        let hoop = self.ed.doc.settings.hoop();
+        let out = past(hoop.size(), 0.0)
+            || (hoop.shape != zigzag::hoop::HoopShape::Rect && !hoop.holds(&self.ed.design.reach_in(&hoop), 0.0, false));
+        out.then(|| said!(shown, tr("Too big for the hoop."), "Too big for the hoop."))
     }
 
     /// The files for a USB drive, in the machine's format, with what goes
@@ -4059,6 +4063,46 @@ mod tests {
         s.ed.doc.settings.lock = Lock::new(LockStyle::None, 0.4, 3);
         assert!(s.wlan_file(field, false).is_ok());
         assert!(sim.received().is_empty());
+    }
+
+    /// A round badge fits a round hoop its box's corners don't: it's sent,
+    /// and the checks, Fit to Hoop, Shrink to Fit and a bigger hoop agree.
+    #[test]
+    fn a_round_badge_goes_in_a_round_hoop() {
+        use zigzag::hoop::{Hoop, HoopShape};
+        let badge = |r: f64, s: &mut Studio| {
+            let svg = format!(r##"<svg xmlns="http://www.w3.org/2000/svg" width="300mm" height="300mm" viewBox="0 0 300 300"><circle cx="150" cy="150" r="{r}" fill="#c00000"/></svg>"##);
+            let settings = s.ed.doc.settings.clone();
+            s.ed.doc = zigzag::document::Document::from_svg(&svg, "badge", None).unwrap();
+            s.ed.doc.settings = settings;
+            s.replan();
+        };
+        let mut s = Studio::with_file(None, None);
+        s.choose_machine(Some("bernina-e-16"));
+        s.ed.doc.settings.set_hoop(Hoop::new(90.0, 90.0, HoopShape::Round), None);
+        badge(41.0, &mut s);
+        assert!(s.ed.issues.iter().all(|i| i.shape.is_some()), "{:?}", s.ed.issues);
+        assert!(s.fitting_file("exp", None, false).is_ok());
+        // Too big for it: the next round one is big enough.
+        badge(52.0, &mut s);
+        assert_eq!(s.fitting_file("exp", None, false).unwrap_err(), "Too big for the hoop.");
+        assert!(s.design_over_hoop());
+        s.ws.fix_issues(&mut s.ed);
+        assert_eq!(s.ed.doc.settings.hoop(), Hoop::new(120.0, 120.0, HoopShape::Round));
+        assert!(!s.design_over_hoop());
+        // Fit to Hoop fills the circle from inside and from outside it.
+        for r in [10.0, 140.0] {
+            badge(r, &mut s);
+            let k = s.fit_to_hoop(false).unwrap();
+            assert!((r * k - (60.0 - crate::layout::HOOP_MARGIN_MM)).abs() < 0.5, "{r} × {k}");
+        }
+        // A square in it stops at its corners.
+        let svg = r##"<svg xmlns="http://www.w3.org/2000/svg" width="300mm" height="300mm" viewBox="0 0 300 300"><rect x="140" y="140" width="20" height="20" fill="#c00000"/></svg>"##;
+        let settings = s.ed.doc.settings.clone();
+        s.ed.doc = zigzag::document::Document::from_svg(svg, "square", None).unwrap();
+        s.ed.doc.settings = settings;
+        let k = s.fit_to_hoop(false).unwrap();
+        assert!((10.0 * k * 2f64.sqrt() - 58.0).abs() < 0.5, "{k}");
     }
 
     #[test]

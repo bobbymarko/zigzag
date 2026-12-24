@@ -708,6 +708,10 @@ msgid "Jump Stitches"
 msgstr "Atlama Dikişleri"
 
 #: src/studio/commands.rs
+msgid "Sewing Area"
+msgstr "Dikiş alanı"
+
+#: src/studio/commands.rs
 msgid "Density Map"
 msgstr "Yoğunluk Haritası"
 
@@ -1590,8 +1594,8 @@ msgid "Design is {w} × {h} mm; the hoop sews {hoop_w} × {hoop_h} mm. Turned a 
 msgstr "Tasarım {w} × {h} mm; kasnağın dikiş alanı {hoop_w} × {hoop_h} mm. Çeyrek tur döndürülünce sığıyor."
 
 #: src/issue_text.rs
-msgid "Design fits the hoop but isn't centered in it."
-msgstr "Tasarım kasnağa sığıyor ama ortalanmamış."
+msgid "Outside the hoop's sewing field where it sits: moved to the center, it fits."
+msgstr "Bulunduğu yerde nakış alanının dışında: ortaya taşındığında sığar."
 
 #: src/issue_text.rs
 msgid "Close to the hoop's edge: {room} mm away; leave {limit} mm for the presser foot: make it smaller, or use a bigger hoop."
@@ -1600,6 +1604,14 @@ msgstr "Kasnağın kenarına yakın: {room} mm uzakta; baskı ayağı için {lim
 #: src/issue_text.rs
 msgid "Close to the hoop's edge: {room} mm away; leave {limit} mm for the presser foot: turn it a quarter turn, which leaves that."
 msgstr "Kasnağın kenarına yakın: {room} mm uzakta; baskı ayağı için {limit} mm bırakın: tasarımı çeyrek tur döndürün, o zaman bu kadar yer kalır."
+
+#: src/issue_text.rs
+msgid "Part of the design is outside the hoop's sewing field: a round hoop, or one with rounded corners, leaves its corners unsewn."
+msgstr "Tasarımın bir kısmı nakış alanının dışında: yuvarlak veya yuvarlatılmış köşeli bir kasnak, köşelerini işlemeden bırakır."
+
+#: src/issue_text.rs
+msgid "Part of the design is outside the hoop's sewing field: a round hoop, or one with rounded corners, leaves its corners unsewn. Turned a quarter turn, it fits."
+msgstr "Tasarımın bir kısmı nakış alanının dışında: yuvarlak veya yuvarlatılmış köşeli bir kasnak, köşelerini işlemeden bırakır. Çeyrek tur döndürüldüğünde sığar."
 
 #: src/issue_text.rs
 msgid "Covered by objects on top; it won't be sewn."
@@ -2836,6 +2848,16 @@ msgstr "Prova · Onaylandı {when}"
 #: src/cloud/share.rs
 msgid "Proof · Changes asked for {when}"
 msgstr "Prova · Değişiklik istendi {when}"
+
+#: src/editor/machines.rs
+msgctxt "hoop"
+msgid "round"
+msgstr "yuvarlak"
+
+#: src/editor/machines.rs
+msgctxt "hoop"
+msgid "oval"
+msgstr "oval"
 
 #: src/editor/machines.rs src/studio/dock.rs src/studio/patterns.rs
 msgid "Custom"
@@ -5282,6 +5304,14 @@ msgstr "İğne noktaları"
 #: src/studio/chrome.rs
 msgid "Jump stitches"
 msgstr "Atlama dikişleri"
+
+#: src/studio/chrome.rs src/studio/sew.rs
+msgid "Sewing area"
+msgstr "Dikiş alanı"
+
+#: src/studio/chrome.rs
+msgid "Where this hoop lets the machine sew, and inside it the room to leave for the presser foot."
+msgstr "Makinenin bu kasnakla dikebildiği yer ve içinde baskı ayağı için bırakılacak boşluk."
 
 #: src/studio/chrome.rs
 msgid "Density map"
@@ -11054,10 +11084,6 @@ msgstr "Dikmeden önce"
 #: src/studio/sew.rs
 msgid "Serial"
 msgstr "Seri no"
-
-#: src/studio/sew.rs
-msgid "Sewing area"
-msgstr "Dikiş alanı"
 
 #: src/studio/sew.rs
 msgid "Since service"

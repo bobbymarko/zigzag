@@ -138,6 +138,23 @@
   the grid or reference pictures around the design. Only the stitches
   still to come are faded.
 
+### Hoops
+
+- **View › Sewing Area** draws where your hoop lets the machine sew, in the
+  hoop's own shape, and inside it the room to leave for the presser foot.
+  It's off until you turn it on.
+- ZigZag knows round hoops, and hoops with rounded corners. A design is
+  checked against the hoop's real shape: a round badge fits a round hoop,
+  and a square one that would sew past its edge is reported. Fit to Hoop,
+  Fix Issues, Export and sending to a machine all go by the shape too.
+- Brother PR machines have their 100, 130 and 160 mm round frames, and the
+  BERNINA E 16 its 90, 120 and 150 mm round hoops.
+- The Hoop menu has SewTalent and Magnetic Maggie hoops beside Mighty Hoop,
+  and Mighty Hoop's 4.375″ round.
+- On a Melco, Mighty Hoops have the sewing fields Melco's own software gives
+  them, a few millimeters smaller. Thanks to Steven Horner.
+- The Ricoma EM-1010 has the four hoops it comes with.
+
 ### Contour Fill
 
 - **Contour Fill** has clearer choices. **Follow** the **Shape** or a

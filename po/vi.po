@@ -708,6 +708,10 @@ msgid "Jump Stitches"
 msgstr "Mũi nhảy"
 
 #: src/studio/commands.rs
+msgid "Sewing Area"
+msgstr "Vùng thêu"
+
+#: src/studio/commands.rs
 msgid "Density Map"
 msgstr "Bản đồ mật độ"
 
@@ -1583,8 +1587,8 @@ msgid "Design is {w} × {h} mm; the hoop sews {hoop_w} × {hoop_h} mm. Turned a 
 msgstr "Mẫu có cỡ {w} × {h} mm; khung thêu được {hoop_w} × {hoop_h} mm. Xoay một phần tư vòng thì vừa."
 
 #: src/issue_text.rs
-msgid "Design fits the hoop but isn't centered in it."
-msgstr "Mẫu vừa khung nhưng chưa nằm giữa khung."
+msgid "Outside the hoop's sewing field where it sits: moved to the center, it fits."
+msgstr "Nằm ngoài vùng thêu ở vị trí hiện tại: đưa vào giữa thì vừa."
 
 #: src/issue_text.rs
 msgid "Close to the hoop's edge: {room} mm away; leave {limit} mm for the presser foot: make it smaller, or use a bigger hoop."
@@ -1593,6 +1597,14 @@ msgstr "Sát mép khung: chỉ cách {room} mm; cần chừa {limit} mm cho châ
 #: src/issue_text.rs
 msgid "Close to the hoop's edge: {room} mm away; leave {limit} mm for the presser foot: turn it a quarter turn, which leaves that."
 msgstr "Sát mép khung: chỉ cách {room} mm; cần chừa {limit} mm cho chân vịt: xoay mẫu một phần tư vòng là đủ chỗ."
+
+#: src/issue_text.rs
+msgid "Part of the design is outside the hoop's sewing field: a round hoop, or one with rounded corners, leaves its corners unsewn."
+msgstr "Một phần thiết kế nằm ngoài vùng thêu: khung tròn hoặc khung có góc bo tròn sẽ để các góc của nó không được thêu."
+
+#: src/issue_text.rs
+msgid "Part of the design is outside the hoop's sewing field: a round hoop, or one with rounded corners, leaves its corners unsewn. Turned a quarter turn, it fits."
+msgstr "Một phần thiết kế nằm ngoài vùng thêu: khung tròn hoặc khung có góc bo tròn sẽ để các góc của nó không được thêu. Xoay một phần tư vòng thì vừa."
 
 #: src/issue_text.rs
 msgid "Covered by objects on top; it won't be sewn."
@@ -2821,6 +2833,16 @@ msgstr "Duyệt mẫu · Đã duyệt {when}"
 #: src/cloud/share.rs
 msgid "Proof · Changes asked for {when}"
 msgstr "Duyệt mẫu · Khách yêu cầu sửa {when}"
+
+#: src/editor/machines.rs
+msgctxt "hoop"
+msgid "round"
+msgstr "tròn"
+
+#: src/editor/machines.rs
+msgctxt "hoop"
+msgid "oval"
+msgstr "bầu dục"
 
 #: src/editor/machines.rs src/studio/dock.rs src/studio/patterns.rs
 msgid "Custom"
@@ -5209,6 +5231,14 @@ msgstr "Điểm kim"
 #: src/studio/chrome.rs
 msgid "Jump stitches"
 msgstr "Mũi nhảy"
+
+#: src/studio/chrome.rs src/studio/sew.rs
+msgid "Sewing area"
+msgstr "Vùng thêu"
+
+#: src/studio/chrome.rs
+msgid "Where this hoop lets the machine sew, and inside it the room to leave for the presser foot."
+msgstr "Vùng máy thêu được với khung này, và bên trong là khoảng cần chừa cho chân vịt."
 
 #: src/studio/chrome.rs
 msgid "Density map"
@@ -10919,10 +10949,6 @@ msgstr "Trước khi thêu"
 #: src/studio/sew.rs
 msgid "Serial"
 msgstr "Số sê-ri"
-
-#: src/studio/sew.rs
-msgid "Sewing area"
-msgstr "Vùng thêu"
 
 #: src/studio/sew.rs
 msgid "Since service"

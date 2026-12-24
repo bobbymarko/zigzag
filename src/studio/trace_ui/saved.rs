@@ -216,6 +216,7 @@ impl Studio {
                 doc.name = t.name.clone();
                 doc.settings.hoop = self.hoop_dims();
                 doc.settings.hoop_preset = self.ed.doc.settings.hoop_preset.clone();
+                doc.settings.set_hoop_shape(self.ed.doc.settings.hoop().shape);
                 let added = t.place(&mut doc, made, saved)?;
                 let id = added.first().and_then(|&i| doc.trace_id(i)).map(str::to_owned);
                 self.open_document(doc);

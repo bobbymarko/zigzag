@@ -708,6 +708,10 @@ msgid "Jump Stitches"
 msgstr "Saltos"
 
 #: src/studio/commands.rs
+msgid "Sewing Area"
+msgstr "Área de bordado"
+
+#: src/studio/commands.rs
 msgid "Density Map"
 msgstr "Mapa de densidade"
 
@@ -1590,8 +1594,8 @@ msgid "Design is {w} × {h} mm; the hoop sews {hoop_w} × {hoop_h} mm. Turned a 
 msgstr "O design tem {w} × {h} mm; o bastidor borda {hoop_w} × {hoop_h} mm. Girado um quarto de volta, ele cabe."
 
 #: src/issue_text.rs
-msgid "Design fits the hoop but isn't centered in it."
-msgstr "O design cabe no bastidor, mas está fora do centro."
+msgid "Outside the hoop's sewing field where it sits: moved to the center, it fits."
+msgstr "Fora da área de bordado onde está: movido para o centro, ele cabe."
 
 #: src/issue_text.rs
 msgid "Close to the hoop's edge: {room} mm away; leave {limit} mm for the presser foot: make it smaller, or use a bigger hoop."
@@ -1600,6 +1604,14 @@ msgstr "Perto da borda do bastidor: a {room} mm; deixe {limit} mm para o calcado
 #: src/issue_text.rs
 msgid "Close to the hoop's edge: {room} mm away; leave {limit} mm for the presser foot: turn it a quarter turn, which leaves that."
 msgstr "Perto da borda do bastidor: a {room} mm; deixe {limit} mm para o calcador: gire o design um quarto de volta, que deixa esse espaço."
+
+#: src/issue_text.rs
+msgid "Part of the design is outside the hoop's sewing field: a round hoop, or one with rounded corners, leaves its corners unsewn."
+msgstr "Parte do desenho está fora da área de bordado: um bastidor redondo, ou com cantos arredondados, deixa seus cantos sem bordar."
+
+#: src/issue_text.rs
+msgid "Part of the design is outside the hoop's sewing field: a round hoop, or one with rounded corners, leaves its corners unsewn. Turned a quarter turn, it fits."
+msgstr "Parte do desenho está fora da área de bordado: um bastidor redondo, ou com cantos arredondados, deixa seus cantos sem bordar. Girado em um quarto de volta, ele cabe."
 
 #: src/issue_text.rs
 msgid "Covered by objects on top; it won't be sewn."
@@ -2836,6 +2848,16 @@ msgstr "Prova · Aprovada {when}"
 #: src/cloud/share.rs
 msgid "Proof · Changes asked for {when}"
 msgstr "Prova · Alterações pedidas {when}"
+
+#: src/editor/machines.rs
+msgctxt "hoop"
+msgid "round"
+msgstr "redondo"
+
+#: src/editor/machines.rs
+msgctxt "hoop"
+msgid "oval"
+msgstr "oval"
 
 #: src/editor/machines.rs src/studio/dock.rs src/studio/patterns.rs
 msgid "Custom"
@@ -5282,6 +5304,14 @@ msgstr "Pontos da agulha"
 #: src/studio/chrome.rs
 msgid "Jump stitches"
 msgstr "Saltos"
+
+#: src/studio/chrome.rs src/studio/sew.rs
+msgid "Sewing area"
+msgstr "Área de bordado"
+
+#: src/studio/chrome.rs
+msgid "Where this hoop lets the machine sew, and inside it the room to leave for the presser foot."
+msgstr "Onde a máquina pode bordar com este bastidor e, dentro dele, o espaço a deixar para o calcador."
 
 #: src/studio/chrome.rs
 msgid "Density map"
@@ -11054,10 +11084,6 @@ msgstr "Antes de bordar"
 #: src/studio/sew.rs
 msgid "Serial"
 msgstr "Número de série"
-
-#: src/studio/sew.rs
-msgid "Sewing area"
-msgstr "Área de bordado"
 
 #: src/studio/sew.rs
 msgid "Since service"

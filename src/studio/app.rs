@@ -17,7 +17,7 @@ use zigzag::svg::{Geometry, Shape};
 use zigzag::{i18n::tr, tr, trn};
 
 pub use zigzag::editor::machines::{
-    HOOPS, MIGHTY_HOOP_BRAND, MIGHTY_HOOPS, SPM, mighty_hoop_menu_label, mighty_hoop_preset,
+    HOOPS, SPM, accessory_hoop,
     standard_hoop,
 };
 pub use zigzag::editor::objects::mean_satin_width;
@@ -1224,10 +1224,8 @@ impl Studio {
         // (Measured as the file checker does: a VP3's 0.001 mm positions
         // 100.04 mm apart sew 100.0 mm apart, and fit the 100 mm hoop.)
         if let Some(hoop) = self.ws.hoop_for_size(zigzag::formats::size_on_grid_mm(b)) {
-            self.ed.doc.settings.hoop = hoop;
-            self.ed.doc.settings.hoop_preset = None;
-            self.ed.stable.settings.hoop = hoop;
-            self.ed.stable.settings.hoop_preset = None;
+            self.ed.doc.settings.set_hoop(hoop, None);
+            self.ed.stable.settings.set_hoop(hoop, None);
         }
     }
 
@@ -3941,10 +3939,10 @@ impl Studio {
             &painter,
             rect,
             &self.ws.view,
-            hw,
-            hh,
+            self.ed.doc.settings.hoop(),
             &self.hoop_label_shown(),
             over,
+            self.prefs.show_sewing_area.then_some(self.prefs.limits.hoop_room),
             crate::cloth_view::Ground::of(&self.ed.doc.settings),
         );
         if self.ws.view_tools.grid {

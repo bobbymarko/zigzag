@@ -188,6 +188,7 @@ pub enum Action {
     ToggleStitchLines,
     TogglePoints,
     ToggleJumps,
+    ToggleSewingArea,
     /// Draw the stitches as realistic thread, or plainly (View ›
     /// Realistic Thread; on the GPU only).
     ToggleRealisticThread,
@@ -658,6 +659,7 @@ pub fn menus() -> Vec<(&'static str, Vec<Entry>)> {
                 Item(Action::ToggleRealisticThread, "Realistic Thread", None),
                 Item(Action::TogglePoints, "Needle Points", None),
                 Item(Action::ToggleJumps, "Jump Stitches", None),
+                Item(Action::ToggleSewingArea, "Sewing Area", None),
                 Item(Action::ToggleDensity, "Density Map", None),
                 Item(Action::ToggleOrder, "Sewing Order", None),
                 Sep,
@@ -1346,6 +1348,7 @@ impl Studio {
             }
             Action::TogglePoints => self.ws.view_tools.points,
             Action::ToggleJumps => self.prefs.show_jumps,
+            Action::ToggleSewingArea => self.prefs.show_sewing_area,
             Action::ToggleRealisticThread => self.prefs.realistic_thread && self.realistic_thread_possible(),
             Action::ToggleEditConnections => self.prefs.edit_connections,
             Action::ToggleEditDirection => self.prefs.edit_direction,
@@ -1690,6 +1693,10 @@ impl Studio {
             }
             Action::ToggleJumps => {
                 self.prefs.show_jumps = !self.prefs.show_jumps;
+                self.prefs.save();
+            }
+            Action::ToggleSewingArea => {
+                self.prefs.show_sewing_area = !self.prefs.show_sewing_area;
                 self.prefs.save();
             }
             Action::ToggleRealisticThread => {

@@ -708,6 +708,10 @@ msgid "Jump Stitches"
 msgstr "Punti di salto"
 
 #: src/studio/commands.rs
+msgid "Sewing Area"
+msgstr "Area di ricamo"
+
+#: src/studio/commands.rs
 msgid "Density Map"
 msgstr "Mappa densità"
 
@@ -1590,8 +1594,8 @@ msgid "Design is {w} × {h} mm; the hoop sews {hoop_w} × {hoop_h} mm. Turned a 
 msgstr "Il disegno è {w} × {h} mm; il telaio ricama {hoop_w} × {hoop_h} mm. Girato di un quarto di giro, entra."
 
 #: src/issue_text.rs
-msgid "Design fits the hoop but isn't centered in it."
-msgstr "Il disegno entra nel telaio ma non è centrato."
+msgid "Outside the hoop's sewing field where it sits: moved to the center, it fits."
+msgstr "Fuori dall'area di ricamo dove si trova: spostato al centro, entra."
 
 #: src/issue_text.rs
 msgid "Close to the hoop's edge: {room} mm away; leave {limit} mm for the presser foot: make it smaller, or use a bigger hoop."
@@ -1600,6 +1604,14 @@ msgstr "Vicino al bordo del telaio: a {room} mm; lascia {limit} mm per il piedin
 #: src/issue_text.rs
 msgid "Close to the hoop's edge: {room} mm away; leave {limit} mm for the presser foot: turn it a quarter turn, which leaves that."
 msgstr "Vicino al bordo del telaio: a {room} mm; lascia {limit} mm per il piedino: gira il disegno di un quarto di giro, così resta quello spazio."
+
+#: src/issue_text.rs
+msgid "Part of the design is outside the hoop's sewing field: a round hoop, or one with rounded corners, leaves its corners unsewn."
+msgstr "Parte del disegno è fuori dall'area di ricamo: un telaio rotondo, o con angoli arrotondati, lascia i suoi angoli non ricamati."
+
+#: src/issue_text.rs
+msgid "Part of the design is outside the hoop's sewing field: a round hoop, or one with rounded corners, leaves its corners unsewn. Turned a quarter turn, it fits."
+msgstr "Parte del disegno è fuori dall'area di ricamo: un telaio rotondo, o con angoli arrotondati, lascia i suoi angoli non ricamati. Ruotato di un quarto di giro, entra."
 
 #: src/issue_text.rs
 msgid "Covered by objects on top; it won't be sewn."
@@ -2836,6 +2848,16 @@ msgstr "Bozza · Approvata {when}"
 #: src/cloud/share.rs
 msgid "Proof · Changes asked for {when}"
 msgstr "Bozza · Modifiche chieste {when}"
+
+#: src/editor/machines.rs
+msgctxt "hoop"
+msgid "round"
+msgstr "rotondo"
+
+#: src/editor/machines.rs
+msgctxt "hoop"
+msgid "oval"
+msgstr "ovale"
 
 #: src/editor/machines.rs src/studio/dock.rs src/studio/patterns.rs
 msgid "Custom"
@@ -5282,6 +5304,14 @@ msgstr "Punti dell'ago"
 #: src/studio/chrome.rs
 msgid "Jump stitches"
 msgstr "Punti di salto"
+
+#: src/studio/chrome.rs src/studio/sew.rs
+msgid "Sewing area"
+msgstr "Area di ricamo"
+
+#: src/studio/chrome.rs
+msgid "Where this hoop lets the machine sew, and inside it the room to leave for the presser foot."
+msgstr "Dove la macchina può ricamare con questo telaio e, all'interno, lo spazio da lasciare per il piedino."
 
 #: src/studio/chrome.rs
 msgid "Density map"
@@ -11054,10 +11084,6 @@ msgstr "Prima di ricamare"
 #: src/studio/sew.rs
 msgid "Serial"
 msgstr "Numero di serie"
-
-#: src/studio/sew.rs
-msgid "Sewing area"
-msgstr "Area di ricamo"
 
 #: src/studio/sew.rs
 msgid "Since service"

@@ -706,6 +706,10 @@ msgid "Jump Stitches"
 msgstr "Sprungstiche"
 
 #: src/studio/commands.rs
+msgid "Sewing Area"
+msgstr "Stickbereich"
+
+#: src/studio/commands.rs
 msgid "Density Map"
 msgstr "Dichtekarte"
 
@@ -1588,8 +1592,8 @@ msgid "Design is {w} × {h} mm; the hoop sews {hoop_w} × {hoop_h} mm. Turned a 
 msgstr "Design ist {w} × {h} mm groß; der Rahmen stickt {hoop_w} × {hoop_h} mm. Um eine Vierteldrehung gedreht passt es."
 
 #: src/issue_text.rs
-msgid "Design fits the hoop but isn't centered in it."
-msgstr "Design passt in den Rahmen, ist aber nicht darin zentriert."
+msgid "Outside the hoop's sewing field where it sits: moved to the center, it fits."
+msgstr "Außerhalb des Stickfelds an seiner jetzigen Stelle: In die Mitte geschoben passt es."
 
 #: src/issue_text.rs
 msgid "Close to the hoop's edge: {room} mm away; leave {limit} mm for the presser foot: make it smaller, or use a bigger hoop."
@@ -1598,6 +1602,14 @@ msgstr "Nah am Rahmenrand: {room} mm entfernt; lass {limit} mm für den Stickfu�
 #: src/issue_text.rs
 msgid "Close to the hoop's edge: {room} mm away; leave {limit} mm for the presser foot: turn it a quarter turn, which leaves that."
 msgstr "Nah am Rahmenrand: {room} mm entfernt; lass {limit} mm für den Stickfuß: Dreh es um eine Vierteldrehung, dann bleibt so viel Platz."
+
+#: src/issue_text.rs
+msgid "Part of the design is outside the hoop's sewing field: a round hoop, or one with rounded corners, leaves its corners unsewn."
+msgstr "Ein Teil des Motivs liegt außerhalb des Stickfelds: Ein runder Rahmen oder einer mit abgerundeten Ecken lässt seine Ecken ungestickt."
+
+#: src/issue_text.rs
+msgid "Part of the design is outside the hoop's sewing field: a round hoop, or one with rounded corners, leaves its corners unsewn. Turned a quarter turn, it fits."
+msgstr "Ein Teil des Motivs liegt außerhalb des Stickfelds: Ein runder Rahmen oder einer mit abgerundeten Ecken lässt seine Ecken ungestickt. Um eine Vierteldrehung gedreht, passt es."
 
 #: src/issue_text.rs
 msgid "Covered by objects on top; it won't be sewn."
@@ -2834,6 +2846,16 @@ msgstr "Proof · Freigegeben {when}"
 #: src/cloud/share.rs
 msgid "Proof · Changes asked for {when}"
 msgstr "Proof · Änderungen gewünscht {when}"
+
+#: src/editor/machines.rs
+msgctxt "hoop"
+msgid "round"
+msgstr "rund"
+
+#: src/editor/machines.rs
+msgctxt "hoop"
+msgid "oval"
+msgstr "oval"
 
 #: src/editor/machines.rs src/studio/dock.rs src/studio/patterns.rs
 msgid "Custom"
@@ -5280,6 +5302,14 @@ msgstr "Einstichpunkte"
 #: src/studio/chrome.rs
 msgid "Jump stitches"
 msgstr "Sprungstiche"
+
+#: src/studio/chrome.rs src/studio/sew.rs
+msgid "Sewing area"
+msgstr "Stickbereich"
+
+#: src/studio/chrome.rs
+msgid "Where this hoop lets the machine sew, and inside it the room to leave for the presser foot."
+msgstr "Wo die Maschine in diesem Rahmen sticken kann, und innen der Platz, der für den Stickfuß frei bleiben soll."
 
 #: src/studio/chrome.rs
 msgid "Density map"
@@ -11052,10 +11082,6 @@ msgstr "Vor dem Sticken"
 #: src/studio/sew.rs
 msgid "Serial"
 msgstr "Seriennummer"
-
-#: src/studio/sew.rs
-msgid "Sewing area"
-msgstr "Stickbereich"
 
 #: src/studio/sew.rs
 msgid "Since service"

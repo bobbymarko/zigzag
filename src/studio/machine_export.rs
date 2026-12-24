@@ -14,8 +14,8 @@ use std::path::{Path, PathBuf};
 
 use crate::app::Studio;
 use eframe::egui;
+use zigzag::hoop::{Hoop, HoopShape};
 use zigzag::i18n::tr;
-use zigzag::machine::profile::smallest_hoop_fitting;
 use zigzag::tr;
 
 /// An export waiting for its answer (see [`Studio::export_prompt`]): the
@@ -53,13 +53,18 @@ impl Studio {
         }
         // (To the 0.1 mm a file is written in, and the size is shown in.)
         let (w, h) = (b.width().round(), b.height().round());
-        let own = [self.hoop_dims()];
         let machine = self.machine().filter(|p| !p.hoops.is_empty());
-        let hoops = machine.map_or(&own[..], |p| &p.hoops[..]);
-        if smallest_hoop_fitting(hoops, (w / 10.0, h / 10.0), true).is_some() {
+        let hoops: Vec<Hoop> = machine.map_or_else(|| vec![self.ed.doc.settings.hoop()], |p| p.all_hoops().collect());
+        // (In one with a shape, the stitches themselves: a round badge fits
+        // a round hoop its box's corners don't.)
+        let fits = |k: &Hoop| {
+            k.fits_size(w / 10.0, h / 10.0, true)
+                || (k.shape != HoopShape::Rect && k.holds(&self.ed.design.reach_in(k), 0.0, true))
+        };
+        if hoops.iter().any(fits) {
             return None;
         }
-        let most = hoops.iter().max_by(|a, b| (a.0 * a.1).total_cmp(&(b.0 * b.1)))?;
+        let most = hoops.iter().max_by(|a, b| (a.w * a.h).total_cmp(&(b.w * b.h)))?.size();
         let size = crate::units::fmt_size(w, h);
         let hoop = crate::units::fmt_size(most.0 * 10.0, most.1 * 10.0);
         Some(match machine {

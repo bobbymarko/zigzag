@@ -11711,6 +11711,23 @@ impl Design {
         b
     }
 
+    /// How far the design reaches, in mm from its origin, as the few points
+    /// that decide whether it fits `hoop`: the corners of its box for a
+    /// rectangle, and for any other shape the corners of the stitches'
+    /// outline (a round badge fits a round hoop its box's corners don't).
+    /// None for a design with no stitches.
+    pub fn reach_in(&self, hoop: &crate::hoop::Hoop) -> Vec<(f64, f64)> {
+        let mm = |p: &P| (p.x / 10.0, p.y / 10.0);
+        let b = self.bounds();
+        if b.is_empty() {
+            return Vec::new();
+        }
+        if hoop.shape == crate::hoop::HoopShape::Rect {
+            return crate::hoop::corners(mm(&b.min), mm(&b.max)).to_vec();
+        }
+        crate::hoop::hull(self.blocks.iter().flat_map(|b| &b.runs).flat_map(|r| r.pts.iter().map(mm)).collect())
+    }
+
     /// Move the design so its bounding box is centered on the origin.
     pub fn center(&mut self) {
         let c = self.bounds().center();

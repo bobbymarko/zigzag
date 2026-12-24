@@ -708,6 +708,10 @@ msgid "Jump Stitches"
 msgstr "Sprongsteken"
 
 #: src/studio/commands.rs
+msgid "Sewing Area"
+msgstr "Borduurgebied"
+
+#: src/studio/commands.rs
 msgid "Density Map"
 msgstr "Dichtheidskaart"
 
@@ -1590,8 +1594,8 @@ msgid "Design is {w} × {h} mm; the hoop sews {hoop_w} × {hoop_h} mm. Turned a 
 msgstr "Ontwerp is {w} × {h} mm; het raam borduurt {hoop_w} × {hoop_h} mm. Een kwartslag gedraaid past het wel."
 
 #: src/issue_text.rs
-msgid "Design fits the hoop but isn't centered in it."
-msgstr "Ontwerp past in het raam, maar is er niet in gecentreerd."
+msgid "Outside the hoop's sewing field where it sits: moved to the center, it fits."
+msgstr "Buiten het borduurveld waar het nu staat: naar het midden verplaatst past het."
 
 #: src/issue_text.rs
 msgid "Close to the hoop's edge: {room} mm away; leave {limit} mm for the presser foot: make it smaller, or use a bigger hoop."
@@ -1600,6 +1604,14 @@ msgstr "Dicht bij de rand van het raam: {room} mm ervandaan; laat {limit} mm vri
 #: src/issue_text.rs
 msgid "Close to the hoop's edge: {room} mm away; leave {limit} mm for the presser foot: turn it a quarter turn, which leaves that."
 msgstr "Dicht bij de rand van het raam: {room} mm ervandaan; laat {limit} mm vrij voor de persvoet: draai het een kwartslag, dan blijft die ruimte over."
+
+#: src/issue_text.rs
+msgid "Part of the design is outside the hoop's sewing field: a round hoop, or one with rounded corners, leaves its corners unsewn."
+msgstr "Een deel van het ontwerp ligt buiten het borduurveld: een rond frame, of een met afgeronde hoeken, laat de hoeken ongeborduurd."
+
+#: src/issue_text.rs
+msgid "Part of the design is outside the hoop's sewing field: a round hoop, or one with rounded corners, leaves its corners unsewn. Turned a quarter turn, it fits."
+msgstr "Een deel van het ontwerp ligt buiten het borduurveld: een rond frame, of een met afgeronde hoeken, laat de hoeken ongeborduurd. Een kwartslag gedraaid past het."
 
 #: src/issue_text.rs
 msgid "Covered by objects on top; it won't be sewn."
@@ -2836,6 +2848,16 @@ msgstr "Proef · Goedgekeurd {when}"
 #: src/cloud/share.rs
 msgid "Proof · Changes asked for {when}"
 msgstr "Proef · Wijzigingen gevraagd {when}"
+
+#: src/editor/machines.rs
+msgctxt "hoop"
+msgid "round"
+msgstr "rond"
+
+#: src/editor/machines.rs
+msgctxt "hoop"
+msgid "oval"
+msgstr "ovaal"
 
 #: src/editor/machines.rs src/studio/dock.rs src/studio/patterns.rs
 msgid "Custom"
@@ -5282,6 +5304,14 @@ msgstr "Naaldpunten"
 #: src/studio/chrome.rs
 msgid "Jump stitches"
 msgstr "Sprongsteken"
+
+#: src/studio/chrome.rs src/studio/sew.rs
+msgid "Sewing area"
+msgstr "Borduurgebied"
+
+#: src/studio/chrome.rs
+msgid "Where this hoop lets the machine sew, and inside it the room to leave for the presser foot."
+msgstr "Waar de machine met dit raam kan borduren, en daarbinnen de ruimte die vrij moet blijven voor de persvoet."
 
 #: src/studio/chrome.rs
 msgid "Density map"
@@ -11054,10 +11084,6 @@ msgstr "Voordat je borduurt"
 #: src/studio/sew.rs
 msgid "Serial"
 msgstr "Serienummer"
-
-#: src/studio/sew.rs
-msgid "Sewing area"
-msgstr "Borduurgebied"
 
 #: src/studio/sew.rs
 msgid "Since service"

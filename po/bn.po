@@ -708,6 +708,10 @@ msgid "Jump Stitches"
 msgstr "জাম্প স্টিচ"
 
 #: src/studio/commands.rs
+msgid "Sewing Area"
+msgstr "সেলাইয়ের জায়গা"
+
+#: src/studio/commands.rs
 msgid "Density Map"
 msgstr "ডেনসিটি ম্যাপ"
 
@@ -1590,8 +1594,8 @@ msgid "Design is {w} × {h} mm; the hoop sews {hoop_w} × {hoop_h} mm. Turned a 
 msgstr "ডিজাইন {w} × {h} mm; হুপে সেলাই হয় {hoop_w} × {hoop_h} mm। সিকি পাক ঘোরালে ধরে যায়।"
 
 #: src/issue_text.rs
-msgid "Design fits the hoop but isn't centered in it."
-msgstr "ডিজাইন হুপে ধরে, তবে হুপের মাঝখানে নেই।"
+msgid "Outside the hoop's sewing field where it sits: moved to the center, it fits."
+msgstr "এখনকার জায়গায় এটি সূচিকর্মের ক্ষেত্রের বাইরে: মাঝখানে নিলে এটি ধরে যায়।"
 
 #: src/issue_text.rs
 msgid "Close to the hoop's edge: {room} mm away; leave {limit} mm for the presser foot: make it smaller, or use a bigger hoop."
@@ -1600,6 +1604,14 @@ msgstr "হুপের কিনারার কাছে: {room} mm দূর�
 #: src/issue_text.rs
 msgid "Close to the hoop's edge: {room} mm away; leave {limit} mm for the presser foot: turn it a quarter turn, which leaves that."
 msgstr "হুপের কিনারার কাছে: {room} mm দূরে; প্রেসার ফুটের জন্য {limit} mm ছাড়ুন: ডিজাইন সিকি পাক ঘোরান, তাতে এই জায়গা থাকে।"
+
+#: src/issue_text.rs
+msgid "Part of the design is outside the hoop's sewing field: a round hoop, or one with rounded corners, leaves its corners unsewn."
+msgstr "ডিজাইনের কিছু অংশ সূচিকর্মের ক্ষেত্রের বাইরে: গোল ফ্রেম বা গোল কোণযুক্ত ফ্রেম এর কোণগুলো সেলাইবিহীন রেখে দেয়।"
+
+#: src/issue_text.rs
+msgid "Part of the design is outside the hoop's sewing field: a round hoop, or one with rounded corners, leaves its corners unsewn. Turned a quarter turn, it fits."
+msgstr "ডিজাইনের কিছু অংশ সূচিকর্মের ক্ষেত্রের বাইরে: গোল ফ্রেম বা গোল কোণযুক্ত ফ্রেম এর কোণগুলো সেলাইবিহীন রেখে দেয়। এক চতুর্থাংশ ঘোরালে এটি ধরে যায়।"
 
 #: src/issue_text.rs
 msgid "Covered by objects on top; it won't be sewn."
@@ -2836,6 +2848,16 @@ msgstr "প্রুফ · {when} অনুমোদিত"
 #: src/cloud/share.rs
 msgid "Proof · Changes asked for {when}"
 msgstr "প্রুফ · {when} বদল চেয়েছেন"
+
+#: src/editor/machines.rs
+msgctxt "hoop"
+msgid "round"
+msgstr "গোল"
+
+#: src/editor/machines.rs
+msgctxt "hoop"
+msgid "oval"
+msgstr "ডিম্বাকার"
 
 #: src/editor/machines.rs src/studio/dock.rs src/studio/patterns.rs
 msgid "Custom"
@@ -5282,6 +5304,14 @@ msgstr "সুইয়ের পয়েন্ট"
 #: src/studio/chrome.rs
 msgid "Jump stitches"
 msgstr "জাম্প স্টিচ"
+
+#: src/studio/chrome.rs src/studio/sew.rs
+msgid "Sewing area"
+msgstr "সেলাইয়ের জায়গা"
+
+#: src/studio/chrome.rs
+msgid "Where this hoop lets the machine sew, and inside it the room to leave for the presser foot."
+msgstr "এই হুপে মেশিন যেখানে সেলাই করতে পারে, আর তার ভেতরে প্রেসার ফুটের জন্য যতটা জায়গা ছাড়তে হবে।"
 
 #: src/studio/chrome.rs
 msgid "Density map"
@@ -11054,10 +11084,6 @@ msgstr "সেলাইয়ের আগে"
 #: src/studio/sew.rs
 msgid "Serial"
 msgstr "সিরিয়াল"
-
-#: src/studio/sew.rs
-msgid "Sewing area"
-msgstr "সেলাইয়ের জায়গা"
 
 #: src/studio/sew.rs
 msgid "Since service"

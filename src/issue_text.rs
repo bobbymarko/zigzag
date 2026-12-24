@@ -135,9 +135,11 @@ says! {
     // In the hoop.
     TOO_BIG = "Design is {w} × {h} mm; the hoop sews {hoop_w} × {hoop_h} mm.";
     TOO_BIG_TURN = "Design is {w} × {h} mm; the hoop sews {hoop_w} × {hoop_h} mm. Turned a quarter turn, it fits.";
-    OFF_CENTER = "Design fits the hoop but isn't centered in it.";
+    OFF_CENTER = "Outside the hoop's sewing field where it sits: moved to the center, it fits.";
     EDGE = "Close to the hoop's edge: {room} mm away; leave {limit} mm for the presser foot: make it smaller, or use a bigger hoop.";
     EDGE_TURN = "Close to the hoop's edge: {room} mm away; leave {limit} mm for the presser foot: turn it a quarter turn, which leaves that.";
+    CORNER_OUT = "Part of the design is outside the hoop's sewing field: a round hoop, or one with rounded corners, leaves its corners unsewn.";
+    CORNER_OUT_TURN = "Part of the design is outside the hoop's sewing field: a round hoop, or one with rounded corners, leaves its corners unsewn. Turned a quarter turn, it fits.";
 
     // Shapes and sizes.
     COVERED = "Covered by objects on top; it won't be sewn.";

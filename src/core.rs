@@ -15,6 +15,7 @@ pub mod document;
 pub mod edited;
 pub mod formats;
 pub mod geom;
+pub mod hoop;
 #[cfg(any(target_arch = "wasm32", test))]
 mod hypot;
 pub mod i18n;

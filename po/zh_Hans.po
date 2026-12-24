@@ -708,6 +708,10 @@ msgid "Jump Stitches"
 msgstr "跳针"
 
 #: src/studio/commands.rs
+msgid "Sewing Area"
+msgstr "刺绣区域"
+
+#: src/studio/commands.rs
 msgid "Density Map"
 msgstr "密度图"
 
@@ -1583,8 +1587,8 @@ msgid "Design is {w} × {h} mm; the hoop sews {hoop_w} × {hoop_h} mm. Turned a 
 msgstr "图案比绣框大：图案为 {w} × {h} mm；绣框能绣 {hoop_w} × {hoop_h} mm。转四分之一圈就能放下。"
 
 #: src/issue_text.rs
-msgid "Design fits the hoop but isn't centered in it."
-msgstr "图案能放进绣框，但没有居中。"
+msgid "Outside the hoop's sewing field where it sits: moved to the center, it fits."
+msgstr "当前位置超出了绣框的刺绣区域：移到中央即可放入。"
 
 #: src/issue_text.rs
 msgid "Close to the hoop's edge: {room} mm away; leave {limit} mm for the presser foot: make it smaller, or use a bigger hoop."
@@ -1593,6 +1597,14 @@ msgstr "靠近绣框边缘：只有 {room} mm；请为压脚留出 {limit} mm：
 #: src/issue_text.rs
 msgid "Close to the hoop's edge: {room} mm away; leave {limit} mm for the presser foot: turn it a quarter turn, which leaves that."
 msgstr "靠近绣框边缘：只有 {room} mm；请为压脚留出 {limit} mm：转四分之一圈就能留出。"
+
+#: src/issue_text.rs
+msgid "Part of the design is outside the hoop's sewing field: a round hoop, or one with rounded corners, leaves its corners unsewn."
+msgstr "设计的一部分超出了绣框的刺绣区域：圆形绣框或圆角绣框会使其角落无法刺绣。"
+
+#: src/issue_text.rs
+msgid "Part of the design is outside the hoop's sewing field: a round hoop, or one with rounded corners, leaves its corners unsewn. Turned a quarter turn, it fits."
+msgstr "设计的一部分超出了绣框的刺绣区域：圆形绣框或圆角绣框会使其角落无法刺绣。旋转四分之一圈即可放入。"
 
 #: src/issue_text.rs
 msgid "Covered by objects on top; it won't be sewn."
@@ -2821,6 +2833,16 @@ msgstr "校样 · {when}已批准"
 #: src/cloud/share.rs
 msgid "Proof · Changes asked for {when}"
 msgstr "校样 · {when}要求修改"
+
+#: src/editor/machines.rs
+msgctxt "hoop"
+msgid "round"
+msgstr "圆形"
+
+#: src/editor/machines.rs
+msgctxt "hoop"
+msgid "oval"
+msgstr "椭圆形"
 
 #: src/editor/machines.rs src/studio/dock.rs src/studio/patterns.rs
 msgid "Custom"
@@ -5209,6 +5231,14 @@ msgstr "针点"
 #: src/studio/chrome.rs
 msgid "Jump stitches"
 msgstr "跳针"
+
+#: src/studio/chrome.rs src/studio/sew.rs
+msgid "Sewing area"
+msgstr "刺绣区域"
+
+#: src/studio/chrome.rs
+msgid "Where this hoop lets the machine sew, and inside it the room to leave for the presser foot."
+msgstr "机器在此绣框内可以刺绣的范围，以及其内侧要为压脚留出的空间。"
 
 #: src/studio/chrome.rs
 msgid "Density map"
@@ -10919,10 +10949,6 @@ msgstr "刺绣之前"
 #: src/studio/sew.rs
 msgid "Serial"
 msgstr "序列号"
-
-#: src/studio/sew.rs
-msgid "Sewing area"
-msgstr "刺绣区域"
 
 #: src/studio/sew.rs
 msgid "Since service"

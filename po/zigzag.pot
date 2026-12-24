@@ -705,6 +705,10 @@ msgid "Jump Stitches"
 msgstr ""
 
 #: src/studio/commands.rs
+msgid "Sewing Area"
+msgstr ""
+
+#: src/studio/commands.rs
 msgid "Density Map"
 msgstr ""
 
@@ -1587,7 +1591,7 @@ msgid "Design is {w} × {h} mm; the hoop sews {hoop_w} × {hoop_h} mm. Turned a 
 msgstr ""
 
 #: src/issue_text.rs
-msgid "Design fits the hoop but isn't centered in it."
+msgid "Outside the hoop's sewing field where it sits: moved to the center, it fits."
 msgstr ""
 
 #: src/issue_text.rs
@@ -1596,6 +1600,14 @@ msgstr ""
 
 #: src/issue_text.rs
 msgid "Close to the hoop's edge: {room} mm away; leave {limit} mm for the presser foot: turn it a quarter turn, which leaves that."
+msgstr ""
+
+#: src/issue_text.rs
+msgid "Part of the design is outside the hoop's sewing field: a round hoop, or one with rounded corners, leaves its corners unsewn."
+msgstr ""
+
+#: src/issue_text.rs
+msgid "Part of the design is outside the hoop's sewing field: a round hoop, or one with rounded corners, leaves its corners unsewn. Turned a quarter turn, it fits."
 msgstr ""
 
 #: src/issue_text.rs
@@ -2832,6 +2844,16 @@ msgstr ""
 
 #: src/cloud/share.rs
 msgid "Proof · Changes asked for {when}"
+msgstr ""
+
+#: src/editor/machines.rs
+msgctxt "hoop"
+msgid "round"
+msgstr ""
+
+#: src/editor/machines.rs
+msgctxt "hoop"
+msgid "oval"
 msgstr ""
 
 #: src/editor/machines.rs src/studio/dock.rs src/studio/patterns.rs
@@ -5278,6 +5300,14 @@ msgstr ""
 
 #: src/studio/chrome.rs
 msgid "Jump stitches"
+msgstr ""
+
+#: src/studio/chrome.rs src/studio/sew.rs
+msgid "Sewing area"
+msgstr ""
+
+#: src/studio/chrome.rs
+msgid "Where this hoop lets the machine sew, and inside it the room to leave for the presser foot."
 msgstr ""
 
 #: src/studio/chrome.rs
@@ -11049,10 +11079,6 @@ msgstr ""
 
 #: src/studio/sew.rs
 msgid "Serial"
-msgstr ""
-
-#: src/studio/sew.rs
-msgid "Sewing area"
 msgstr ""
 
 #: src/studio/sew.rs

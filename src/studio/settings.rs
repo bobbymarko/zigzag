@@ -235,6 +235,9 @@ pub struct Prefs {
     /// Draw the jump stitches between parts of a design (View › Jump
     /// Stitches): for every document, and kept from one launch to the next.
     pub show_jumps: bool,
+    /// Draw where the hoop lets the machine sew, and the room to leave at
+    /// its edge (View › Sewing Area): kept the same way.
+    pub show_sewing_area: bool,
     /// Snap to the grid while it's showing (View › Snap to Grid): kept the
     /// same way.
     pub snap_to_grid: bool,
@@ -315,6 +318,7 @@ impl Default for Prefs {
             share_defaults: None,
             advanced: true,
             show_jumps: true,
+            show_sewing_area: false,
             snap_to_grid: true,
             smart_guides: true,
             edit_connections: true,
@@ -498,6 +502,9 @@ impl Prefs {
         }
         if let Some(on) = v["show_jumps"].as_bool() {
             p.show_jumps = on;
+        }
+        if let Some(on) = v["show_sewing_area"].as_bool() {
+            p.show_sewing_area = on;
         }
         p.view = KeptView::from_json(&v["view"]);
         if let Some(on) = v["fabric_list"].as_bool() {
@@ -725,6 +732,7 @@ impl Prefs {
             v["night_theme"] = self.night_theme.clone().into();
         }
         v["snap_to_grid"] = self.snap_to_grid.into();
+        v["show_sewing_area"] = self.show_sewing_area.into();
         v["font_preview_share"] = self.font_preview_share.into();
         v["view"] = self.view.to_json();
         if let Some(dir) = path.parent() {
@@ -2090,9 +2098,36 @@ impl Studio {
                 }
                 if let Some(k) = drop {
                     p.hoops.remove(k);
-                    if !p.has_hoop(p.default_hoop) {
+                    if !p.hoops.iter().any(|&h| profile::same_hoop(h, p.default_hoop)) {
                         p.default_hoop = p.hoops[0];
                     }
+                }
+                // Round ones and the like: to choose for a design, but not
+                // what a new document starts in.
+                let mut drop: Option<usize> = None;
+                for (k, &h) in p.shaped_hoops.iter().enumerate() {
+                    ui.horizontal(|ui| {
+                        ui.set_min_height(ROW_H);
+                        let name = crate::machines::shaped_hoop_name(h);
+                        if !e_hoops {
+                            value(ui, &name);
+                            return;
+                        }
+                        ui.allocate_ui_with_layout(
+                            Vec2::new(HOOP_W, ROW_H),
+                            egui::Layout::left_to_right(egui::Align::Center),
+                            |ui| {
+                                ui.set_min_width(HOOP_W);
+                                ui.label(name);
+                            },
+                        );
+                        if icon_button(ui, Icon::Close, tr("Remove Hoop"), false, 20.0).clicked() {
+                            drop = Some(k);
+                        }
+                    });
+                }
+                if let Some(k) = drop {
+                    p.shaped_hoops.remove(k);
                 }
             });
         });
@@ -2113,7 +2148,7 @@ impl Studio {
                         egui::WidgetInfo::labeled(egui::Role::SpinButton, true, tr("New hoop height"))
                     });
                 if ui
-                    .add_enabled(!p.has_hoop(new_hoop), egui::Button::new(tr("Add Hoop")))
+                    .add_enabled(!p.hoops.iter().any(|&h| profile::same_hoop(h, new_hoop)), egui::Button::new(tr("Add Hoop")))
                     .clicked()
                 {
                     p.hoops.push(new_hoop);
@@ -3481,6 +3516,8 @@ mod tests {
         p.auto_update = false;
         assert!(p.show_jumps, "jump stitches drawn unless they're turned off");
         p.show_jumps = false;
+        assert!(!p.show_sewing_area, "the sewing area only when it's asked for");
+        p.show_sewing_area = true;
         assert!(p.snap_to_grid, "snap to grid on unless it's turned off");
         p.snap_to_grid = false;
         assert!(p.smart_guides, "smart guides on unless they're turned off");

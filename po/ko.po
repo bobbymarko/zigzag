@@ -708,6 +708,10 @@ msgid "Jump Stitches"
 msgstr "점프 스티치"
 
 #: src/studio/commands.rs
+msgid "Sewing Area"
+msgstr "자수 영역"
+
+#: src/studio/commands.rs
 msgid "Density Map"
 msgstr "밀도 맵"
 
@@ -1583,8 +1587,8 @@ msgid "Design is {w} × {h} mm; the hoop sews {hoop_w} × {hoop_h} mm. Turned a 
 msgstr "디자인이 자수틀보다 큼: 디자인은 {w} × {h} mm이고, 자수틀이 수놓을 수 있는 범위는 {hoop_w} × {hoop_h} mm입니다. 90도 돌리면 맞습니다."
 
 #: src/issue_text.rs
-msgid "Design fits the hoop but isn't centered in it."
-msgstr "디자인이 자수틀에 맞지만 중앙에 있지 않습니다."
+msgid "Outside the hoop's sewing field where it sits: moved to the center, it fits."
+msgstr "현재 위치가 자수 영역 밖에 있습니다. 가운데로 옮기면 들어갑니다."
 
 #: src/issue_text.rs
 msgid "Close to the hoop's edge: {room} mm away; leave {limit} mm for the presser foot: make it smaller, or use a bigger hoop."
@@ -1593,6 +1597,14 @@ msgstr "자수틀 가장자리에 가까움: {room} mm 떨어져 있습니다. �
 #: src/issue_text.rs
 msgid "Close to the hoop's edge: {room} mm away; leave {limit} mm for the presser foot: turn it a quarter turn, which leaves that."
 msgstr "자수틀 가장자리에 가까움: {room} mm 떨어져 있습니다. 노루발을 위해 {limit} mm를 남기세요. 90도 돌리면 그만큼 남습니다."
+
+#: src/issue_text.rs
+msgid "Part of the design is outside the hoop's sewing field: a round hoop, or one with rounded corners, leaves its corners unsewn."
+msgstr "디자인의 일부가 자수 영역 밖에 있습니다. 원형 프레임이나 모서리가 둥근 프레임에서는 모서리가 자수되지 않습니다."
+
+#: src/issue_text.rs
+msgid "Part of the design is outside the hoop's sewing field: a round hoop, or one with rounded corners, leaves its corners unsewn. Turned a quarter turn, it fits."
+msgstr "디자인의 일부가 자수 영역 밖에 있습니다. 원형 프레임이나 모서리가 둥근 프레임에서는 모서리가 자수되지 않습니다. 90도 회전하면 들어갑니다."
 
 #: src/issue_text.rs
 msgid "Covered by objects on top; it won't be sewn."
@@ -2821,6 +2833,16 @@ msgstr "시안 · {when} 승인됨"
 #: src/cloud/share.rs
 msgid "Proof · Changes asked for {when}"
 msgstr "시안 · {when} 수정 요청됨"
+
+#: src/editor/machines.rs
+msgctxt "hoop"
+msgid "round"
+msgstr "원형"
+
+#: src/editor/machines.rs
+msgctxt "hoop"
+msgid "oval"
+msgstr "타원형"
 
 #: src/editor/machines.rs src/studio/dock.rs src/studio/patterns.rs
 msgid "Custom"
@@ -5209,6 +5231,14 @@ msgstr "바늘 땀"
 #: src/studio/chrome.rs
 msgid "Jump stitches"
 msgstr "점프 스티치"
+
+#: src/studio/chrome.rs src/studio/sew.rs
+msgid "Sewing area"
+msgstr "자수 영역"
+
+#: src/studio/chrome.rs
+msgid "Where this hoop lets the machine sew, and inside it the room to leave for the presser foot."
+msgstr "이 자수틀에서 기계가 수놓을 수 있는 영역과, 그 안쪽에 노루발을 위해 남겨 둘 여유입니다."
 
 #: src/studio/chrome.rs
 msgid "Density map"
@@ -10919,10 +10949,6 @@ msgstr "수놓기 전에"
 #: src/studio/sew.rs
 msgid "Serial"
 msgstr "일련번호"
-
-#: src/studio/sew.rs
-msgid "Sewing area"
-msgstr "자수 영역"
 
 #: src/studio/sew.rs
 msgid "Since service"

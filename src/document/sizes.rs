@@ -201,8 +201,7 @@ impl Document {
     /// this size.
     fn at_scale(&self, m: &Measure, scale: f64, hoop_mm: (f64, f64)) -> Result<Document> {
         let mut doc = self.clone();
-        doc.settings.hoop = hoop_mm;
-        doc.settings.hoop_preset = None;
+        doc.settings.set_hoop(crate::hoop::Hoop::rect(hoop_mm.0, hoop_mm.1), None);
         let all: Vec<usize> = (0..doc.shapes.len()).collect();
         let to = affine_mul(
             translation(P::default() - m.extent(scale).center()),
