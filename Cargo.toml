@@ -6,7 +6,7 @@ exclude = ["vendor/vectorcraft-geom", "vendor/vectorcraft-trace", "vendor/winit"
 resolver = "3"
 
 [workspace.package]
-version = "0.1.27"
+version = "0.1.28"
 edition = "2024"
 rust-version = "1.95"
 license = "Apache-2.0"

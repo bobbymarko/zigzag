@@ -1472,18 +1472,18 @@ dependencies = [
 
 [[package]]
 name = "zigzag"
-version = "0.1.27"
+version = "0.1.28"
 dependencies = [
  "anyhow",
  "muda",
  "winresource",
  "zigzag-core",
- "zigzag-editor 0.1.27",
+ "zigzag-editor 0.1.28",
 ]
 
 [[package]]
 name = "zigzag-core"
-version = "0.1.27"
+version = "0.1.28"
 dependencies = [
  "anyhow",
  "base64",
@@ -1516,7 +1516,7 @@ dependencies = [
 
 [[package]]
 name = "zigzag-editor"
-version = "0.1.27"
+version = "0.1.28"
 dependencies = [
  "anyhow",
  "epaint",
