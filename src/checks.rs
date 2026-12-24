@@ -2300,6 +2300,10 @@ fn unfilled_width(s: &Shape) -> Option<f64> {
 /// where it would have a warning of its own: changed to it and back, each
 /// said to use the other.)
 pub fn sews_as_satin(s: &Shape, opt: &PlanOptions) -> bool {
+    // (Its stitches are given: another type wouldn't change them.)
+    if s.is_stitched_area() {
+        return false;
+    }
     let settings = satin_facts_key(2, s, opt);
     let found = facts(&s.geometry, Some(settings), || {
         let mut satin = s.clone();
@@ -2637,7 +2641,9 @@ fn object_issues(
                     );
                 }
             }
-            (_, Kind::Satin) => {
+            // (Not one whose stitches are given: they aren't sewn by its
+            // columns. A stitch too long is found in the stitches.)
+            (_, Kind::Satin) if !s.is_stitched_area() => {
                 let Some((max, mean, share)) = satin_widths(s, opt) else {
                     continue;
                 };

@@ -4707,6 +4707,9 @@ pub fn coverage(shape: &Shape) -> Option<(Vec<Polyline>, FillRule)> {
         (Kind::Contour | Kind::Applique, Geometry::Fill { rings, rule }) => {
             Some((rings.clone(), *rule))
         }
+        (Kind::Satin, Geometry::Fill { rings, rule }) if shape.is_stitched_area() => {
+            Some((rings.clone(), *rule))
+        }
         (Kind::Satin, _) => Some((
             satin_columns(shape).into_iter().flatten().collect(),
             FillRule::NonZero,
@@ -5046,7 +5049,7 @@ impl Kept {
 
     /// [`coverage`], a satin's from its kept columns.
     fn coverage(&self, shape: &Shape) -> Cover {
-        if shape.params.kind.unwrap_or(Kind::Fill) == Kind::Satin {
+        if shape.params.kind.unwrap_or(Kind::Fill) == Kind::Satin && !shape.is_stitched_area() {
             return Some((
                 self.satin(shape)
                     .columns
@@ -6143,7 +6146,7 @@ fn effective_geometry_for(
             hash_fill_cover(&s.params, &mut h);
             if kind == Kind::Satin {
                 s.params.hash_canonical(&mut h);
-                (s.outline, s.part, &s.joined).hash(&mut h);
+                (s.outline, s.part, &s.joined, s.is_stitched_area()).hash(&mut h);
                 s.satin_guides.hash(&mut h);
             }
             h.finish()
@@ -6200,7 +6203,7 @@ fn effective_geometry_for(
             .iter()
             .flat_map(|(_, _, on_top)| on_top)
             .map(|&j| &shapes[j])
-            .filter(|s| s.params.kind.unwrap_or(Kind::Fill) == Kind::Satin),
+            .filter(|s| s.params.kind.unwrap_or(Kind::Fill) == Kind::Satin && !s.is_stitched_area()),
     );
     let mut asked = HashSet::new();
     let covers: Vec<(usize, (Vec<Polyline>, FillRule))> = missing
@@ -6437,7 +6440,7 @@ fn plan_shown(name: &str, shapes: &[Shape], opt: &PlanOptions, cache: &mut PlanC
             }
             if kind == Kind::Satin {
                 s.params.hash_canonical(&mut h);
-                (s.outline, s.part, &s.joined).hash(&mut h);
+                (s.outline, s.part, &s.joined, s.is_stitched_area()).hash(&mut h);
                 s.satin_guides.hash(&mut h);
             }
         }

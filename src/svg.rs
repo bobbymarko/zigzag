@@ -142,6 +142,16 @@ impl Shape {
         self.satin_guides.as_ref().filter(|_| self.keeps_satin_guides())
     }
 
+    /// Whether it's an area whose stitches are given (lettering in a BX
+    /// font, or edited by hand) and not made from its outline. What it
+    /// covers is that outline, whatever its type: no satin columns are
+    /// looked for in it, which none of its stitches would be sewn by. (In
+    /// a BX letter, traced from its stitches, that's slow work.) Not a
+    /// border, sewn along the outline: that doesn't cover what's inside.
+    pub fn is_stitched_area(&self) -> bool {
+        self.stitches.is_some() && matches!(self.geometry, Geometry::Fill { .. }) && !self.params.is_border()
+    }
+
     /// Lettering in a single-line font (see `retraced`): lines that are a
     /// fill's. Each line is a stroke of a letter, sewn along itself; never
     /// two of them the rails of one column.

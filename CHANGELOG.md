@@ -59,6 +59,14 @@
   native one, it now says what to do instead: type your text in
   Embrilliance, export it as a PES and open that in ZigZag.
 - **Font Explorer**'s button, beside the font menu, is now a row of books.
+- Kerning on the second line of a text, and those after it, moves the letter
+  you set it on. Before, it moved the letter after, or none at all in a BX
+  font. Designs already saved open with their kerning in the right place, so
+  check the spacing of any you had adjusted to make up for it. Thanks to
+  Steven Horner.
+- Lettering in a BX font set to **Satin** no longer takes seconds to work out
+  when it's over something else. Its stitches are the font's own either way.
+  Thanks to Steven Horner.
 
 ### Satin
 

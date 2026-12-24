@@ -1210,7 +1210,9 @@ impl Workspace {
                 .filter(|(b, _)| ul & b != 0)
                 .map(|(_, n)| *n)
                 .collect();
-                settings.insert("mean_width_mm".into(), json!(mm(w)));
+                if !s.is_stitched_area() {
+                    settings.insert("mean_width_mm".into(), json!(mm(w)));
+                }
                 if matches!(s.geometry, Geometry::Fill { .. }) {
                     settings.insert("border".into(), json!(p.is_border()));
                     settings.insert("cut".into(), json!(p.satin_cut()));
@@ -5633,7 +5635,7 @@ impl Workspace {
                         }));
                     }
                 }
-                Kind::Satin => {
+                Kind::Satin if !s.is_stitched_area() => {
                     let w = crate::editor::objects::mean_satin_width(s);
                     if w >= f.satin_underlay_from.max(1.5) && p.satin_underlay_for(&f, w) == 0 {
                         underlay_off.push(json!({
@@ -5800,7 +5802,7 @@ impl Workspace {
                 if last != Some(i) {
                     why.push("it isn't sewn last: a border sewn early perforates the backing, and what's sewn after it pulls the patch out of shape inside it. Move it to the end of the sewing order (move_object to the last place)");
                 }
-                if width < 2.5 {
+                if width < 2.5 && !shapes[i].is_stitched_area() {
                     why.push("it's narrower than 2.5 mm: if this is a patch to be cut out, its edge needs 3 to 5 mm of satin to cover the cut and hold it (as a frame sewn on a garment it's fine)");
                 }
                 (!why.is_empty()).then(|| {
@@ -5836,7 +5838,7 @@ impl Workspace {
         for &i in live.iter().filter(|&&i| kind(i) == Kind::Satin) {
             let p = &shapes[i].params;
             let Some(m) = p.satin_underlay else { continue };
-            if !p.underlay_on() || m == 0 {
+            if !p.underlay_on() || m == 0 || shapes[i].is_stitched_area() {
                 continue;
             }
             let w = crate::editor::objects::mean_satin_width(&shapes[i]);

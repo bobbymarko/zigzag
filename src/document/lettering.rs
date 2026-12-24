@@ -273,15 +273,29 @@ impl TextSpec {
 
     /// SVG `dx`: one shift per character (the kerns), or nothing.
     fn dx_attr(&self) -> String {
+        match self.dx_list(false) {
+            list if list.is_empty() => String::new(),
+            list => format!(" dx=\"{list}\""),
+        }
+    }
+
+    /// The kerns as a `dx` list. A line's end isn't a character of the
+    /// `<text>` (each line is a `<tspan>`), so it has no place in it.
+    /// `breaks`: with one all the same, as up to 0.1.27 (see
+    /// [`kerning_in_place`]).
+    fn dx_list(&self, breaks: bool) -> String {
         if self.kern.is_empty() {
             return String::new();
         }
-        let n = self.case.apply(&self.text).chars().count();
+        let set = self.case.apply(&self.text);
+        let n = set.chars().count();
         let last = self.kern.iter().map(|(k, _)| *k).max().unwrap_or(0).min(n);
-        let list: Vec<String> = (0..=last)
-            .map(|k| crate::params::fmt_num(self.kern_at(k)))
-            .collect();
-        format!(" dx=\"{}\"", list.join(" "))
+        (0..=last)
+            .zip(set.chars().map(Some).chain([None]))
+            .filter(|(_, c)| breaks || !matches!(c, Some('\n' | '\r')))
+            .map(|(k, _)| crate::params::fmt_num(self.kern_at(k)))
+            .collect::<Vec<_>>()
+            .join(" ")
     }
 
     /// The text as set: case applied, lines split. (A carriage return,
@@ -411,6 +425,29 @@ pub(super) fn families_quoted(xml: &str) -> Option<String> {
         .filter_map(|n| n.attribute_node("font-family"))
         .filter(|a| unread(a.value()))
         .map(|a| (a.range_value(), xml_escape(&quote_css_family(a.value().trim(), true)).replace("&apos;", "'")))
+        .collect();
+    (!edits.is_empty()).then(|| super::apply_edits(xml, edits))
+}
+
+/// `xml` with the kerning of its lettering's later lines where it was set.
+/// Up to 0.1.27 each line's end had a place in the `dx` list, though it's
+/// no character of the text: the kerns after one came a letter late, and
+/// the last were lost. None where there are none. (Only a list that's just
+/// what was written then is changed.)
+pub(super) fn kerning_in_place(xml: &str) -> Option<String> {
+    if !xml.contains("data-tl-lettering") || !xml.contains(" dx=\"") || !xml.contains("kern=") {
+        return None;
+    }
+    let doc = svg::parse_xml(xml).ok()?;
+    let edits: Vec<_> = doc
+        .descendants()
+        .filter(|n| n.tag_name().name() == "text")
+        .filter_map(|n| {
+            let (data, dx) = (n.attribute("data-tl-lettering")?, n.attribute_node("dx")?);
+            let spec = TextSpec::parse_data(data, set_text(n), [0; 3], Kind::Fill);
+            let now = spec.dx_list(false);
+            (dx.value() == spec.dx_list(true) && dx.value() != now).then(|| (dx.range_value(), now))
+        })
         .collect();
     (!edits.is_empty()).then(|| super::apply_edits(xml, edits))
 }
@@ -1668,52 +1705,51 @@ fn has_clip_path(n: roxmltree::Node) -> bool {
             .is_some_and(|s| s.to_ascii_lowercase().contains("clip-path"))
 }
 
+/// Are a `<text>`'s spaces kept (as all text set since they were is)?
+fn spaces_kept(n: roxmltree::Node) -> bool {
+    let xml_space = ("http://www.w3.org/XML/1998/namespace", "space");
+    n.ancestors().find_map(|a| a.attribute(xml_space)) == Some("preserve")
+}
+
+/// The words of a `<text>` ZigZag wrote. Lines are tspans; a textPath
+/// holds one line.
+fn set_text(n: roxmltree::Node) -> String {
+    let words = |n: roxmltree::Node| -> String {
+        n.descendants().filter(|d| d.is_text()).filter_map(|d| d.text()).collect()
+    };
+    let mut spans: Vec<String> = n
+        .children()
+        .filter(|c| c.is_element() && c.tag_name().name() == "tspan")
+        .map(words)
+        .collect();
+    if spans.is_empty() {
+        spans.push(words(n));
+    }
+    // (Text from before spaces were kept is read as it's drawn, its spaces
+    // collapsed: see `as_drawn`.)
+    if !spaces_kept(n) {
+        as_drawn(&mut spans);
+    }
+    spans.join("\n")
+}
+
 /// The lettering settings recorded on a `<text>` element (`s` is its shape).
 fn lettering_of(n: roxmltree::Node, s: &crate::svg::Shape) -> Option<TextSpec> {
     if n.tag_name().name() != "text" {
         return None;
     }
     let kind = s.params.kind.unwrap_or(Kind::Fill);
-    // Are its spaces kept (as all text set since they were is)? Text from
-    // before is read as it's drawn, its spaces collapsed: see `as_drawn`.
-    let xml_space = ("http://www.w3.org/XML/1998/namespace", "space");
-    let kept = n.ancestors().find_map(|a| a.attribute(xml_space)) == Some("preserve");
     let Some(data) = n.attribute("data-tl-lettering") else {
         // Text that has been through Illustrator: what's in its id.
         let mut spec = TextSpec::from_id(&s.id, s.color, kind)?;
-        if !kept {
+        if !spaces_kept(n) {
             let mut lines: Vec<String> = spec.text.split('\n').map(str::to_string).collect();
             as_drawn(&mut lines);
             spec.text = lines.join("\n");
         }
         return Some(spec);
     };
-    // Lines are tspans; a textPath holds one line.
-    let text: String = {
-        let mut spans: Vec<String> = n
-            .children()
-            .filter(|c| c.is_element() && c.tag_name().name() == "tspan")
-            .map(|c| {
-                c.descendants()
-                    .filter(|d| d.is_text())
-                    .filter_map(|d| d.text())
-                    .collect()
-            })
-            .collect();
-        if spans.is_empty() {
-            spans.push(
-                n.descendants()
-                    .filter(|d| d.is_text())
-                    .filter_map(|d| d.text())
-                    .collect(),
-            );
-        }
-        if !kept {
-            as_drawn(&mut spans);
-        }
-        spans.join("\n")
-    };
-    let mut spec = TextSpec::parse_data(data, text, s.color, kind);
+    let mut spec = TextSpec::parse_data(data, set_text(n), s.color, kind);
     if data.contains("onpath=1")
         && let Some(prev) = n.prev_sibling_element()
         && prev.tag_name().name() == "path"
@@ -2642,6 +2678,47 @@ mod tests {
         let mut none = back.clone();
         none.set_kern(1, 0.0);
         assert!(none.kern.is_empty());
+    }
+
+    #[test]
+    fn kerning_on_later_lines_moves_its_own_letter() {
+        let set = |text: &str, kern: Vec<(usize, f64)>| {
+            let mut d = Document::empty();
+            let spec = TextSpec { text: text.into(), size_mm: 20.0, align: Align::Left, kern, ..TextSpec::default() };
+            let i = d.add_lettering(&spec, (0.0, 0.0)).unwrap();
+            (d, i)
+        };
+        // How far each letter of the last line is from the line's first.
+        let places = |(d, i): &(Document, usize), from: usize| -> Vec<f64> {
+            let boxes = d.glyph_boxes(*i);
+            let x: Vec<f64> = boxes.iter().filter(|b| b.chars.start >= from).map(|b| b.left_mid().x).collect();
+            assert_eq!(x.len(), 3);
+            x.iter().map(|v| v - x[0]).collect()
+        };
+        for (text, from) in [("AB\nCDE", 3), ("AB\n\nCDE", 4)] {
+            let plain = places(&set(text, vec![]), from);
+            // Before the D, then before the E, the last letter of all.
+            for at in [1, 2] {
+                let kerned = places(&set(text, vec![(from + at, 5.0)]), from);
+                for (k, (a, b)) in plain.iter().zip(&kerned).enumerate() {
+                    let want = if k >= at { 50.0 } else { 0.0 };
+                    assert!((b - a - want).abs() < 1.0, "{text:?} at {at}: {plain:?} -> {kerned:?}");
+                }
+            }
+        }
+        // A file from before, with a place in the list for the line's end,
+        // opens with its kerning where it was set.
+        let new = set("AB\nCDE", vec![(1, -1.0), (5, 5.0)]).0.to_svg().unwrap();
+        assert!(new.contains("dx=\"0 -1 0 0 5\""), "{new}");
+        assert_eq!(kerning_in_place(&new), None);
+        let old = new.replace("dx=\"0 -1 0 0 5\"", "dx=\"0 -1 0 0 0 5\"");
+        assert_eq!(kerning_in_place(&old).as_deref(), Some(new.as_str()));
+        let (a, b) = [&new, &old].map(|x| Document::from_svg(x, "t", None).unwrap()).into();
+        assert!((svg::shapes_bounds(&a.shapes).width() - svg::shapes_bounds(&b.shapes).width()).abs() < 1e-6);
+        assert_eq!(b.lettering(0).unwrap().kern, vec![(1, -1.0), (5, 5.0)]);
+        // A list that something else wrote is left alone, as is one line's.
+        assert_eq!(kerning_in_place(&new.replace("dx=\"0 -1 0 0 5\"", "dx=\"0 3\"")), None);
+        assert_eq!(kerning_in_place(&set("AB", vec![(1, 2.0)]).0.to_svg().unwrap()), None);
     }
 
     /// An id as Illustrator writes it back: `=` and `%` escaped.

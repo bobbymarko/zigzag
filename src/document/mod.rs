@@ -659,6 +659,7 @@ impl Document {
         let xml = carry::entities_written_out(&xml).unwrap_or(xml);
         let xml = uses::written_out(&xml).unwrap_or(xml);
         let xml = lettering::families_quoted(&xml).unwrap_or(xml);
+        let xml = lettering::kerning_in_place(&xml).unwrap_or(xml);
         let (xml, _) = prepare_ids(&xml, &mut 0)?;
         let settings = root_settings(&xml);
         // (What's added from here on is numbered after what's in the file.)
