@@ -284,6 +284,16 @@ impl Workspace {
                 self.path_edit.selected.clear();
                 self.path_edit.points_of = Some(uid);
             }
+            // (Taking away with none picked: from all of them, as the Lasso
+            // does with an object selected whole.)
+            if mode == Mode::Subtract && self.path_edit.selected.is_empty() {
+                let path = ed.doc.edit_path(c.index).unwrap_or_default();
+                self.path_edit.selected = path
+                    .iter()
+                    .enumerate()
+                    .flat_map(|(s, sp)| (0..sp.anchors.len()).map(move |k| (s, k)))
+                    .collect();
+            }
             let had: std::collections::HashSet<AnchorRef> = self.path_edit.selected.iter().copied().collect();
             let sel = &mut self.path_edit.selected;
             match mode {

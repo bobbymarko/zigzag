@@ -261,6 +261,21 @@ mod tests {
         h.run_steps(3);
     }
     #[test]
+    fn a_point_box_let_go_over_a_satins_direction_is_finished() {
+        let mut h = studio();
+        drag(&mut h, P::new(-20.0, 0.0), P::new(20.0, 0.0));
+        h.state_mut().set_tool(Tool::Direct);
+        h.run_steps(3);
+        assert_eq!(h.state().ws.direct_satin_guides(&h.state().ed), Some(0));
+        let was = ends(&h);
+        // From off the satin to the middle of its line: the top left corner.
+        drag(&mut h, P::new(-60.0, -80.0), P::new(5.0, 0.0));
+        assert!(h.state().ws.marquee.is_none());
+        assert_eq!(h.state().ws.path_edit.selected, vec![(0, 0)]);
+        assert_eq!(ends(&h), was, "the line stays");
+    }
+
+    #[test]
     fn satin_guides_canvas_direction_edits_and_history() {
         let mut h = studio();
         assert!(h.state().ed.design.stitch_count() > 0);

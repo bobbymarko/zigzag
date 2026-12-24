@@ -318,8 +318,12 @@ impl Workspace {
             ed.pick(p, tol)
                 .or_else(|| (self.tool == Tool::Select).then(|| ed.text_at(p, tol)).flatten())
         });
+        // (A selection box being dragged out keeps the pointer till it's let
+        // go of, whatever it's over: one of the controls below taking it
+        // for its own would leave the box hanging.)
+        let boxing = self.marquee.is_some();
         // Text on a path's brackets take the pointer before anything else.
-        let bracket_busy = !space && self.path_text_canvas(ed, input, rect);
+        let bracket_busy = !space && !boxing && self.path_text_canvas(ed, input, rect);
         // With the Selection tools, a double-click on the selected fill's
         // direction line takes up the Fill Angle tool, where the line's
         // points are to drag. (Not dragged where they are with these
@@ -344,7 +348,7 @@ impl Workspace {
             }
             self.borrowed = None;
         }
-        let free = !space && !bracket_busy && self.borrowed.is_none();
+        let free = !space && !boxing && !bracket_busy && self.borrowed.is_none();
         if free && self.tool == Tool::Select && !shift && !alt && !input.mods.command && !input.escape {
             self.take_up_division(ed, input, rect);
         }
@@ -443,11 +447,11 @@ impl Workspace {
         let in_stitches = self.view_tools.stitch_edit.is_some();
         // (A satin's stitch directions, before the outline they end on.)
         let guide_busy =
-            !space && !bracket_busy && !on_line && !lent && self.satin_guide_direct(ed, input, rect, tol);
+            !space && !boxing && !bracket_busy && !on_line && !lent && self.satin_guide_direct(ed, input, rect, tol);
         // (A contour's own markers, before the outline's points too.)
         let direct = self.tool == Tool::Direct;
         let direct_marker =
-            direct && !space && !bracket_busy && !guide_busy && self.markers_canvas(ed, input, rect);
+            direct && !space && !boxing && !bracket_busy && !guide_busy && self.markers_canvas(ed, input, rect);
         if direct && !space && !bracket_busy && !on_line && !lent && !guide_busy && !direct_marker {
             let mods = crate::editor::tools::layout::DragMods {
                 shift,
@@ -475,7 +479,7 @@ impl Workspace {
             self.point_tool_canvas(ed, input, overlay, rect, tol, alt);
         }
         let marker_busy =
-            bracket_busy || guide_busy || direct_marker || (!space && !direct && self.markers_canvas(ed, input, rect));
+            bracket_busy || guide_busy || direct_marker || (!space && !boxing && !direct && self.markers_canvas(ed, input, rect));
         if self.tool == Tool::Rotate && !space && !marker_busy {
             let mods = crate::editor::tools::layout::DragMods {
                 shift,
@@ -487,7 +491,7 @@ impl Workspace {
         }
         // A corner's widget takes the pointer before the selection box's
         // handles and the shape under it.
-        let corner_busy = !space && !marker_busy && {
+        let corner_busy = !space && !boxing && !marker_busy && {
             let mods = crate::editor::tools::layout::DragMods {
                 shift,
                 alt,

@@ -3808,6 +3808,7 @@ impl Studio {
         if space_down
             && self.ws.space_pan.is_none()
             && self.ws.drag.is_none()
+            && self.ws.marquee.is_none()
             && self.ws.path_edit.drag.is_none()
             && self.ws.view_tools.pen_press.is_none()
         {

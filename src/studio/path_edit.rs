@@ -500,6 +500,70 @@ mod tests {
     }
 
     #[test]
+    fn a_box_let_go_over_a_contours_center_is_finished() {
+        use zigzag::stitch::contour::Follow;
+        for tool in [Tool::Direct, Tool::Select] {
+            let mut h = squares();
+            h.state_mut().set_tool(tool);
+            h.state_mut().set_selection(&[0]);
+            let p = &mut h.state_mut().ed.doc.shapes[0].params;
+            (p.kind, p.follow) = (Some(Kind::Contour), Some(Follow::Circle));
+            h.run_steps(3);
+            let (lo, hi) = grown(&h, 0, 30.0);
+            let mid = P::new((lo.x + hi.x) / 2.0, (lo.y + hi.y) / 2.0);
+            drag_with(&mut h, egui::Modifiers::NONE, lo, mid);
+            assert!(h.state().ws.marquee.is_none(), "{tool:?}");
+            assert_eq!(h.state().sel_indices(), vec![0], "{tool:?}");
+            let picked: &[AnchorRef] = if tool == Tool::Direct { &[(0, 0)] } else { &[] };
+            assert_eq!(h.state().ws.path_edit.selected, picked, "{tool:?}");
+        }
+    }
+
+    #[test]
+    fn space_pressed_in_the_middle_of_a_box_leaves_it_be() {
+        for tool in [Tool::Direct, Tool::Select] {
+            let mut h = squares();
+            h.state_mut().set_tool(tool);
+            h.state_mut().set_selection(&[0]);
+            h.run_steps(2);
+            let view = h.state().ws.view.center;
+            let (lo, hi) = grown(&h, 0, 30.0);
+            let (from, to) = (screen(&h, lo), screen(&h, hi));
+            h.hover_at(from);
+            h.run_steps(1);
+            h.drag_at(from);
+            h.run_steps(1);
+            h.hover_at(from.lerp(to, 0.7));
+            h.run_steps(2);
+            assert!(h.state().ws.marquee.is_some(), "{tool:?}");
+            h.key_down(Key::Space);
+            h.run_steps(1);
+            h.hover_at(to);
+            h.run_steps(1);
+            h.drop_at(to);
+            h.run_steps(2);
+            h.key_up(Key::Space);
+            h.run_steps(2);
+            assert!(!h.state().ws.has_active_gesture(), "{tool:?}");
+            assert_eq!(h.state().ws.view.center, view, "{tool:?}: no pan");
+            assert_eq!(h.state().sel_indices(), vec![0], "{tool:?}");
+            let picked = if tool == Tool::Direct { 4 } else { 0 };
+            assert_eq!(h.state().ws.path_edit.selected.len(), picked, "{tool:?}");
+        }
+    }
+
+    #[test]
+    fn a_box_takes_points_away_from_an_object_with_none_picked() {
+        let mut h = squares();
+        h.state_mut().set_selection(&[0]);
+        h.run_steps(2);
+        let (lo, hi) = grown(&h, 0, 30.0);
+        drag_with(&mut h, egui::Modifiers::ALT, lo, P::new(hi.x, (lo.y + hi.y) / 2.0));
+        assert_eq!(h.state().ws.path_edit.selected, vec![(0, 2), (0, 3)], "the rest, as with the Lasso");
+        assert_eq!(h.state().sel_indices(), vec![0]);
+    }
+
+    #[test]
     fn a_broken_out_column_is_picked_inside_and_its_rails_reshaped() {
         let svg = r##"<svg xmlns="http://www.w3.org/2000/svg" width="100mm" height="100mm" viewBox="0 0 100 100">
           <path id="H_satin" fill="#123456" d="M10 10 L13 10 L13 19 L27 19 L27 10 L30 10 L30 30 L27 30 L27 21 L13 21 L13 30 L10 30 Z"/>
