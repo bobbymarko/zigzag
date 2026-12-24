@@ -3963,9 +3963,13 @@ msgid_plural "Added {n} fonts."
 msgstr[0] "Đã thêm {n} phông."
 
 #: src/studio/add_fonts.rs
-msgid "Couldn't read {n} native BX font (made of shapes, not stitches)."
-msgid_plural "Couldn't read {n} native BX fonts (made of shapes, not stitches)."
-msgstr[0] "Không đọc được {n} phông BX gốc (tạo từ hình, không phải từ mũi)."
+msgid "Couldn't read {n} native BX font."
+msgid_plural "Couldn't read {n} native BX fonts."
+msgstr[0] "Không đọc được {n} phông BX gốc."
+
+#: src/studio/add_fonts.rs
+msgid "Type your text in Embrilliance, export it as a PES and open that here."
+msgstr "Hãy gõ chữ trong Embrilliance, xuất thành PES rồi mở ở đây."
 
 #: src/studio/add_fonts.rs
 msgid "Couldn't read {n} file as a font: {files}."

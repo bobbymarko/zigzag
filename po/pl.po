@@ -4063,11 +4063,15 @@ msgstr[1] "Dodano {n} czcionki."
 msgstr[2] "Dodano {n} czcionek."
 
 #: src/studio/add_fonts.rs
-msgid "Couldn't read {n} native BX font (made of shapes, not stitches)."
-msgid_plural "Couldn't read {n} native BX fonts (made of shapes, not stitches)."
-msgstr[0] "Nie można odczytać {n} natywnej czcionki BX (z kształtów, nie ze ściegów)."
-msgstr[1] "Nie można odczytać {n} natywnych czcionek BX (z kształtów, nie ze ściegów)."
-msgstr[2] "Nie można odczytać {n} natywnych czcionek BX (z kształtów, nie ze ściegów)."
+msgid "Couldn't read {n} native BX font."
+msgid_plural "Couldn't read {n} native BX fonts."
+msgstr[0] "Nie można odczytać {n} natywnej czcionki BX."
+msgstr[1] "Nie można odczytać {n} natywnych czcionek BX."
+msgstr[2] "Nie można odczytać {n} natywnych czcionek BX."
+
+#: src/studio/add_fonts.rs
+msgid "Type your text in Embrilliance, export it as a PES and open that here."
+msgstr "Wpisz tekst w Embrilliance, wyeksportuj go jako PES i otwórz tutaj."
 
 #: src/studio/add_fonts.rs
 msgid "Couldn't read {n} file as a font: {files}."

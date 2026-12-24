@@ -3963,9 +3963,13 @@ msgid_plural "Added {n} fonts."
 msgstr[0] "서체 {n}개를 추가했습니다."
 
 #: src/studio/add_fonts.rs
-msgid "Couldn't read {n} native BX font (made of shapes, not stitches)."
-msgid_plural "Couldn't read {n} native BX fonts (made of shapes, not stitches)."
-msgstr[0] "네이티브 BX 서체 {n}개를 읽을 수 없습니다(스티치가 아닌 도형으로 만든 서체)."
+msgid "Couldn't read {n} native BX font."
+msgid_plural "Couldn't read {n} native BX fonts."
+msgstr[0] "네이티브 BX 서체 {n}개를 읽을 수 없습니다."
+
+#: src/studio/add_fonts.rs
+msgid "Type your text in Embrilliance, export it as a PES and open that here."
+msgstr "Embrilliance에서 텍스트를 입력하고 PES로 내보낸 다음 여기에서 여십시오."
 
 #: src/studio/add_fonts.rs
 msgid "Couldn't read {n} file as a font: {files}."

@@ -49,8 +49,11 @@
   **Add Folder…**, which adds every BX, TTF, OTF and TTC font in a folder
   and the folders inside it. Dropping a folder on the window does the same.
   They're copied into ZigZag's own fonts, so they keep working if the folder
-  moves. The status line says how many were added and what couldn't be read,
-  such as BX fonts made of shapes. Text you have selected keeps its font.
+  moves. The status line says how many were added and what couldn't be read.
+  Text you have selected keeps its font.
+- ZigZag can't open native BX fonts, only stitch-based ones. When you add a
+  native one, it now says what to do instead: type your text in
+  Embrilliance, export it as a PES and open that in ZigZag.
 - **Font Explorer**'s button, beside the font menu, is now a row of books.
 
 ### Satin

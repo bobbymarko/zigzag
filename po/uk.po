@@ -4176,11 +4176,15 @@ msgstr[1] "Додано {n} шрифти."
 msgstr[2] "Додано {n} шрифтів."
 
 #: src/studio/add_fonts.rs
-msgid "Couldn't read {n} native BX font (made of shapes, not stitches)."
-msgid_plural "Couldn't read {n} native BX fonts (made of shapes, not stitches)."
-msgstr[0] "Не вдалося прочитати {n} нативний шрифт BX (з фігур, а не зі стібків)."
-msgstr[1] "Не вдалося прочитати {n} нативні шрифти BX (з фігур, а не зі стібків)."
-msgstr[2] "Не вдалося прочитати {n} нативних шрифтів BX (з фігур, а не зі стібків)."
+msgid "Couldn't read {n} native BX font."
+msgid_plural "Couldn't read {n} native BX fonts."
+msgstr[0] "Не вдалося прочитати {n} нативний шрифт BX."
+msgstr[1] "Не вдалося прочитати {n} нативні шрифти BX."
+msgstr[2] "Не вдалося прочитати {n} нативних шрифтів BX."
+
+#: src/studio/add_fonts.rs
+msgid "Type your text in Embrilliance, export it as a PES and open that here."
+msgstr "Введіть текст в Embrilliance, експортуйте його як PES і відкрийте тут."
 
 #: src/studio/add_fonts.rs
 msgid "Couldn't read {n} file as a font: {files}."

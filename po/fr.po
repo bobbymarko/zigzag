@@ -4013,10 +4013,14 @@ msgstr[0] "{n} police ajoutée."
 msgstr[1] "{n} polices ajoutées."
 
 #: src/studio/add_fonts.rs
-msgid "Couldn't read {n} native BX font (made of shapes, not stitches)."
-msgid_plural "Couldn't read {n} native BX fonts (made of shapes, not stitches)."
-msgstr[0] "Impossible de lire {n} police BX native (faite de formes, pas de points)."
-msgstr[1] "Impossible de lire {n} polices BX natives (faites de formes, pas de points)."
+msgid "Couldn't read {n} native BX font."
+msgid_plural "Couldn't read {n} native BX fonts."
+msgstr[0] "Impossible de lire {n} police BX native."
+msgstr[1] "Impossible de lire {n} polices BX natives."
+
+#: src/studio/add_fonts.rs
+msgid "Type your text in Embrilliance, export it as a PES and open that here."
+msgstr "Saisissez votre texte dans Embrilliance, exportez-le en PES et ouvrez le fichier ici."
 
 #: src/studio/add_fonts.rs
 msgid "Couldn't read {n} file as a font: {files}."

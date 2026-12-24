@@ -3963,9 +3963,13 @@ msgid_plural "Added {n} fonts."
 msgstr[0] "已添加 {n} 个字体。"
 
 #: src/studio/add_fonts.rs
-msgid "Couldn't read {n} native BX font (made of shapes, not stitches)."
-msgid_plural "Couldn't read {n} native BX fonts (made of shapes, not stitches)."
-msgstr[0] "无法读取 {n} 个原生 BX 字体（由形状而非针迹组成）。"
+msgid "Couldn't read {n} native BX font."
+msgid_plural "Couldn't read {n} native BX fonts."
+msgstr[0] "无法读取 {n} 个原生 BX 字体。"
+
+#: src/studio/add_fonts.rs
+msgid "Type your text in Embrilliance, export it as a PES and open that here."
+msgstr "请在 Embrilliance 中输入文字，导出为 PES，然后在这里打开。"
 
 #: src/studio/add_fonts.rs
 msgid "Couldn't read {n} file as a font: {files}."

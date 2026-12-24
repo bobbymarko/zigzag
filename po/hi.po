@@ -4013,10 +4013,14 @@ msgstr[0] "{n} फ़ॉन्ट जोड़ा गया।"
 msgstr[1] "{n} फ़ॉन्ट जोड़े गए।"
 
 #: src/studio/add_fonts.rs
-msgid "Couldn't read {n} native BX font (made of shapes, not stitches)."
-msgid_plural "Couldn't read {n} native BX fonts (made of shapes, not stitches)."
-msgstr[0] "{n} नेटिव BX फ़ॉन्ट पढ़ा नहीं जा सका (स्टिच से नहीं, शेप से बना)।"
-msgstr[1] "{n} नेटिव BX फ़ॉन्ट पढ़े नहीं जा सके (स्टिच से नहीं, शेप से बने)।"
+msgid "Couldn't read {n} native BX font."
+msgid_plural "Couldn't read {n} native BX fonts."
+msgstr[0] "{n} नेटिव BX फ़ॉन्ट पढ़ा नहीं जा सका।"
+msgstr[1] "{n} नेटिव BX फ़ॉन्ट पढ़े नहीं जा सके।"
+
+#: src/studio/add_fonts.rs
+msgid "Type your text in Embrilliance, export it as a PES and open that here."
+msgstr "Embrilliance में टेक्स्ट टाइप करें, PES के रूप में एक्सपोर्ट करें और यहाँ खोलें।"
 
 #: src/studio/add_fonts.rs
 msgid "Couldn't read {n} file as a font: {files}."

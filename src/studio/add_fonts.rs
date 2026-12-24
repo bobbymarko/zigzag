@@ -78,10 +78,13 @@ impl Outcome {
         }
         if !self.native.is_empty() {
             said.push(trn!(
-                "Couldn't read {n} native BX font (made of shapes, not stitches).",
-                "Couldn't read {n} native BX fonts (made of shapes, not stitches).",
+                "Couldn't read {n} native BX font.",
+                "Couldn't read {n} native BX fonts.",
                 n = self.native.len()
             ));
+            // (Embrilliance keeps them to itself, but not what's sewn with
+            // them.)
+            said.push(tr("Type your text in Embrilliance, export it as a PES and open that here.").into());
         }
         if !self.not_fonts.is_empty() {
             said.push(trn!(
@@ -486,7 +489,8 @@ mod tests {
         assert_eq!(
             s.ws.status,
             "Added the font “Unread Good”. \
-             Couldn't read 2 native BX fonts (made of shapes, not stitches). \
+             Couldn't read 2 native BX fonts. \
+             Type your text in Embrilliance, export it as a PES and open that here. \
              Couldn't read 2 files as fonts: Broken.bx, Broken.ttf."
         );
         assert_eq!(kept(&s), ["bx/Unread Good.bx"]);
