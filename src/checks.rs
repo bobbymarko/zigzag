@@ -49,7 +49,7 @@ pub(crate) const SAID_SATIN_LONG: &str = "Stitches too long: this satin";
 pub(crate) const SAID_SATIN_THIN: &str = "Satin only";
 pub(crate) const SAID_TOO_BIG: &str = "Design is";
 pub(crate) const SAID_TURN_FITS: &str = "Turned a quarter turn, it fits.";
-pub(crate) const SAID_OFF_CENTER: &str = "Outside the hoop's sewing field where it sits: moved to the centre, it fits.";
+pub(crate) const SAID_OFF_CENTER: &str = "Outside the hoop's sewing field where it sits: moved to the center, it fits.";
 pub(crate) const SAID_EDGE: &str = "Close to the hoop's edge";
 pub(crate) const SAID_CORNER_OUT: &str = "Part of the design is outside the hoop's sewing field";
 pub(crate) const SAID_GAP: &str = "Gap under";
@@ -2462,24 +2462,20 @@ fn object_issues(
         let b = design.bounds();
         if !b.is_empty() {
             let (bw, bh) = (b.width() / 10.0, b.height() / 10.0);
-            let (cx, cy) = (b.center().x / 10.0, b.center().y / 10.0);
-            // Against the stitches themselves, not the bounding box: a
-            // design's outline can stay inside a round or rounded hoop while
-            // its bounding box's empty corners fall outside it.
-            let pts: Vec<(f64, f64)> = design.points_mm().collect();
-            let room = hoop.room_over(pts.iter().copied());
+            // Against the stitches themselves in a hoop with a shape: they
+            // can stay inside a round one while their box's empty corners
+            // fall outside it.
+            let pts = design.reach_in(&hoop);
+            let room = hoop.room_over(&pts);
             let clearance = opt.limits.hoop_room;
-            if room < 0.0 {
+            if room < -crate::hoop::SLACK {
                 // (Centred, does it fit? If so it's only off-centre; if
                 // not, it's too big — for the hoop's shape, when its
                 // corners are rounded off or it's round.)
-                let centred = hoop.room_over(pts.iter().map(|&(x, y)| (x - cx, y - cy)));
-                if centred >= 0.0 {
+                if hoop.holds(&pts, 0.0, false) {
                     add(None, None, Level::Error, say!(OFF_CENTER));
                 } else {
-                    let turned = hoop
-                        .room_over(pts.iter().map(|&(x, y)| (-(y - cy), x - cx)))
-                        >= 0.0;
+                    let turned = hoop.holds(&pts, 0.0, true);
                     let (w_is, h_is) = (dp(bw, 1), dp(bh, 1));
                     let (hoop_w, hoop_h) = (dp(w, 0), dp(h, 0));
                     let message = if bw > w + 0.005 || bh > h + 0.005 {
@@ -2498,7 +2494,8 @@ fn object_issues(
             } else if room < clearance {
                 // Fits: how close does it come to the edge? Turned, would it
                 // leave the room?
-                let turned = hoop.room_over(pts.iter().map(|&(x, y)| (y, x))) >= clearance;
+                let quarter: Vec<_> = pts.iter().map(|&(x, y)| (-y, x)).collect();
+                let turned = hoop.room_over(&quarter) >= clearance;
                 let (room, limit) = (dp(room.max(0.0), 1), dp(clearance, 0));
                 let message = if turned {
                     say!(EDGE_TURN, room = room, limit = limit)

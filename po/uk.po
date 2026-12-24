@@ -714,6 +714,10 @@ msgid "Jump Stitches"
 msgstr "Протяжки"
 
 #: src/studio/commands.rs
+msgid "Sewing Area"
+msgstr "Поле вишивання"
+
+#: src/studio/commands.rs
 msgid "Density Map"
 msgstr "Карта щільності"
 
@@ -1603,7 +1607,7 @@ msgid "Design is {w} × {h} mm; the hoop sews {hoop_w} × {hoop_h} mm. Turned a 
 msgstr "Розмір дизайну – {w} × {h} мм; робоче поле п’ялець – {hoop_w} × {hoop_h} мм. Якщо повернути дизайн на чверть оберту, він поміститься."
 
 #: src/issue_text.rs
-msgid "Outside the hoop's sewing field where it sits: moved to the centre, it fits."
+msgid "Outside the hoop's sewing field where it sits: moved to the center, it fits."
 msgstr "Поза полем вишивки на своєму місці: переміщений до центру, він уміщується."
 
 #: src/issue_text.rs
@@ -2878,6 +2882,16 @@ msgstr "Зразок · Затверджено {when}"
 #: src/cloud/share.rs
 msgid "Proof · Changes asked for {when}"
 msgstr "Зразок · Запит зміни {when}"
+
+#: src/editor/machines.rs
+msgctxt "hoop"
+msgid "round"
+msgstr "круглі"
+
+#: src/editor/machines.rs
+msgctxt "hoop"
+msgid "oval"
+msgstr "овальні"
 
 #: src/editor/machines.rs src/studio/dock.rs src/studio/patterns.rs
 msgid "Custom"
@@ -5569,6 +5583,14 @@ msgstr "Точки проколів"
 #: src/studio/chrome.rs
 msgid "Jump stitches"
 msgstr "Протяжки"
+
+#: src/studio/chrome.rs src/studio/sew.rs
+msgid "Sewing area"
+msgstr "Поле вишивання"
+
+#: src/studio/chrome.rs
+msgid "Where this hoop lets the machine sew, and inside it the room to leave for the presser foot."
+msgstr "Де машина може вишивати в цих п’яльцях, а всередині – відстань, яку слід залишити для притискної лапки."
 
 #: src/studio/chrome.rs
 msgid "Density map"
@@ -11617,10 +11639,6 @@ msgstr "Перед вишиванням"
 #: src/studio/sew.rs
 msgid "Serial"
 msgstr "Серійний номер"
-
-#: src/studio/sew.rs
-msgid "Sewing area"
-msgstr "Поле вишивання"
 
 #: src/studio/sew.rs
 msgid "Since service"

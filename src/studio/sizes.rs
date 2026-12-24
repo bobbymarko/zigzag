@@ -219,7 +219,12 @@ fn row_status(row: &Row) -> (String, bool) {
 impl Studio {
     /// Open File › Export Sizes….
     pub fn open_sizes_window(&mut self) {
-        let mut hoops: Vec<((f64, f64), String)> = self.hoop_menu().into_iter().map(|(h, name, _)| (h, name)).collect();
+        let mut hoops: Vec<((f64, f64), String)> = self.hoop_menu()
+            .into_iter()
+            // (A size to fill: a rectangle's.)
+            .filter(|(h, ..)| h.shape == zigzag::hoop::HoopShape::Rect)
+            .map(|(h, name, _)| (h.size(), name))
+            .collect();
         // (The document's own, when it's none of those.)
         let here = self.ed.doc.settings.hoop;
         if !hoops.iter().any(|h| same_hoop(h.0, here)) {

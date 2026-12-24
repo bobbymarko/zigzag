@@ -120,7 +120,7 @@ fn lesson_hoop_back_and_screen() {
         .state()
         .hoop_menu()
         .into_iter()
-        .find(|(s, _, _)| *s != before)
+        .find(|(h, _, _)| h.size() != before)
         .unwrap();
     teach(
         &mut h,
@@ -130,7 +130,7 @@ fn lesson_hoop_back_and_screen() {
     let s = h.state_mut();
     let ctx = s.teach.ctx.clone().unwrap();
     let v = s.teach_screen(&ctx, &json!({"topic":"screen"}));
-    assert_eq!(s.ed.doc.settings.hoop, size);
+    assert_eq!(s.ed.doc.settings.hoop(), size);
     let items = v["on_screen"]["Document panel"].as_array().unwrap();
     assert!(
         items

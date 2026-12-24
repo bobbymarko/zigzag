@@ -183,27 +183,18 @@ fn svg_layer(d: &Design, opt: &PreviewOptions, background: bool) -> String {
         );
     }
     if let Some((hw, hh)) = opt.hoop_mm {
-        match opt.hoop_shape {
-            crate::hoop::HoopShape::Round => {
-                let _ = write!(
-                    s,
-                    r##"<circle cx="0" cy="0" r="{:.1}" fill="none" stroke="#9a9488" stroke-width="0.3" stroke-dasharray="2 1"/>"##,
-                    hw.min(hh) / 2.0
-                );
-            }
+        const LINE: &str = r##"fill="none" stroke="#9a9488" stroke-width="0.3" stroke-dasharray="2 1"/>"##;
+        let (x, y) = (-hw / 2.0, -hh / 2.0);
+        let _ = match opt.hoop_shape {
+            crate::hoop::HoopShape::Round => write!(s, r#"<circle cx="0" cy="0" r="{:.1}" {LINE}"#, hw.min(hh) / 2.0),
+            crate::hoop::HoopShape::Oval => write!(s, r#"<ellipse cx="0" cy="0" rx="{:.1}" ry="{:.1}" {LINE}"#, -x, -y),
+            // (A plain one with corners just softened, as it's always been.)
+            crate::hoop::HoopShape::Rect => write!(s, r#"<rect x="{x:.1}" y="{y:.1}" width="{hw:.1}" height="{hh:.1}" rx="4" {LINE}"#),
             shape => {
-                let r = match shape {
-                    crate::hoop::HoopShape::Rounded { radius } => radius.clamp(0.0, hw.min(hh) / 2.0),
-                    _ => 0.0,
-                };
-                let _ = write!(
-                    s,
-                    r##"<rect x="{:.1}" y="{:.1}" width="{hw:.1}" height="{hh:.1}" rx="{r:.1}" fill="none" stroke="#9a9488" stroke-width="0.3" stroke-dasharray="2 1"/>"##,
-                    -hw / 2.0,
-                    -hh / 2.0
-                );
+                let r = crate::hoop::Hoop::new(hw, hh, shape).corner_radius();
+                write!(s, r#"<rect x="{x:.1}" y="{y:.1}" width="{hw:.1}" height="{hh:.1}" rx="{r:.1}" {LINE}"#)
             }
-        }
+        };
     }
     if let Some(art) = &opt.art {
         write_art(&mut s, art);
@@ -548,7 +539,7 @@ mod tests {
             },
         );
         assert!(rounded.contains(r##"rx="12.0""##), "{rounded}");
-        // A plain hoop: square corners.
+        // A plain hoop, as it was before there were shapes.
         let rect = write_svg(
             &Design::default(),
             &PreviewOptions {
@@ -556,7 +547,7 @@ mod tests {
                 ..Default::default()
             },
         );
-        assert!(rect.contains(r##"rx="0.0""##), "{rect}");
+        assert!(rect.contains(r##"rx="4""##), "{rect}");
     }
 
     #[test]

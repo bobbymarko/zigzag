@@ -568,12 +568,20 @@ impl Studio {
             }
         }
         let (hw, hh) = self.hoop_dims();
-        let s = self
-            .ed
-            .doc
-            .settings
-            .hoop()
-            .fit_scale(b.width() / 10.0, b.height() / 10.0, HOOP_MARGIN_MM);
+        let hoop = self.ed.doc.settings.hoop();
+        // (In a rectangle, the box; in another shape, what's really drawn,
+        // which can go where its box's corners can't.)
+        let mm = |p: P| (p.x / 10.0, p.y / 10.0);
+        let mut reach = zigzag::hoop::corners(mm(b.min), mm(b.max)).to_vec();
+        if hoop.shape != zigzag::hoop::HoopShape::Rect && !b.is_empty() {
+            let shapes: Vec<_> = idx.iter().map(|&i| self.ed.doc.shapes[i].clone()).collect();
+            let art = self.art_bounds(&idx);
+            // (Pictures reach to their corners.)
+            if art.min == b.min && art.max == b.max {
+                reach = zigzag::editor::tools::layout::reach(&shapes);
+            }
+        }
+        let s = hoop.fit_scale(&reach, HOOP_MARGIN_MM).unwrap_or(f64::NAN);
         let done = |me: &mut Studio| {
             if !had_sel {
                 me.set_selection(&[]);

@@ -603,9 +603,12 @@ pub fn draw_outline(painter: &egui::Painter, rect: Rect, view: &View, shape: &Sh
 #[allow(unused_imports)]
 pub use zigzag::editor::hit::{dist_to_polyline, hit_test, hit_test_where, is_two_rails, outline_hit_where};
 
-/// The hoop: a sheet of fabric in the hoop's real shape — a rectangle,
-/// one with rounded corners, or a circle — lifted off the desk with a soft
-/// shadow, a faint center mark and a small size label.
+/// The hoop: a sheet of fabric as big as its sewing field, lifted off the
+/// desk with a soft shadow, a faint center mark and a small size label.
+/// `area` (View › Sewing Area) also draws where the machine can sew, in the
+/// hoop's own shape, and `area` mm inside it, where the presser foot stays
+/// clear of the frame. A design outside it (`over`) turns the edge red: the
+/// sheet's, or in a hoop of another shape that shape's, shown for it.
 #[allow(clippy::too_many_arguments)]
 pub fn draw_hoop(
     painter: &egui::Painter,
@@ -614,57 +617,34 @@ pub fn draw_hoop(
     hoop: zigzag::hoop::Hoop,
     label: &str,
     over: bool,
+    area: Option<f64>,
     cloth: crate::cloth_view::Ground,
 ) {
     let p = crate::theme::pal(painter.ctx());
-    // The hoop's opening is its sewing field plus the 10 mm gutter all
-    // round; the plastic body is drawn just outside that. The fabric fills
-    // the opening, and the sewing field is the line inside it.
-    let opening = hoop.frame(zigzag::hoop::FRAME_MM);
-    let body = opening.frame(zigzag::hoop::WALL_MM);
-    let on_screen = |h: zigzag::hoop::Hoop| {
-        let a = view.to_screen(rect, P::new(-h.w * 5.0, -h.h * 5.0));
-        let b = view.to_screen(rect, P::new(h.w * 5.0, h.h * 5.0));
-        let r = Rect::from_two_pos(a, b);
-        let radius = (h.corner_radius() as f32 * view.scale).min(r.width().min(r.height()) / 2.0);
-        (r, radius)
-    };
-    let (r, radius) = on_screen(hoop);
-    let (or, oradius) = on_screen(opening);
-    let (fr, fradius) = on_screen(body);
+    let (w_mm, h_mm) = hoop.size();
+    let shaped = hoop.shape != zigzag::hoop::HoopShape::Rect;
+    let a = view.to_screen(rect, P::new(-w_mm * 5.0, -h_mm * 5.0));
+    let b = view.to_screen(rect, P::new(w_mm * 5.0, h_mm * 5.0));
+    let r = Rect::from_two_pos(a, b);
+    let radius = (8.0 * view.scale / 8.0).clamp(4.0, 24.0);
     let shadow = egui::Shadow {
         offset: [0, 4],
         blur: 18,
         spread: 0,
         color: Color32::from_black_alpha(if p.dark { 120 } else { 40 }),
     };
-    painter.add(shadow.as_shape(fr, fradius));
-    let rim = if p.dark {
-        Color32::from_rgb(52, 54, 60)
-    } else {
-        Color32::from_rgb(74, 76, 84)
-    };
-    painter.rect_filled(fr, fradius, rim);
-    painter.rect_stroke(
-        fr,
-        fradius,
-        Stroke::new(1.0, Color32::from_black_alpha(if p.dark { 140 } else { 60 })),
-        egui::StrokeKind::Inside,
-    );
-    crate::cloth_view::fill(painter, or, oradius, rect, view, cloth);
-    // The sewable area's boundary, inset the gutter from the opening: a
-    // clear grey line, turning red when any part of the design goes over
-    // the sewing field (as Melco OS does).
-    let edge = if over {
+    painter.add(shadow.as_shape(r, radius));
+    crate::cloth_view::fill(painter, r, radius, rect, view, cloth);
+    let edge = if over && !shaped {
         p.error
     } else {
-        Color32::from_rgb(128, 132, 138)
+        Color32::from_black_alpha(if p.dark { 90 } else { 45 })
     };
     painter.rect_stroke(
         r,
         radius,
-        Stroke::new(if over { 2.5 } else { 1.5 }, edge),
-        egui::StrokeKind::Inside,
+        Stroke::new(if over && !shaped { 2.0 } else { 1.0 }, edge),
+        egui::StrokeKind::Outside,
     );
     // Center mark, like the hoop's template sheet.
     let c = view.to_screen(rect, P::default());
@@ -676,18 +656,31 @@ pub fn draw_hoop(
     } else {
         Color32::from_black_alpha(40)
     };
+    let line = |h: zigzag::hoop::Hoop| -> Vec<Pos2> {
+        let mut pts: Vec<Pos2> =
+            h.outline(24).into_iter().map(|(x, y)| view.to_screen(rect, P::new(x * 10.0, y * 10.0))).collect();
+        pts.extend(pts.first().copied());
+        pts
+    };
+    let ink = |alpha: u8| if luma < 120.0 { Color32::from_white_alpha(alpha) } else { Color32::from_black_alpha(alpha) };
+    if area.is_some() || (over && shaped) {
+        let stroke = if over { Stroke::new(2.0, p.error) } else { Stroke::new(1.5, ink(150)) };
+        painter.add(egui::Shape::line(line(hoop), stroke));
+    }
+    if let Some(safe) = area.filter(|&mm| mm > 0.0).and_then(|mm| hoop.inset(mm)) {
+        painter.extend(egui::Shape::dashed_line(&line(safe), Stroke::new(1.0, ink(100)), 5.0, 4.0));
+    }
     let s = Stroke::new(1.0, mark);
     painter.line_segment([c - Vec2::new(8.0, 0.0), c + Vec2::new(8.0, 0.0)], s);
     painter.line_segment([c - Vec2::new(0.0, 8.0), c + Vec2::new(0.0, 8.0)], s);
     painter.text(
-        fr.left_top() + Vec2::new(2.0, -6.0),
+        r.left_top() + Vec2::new(2.0, -6.0),
         egui::Align2::LEFT_BOTTOM,
         label,
         egui::FontId::proportional(11.0),
         if over { p.error } else { p.secondary },
     );
 }
-
 
 #[cfg(test)]
 mod perf_bench {

@@ -700,8 +700,8 @@ fn write_output(doc: &Document, d: &Design, path: &Path, hoop: (f64, f64)) -> Re
         .to_ascii_lowercase();
     let bytes = match ext.as_str() {
         "html" => worksheet(doc, d, hoop)?.into_bytes(),
-        "svg" => preview::write_svg(d, &preview::PreviewOptions { hoop_mm: Some(hoop), hoop_shape: doc.settings.hoop().shape, ..Default::default() }).into_bytes(),
-        "png" => preview::render_png(d, &preview::PreviewOptions { hoop_mm: Some(hoop), hoop_shape: doc.settings.hoop().shape, ..Default::default() }, 1200)?,
+        "svg" => preview::write_svg(d, &preview::PreviewOptions { hoop_mm: Some(hoop), hoop_shape: hoop_for(doc, hoop).shape, ..Default::default() }).into_bytes(),
+        "png" => preview::render_png(d, &preview::PreviewOptions { hoop_mm: Some(hoop), hoop_shape: hoop_for(doc, hoop).shape, ..Default::default() }, 1200)?,
         other if zigzag::machine::profile::machine_format(other).is_some() => {
             zigzag::formats::write_format_with(d, other, &doc.settings.export_options())?
         }
@@ -829,9 +829,8 @@ fn print_checks(doc: &Document, d: &Design, hoop: zigzag::hoop::Hoop, by: &Judge
 /// easy to miss otherwise, since picking a machine doesn't ask for them.
 fn machine_lines(p: &zigzag::machine::profile::Profile) -> String {
     let hoops: Vec<String> = p
-        .hoops
-        .iter()
-        .map(|&h| zigzag::document::format_hoop(h))
+        .all_hoops()
+        .map(zigzag::machine::profile::hoop_id)
         .collect();
     let min_stitch = p
         .min_stitch_mm

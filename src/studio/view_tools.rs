@@ -654,6 +654,46 @@ mod tests {
     }
 
     #[test]
+    fn the_sewing_area_shows_when_asked_for_and_is_remembered() {
+        let mut h = studio(Some("badge.svg"));
+        let lines = |h: &Harness<'static, Studio>| h.output().shapes.len();
+        h.run_steps(2);
+        let without = lines(&h);
+        assert!(!h.state().prefs.show_sewing_area);
+        h.state_mut().run_action(crate::commands::Action::ToggleSewingArea);
+        h.run_steps(2);
+        assert!(h.state().prefs.show_sewing_area);
+        assert_eq!(h.state().action_checked(crate::commands::Action::ToggleSewingArea), Some(true));
+        assert!(lines(&h) > without + 10, "the edge, and the dashes inside it");
+        h.state_mut().run_action(crate::commands::Action::ToggleSewingArea);
+        h.run_steps(2);
+        assert_eq!(lines(&h), without);
+    }
+
+    #[test]
+    fn a_round_hoop_shows_its_edge_in_red_when_a_design_passes_it() {
+        use zigzag::hoop::{Hoop, HoopShape};
+        let mut h = studio(Some("mosaic.svg"));
+        let size = h.state().design_bounds();
+        let across = size.width().max(size.height()) / 10.0;
+        // (The round edge: a line of many points, in the error color.)
+        let red = |h: &Harness<'static, Studio>| {
+            let error = crate::theme::pal(&h.ctx).error;
+            h.output().shapes.iter().any(|s| match &s.shape {
+                egui::Shape::Path(p) => p.points.len() > 40 && p.stroke.color == egui::epaint::ColorMode::Solid(error),
+                _ => false,
+            })
+        };
+        for (d, over) in [(across * 2.0, false), (across * 0.7, true)] {
+            h.state_mut().ed.doc.settings.set_hoop(Hoop::new(d, d, HoopShape::Round), None);
+            h.state_mut().replan();
+            h.run_steps(3);
+            assert!(!h.state().prefs.show_sewing_area);
+            assert_eq!((h.state().design_over_hoop(), red(&h)), (over, over), "{d}");
+        }
+    }
+
+    #[test]
     fn density_map_and_sewing_order_toggle_from_the_view_menu() {
         let mut h = studio(Some("badge.svg"));
         assert!(!h.state().ws.view_tools.density && !h.state().ws.view_tools.order_labels);

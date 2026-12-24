@@ -2,16 +2,13 @@
 //! one.
 //!
 //! A hoop's size is its sewing field in mm, width by height, centred on the
-//! design's origin. A hoop that isn't a plain rectangle says so with its
-//! [`HoopShape`]: a circle (a round hoop, whose width and height are its
-//! diameter) or a rectangle whose corners are rounded off. The area outside
-//! the shape is the frame, and isn't sewn.
+//! design's origin. One that isn't a plain rectangle says so with its
+//! [`HoopShape`]. Shapes come from what makers publish (`machine/profiles.json`
+//! and `machine/accessory_hoops.json`); a hoop nobody publishes a shape for is
+//! a plain rectangle, never a guess.
 //!
-//! Which shape a hoop is comes from the hoop itself:
-//! - a Mighty Hoop preset ([`preset_shape`]), rounded corners from HoopMaster's
-//!   frame maps, or a circle for the round 4.375″ hoop;
-//! - a machine profile's round hoops ([`crate::machine::profile::Profile::hoop_shape`]);
-//! - anything else, a custom hoop included, a plain rectangle.
+//! (`crates/core/build.rs` compiles this file too, to read the hoops in those
+//! files by the same rules: it uses nothing else of the crate.)
 
 /// The outline of a hoop's sewing field.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -22,6 +19,34 @@ pub enum HoopShape {
     Rounded { radius: f64 },
     /// A circle, the smaller of the hoop's two sides across.
     Round,
+    /// An ellipse as wide and as high as the hoop.
+    Oval,
+}
+
+impl HoopShape {
+    /// As files and agents write it: `rect`, `round`, `oval`, or a corner
+    /// radius in mm, `r19`.
+    pub fn parse(v: &str) -> Option<HoopShape> {
+        match v {
+            "rect" => Some(HoopShape::Rect),
+            "round" => Some(HoopShape::Round),
+            "oval" => Some(HoopShape::Oval),
+            _ => {
+                let radius: f64 = v.strip_prefix('r')?.parse().ok()?;
+                (radius.is_finite() && radius > 0.0 && radius <= 500.0).then_some(HoopShape::Rounded { radius })
+            }
+        }
+    }
+
+    /// [`HoopShape::parse`]'s inverse.
+    pub fn id(&self) -> String {
+        match self {
+            HoopShape::Rect => "rect".into(),
+            HoopShape::Round => "round".into(),
+            HoopShape::Oval => "oval".into(),
+            HoopShape::Rounded { radius } => format!("r{radius}"),
+        }
+    }
 }
 
 /// A hoop's sewing field: its size and its shape, in mm, centred on the
@@ -35,313 +60,318 @@ pub struct Hoop {
     pub shape: HoopShape,
 }
 
-/// A corner this close counts as inside: floating-point slack, mm.
-const SLACK: f64 = 1e-6;
-
-/// The gutter between a hoop's sewing field and its inner edge, mm, and so
-/// how wide the frame is drawn around the sewing field: about 10 mm (a
-/// Mighty Hoop 10×10 is 245 × 245 mm inside for a 225 × 225 mm sewing area;
-/// the frame maps put the rim at 9–12.5 mm).
-pub const FRAME_MM: f64 = 10.0;
-
-/// How thick the hoop's plastic body is drawn outside its opening, mm: the
-/// frame maps' outer outline is a few millimetres wider than the opening.
-pub const WALL_MM: f64 = 5.0;
+/// A point this close to the edge counts as inside: arithmetic, mm.
+pub const SLACK: f64 = 1e-6;
 
 impl Hoop {
-    pub fn new(w: f64, h: f64, shape: HoopShape) -> Hoop {
+    pub const fn new(w: f64, h: f64, shape: HoopShape) -> Hoop {
         Hoop { w, h, shape }
     }
 
     /// A plain rectangular hoop.
-    pub fn rect(w: f64, h: f64) -> Hoop {
+    pub const fn rect(w: f64, h: f64) -> Hoop {
         Hoop::new(w, h, HoopShape::Rect)
     }
 
-    /// The hoop itself, for drawing: its frame `rim` mm wide around the
-    /// sewing field, in the same shape (a circle stays a circle).
-    pub fn frame(&self, rim: f64) -> Hoop {
-        let shape = match self.shape {
-            HoopShape::Rect => HoopShape::Rect,
-            HoopShape::Rounded { radius } => HoopShape::Rounded { radius: radius + rim },
-            HoopShape::Round => HoopShape::Round,
+    pub fn size(&self) -> (f64, f64) {
+        (self.w, self.h)
+    }
+
+    /// A hoop as files and agents write it: `130x180`, or with its shape
+    /// after it, `130x130 round`, `83x83 r19`. A round one is as wide as
+    /// it's high.
+    pub fn parse(v: &str) -> Option<Hoop> {
+        let (size, shape) = match v.trim().split_once(char::is_whitespace) {
+            Some((size, shape)) if !shape.contains(['x', 'X', '×']) && !size.ends_with(['x', 'X', '×']) => {
+                (size, HoopShape::parse(shape.trim())?)
+            }
+            _ => (v.trim(), HoopShape::Rect),
         };
-        Hoop::new(self.w + 2.0 * rim, self.h + 2.0 * rim, shape)
+        let (w, h) = size.split_once(['x', 'X', '×'])?;
+        let (w, h): (f64, f64) = (w.trim().parse().ok()?, h.trim().parse().ok()?);
+        let sides = 10.0..=1000.0;
+        (sides.contains(&w) && sides.contains(&h) && (shape != HoopShape::Round || w == h))
+            .then_some(Hoop::new(w, h, shape))
     }
 
     /// The corner radius in mm: 0 for a plain rectangle, half the smaller
-    /// side for a circle (and for a rounded hoop whose radius asks for more
-    /// than that, a stadium).
+    /// side for a circle, and never more than that.
     pub fn corner_radius(&self) -> f64 {
         let half = self.w.min(self.h) / 2.0;
         match self.shape {
-            HoopShape::Rect => 0.0,
+            HoopShape::Rect | HoopShape::Oval => 0.0,
             HoopShape::Rounded { radius } => radius.clamp(0.0, half),
             HoopShape::Round => half,
         }
     }
 
     /// How far the point `(x, y)` mm from the hoop's centre is inside the
-    /// sewing field: positive inside, 0 on the edge, negative outside. For a
-    /// circle this is the distance to the rim; for a rounded hoop, the
-    /// distance to the nearest edge or to the rounded corner.
+    /// sewing field: positive inside, 0 on the edge, negative outside.
     pub fn clearance(&self, x: f64, y: f64) -> f64 {
         let (a, b) = (self.w / 2.0, self.h / 2.0);
-        if self.shape == HoopShape::Round {
-            return a.min(b) - (x * x + y * y).sqrt();
-        }
-        let r = self.corner_radius();
-        let dx = (x.abs() - (a - r)).max(0.0);
-        let dy = (y.abs() - (b - r)).max(0.0);
-        if dx > 0.0 && dy > 0.0 {
-            r - (dx * dx + dy * dy).sqrt()
-        } else {
-            (a - x.abs()).min(b - y.abs())
-        }
-    }
-
-    /// Whether the point `(x, y)` mm from the centre is in the sewing field.
-    pub fn contains(&self, x: f64, y: f64) -> bool {
-        self.clearance(x, y) >= -SLACK
-    }
-
-    /// The least room between the box `(min, max)` mm from the centre and
-    /// the sewing field's edge: negative if any part of the box is outside.
-    pub fn room(&self, min: (f64, f64), max: (f64, f64)) -> f64 {
-        [
-            (min.0, min.1),
-            (max.0, min.1),
-            (min.0, max.1),
-            (max.0, max.1),
-        ]
-        .into_iter()
-        .map(|(x, y)| self.clearance(x, y))
-        .fold(f64::INFINITY, f64::min)
-    }
-
-    /// The least clearance of any of `pts` (mm from the centre) from the
-    /// sewing field: negative if any point is outside. `INFINITY` if none.
-    pub fn room_over<I: IntoIterator<Item = (f64, f64)>>(&self, pts: I) -> f64 {
-        pts.into_iter()
-            .map(|(x, y)| self.clearance(x, y))
-            .fold(f64::INFINITY, f64::min)
-    }
-
-    /// Whether the box `(min, max)` mm from the centre is wholly in the
-    /// sewing field.
-    pub fn fits(&self, min: (f64, f64), max: (f64, f64)) -> bool {
-        self.room(min, max) >= -SLACK
-    }
-
-    /// Whether a design `w` × `h` mm, centred on the hoop, fits: with the
-    /// shape as it is, or with `turn`, a quarter turn round.
-    pub fn fits_size(&self, w: f64, h: f64, turn: bool) -> bool {
-        let centred = |w: f64, h: f64| {
-            self.fits((-w / 2.0, -h / 2.0), (w / 2.0, h / 2.0))
-        };
-        centred(w, h) || (turn && centred(h, w))
-    }
-
-    /// The largest fraction of a design `bw` × `bh` mm, centred, that fits
-    /// the sewing field with `margin` mm to spare all round (1.0 if it
-    /// already does). Never more than 1.0.
-    pub fn fit_scale(&self, bw: f64, bh: f64, margin: f64) -> f64 {
-        if bw <= 0.0 || bh <= 0.0 {
-            return 1.0;
-        }
-        let fits = |k: f64| {
-            self.room((-k * bw / 2.0, -k * bh / 2.0), (k * bw / 2.0, k * bh / 2.0)) >= margin
-        };
-        if fits(1.0) {
-            return 1.0;
-        }
-        let (mut lo, mut hi) = (0.0, 1.0);
-        for _ in 0..48 {
-            let mid = (lo + hi) / 2.0;
-            if fits(mid) {
-                lo = mid;
-            } else {
-                hi = mid;
+        match self.shape {
+            HoopShape::Round => a.min(b) - x.hypot(y),
+            HoopShape::Oval => oval_clearance(a, b, x.abs(), y.abs()),
+            HoopShape::Rect | HoopShape::Rounded { .. } => {
+                let r = self.corner_radius();
+                let (dx, dy) = (x.abs() - (a - r), y.abs() - (b - r));
+                if dx > 0.0 && dy > 0.0 && r > 0.0 {
+                    r - dx.hypot(dy)
+                } else {
+                    (a - x.abs()).min(b - y.abs())
+                }
             }
         }
-        lo
     }
 
-    /// The outline as a closed polygon of points mm from the centre, going
-    /// clockwise from the right-hand side: `steps` points to each quarter, at
-    /// least one per corner.
+    /// The least clearance of any of `pts` (mm from the centre): negative
+    /// if any is outside, `INFINITY` if there are none.
+    pub fn room_over(&self, pts: &[(f64, f64)]) -> f64 {
+        pts.iter().map(|&(x, y)| self.clearance(x, y)).fold(f64::INFINITY, f64::min)
+    }
+
+    /// Whether `pts` (mm, wherever they are) fit with `margin` mm to spare
+    /// all round once their bounding box is centred: as they sit, or with
+    /// `turn`, a quarter turn round.
+    pub fn holds(&self, pts: &[(f64, f64)], margin: f64, turn: bool) -> bool {
+        let pts = centred(pts);
+        let room = |h: &Hoop| h.room_over(&pts) >= margin - SLACK;
+        // (Every shape is the same mirrored: turning the hoop does for
+        // turning the design.)
+        room(self) || (turn && room(&Hoop::new(self.h, self.w, self.shape)))
+    }
+
+    /// Whether a box `w` × `h` mm, centred, fits, corners and all: for a
+    /// design of which only the size is known.
+    pub fn fits_size(&self, w: f64, h: f64, turn: bool) -> bool {
+        self.holds(&corners((0.0, 0.0), (w, h)), 0.0, turn)
+    }
+
+    /// The largest scale at which `pts`, centred, fit with `margin` mm to
+    /// spare all round: over 1 for a design smaller than the hoop. `None`
+    /// for one with no size, or a hoop with no room.
+    pub fn fit_scale(&self, pts: &[(f64, f64)], margin: f64) -> Option<f64> {
+        let pts = centred(pts);
+        let (bw, bh) = pts.iter().fold((0.0f64, 0.0f64), |m, p| (m.0.max(p.0.abs() * 2.0), m.1.max(p.1.abs() * 2.0)));
+        if bw.max(bh) < 1e-6 || self.w.min(self.h) <= 2.0 * margin {
+            return None;
+        }
+        // What the hoop's bounding box allows; inside a shape, less.
+        let most = ((self.w - 2.0 * margin) / bw.max(1e-9)).min((self.h - 2.0 * margin) / bh.max(1e-9));
+        let fits = |k: f64| pts.iter().all(|&(x, y)| self.clearance(x * k, y * k) >= margin - SLACK);
+        if fits(most) {
+            return Some(most);
+        }
+        let (mut low, mut high) = (0.0, most);
+        for _ in 0..48 {
+            let mid = (low + high) / 2.0;
+            if fits(mid) { low = mid } else { high = mid }
+        }
+        (low > 1e-9).then_some(low)
+    }
+
+    /// The field `by` mm in from its edge all round. `None` if there's
+    /// nothing left.
+    pub fn inset(&self, by: f64) -> Option<Hoop> {
+        let (w, h) = (self.w - 2.0 * by, self.h - 2.0 * by);
+        let shape = match self.shape {
+            HoopShape::Rounded { .. } if self.corner_radius() > by => {
+                HoopShape::Rounded { radius: self.corner_radius() - by }
+            }
+            HoopShape::Rounded { .. } => HoopShape::Rect,
+            s => s,
+        };
+        (w > 0.0 && h > 0.0).then_some(Hoop::new(w, h, shape))
+    }
+
+    /// The outline as a closed polygon of points mm from the centre, with
+    /// `steps` points to each rounded quarter.
     pub fn outline(&self, steps: usize) -> Vec<(f64, f64)> {
         use std::f64::consts::FRAC_PI_2;
-        let steps = steps.max(1);
         let (a, b) = (self.w / 2.0, self.h / 2.0);
-        if self.shape == HoopShape::Round {
-            let r = a.min(b);
-            let n = steps * 4;
-            return (0..n)
-                .map(|i| {
-                    let t = std::f64::consts::TAU * i as f64 / n as f64;
-                    (r * t.cos(), r * t.sin())
-                })
-                .collect();
-        }
-        let r = self.corner_radius();
-        if r <= 0.0 {
+        // Each quarter: an arc about a centre, rx by ry.
+        let (rx, ry) = match self.shape {
+            HoopShape::Oval => (a, b),
+            _ => (self.corner_radius(), self.corner_radius()),
+        };
+        if rx <= 0.0 {
             return vec![(a, -b), (a, b), (-a, b), (-a, -b)];
         }
-        // Each corner: an arc of the circle centred `r` inside the corner.
-        let corners = [
-            (a - r, -(b - r), -FRAC_PI_2, 0.0),
-            (a - r, b - r, 0.0, FRAC_PI_2),
-            (-(a - r), b - r, FRAC_PI_2, std::f64::consts::PI),
-            (-(a - r), -(b - r), std::f64::consts::PI, 3.0 * FRAC_PI_2),
-        ];
+        let (a, b) = if self.shape == HoopShape::Round { (rx, ry) } else { (a, b) };
+        let steps = steps.max(1);
         let mut out = Vec::with_capacity(4 * (steps + 1));
-        for (cx, cy, from, to) in corners {
+        for (k, (sx, sy)) in [(1.0, -1.0), (1.0, 1.0), (-1.0, 1.0), (-1.0, -1.0)].into_iter().enumerate() {
             for i in 0..=steps {
-                let t = from + (to - from) * i as f64 / steps as f64;
-                out.push((cx + r * t.cos(), cy + r * t.sin()));
+                let t = FRAC_PI_2 * (k as f64 - 1.0 + i as f64 / steps as f64);
+                out.push((sx * (a - rx) + rx * t.cos(), sy * (b - ry) + ry * t.sin()));
             }
         }
         out
     }
 }
 
-/// The sewing-field shape of a Mighty Hoop preset id (e.g. `mighty-111x111`).
-///
-/// The corner radii are HoopMaster's own frames: the HappyJapan/Melco frame
-/// maps give each frame's outline as ten measurements from the centre to the
-/// frame, every 10° from 0° to 90°. Each map fits a rounded rectangle to
-/// within 1 mm (rms); the sewing field is that frame inset by the rim, so the
-/// field's corner radius is the frame's less the rim (see [`MIGHTY_FIELD_RADII`]).
-/// The round 4.375″ hoop is a circle.
-pub fn preset_shape(preset: &str) -> Option<HoopShape> {
-    if preset == "mighty-85.72x85.72" {
-        return Some(HoopShape::Round);
+/// How far `(x, y)`, both 0 or more, is inside the ellipse of semi-axes
+/// `a`, `b`: the distance to its nearest point, by halving the angle to it.
+fn oval_clearance(a: f64, b: f64, x: f64, y: f64) -> f64 {
+    let gap = |t: f64| (a * t.cos() - x).hypot(b * t.sin() - y);
+    // (The nearest point of the quarter is where the curve is square to the
+    // way there. Inside, more than one may be: the best of a few stretches.)
+    const STRETCHES: usize = 16;
+    let step = std::f64::consts::FRAC_PI_2 / STRETCHES as f64;
+    let at = (0..=STRETCHES).min_by(|&i, &j| gap(i as f64 * step).total_cmp(&gap(j as f64 * step))).unwrap_or(0) as f64 * step;
+    let (mut low, mut high) = ((at - step).max(0.0), (at + step).min(std::f64::consts::FRAC_PI_2));
+    for _ in 0..40 {
+        let (m, n) = (low + (high - low) / 3.0, high - (high - low) / 3.0);
+        if gap(m) < gap(n) { high = n } else { low = m }
     }
-    MIGHTY_FIELD_RADII
-        .iter()
-        .find(|(id, _)| *id == preset)
-        .map(|&(_, radius)| {
-            if radius > 0.0 {
-                HoopShape::Rounded { radius }
-            } else {
-                HoopShape::Rect
-            }
-        })
+    let d = gap((low + high) / 2.0);
+    if (x / a).powi(2) + (y / b).powi(2) <= 1.0 { d } else { -d }
 }
 
-/// The corner radius of each Mighty Hoop's sewing field, mm, from the
-/// frame maps (frame radius less the rim; see [`preset_shape`]). Holes are
-/// hoops whose frame map HoopMaster doesn't publish: their frames follow the
-/// standard Mighty Hoop corner (about 18 mm at the sewing field).
-pub const MIGHTY_FIELD_RADII: &[(&str, f64)] = &[
-    ("mighty-79x79", 19.0),
-    ("mighty-82x132", 18.5),
-    ("mighty-47.4x197.4", 18.0),
-    ("mighty-111x111", 17.0),
-    ("mighty-58.2x280.2", 18.5),
-    ("mighty-205x88", 18.0),
-    ("mighty-140.6x140.6", 18.0),
-    ("mighty-109.47x201.68", 18.0),
-    ("mighty-107x243", 20.5),
-    ("mighty-138x189", 18.0),
-    ("mighty-205x132", 19.5),
-    ("mighty-160.53x160.53", 18.5),
-    ("mighty-85.09x306.83", 19.5),
-    ("mighty-85x392", 18.0),
-    ("mighty-207x187.5", 18.0),
-    ("mighty-170x259", 18.0),
-    ("mighty-223.52x223.52", 19.0),
-    ("mighty-174x305", 18.5),
-    ("mighty-300.99x171.45", 18.5),
-    ("mighty-254x305", 19.5),
-    ("mighty-291x268", 19.5),
-    ("mighty-235x387", 18.0),
-    ("mighty-421x256", 18.0),
-    ("mighty-234x463", 21.0),
-    ("mighty-298x380", 57.0),
-    ("mighty-378.46x294.64", 57.0),
-    ("mighty-380.8x302.8", 20.5),
-    ("mighty-377.4x353.4", 0.0),
-    ("mighty-393.8x413.8", 93.5),
-];
+/// The corners of a box, for a design of which only the box counts.
+pub fn corners(min: (f64, f64), max: (f64, f64)) -> [(f64, f64); 4] {
+    [min, (max.0, min.1), max, (min.0, max.1)]
+}
+
+/// `pts` moved so their bounding box is centred on the origin.
+pub fn centred(pts: &[(f64, f64)]) -> Vec<(f64, f64)> {
+    let (mut min, mut max) = ((f64::INFINITY, f64::INFINITY), (f64::NEG_INFINITY, f64::NEG_INFINITY));
+    for p in pts {
+        min = (min.0.min(p.0), min.1.min(p.1));
+        max = (max.0.max(p.0), max.1.max(p.1));
+    }
+    let c = ((min.0 + max.0) / 2.0, (min.1 + max.1) / 2.0);
+    pts.iter().map(|p| (p.0 - c.0, p.1 - c.1)).collect()
+}
+
+/// The corners of the convex hull of `pts`. A hoop's shape is convex, so a
+/// design fits one exactly where its hull does: a few points to ask about
+/// instead of every stitch.
+pub fn hull(mut pts: Vec<(f64, f64)>) -> Vec<(f64, f64)> {
+    pts.retain(|p| p.0.is_finite() && p.1.is_finite());
+    pts.sort_unstable_by(|a, b| a.0.total_cmp(&b.0).then(a.1.total_cmp(&b.1)));
+    pts.dedup();
+    if pts.len() < 3 {
+        return pts;
+    }
+    let mut out: Vec<(f64, f64)> = Vec::new();
+    for back in [false, true] {
+        let from = out.len();
+        let mut add = |p: (f64, f64)| {
+            while out.len() >= from + 2 {
+                let (a, b) = (out[out.len() - 2], out[out.len() - 1]);
+                if (b.0 - a.0) * (p.1 - a.1) - (b.1 - a.1) * (p.0 - a.0) > 0.0 {
+                    break;
+                }
+                out.pop();
+            }
+            out.push(p);
+        };
+        if back { pts.iter().rev().for_each(|&p| add(p)) } else { pts.iter().for_each(|&p| add(p)) }
+        out.pop();
+    }
+    out
+}
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    #[test]
-    fn a_plain_rectangle_is_its_bounding_box() {
-        let h = Hoop::rect(100.0, 60.0);
-        assert!(h.contains(49.0, 29.0));
-        assert!(!h.contains(51.0, 0.0));
-        assert!((h.clearance(40.0, 20.0) - 10.0).abs() < 1e-9);
-        assert!(h.fits((-50.0, -30.0), (50.0, 30.0)));
-        assert!(!h.fits((-50.0, -30.0), (50.5, 30.0)));
+    const ROUND: Hoop = Hoop::new(100.0, 100.0, HoopShape::Round);
+
+    fn circle(r: f64, c: (f64, f64)) -> Vec<(f64, f64)> {
+        (0..360).map(|d| (d as f64).to_radians()).map(|t| (c.0 + r * t.cos(), c.1 + r * t.sin())).collect()
     }
 
     #[test]
-    fn a_round_hoop_is_a_circle_and_its_corners_are_not_sewn() {
-        let h = Hoop::new(91.0, 91.0, HoopShape::Round);
-        // An 80 mm square centred: its corner is 56.6 mm out, past the 45.5 mm rim.
-        assert!(!h.fits((-40.0, -40.0), (40.0, 40.0)));
-        // Side 64 mm: corner 45.25 mm out, inside.
-        assert!(h.fits((-32.0, -32.0), (32.0, 32.0)));
-        assert!(h.contains(45.0, 0.0));
-        assert!(!h.contains(33.0, 33.0));
-        // Turned a quarter: a circle doesn't care.
-        assert!(!h.fits_size(80.0, 80.0, true));
-        // Its outline stays on the circle.
-        for (x, y) in h.outline(8) {
-            assert!((x * x + y * y).sqrt() - 45.5 < 1e-6, "{x},{y}");
+    fn a_hoop_is_written_and_read_with_its_shape() {
+        assert_eq!(Hoop::parse("130x180"), Some(Hoop::rect(130.0, 180.0)));
+        assert_eq!(Hoop::parse("130 × 180"), Some(Hoop::rect(130.0, 180.0)));
+        assert_eq!(Hoop::parse("100x100 round"), Some(ROUND));
+        assert_eq!(Hoop::parse("83x83 r18.5").unwrap().shape, HoopShape::Rounded { radius: 18.5 });
+        for bad in ["100x120 round", "100x100 star", "100x100 r-3", "100x100 rNaN", "5x100", "100"] {
+            assert_eq!(Hoop::parse(bad), None, "{bad}");
         }
+        for s in [HoopShape::Rect, HoopShape::Round, HoopShape::Oval, HoopShape::Rounded { radius: 18.5 }] {
+            assert_eq!(HoopShape::parse(&s.id()), Some(s));
+        }
+    }
+
+    #[test]
+    fn a_plain_rectangle_is_its_bounding_box() {
+        let h = Hoop::rect(100.0, 60.0);
+        assert!((h.clearance(40.0, 20.0) - 10.0).abs() < 1e-9);
+        assert!(h.fits_size(100.0, 60.0, false));
+        assert!(!h.fits_size(60.0, 100.0, false));
+        assert!(h.fits_size(60.0, 100.0, true));
+        assert!(!h.fits_size(100.5, 60.0, true));
+    }
+
+    #[test]
+    fn a_round_badge_fits_a_round_hoop_its_box_does_not() {
+        assert!(!ROUND.fits_size(90.0, 90.0, true));
+        assert!(ROUND.holds(&circle(45.0, (300.0, -20.0)), 5.0, false));
+        assert!(!ROUND.holds(&circle(45.0, (0.0, 0.0)), 5.1, false));
     }
 
     #[test]
     fn a_rounded_hoop_cuts_its_corners_by_the_radius() {
         let h = Hoop::new(100.0, 100.0, HoopShape::Rounded { radius: 20.0 });
-        // The sharp corner is gone; the middle of each side is intact.
-        assert!(!h.contains(49.0, 49.0));
-        assert!(h.contains(49.0, 29.0));
-        assert!(h.contains(30.0, 30.0));
-        assert!(h.clearance(49.0, 29.0) > 0.0);
-        assert!(h.clearance(50.0, 30.0).abs() < 1e-9);
-        // (45, 45) is 21.21 mm from the corner arc's centre at (30, 30),
-        // just past its 20 mm radius: outside by 1.21 mm.
-        assert!((h.clearance(45.0, 45.0) + 1.213_203_440_241_6).abs() < 1e-6);
-        // A design filling the box has its corners outside.
-        assert!(!h.fits((-50.0, -50.0), (50.0, 50.0)));
-        assert!(h.fits((-30.0, -30.0), (30.0, 30.0)));
+        assert!((h.clearance(49.0, 29.0) - 1.0).abs() < 1e-9);
+        // (45, 45) is 21.21 mm from the corner arc's centre at (30, 30).
+        assert!((h.clearance(45.0, 45.0) + 1.213_203_44).abs() < 1e-6);
+        assert!(!h.fits_size(100.0, 100.0, true));
     }
 
     #[test]
-    fn the_frame_sits_outside_the_field_in_the_same_shape() {
-        let r = Hoop::new(100.0, 60.0, HoopShape::Rounded { radius: 14.0 }).frame(12.0);
-        assert_eq!((r.w, r.h), (124.0, 84.0));
-        assert_eq!(r.shape, HoopShape::Rounded { radius: 26.0 });
-        assert!(!r.contains(62.5, 0.0));
-        assert!(r.contains(61.5, 0.0));
-        // The frame's corners are rounded too: its sharp corner is outside.
-        assert!(!r.contains(61.0, 41.0));
-        assert!(r.contains(60.0, 0.0));
-        let c = Hoop::new(91.0, 91.0, HoopShape::Round).frame(12.0);
-        assert_eq!((c.w, c.h), (115.0, 115.0));
-        assert_eq!(c.corner_radius(), 57.5);
-        assert!(c.contains(57.0, 0.0));
-        assert!(!c.contains(58.0, 0.0));
-    }
-
-    #[test]
-    fn every_mighty_hoop_preset_has_a_shape() {
-        for (id, radius) in MIGHTY_FIELD_RADII {
-            let shape = preset_shape(id).unwrap_or_else(|| panic!("{id} has no shape"));
-            if *radius > 0.0 {
-                assert_eq!(shape, HoopShape::Rounded { radius: *radius }, "{id}");
-            } else {
-                assert_eq!(shape, HoopShape::Rect, "{id}");
-            }
+    fn an_oval_is_measured_to_its_nearest_edge() {
+        let h = Hoop::new(200.0, 100.0, HoopShape::Oval);
+        assert!((h.clearance(0.0, 0.0) - 50.0).abs() < 1e-6);
+        assert!((h.clearance(110.0, 0.0) + 10.0).abs() < 1e-6);
+        assert!((h.clearance(0.0, 40.0) - 10.0).abs() < 1e-6);
+        assert!(h.clearance(90.0, 40.0) < 0.0);
+        for (x, y) in h.outline(16) {
+            assert!(h.clearance(x, y).abs() < 1e-6, "{x},{y}");
         }
-        assert_eq!(preset_shape("mighty-85.72x85.72"), Some(HoopShape::Round));
-        assert_eq!(preset_shape("custom"), None);
+        // As wide as high, it's a circle.
+        let o = Hoop::new(100.0, 100.0, HoopShape::Oval);
+        for (x, y) in [(3.0, 4.0), (30.0, 30.0), (60.0, 10.0)] {
+            assert!((o.clearance(x, y) - ROUND.clearance(x, y)).abs() < 1e-6);
+        }
+    }
+
+    #[test]
+    fn fitting_makes_a_small_design_bigger_and_a_big_one_smaller() {
+        let rect = Hoop::rect(100.0, 60.0);
+        let small = corners((0.0, 0.0), (20.0, 10.0));
+        assert!((rect.fit_scale(&small, 2.0).unwrap() - 4.8).abs() < 1e-9);
+        assert!((ROUND.fit_scale(&circle(10.0, (7.0, 7.0)), 2.0).unwrap() - 4.8).abs() < 1e-3);
+        assert!((ROUND.fit_scale(&circle(100.0, (0.0, 0.0)), 2.0).unwrap() - 0.48).abs() < 1e-4);
+        assert_eq!(rect.fit_scale(&[(1.0, 1.0)], 2.0), None);
+        assert_eq!(rect.fit_scale(&small, 30.0), None);
+    }
+
+    #[test]
+    fn every_outline_lies_on_the_edge() {
+        for shape in [HoopShape::Rect, HoopShape::Round, HoopShape::Rounded { radius: 12.0 }, HoopShape::Oval] {
+            let h = Hoop::new(100.0, if shape == HoopShape::Round { 100.0 } else { 60.0 }, shape);
+            for (x, y) in h.outline(9) {
+                assert!(h.clearance(x, y).abs() < 1e-6, "{shape:?} {x},{y}");
+            }
+            let safe = h.inset(3.0).unwrap();
+            assert_eq!(safe.size(), (h.w - 6.0, h.h - 6.0));
+        }
+        assert_eq!(Hoop::rect(20.0, 100.0).inset(10.0), None);
+    }
+
+    #[test]
+    fn the_hull_keeps_what_reaches_furthest() {
+        let mut pts = circle(40.0, (5.0, 5.0));
+        let all = pts.clone();
+        pts.extend((0..500).map(|i| (5.0 + (i % 40) as f64 / 2.0, 5.0 + (i % 23) as f64 / 2.0)));
+        let h = hull(pts);
+        assert!(h.len() <= 360);
+        assert!((ROUND.room_over(&h) - ROUND.room_over(&all)).abs() < 1e-9);
+        assert_eq!(hull(vec![(1.0, 1.0), (1.0, 1.0)]), vec![(1.0, 1.0)]);
     }
 }

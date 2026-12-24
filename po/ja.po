@@ -708,6 +708,10 @@ msgid "Jump Stitches"
 msgstr "ジャンプ糸"
 
 #: src/studio/commands.rs
+msgid "Sewing Area"
+msgstr "縫製範囲"
+
+#: src/studio/commands.rs
 msgid "Density Map"
 msgstr "密度マップ"
 
@@ -1583,7 +1587,7 @@ msgid "Design is {w} × {h} mm; the hoop sews {hoop_w} × {hoop_h} mm. Turned a 
 msgstr "デザインが枠より大きい：デザインは {w} × {h} mm、枠で縫えるのは {hoop_w} × {hoop_h} mm です。90 度回すと収まります。"
 
 #: src/issue_text.rs
-msgid "Outside the hoop's sewing field where it sits: moved to the centre, it fits."
+msgid "Outside the hoop's sewing field where it sits: moved to the center, it fits."
 msgstr "今の位置では刺繍エリアの外にあります。中央に移せば収まります。"
 
 #: src/issue_text.rs
@@ -2829,6 +2833,16 @@ msgstr "校正 · 承認済み（{when}）"
 #: src/cloud/share.rs
 msgid "Proof · Changes asked for {when}"
 msgstr "校正 · 修正依頼あり（{when}）"
+
+#: src/editor/machines.rs
+msgctxt "hoop"
+msgid "round"
+msgstr "円形"
+
+#: src/editor/machines.rs
+msgctxt "hoop"
+msgid "oval"
+msgstr "楕円形"
 
 #: src/editor/machines.rs src/studio/dock.rs src/studio/patterns.rs
 msgid "Custom"
@@ -5217,6 +5231,14 @@ msgstr "針落ち点"
 #: src/studio/chrome.rs
 msgid "Jump stitches"
 msgstr "ジャンプ糸"
+
+#: src/studio/chrome.rs src/studio/sew.rs
+msgid "Sewing area"
+msgstr "縫製範囲"
+
+#: src/studio/chrome.rs
+msgid "Where this hoop lets the machine sew, and inside it the room to leave for the presser foot."
+msgstr "この枠でミシンが縫える範囲と、その内側に押さえのために空けておく余裕です。"
 
 #: src/studio/chrome.rs
 msgid "Density map"
@@ -10927,10 +10949,6 @@ msgstr "縫う前に"
 #: src/studio/sew.rs
 msgid "Serial"
 msgstr "シリアル番号"
-
-#: src/studio/sew.rs
-msgid "Sewing area"
-msgstr "縫製範囲"
 
 #: src/studio/sew.rs
 msgid "Since service"

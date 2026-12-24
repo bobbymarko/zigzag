@@ -708,6 +708,10 @@ msgid "Jump Stitches"
 msgstr "Przeskoki"
 
 #: src/studio/commands.rs
+msgid "Sewing Area"
+msgstr "Obszar haftu"
+
+#: src/studio/commands.rs
 msgid "Density Map"
 msgstr "Mapa gęstości"
 
@@ -1597,7 +1601,7 @@ msgid "Design is {w} × {h} mm; the hoop sews {hoop_w} × {hoop_h} mm. Turned a 
 msgstr "Projekt ma {w} × {h} mm; pole haftu tamborka to {hoop_w} × {hoop_h} mm. Po obróceniu o ćwierć obrotu się zmieści."
 
 #: src/issue_text.rs
-msgid "Outside the hoop's sewing field where it sits: moved to the centre, it fits."
+msgid "Outside the hoop's sewing field where it sits: moved to the center, it fits."
 msgstr "Poza polem haftu w obecnym położeniu: przesunięty do środka mieści się."
 
 #: src/issue_text.rs
@@ -2859,6 +2863,16 @@ msgstr "Próbka · Zatwierdzona {when}"
 #: src/cloud/share.rs
 msgid "Proof · Changes asked for {when}"
 msgstr "Próbka · Prośba o zmiany {when}"
+
+#: src/editor/machines.rs
+msgctxt "hoop"
+msgid "round"
+msgstr "okrągły"
+
+#: src/editor/machines.rs
+msgctxt "hoop"
+msgid "oval"
+msgstr "owalny"
 
 #: src/editor/machines.rs src/studio/dock.rs src/studio/patterns.rs
 msgid "Custom"
@@ -5363,6 +5377,14 @@ msgstr "Wkłucia igły"
 #: src/studio/chrome.rs
 msgid "Jump stitches"
 msgstr "Przeskoki"
+
+#: src/studio/chrome.rs src/studio/sew.rs
+msgid "Sewing area"
+msgstr "Obszar haftu"
+
+#: src/studio/chrome.rs
+msgid "Where this hoop lets the machine sew, and inside it the room to leave for the presser foot."
+msgstr "Gdzie maszyna może haftować w tym tamborku, a wewnątrz miejsce, które trzeba zostawić na stopkę."
 
 #: src/studio/chrome.rs
 msgid "Density map"
@@ -11197,10 +11219,6 @@ msgstr "Przed haftowaniem"
 #: src/studio/sew.rs
 msgid "Serial"
 msgstr "Numer seryjny"
-
-#: src/studio/sew.rs
-msgid "Sewing area"
-msgstr "Obszar haftu"
 
 #: src/studio/sew.rs
 msgid "Since service"

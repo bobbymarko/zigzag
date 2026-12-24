@@ -1527,8 +1527,7 @@ impl Workspace {
                 "id": p.id,
                 "brand": self.machines.brand_of(p),
                 "name": p.name,
-                "hoops": p.hoops.iter().map(|&h| hoop(h)).collect::<Vec<_>>(),
-                "round_hoops": p.round_hoops.iter().map(|&h| hoop(h)).collect::<Vec<_>>(),
+                "hoops": p.all_hoops().map(crate::machine::profile::hoop_id).collect::<Vec<_>>(),
                 "default_hoop": hoop(p.default_hoop),
                 "format": p.format,
                 "min_stitch_mm": p.min_stitch_mm,
@@ -1992,6 +1991,7 @@ impl Workspace {
             crate::hoop::HoopShape::Rect => ("rect", 0.0),
             crate::hoop::HoopShape::Rounded { radius } => ("rounded", radius),
             crate::hoop::HoopShape::Round => ("round", hoop.corner_radius()),
+            crate::hoop::HoopShape::Oval => ("oval", 0.0),
         };
         let fabric = ed.doc.settings.fabric();
         let mut v = json!({
@@ -2005,7 +2005,7 @@ impl Workspace {
                 "selected": ed.selected_names(),
                 "fabric": fabric.id,
                 "fabric_name": fabric.name,
-                "hoop": { "id": crate::document::format_hoop((hw, hh)), "name": self.hoop_label(ed, false), "width_mm": hw, "height_mm": hh, "shape": hoop_shape, "corner_radius_mm": hoop_radius },
+                "hoop": { "id": crate::machine::profile::hoop_id(hoop), "name": self.hoop_label(ed, false), "width_mm": hw, "height_mm": hh, "shape": hoop_shape, "corner_radius_mm": hoop_radius },
                 "machine": ed.doc.settings.machine.as_ref().map(|id| json!({
                     "id": id,
                     "name": self.machine_label(ed),
@@ -2140,7 +2140,7 @@ impl Workspace {
             "group": group,
             "width_mm": b.width().round() / 10.0,
             "height_mm": b.height().round() / 10.0,
-            "fits_hoop": ed.doc.settings.hoop().fits_size(b.width() / 10.0, b.height() / 10.0, false),
+            "fits_hoop": ed.doc.settings.hoop().holds(&crate::editor::tools::layout::reach(&shapes), 0.0, false),
             "total_objects": ed.doc.shapes.len(),
             "design_problems": ed.issues.iter().filter(|x| x.shape.is_none()).map(|x| issue_json(x, &ed.names)).collect::<Vec<_>>(),
         });
@@ -4890,7 +4890,7 @@ impl Workspace {
         if let Some(m) = args.get("machine") {
             let name = m.as_str().ok_or("machine must be a string")?;
             if name.trim().eq_ignore_ascii_case("none") {
-                s.machine = None;
+                s.leave_machine();
             } else {
                 let p = self.machines.named(name).ok_or(format!(
                     "unknown machine; use \"none\" or one of {} (see list_machines)",
@@ -4919,11 +4919,19 @@ impl Workspace {
         }
         if let Some(h) = args.get("hoop") {
             let id = h.as_str().ok_or("hoop must be a string")?;
-            s.hoop = crate::document::parse_hoop(id).ok_or(format!(
-                "hoop must be width by height in mm, each side 10 to 1000 (e.g. 150x220); the standard hoops are {}",
+            let hoop = crate::hoop::Hoop::parse(id).ok_or(format!(
+                "hoop must be width by height in mm, each side 10 to 1000 (e.g. 150x220), and its shape after it if it isn't a rectangle (e.g. \"130x130 round\"); the standard hoops are {}",
                 HOOPS.iter().map(|h| h.0).collect::<Vec<_>>().join(", ")
             ))?;
-            s.hoop_preset = None;
+            s.set_hoop(hoop, None);
+            // (A size alone, in a machine that has only a round one so big:
+            // that one.)
+            if !id.trim().contains(' ') {
+                s.hoop_shape = None;
+                if let Some(h) = s.machine.as_deref().and_then(|m| self.machines.find(m)).and_then(|p| p.hoop_of(s.hoop)) {
+                    s.set_hoop_shape(h.shape);
+                }
+            }
         }
         if let Some(v) = args.get("remove_overlaps") {
             s.remove_overlaps = v.as_bool().ok_or("remove_overlaps must be true or false")?;

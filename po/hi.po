@@ -708,6 +708,10 @@ msgid "Jump Stitches"
 msgstr "जंप स्टिच"
 
 #: src/studio/commands.rs
+msgid "Sewing Area"
+msgstr "सिलाई एरिया"
+
+#: src/studio/commands.rs
 msgid "Density Map"
 msgstr "डेंसिटी मैप"
 
@@ -1590,7 +1594,7 @@ msgid "Design is {w} × {h} mm; the hoop sews {hoop_w} × {hoop_h} mm. Turned a 
 msgstr "डिज़ाइन {w} × {h} mm का है; हूप {hoop_w} × {hoop_h} mm तक सिलता है। एक चौथाई घुमाने पर यह फ़िट हो जाता है।"
 
 #: src/issue_text.rs
-msgid "Outside the hoop's sewing field where it sits: moved to the centre, it fits."
+msgid "Outside the hoop's sewing field where it sits: moved to the center, it fits."
 msgstr "अभी की जगह पर यह कढ़ाई क्षेत्र के बाहर है: बीच में ले जाने पर यह समा जाता है।"
 
 #: src/issue_text.rs
@@ -2844,6 +2848,16 @@ msgstr "प्रूफ़ · {when} मंज़ूर हुआ"
 #: src/cloud/share.rs
 msgid "Proof · Changes asked for {when}"
 msgstr "प्रूफ़ · {when} बदलाव माँगे गए"
+
+#: src/editor/machines.rs
+msgctxt "hoop"
+msgid "round"
+msgstr "गोल"
+
+#: src/editor/machines.rs
+msgctxt "hoop"
+msgid "oval"
+msgstr "अंडाकार"
 
 #: src/editor/machines.rs src/studio/dock.rs src/studio/patterns.rs
 msgid "Custom"
@@ -5290,6 +5304,14 @@ msgstr "नीडल पॉइंट"
 #: src/studio/chrome.rs
 msgid "Jump stitches"
 msgstr "जंप स्टिच"
+
+#: src/studio/chrome.rs src/studio/sew.rs
+msgid "Sewing area"
+msgstr "सिलाई एरिया"
+
+#: src/studio/chrome.rs
+msgid "Where this hoop lets the machine sew, and inside it the room to leave for the presser foot."
+msgstr "इस हूप में मशीन जहाँ सिलाई कर सकती है, और उसके अंदर प्रेसर फ़ुट के लिए छोड़ी जाने वाली जगह।"
 
 #: src/studio/chrome.rs
 msgid "Density map"
@@ -11062,10 +11084,6 @@ msgstr "सिलने से पहले"
 #: src/studio/sew.rs
 msgid "Serial"
 msgstr "सीरियल"
-
-#: src/studio/sew.rs
-msgid "Sewing area"
-msgstr "सिलाई एरिया"
 
 #: src/studio/sew.rs
 msgid "Since service"

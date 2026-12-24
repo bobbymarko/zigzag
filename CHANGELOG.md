@@ -130,24 +130,25 @@
   the grid or reference pictures around the design. Only the stitches
   still to come are faded.
 
+### Hoops
+
+- **View › Sewing Area** draws where your hoop lets the machine sew, in the
+  hoop's own shape, and inside it the room to leave for the presser foot.
+  It's off until you turn it on.
+- ZigZag knows round hoops, and hoops with rounded corners. A design is
+  checked against the hoop's real shape: a round badge fits a round hoop,
+  and a square one that would sew past its edge is reported. Fit to Hoop,
+  Fix Issues, Export and sending to a machine all go by the shape too.
+- Brother PR machines have their 100, 130 and 160 mm round frames, and the
+  BERNINA E 16 its 90, 120 and 150 mm round hoops.
+- The Hoop menu has SewTalent and Magnetic Maggie hoops beside Mighty Hoop,
+  and Mighty Hoop's 4.375″ round.
+- On a Melco, Mighty Hoops have the sewing fields Melco's own software gives
+  them, a few millimeters smaller. Thanks to Steven Horner.
+- The Ricoma EM-1010 has the four hoops it comes with.
+
 ### Contour Fill
 
-- **Hoops are drawn in their real shape.** A hoop can be a plain rectangle,
-  a rectangle with rounded corners (HoopMaster's Mighty Hoops, from their
-  frame maps) or a circle (the Mighty Hoop 4.375″ round, now in the menu, and
-  BERNINA E 16 PRO's 90, 120 and 150 mm tubular hoops). The canvas and
-  previews draw the sewing field in that shape: the fabric fills the hoop's
-  opening (10 mm of gutter all round), the hoop's plastic body is drawn
-  outside that, and the sewable area's boundary is a grey line that turns red
-  when the design goes over it. The checks, Fit to Hoop, Shrink to
-  Fit and send-to-machine tests use it: a design whose corners fall outside
-  a round or rounded hoop is now reported (`CORNER_OUT`), and one pushed
-  outside even though it would fit centred says so and offers Center.
-- **Mighty Hoop sizes use Melco's own sewing fields**, from Melco Design Shop's
-  Hoop database, where it lists the hoop: e.g. 8×9 is 207 × 187.5 mm, 10×10 is
-  223.5 × 223.5, 5.5″ is 111 × 111. They are a few millimetres tighter than
-  HoopMaster's published approximate areas, so a design that fits here also
-  loads in Melco OS. Hoops with no Melco entry keep HoopMaster's figures.
 - **Contour Fill** has clearer choices. **Follow** the **Shape** or a
   **Circle**, each as **Rings** or a **Spiral**, so a spiral can follow the
   outline and rings can be round. **Coverage** is gone: one **Spacing** goes

@@ -345,6 +345,7 @@ impl Studio {
         {
             let opt = PreviewOptions {
                 hoop_mm: None,
+                hoop_shape: zigzag::hoop::HoopShape::Rect,
                 background: self.ed.doc.settings.cloth,
                 show_jumps: false,
                 // (Thin enough to see which way each stitch lies.)

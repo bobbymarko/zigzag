@@ -191,6 +191,13 @@ impl Studio {
                         {
                             self.prefs.save();
                         }
+                        if ui
+                            .checkbox(&mut self.prefs.show_sewing_area, tr("Sewing area"))
+                            .on_hover_text(tr("Where this hoop lets the machine sew, and inside it the room to leave for the presser foot."))
+                            .changed()
+                        {
+                            self.prefs.save();
+                        }
                         // (Run as the View menu runs them: turning the
                         // density map on also says what its colors mean.)
                         use crate::commands::Action;

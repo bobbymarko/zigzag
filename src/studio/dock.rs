@@ -8444,9 +8444,9 @@ impl Studio {
                 });
                 // The hoops to choose from: the machine's, then the standard
                 // ones. Any other size is a custom hoop.
-                let here = self.ed.doc.settings.hoop;
+                let here = self.ed.doc.settings.hoop();
                 let listed_label = (!self.hoop_custom)
-                    .then(|| self.hoop_selected_label(here))
+                    .then(|| self.hoop_selected_label())
                     .flatten();
                 let custom = self.hoop_custom || listed_label.is_none();
                 fm.row(tr("Hoop"), |ui, lid| {
@@ -8463,25 +8463,21 @@ impl Studio {
                             let preset = self.ed.doc.settings.hoop_preset.clone();
                             let listed = hoops
                                 .iter()
-                                .position(|x| zigzag::machine::profile::same_hoop(x.0, here));
-                            for (k, (size, name, rule)) in hoops.iter().enumerate() {
+                                .position(|x| x.0.shape == here.shape && zigzag::machine::profile::same_hoop(x.0.size(), here.size()));
+                            for (k, (hoop, name, rule)) in hoops.iter().enumerate() {
                                 if *rule {
                                     ui.separator();
                                 }
                                 let on = !custom && preset.is_none() && listed == Some(k);
                                 if ui.selectable_label(on, name).clicked() {
-                                    self.ed.doc.settings.hoop = *size;
-                                    self.ed.doc.settings.hoop_preset = None;
+                                    self.ed.doc.settings.set_hoop(*hoop, None);
                                     self.hoop_custom = false;
                                     ui.close();
                                 }
                             }
                             ui.separator();
-                            if let Some((preset_id, size)) =
-                                self.mighty_hoop_menu(ui, here, preset.as_deref(), custom)
-                            {
-                                self.ed.doc.settings.hoop = size;
-                                self.ed.doc.settings.hoop_preset = Some(preset_id.into());
+                            if let Some((id, hoop)) = self.accessory_hoop_menu(ui, custom) {
+                                self.ed.doc.settings.set_hoop(hoop, Some(id));
                                 self.hoop_custom = false;
                             }
                             ui.separator();
@@ -8492,8 +8488,10 @@ impl Studio {
                                 ))
                                 .clicked()
                             {
+                                // (A plain rectangle, as its size is all
+                                // that's typed.)
                                 self.hoop_custom = true;
-                                self.ed.doc.settings.hoop_preset = None;
+                                self.ed.doc.settings.set_hoop(zigzag::hoop::Hoop::rect(here.w, here.h), None);
                                 ui.close();
                             }
                         })
@@ -8524,7 +8522,8 @@ impl Studio {
                             egui::WidgetInfo::labeled(egui::Role::SpinButton, true, tr("Hoop height"))
                         });
                         if edited {
-                            self.ed.doc.settings.hoop_preset = None;
+                            let (w, h) = self.ed.doc.settings.hoop;
+                            self.ed.doc.settings.set_hoop(zigzag::hoop::Hoop::rect(w, h), None);
                         }
                     });
                 }

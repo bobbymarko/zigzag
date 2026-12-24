@@ -5,10 +5,12 @@
 use crate::document::{DEFAULT_MIN_STITCH_MM, Settings};
 use crate::formats::Lock;
 use crate::limits::{self, Limits};
+use crate::hoop::{Hoop, HoopShape};
+use crate::machine::accessory;
 use crate::machine::profile::{self, Profile};
 use super::Editor;
 use super::workspace::Workspace;
-use crate::i18n::tr;
+use crate::i18n::{tr, trc};
 use std::path::PathBuf;
 
 /// The brand your own machines are listed under.
@@ -54,6 +56,10 @@ impl Machines {
         for p in &mut mine {
             if p.spm.is_none() {
                 p.spm = self.model_of(p).and_then(|model| model.spm);
+            }
+            // (And the shapes of its hoops, known since 0.1.28.)
+            if let Some(model) = self.model_of(p).cloned() {
+                p.take_shapes(&model);
             }
         }
         self.mine = mine;
@@ -442,54 +448,6 @@ pub const HOOPS: [(&str, &str, f64, f64); 10] = [
     ("240x360", "9.5×14 in (240 × 360 mm)", 240.0, 360.0),
 ];
 
-/// The brand label for Mighty Hoop magnetic frames in the Hoop menu.
-pub const MIGHTY_HOOP_BRAND: &str = "Mighty Hoop";
-
-/// HoopMaster Mighty Hoop magnetic frames, smallest
-/// sewing field first. Dimensions are HoopMaster's published actual sewing
-/// areas (mm), which leave clearance inside the magnetic rim for the presser
-/// foot; exact sewing fields vary slightly by machine brand and bracket. The
-/// round 4.375″ frame is a circular field of 91 mm across.
-/// (preset id, label, width mm, height mm). Each hoop's shape (rounded
-/// corners, or the round frame's circle) is in
-/// [`crate::hoop::preset_shape`].
-pub const MIGHTY_HOOPS: [(&str, &str, f64, f64); 30] = [
-    ("mighty-79x79", "79 × 79 mm · Mighty Hoop 4.25″", 79.0, 79.0),
-    ("mighty-85.72x85.72", "85.7 × 85.7 mm · Mighty Hoop 4.375″ round", 85.72, 85.72),
-    ("mighty-82x132", "82 × 132 mm · Mighty Hoop 4×6″", 82.0, 132.0),
-    ("mighty-47.4x197.4", "47.4 × 197.4 mm · Mighty Hoop 9×3″", 47.4, 197.4),
-    ("mighty-111x111", "111 × 111 mm · Mighty Hoop 5.5″", 111.0, 111.0),
-    ("mighty-58.2x280.2", "58.2 × 280.2 mm · Mighty Hoop 12×3.25″", 58.2, 280.2),
-    ("mighty-205x88", "205 × 88 mm · Mighty Hoop 9×4.25″", 205.0, 88.0),
-    ("mighty-140.6x140.6", "140.6 × 140.6 mm · Mighty Hoop 6.5″", 140.6, 140.6),
-    ("mighty-109.47x201.68", "109.5 × 201.7 mm · Mighty Hoop 9×5″", 109.47, 201.68),
-    ("mighty-107x243", "107 × 243 mm · Mighty Hoop 5×10″", 107.0, 243.0),
-    ("mighty-138x189", "138 × 189 mm · Mighty Hoop 6.25×8.25″", 138.0, 189.0),
-    ("mighty-205x132", "205 × 132 mm · Mighty Hoop 9×6″", 205.0, 132.0),
-    ("mighty-160.53x160.53", "160.5 × 160.5 mm · Mighty Hoop 7.25″", 160.53, 160.53),
-    ("mighty-85.09x306.83", "85.1 × 306.8 mm · Mighty Hoop 4.25×13″", 85.09, 306.83),
-    ("mighty-85x392", "85 × 392 mm · Mighty Hoop 4.25×16″", 85.0, 392.0),
-    // (HoopMaster's 8×9: 9″ across the machine's X axis. Melco Design
-    // Shop's sew field definition is 8.15 × 7.38 in = 207 × 187.5 mm, and
-    // that is what Melco OS accepts, so it is the field used here; the
-    // corners stay rounded like the hoop.)
-    ("mighty-207x187.5", "207 × 187.5 mm · Mighty Hoop 8×9″", 207.0, 187.5),
-    ("mighty-170x259", "170 × 259 mm · Mighty Hoop 7.5×11″", 170.0, 259.0),
-    ("mighty-223.52x223.52", "223.5 × 223.5 mm · Mighty Hoop 10×10″", 223.52, 223.52),
-    ("mighty-174x305", "174 × 305 mm · Mighty Hoop 8×13″", 174.0, 305.0),
-    ("mighty-300.99x171.45", "301 × 171.5 mm · Mighty Hoop 13×8″", 300.99, 171.45),
-    ("mighty-254x305", "254 × 305 mm · Mighty Hoop 11×13″", 254.0, 305.0),
-    ("mighty-291x268", "291 × 268 mm · Mighty Hoop 12×11″", 291.0, 268.0),
-    ("mighty-235x387", "235 × 387 mm · Mighty Hoop 10×16″", 235.0, 387.0),
-    ("mighty-421x256", "421 × 256 mm · Mighty Hoop 17×11″", 421.0, 256.0),
-    ("mighty-234x463", "234 × 463 mm · Mighty Hoop 10×19″", 234.0, 463.0),
-    ("mighty-298x380", "298 × 380 mm · Mighty Hoop 12.5×15.75″", 298.0, 380.0),
-    ("mighty-378.46x294.64", "378.5 × 294.6 mm · Mighty Hoop 15.75×12.5″", 378.46, 294.64),
-    ("mighty-380.8x302.8", "380.8 × 302.8 mm · Mighty Hoop 13×16″", 380.8, 302.8),
-    ("mighty-377.4x353.4", "377.4 × 353.4 mm · Mighty Hoop 14×16″", 377.4, 353.4),
-    ("mighty-393.8x413.8", "393.8 × 413.8 mm · Mighty Hoop 17×16″", 393.8, 413.8),
-];
-
 /// The hoop for a design `size` mm (width, height) as it sits: the
 /// smallest of `hoops` it fits, else the largest. `None` if there are none.
 pub fn hoop_to_fit(hoops: &[(f64, f64)], size: (f64, f64)) -> Option<(f64, f64)> {
@@ -508,71 +466,12 @@ fn a_design_gets_the_smallest_hoop_it_fits_as_it_sits() {
     assert_eq!(hoop_to_fit(&[], (10.0, 10.0)), None);
 }
 
-#[cfg(test)]
-#[test]
-fn mighty_hoops_are_well_formed_and_distinct() {
-    for (i, &(id, label, w, h)) in MIGHTY_HOOPS.iter().enumerate() {
-        assert!(profile::is_id(id), "valid preset id: {id}");
-        let dims = id.strip_prefix("mighty-").expect("mighty- prefix");
-        assert_eq!(
-            crate::document::parse_hoop(dims),
-            Some((w, h)),
-            "mighty hoop id {id} matches its dimensions"
-        );
-        assert!(
-            standard_hoop((w, h)).is_none(),
-            "mighty hoop {id} doesn't collide with standard HOOPS"
-        );
-        assert_eq!(mighty_hoop_preset(Some(id), (w, h)).map(|x| x.0), Some(id));
-        assert!(
-            mighty_hoop_preset(None, (w, h)).is_none(),
-            "custom dimensions alone never match a Mighty Hoop preset"
-        );
-        assert!(
-            mighty_hoop_preset(Some(id), (w + 1.0, h)).is_none(),
-            "preset match requires matching dimensions"
-        );
-        assert!(label.contains(MIGHTY_HOOP_BRAND), "{label}");
-        assert!(label.contains("4.375") == (id == "mighty-85.72x85.72"), "{label}");
-        assert!(crate::hoop::preset_shape(id).is_some(), "hoop {id} has a shape");
-        assert!(
-            !mighty_hoop_menu_label(label, w, h).contains(MIGHTY_HOOP_BRAND),
-            "group entries omit the repeated brand name: {label}"
-        );
-        for &(other_id, _, ow, oh) in &MIGHTY_HOOPS[i + 1..] {
-            assert!(
-                !profile::same_hoop((w, h), (ow, oh)),
-                "duplicate mighty hoop size: {id} vs {other_id}"
-            );
-        }
-    }
-}
-
 /// Show the actual sewing field in the chosen unit. Keep any model name
 /// after the size. The catalog's nominal sizes remain stable for file and API use.
 pub fn display_hoop(label: &str, w: f64, h: f64) -> String {
     let size = super::units::fmt_size(w * 10.0, h * 10.0);
     match tr(label).split_once('·') {
         Some((_, model)) => format!("{} · {}", size, model.trim()),
-        None => size,
-    }
-}
-
-/// Label for a Mighty Hoop inside the collapsible Mighty Hoop group:
-/// the sewing field in the chosen unit, then the nominal hoop size without
-/// repeating the brand name.
-pub fn mighty_hoop_menu_label(label: &str, w: f64, h: f64) -> String {
-    let size = super::units::fmt_size(w * 10.0, h * 10.0);
-    match label.split_once('·') {
-        Some((_, model)) => {
-            let short = model
-                .trim()
-                .strip_prefix(MIGHTY_HOOP_BRAND)
-                .map(str::trim)
-                .filter(|s| !s.is_empty())
-                .unwrap_or_else(|| model.trim());
-            format!("{size} · {short}")
-        }
         None => size,
     }
 }
@@ -586,16 +485,22 @@ pub fn standard_hoop(
         .find(|x| (x.2 - w).abs() < 0.005 && (x.3 - h).abs() < 0.005)
 }
 
-/// The Mighty Hoop preset matching `preset` and `(w, h)`, if one was
-/// explicitly chosen and still matches the document's hoop size.
-pub fn mighty_hoop_preset(
-    preset: Option<&str>,
-    (w, h): (f64, f64),
-) -> Option<&'static (&'static str, &'static str, f64, f64)> {
-    let id = preset?;
-    MIGHTY_HOOPS
-        .iter()
-        .find(|x| x.0 == id && (x.2 - w).abs() < 0.005 && (x.3 - h).abs() < 0.005)
+/// Another maker's hoop the design is in ([`accessory`]), if it was chosen
+/// by its id and still has the document's size.
+pub fn accessory_hoop(s: &Settings) -> Option<(&'static accessory::Brand, &'static accessory::Accessory)> {
+    accessory::find(s.hoop_preset.as_deref()?).filter(|(_, h)| h.of_size(s.hoop).is_some())
+}
+
+/// What a hoop that isn't a plain rectangle is called, after its size: in
+/// the interface's language when it's `shown`, in English for agents.
+pub fn shape_word(shape: HoopShape, shown: bool) -> Option<&'static str> {
+    match (shape, shown) {
+        (HoopShape::Round, true) => Some(trc("hoop", "round")),
+        (HoopShape::Round, false) => Some("round"),
+        (HoopShape::Oval, true) => Some(trc("hoop", "oval")),
+        (HoopShape::Oval, false) => Some("oval"),
+        (HoopShape::Rect | HoopShape::Rounded { .. }, _) => None,
+    }
 }
 
 /// Typical single-needle home machine speed, for time estimates.
@@ -604,12 +509,13 @@ pub const SPM: f64 = 400.0;
 impl Workspace {
     /// The hoop a design `size` mm opens in ([`hoop_to_fit`]): one of the
     /// app's machine's, or with none chosen, a standard one.
-    pub fn hoop_for_size(&self, size: (f64, f64)) -> Option<(f64, f64)> {
+    pub fn hoop_for_size(&self, size: (f64, f64)) -> Option<Hoop> {
         match self.machines.current.as_deref().and_then(|id| self.machines.find(id)) {
-            Some(p) => hoop_to_fit(&p.hoops, size),
+            Some(p) => profile::smallest_shaped_fitting(p.own_hoops(), size, false)
+                .or_else(|| hoop_to_fit(&p.hoops, size).map(|(w, h)| Hoop::rect(w, h))),
             None => {
                 let standard: Vec<(f64, f64)> = HOOPS.iter().map(|h| (h.2, h.3)).collect();
-                hoop_to_fit(&standard, size)
+                hoop_to_fit(&standard, size).map(|(w, h)| Hoop::rect(w, h))
             }
         }
     }
@@ -630,18 +536,22 @@ impl Workspace {
         )
     }
 
-    /// The hoop's name: a chosen Mighty Hoop preset's, a standard hoop's,
+    /// The hoop's name: another maker's, a round or oval one's, a standard hoop's,
     /// one of the machine's by its size and the machine, or a custom one's
     /// size. In English (it's written into the worksheet), or `shown`: in
     /// the interface's language, for the canvas.
     pub fn hoop_label(&self, ed: &Editor, shown: bool) -> String {
         let (w, h) = ed.doc.settings.hoop;
         let size = || super::units::fmt_size(w * 10.0, h * 10.0);
-        if let Some(x) = mighty_hoop_preset(ed.doc.settings.hoop_preset.as_deref(), (w, h)) {
-            return if shown {
-                display_hoop(x.1, w, h)
-            } else {
-                x.1.to_string()
+        if let Some((brand, x)) = accessory_hoop(&ed.doc.settings) {
+            let size = if shown { size() } else { format!("{} × {} mm", crate::params::fmt_num(w), crate::params::fmt_num(h)) };
+            return format!("{size} · {} {}", brand.name, x.name);
+        }
+        if let Some(word) = shape_word(ed.doc.settings.hoop().shape, shown) {
+            let named = format!("{} · {}", size(), word);
+            return match self.machine(ed) {
+                Some(p) if p.shaped_hoops.contains(&ed.doc.settings.hoop()) => format!("{named} · {}", p.name),
+                _ => named,
             };
         }
         match (standard_hoop((w, h)), self.machine(ed)) {

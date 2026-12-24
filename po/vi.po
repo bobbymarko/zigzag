@@ -708,6 +708,10 @@ msgid "Jump Stitches"
 msgstr "Mũi nhảy"
 
 #: src/studio/commands.rs
+msgid "Sewing Area"
+msgstr "Vùng thêu"
+
+#: src/studio/commands.rs
 msgid "Density Map"
 msgstr "Bản đồ mật độ"
 
@@ -1583,7 +1587,7 @@ msgid "Design is {w} × {h} mm; the hoop sews {hoop_w} × {hoop_h} mm. Turned a 
 msgstr "Mẫu có cỡ {w} × {h} mm; khung thêu được {hoop_w} × {hoop_h} mm. Xoay một phần tư vòng thì vừa."
 
 #: src/issue_text.rs
-msgid "Outside the hoop's sewing field where it sits: moved to the centre, it fits."
+msgid "Outside the hoop's sewing field where it sits: moved to the center, it fits."
 msgstr "Nằm ngoài vùng thêu ở vị trí hiện tại: đưa vào giữa thì vừa."
 
 #: src/issue_text.rs
@@ -2829,6 +2833,16 @@ msgstr "Duyệt mẫu · Đã duyệt {when}"
 #: src/cloud/share.rs
 msgid "Proof · Changes asked for {when}"
 msgstr "Duyệt mẫu · Khách yêu cầu sửa {when}"
+
+#: src/editor/machines.rs
+msgctxt "hoop"
+msgid "round"
+msgstr "tròn"
+
+#: src/editor/machines.rs
+msgctxt "hoop"
+msgid "oval"
+msgstr "bầu dục"
 
 #: src/editor/machines.rs src/studio/dock.rs src/studio/patterns.rs
 msgid "Custom"
@@ -5217,6 +5231,14 @@ msgstr "Điểm kim"
 #: src/studio/chrome.rs
 msgid "Jump stitches"
 msgstr "Mũi nhảy"
+
+#: src/studio/chrome.rs src/studio/sew.rs
+msgid "Sewing area"
+msgstr "Vùng thêu"
+
+#: src/studio/chrome.rs
+msgid "Where this hoop lets the machine sew, and inside it the room to leave for the presser foot."
+msgstr "Vùng máy thêu được với khung này, và bên trong là khoảng cần chừa cho chân vịt."
 
 #: src/studio/chrome.rs
 msgid "Density map"
@@ -10927,10 +10949,6 @@ msgstr "Trước khi thêu"
 #: src/studio/sew.rs
 msgid "Serial"
 msgstr "Số sê-ri"
-
-#: src/studio/sew.rs
-msgid "Sewing area"
-msgstr "Vùng thêu"
 
 #: src/studio/sew.rs
 msgid "Since service"

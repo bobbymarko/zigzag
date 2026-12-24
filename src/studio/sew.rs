@@ -1241,17 +1241,14 @@ impl Studio {
         // of the sewing field off. Checked against the stitches, not the
         // bounding box's empty corners.)
         let hoop = self.ed.doc.settings.hoop();
-        let (cx, cy) = (b.center().x / 10.0, b.center().y / 10.0);
-        let pts: Vec<(f64, f64)> = self.ed.design.points_mm().collect();
-        let room = hoop.room_over(pts.iter().copied());
-        let centred = hoop.room_over(pts.iter().map(|&(x, y)| (x - cx, y - cy)));
-        if room < 0.0 && centred < 0.0 {
+        let pts = self.ed.design.reach_in(&hoop);
+        if !hoop.holds(&pts, 0.0, false) {
             return Some(tr("Too big for the hoop.").into());
         }
         let outside = |(w, h): (f64, f64)| {
             b.min.x < -w / 2.0 || b.max.x > w / 2.0 || b.min.y < -h / 2.0 || b.max.y > h / 2.0
         };
-        let outside_hoop = room < 0.0;
+        let outside_hoop = hoop.room_over(&pts) < -zigzag::hoop::SLACK;
         if !self.machine.centered
             && (outside_hoop || machine.is_some_and(outside))
         {

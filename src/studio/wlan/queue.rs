@@ -145,7 +145,8 @@ impl Transfer {
         // says nothing about a saved file.
         anyhow::ensure!(
             self.profile.hoops.iter()
-                .any(|&(w, h)| fits(w, h, EPS)),
+                .any(|&(w, h)| fits(w, h, EPS))
+                || self.profile.shaped_hoops.iter().any(|h| h.fits_size(b.width() / 10., b.height() / 10., false)),
             "{}",
             tr("Too big for the hoop.")
         );

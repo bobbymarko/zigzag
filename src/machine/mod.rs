@@ -1,3 +1,4 @@
+pub mod accessory;
 pub mod capture;
 pub mod mypatterns;
 pub mod profile;

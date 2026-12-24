@@ -9,6 +9,7 @@
 //! ([`Profile::apply`]), which keeps the machine's id only as a label. So a
 //! design opens the same on a computer that has never heard of the machine.
 
+use crate::hoop::{Hoop, HoopShape};
 use crate::document::{DEFAULT_MIN_STITCH_MM, MIN_STITCH_MM, SPM, Settings, format_hoop, parse_hoop};
 use crate::formats::{Lock, LockStyle, MACHINE_FORMATS};
 use serde_json::{Value, json};
@@ -25,9 +26,13 @@ pub struct Profile {
     pub brand: String,
     /// The sewing fields of the machine's hoops, mm (never empty).
     pub hoops: Vec<(f64, f64)>,
-    /// The hoops that are round: a circle across the shorter side, mm.
-    /// Anything not listed is taken as a rectangular sewing field.
-    pub round_hoops: Vec<(f64, f64)>,
+    /// Its hoops that aren't plain rectangles, with their shapes. (One can
+    /// be as big as a rectangular one: a Brother PR has a 100 × 100 mm frame
+    /// and a round one 100 mm across.)
+    pub shaped_hoops: Vec<Hoop>,
+    /// The shaped ones are sold apart from the machine: there to choose, and
+    /// never picked for someone who may not have them.
+    pub shaped_extra: bool,
     /// The hoop a new design starts in: one of `hoops`.
     pub default_hoop: (f64, f64),
     /// The machine format it reads (one of [`MACHINE_FORMATS`]), if known.
@@ -55,6 +60,15 @@ pub struct Profile {
 /// Whether two hoop sizes are the same hoop.
 pub fn same_hoop(a: (f64, f64), b: (f64, f64)) -> bool {
     (a.0 - b.0).abs() < 0.005 && (a.1 - b.1).abs() < 0.005
+}
+
+/// A hoop as files and agents name it: its size, and its shape after it if
+/// it isn't a plain rectangle ([`Hoop::parse`]'s inverse).
+pub fn hoop_id(h: Hoop) -> String {
+    match h.shape {
+        HoopShape::Rect => format_hoop(h.size()),
+        s => format!("{} {}", format_hoop(h.size()), s.id()),
+    }
 }
 
 /// The ways ZigZag sends a design straight to a machine instead of by a
@@ -88,7 +102,7 @@ pub fn is_id(id: &str) -> bool {
     !id.is_empty()
         && id
             .chars()
-            .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-' || c == '.')
+            .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-')
 }
 
 /// An id for a machine called `name`: its letters and digits in lowercase,
@@ -118,7 +132,8 @@ impl Profile {
             name: name.trim().to_string(),
             brand: String::new(),
             hoops: vec![hoop],
-            round_hoops: Vec::new(),
+            shaped_hoops: Vec::new(),
+            shaped_extra: false,
             default_hoop: hoop,
             format: None,
             min_stitch_mm: None,
@@ -148,14 +163,12 @@ impl Profile {
                 hoops.push(h);
             }
         }
-        let round_hoops: Vec<(f64, f64)> = v["round_hoops"]
-            .as_array()
-            .into_iter()
-            .flatten()
-            .filter_map(Value::as_str)
-            .filter_map(parse_hoop)
-            .filter(|h| hoops.iter().any(|&k| same_hoop(k, *h)))
-            .collect();
+        let mut shaped_hoops: Vec<Hoop> = Vec::new();
+        for h in v["shaped_hoops"].as_array().into_iter().flatten().filter_map(Value::as_str).filter_map(Hoop::parse) {
+            if h.shape != HoopShape::Rect && !shaped_hoops.contains(&h) {
+                shaped_hoops.push(h);
+            }
+        }
         let first = *hoops.first()?;
         let default_hoop = v["default_hoop"]
             .as_str()
@@ -167,7 +180,8 @@ impl Profile {
             name: name.to_string(),
             brand: v["brand"].as_str().unwrap_or("").trim().to_string(),
             hoops,
-            round_hoops,
+            shaped_hoops,
+            shaped_extra: v["shaped_extra"].as_bool().unwrap_or(false),
             default_hoop,
             format: v["format"].as_str().and_then(machine_format),
             min_stitch_mm: v["min_stitch_mm"]
@@ -190,13 +204,11 @@ impl Profile {
             "hoops": self.hoops.iter().map(|&h| format_hoop(h)).collect::<Vec<_>>(),
             "default_hoop": format_hoop(self.default_hoop),
         });
-        if !self.round_hoops.is_empty() {
-            v["round_hoops"] = json!(
-                self.round_hoops
-                    .iter()
-                    .map(|&h| format_hoop(h))
-                    .collect::<Vec<_>>()
-            );
+        if !self.shaped_hoops.is_empty() {
+            v["shaped_hoops"] = json!(self.shaped_hoops.iter().map(|&h| hoop_id(h)).collect::<Vec<_>>());
+            if self.shaped_extra {
+                v["shaped_extra"] = json!(true);
+            }
         }
         if !self.brand.is_empty() {
             v["brand"] = json!(self.brand);
@@ -246,16 +258,42 @@ impl Profile {
 
     /// Whether the machine has a hoop of this size.
     pub fn has_hoop(&self, hoop: (f64, f64)) -> bool {
-        self.hoops.iter().any(|&h| same_hoop(h, hoop))
+        self.all_hoops().any(|h| same_hoop(h.size(), hoop))
     }
 
-    /// The shape of the machine's hoop of this size: a circle if the
-    /// profile says it's round, else a rectangle.
-    pub fn hoop_shape(&self, hoop: (f64, f64)) -> crate::hoop::HoopShape {
-        if self.round_hoops.iter().any(|&h| same_hoop(h, hoop)) {
-            crate::hoop::HoopShape::Round
-        } else {
-            crate::hoop::HoopShape::Rect
+    /// Every hoop of the machine's: the rectangular ones, then the others.
+    pub fn all_hoops(&self) -> impl Iterator<Item = Hoop> + '_ {
+        self.hoops.iter().map(|&(w, h)| Hoop::rect(w, h)).chain(self.shaped_hoops.iter().copied())
+    }
+
+    /// The hoops ZigZag may pick by itself: the ones that come with it.
+    pub fn own_hoops(&self) -> impl Iterator<Item = Hoop> + '_ {
+        self.all_hoops().filter(|h| !self.shaped_extra || h.shape == HoopShape::Rect)
+    }
+
+    /// The machine's hoop of this size: the rectangular one, if there are
+    /// two.
+    pub fn hoop_of(&self, size: (f64, f64)) -> Option<Hoop> {
+        self.all_hoops().find(|h| same_hoop(h.size(), size))
+    }
+
+    /// Take the shapes ZigZag now knows for the hoops of model `m`, which
+    /// this machine is a copy of: one kept as a square before shapes were
+    /// known becomes the round hoop it is.
+    pub fn take_shapes(&mut self, m: &Profile) {
+        for h in &m.shaped_hoops {
+            let square = self.hoops.iter().position(|&k| same_hoop(k, h.size()));
+            // (The model has a rectangle of that size too: which this was
+            // isn't in doubt. And a machine's rectangles never run out.)
+            if let Some(k) = square
+                && !m.hoops.iter().any(|&r| same_hoop(r, h.size()))
+                && !same_hoop(self.default_hoop, h.size())
+                && !self.shaped_hoops.contains(h)
+                && self.hoops.len() > 1
+            {
+                self.hoops.remove(k);
+                self.shaped_hoops.push(*h);
+            }
         }
     }
 
@@ -267,10 +305,15 @@ impl Profile {
     /// usual is the document's own, a machine file's sewn as it came, say:
     /// a machine that doesn't say leaves it.
     pub fn apply(&self, s: &mut Settings, keep_hoop: bool) {
+        let here = s.hoop();
         s.machine = Some(self.id.clone());
-        if !(keep_hoop && self.has_hoop(s.hoop)) {
-            s.hoop = self.default_hoop;
-            s.hoop_preset = None;
+        match self.hoop_of(here.size()).filter(|_| keep_hoop) {
+            // (Shape and all, where the machine has that too.)
+            Some(h) => {
+                let keep = self.all_hoops().any(|k| k.shape == here.shape && same_hoop(k.size(), here.size()));
+                s.set_hoop_shape(if keep || s.hoop_preset.is_some() { here.shape } else { h.shape });
+            }
+            None => s.set_hoop(Hoop::rect(self.default_hoop.0, self.default_hoop.1), None),
         }
         s.min_stitch_mm = match self.min_stitch_mm {
             Some(mm) => mm,
@@ -347,12 +390,29 @@ pub fn smallest_hoop_fitting(hoops: &[(f64, f64)], (w, h): (f64, f64), turn: boo
         .min_by(|a, b| (a.0 * a.1).total_cmp(&(b.0 * b.1)))
 }
 
+/// A built-in machine's hoops ([`builtin_hoops`]), rectangular ones first.
+pub struct MachineHoops {
+    pub id: &'static str,
+    pub name: &'static str,
+    pub hoops: &'static [Hoop],
+}
+
+/// The smallest of `hoops` a design `size` mm fits, by its box, corners and
+/// all: [`smallest_hoop_fitting`] for hoops with shapes.
+pub fn smallest_shaped_fitting(hoops: impl IntoIterator<Item = Hoop>, (w, h): (f64, f64), turn: bool) -> Option<Hoop> {
+    hoops.into_iter()
+        .filter(|k| k.fits_size(w, h, turn))
+        .min_by(|a, b| (a.w * a.h).total_cmp(&(b.w * b.h)))
+}
+
 /// The built-in machines' names and hoops (mm): a table `build.rs` makes
 /// of `profiles.json`, for what only asks which hoop a design fits (the
 /// file checker, which in the WebAssembly engine then carries neither
 /// the file nor a JSON reader).
-pub fn builtin_hoops() -> &'static [(&'static str, &'static [(f64, f64)])] {
+pub fn builtin_hoops() -> &'static [MachineHoops] {
     mod generated {
+        use super::MachineHoops;
+        use crate::hoop::{Hoop, HoopShape};
         include!(concat!(env!("OUT_DIR"), "/builtin_hoops.rs"));
     }
     generated::BUILTIN_HOOPS
@@ -388,15 +448,16 @@ mod tests {
         // None dropped for a bad id, name or hoop, or for a repeated id.
         assert_eq!(builtin().len(), listed.len());
         assert_eq!(builtin_hoops().len(), builtin().len());
-        for (p, &(name, hoops)) in builtin().iter().zip(builtin_hoops()) {
-            assert_eq!(p.name, name);
-            assert_eq!(p.hoops.as_slice(), hoops);
+        for (p, m) in builtin().iter().zip(builtin_hoops()) {
+            assert_eq!((p.id.as_str(), p.name.as_str()), (m.id, m.name));
+            assert_eq!(p.all_hoops().collect::<Vec<_>>(), m.hoops);
         }
         assert!(builtin().len() >= 5);
         for (p, v) in builtin().iter().zip(listed) {
             assert_eq!(p.id, slug(&p.id), "{}", p.id);
             assert!(p.has_hoop(p.default_hoop), "{}", p.id);
             // Every hoop written was a size that reads, and none repeats.
+            assert_eq!(p.shaped_hoops.len(), v["shaped_hoops"].as_array().map_or(0, Vec::len), "{}", p.id);
             assert_eq!(
                 p.hoops.len(),
                 v["hoops"].as_array().unwrap().len(),
@@ -567,6 +628,35 @@ mod tests {
         let mut v = p.to_json();
         v["spm"] = json!(1.0);
         assert_eq!(Profile::from_json(&v).unwrap().spm, None, "not a speed a machine has");
+    }
+
+    #[test]
+    fn a_copy_of_a_machine_keeps_its_round_hoops() {
+        let bernina = builtin_named("bernina-e-16").unwrap();
+        let round = Hoop::new(90.0, 90.0, HoopShape::Round);
+        let mut mine = bernina.clone();
+        mine.id = "my-bernina".into();
+        assert_eq!(Profile::from_json(&mine.to_json()), Some(mine.clone()));
+        // A design in its round hoop stays in it, moved to the copy.
+        let mut s = Settings::default();
+        bernina.apply(&mut s, false);
+        s.set_hoop(round, None);
+        mine.apply(&mut s, true);
+        assert_eq!((s.hoop(), s.machine.as_deref()), (round, Some("my-bernina")));
+        // One copied by 0.1.27, which kept them as squares, gets them back.
+        let mut old = mine.clone();
+        old.hoops = vec![(409.0, 394.0), (150.0, 150.0), (120.0, 120.0), (90.0, 90.0)];
+        old.shaped_hoops.clear();
+        old.take_shapes(bernina);
+        assert_eq!((&old.hoops, &old.shaped_hoops), (&mine.hoops, &mine.shaped_hoops));
+        // Where the machine has a square one too, both are there to choose.
+        let pr = builtin_named("brother-pr1055x").unwrap();
+        assert_eq!(pr.all_hoops().filter(|h| h.size() == (100.0, 100.0)).count(), 2);
+        assert_eq!(pr.hoop_of((100.0, 100.0)).unwrap().shape, HoopShape::Rect);
+        let mut same = pr.clone();
+        same.shaped_hoops.clear();
+        same.take_shapes(pr);
+        assert!(same.has_hoop((100.0, 100.0)) && same.hoops == pr.hoops);
     }
 
     #[test]

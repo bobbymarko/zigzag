@@ -4,7 +4,7 @@
 //! documents start with.
 
 use crate::app::{
-    HOOPS, MIGHTY_HOOP_BRAND, MIGHTY_HOOPS, Studio, mighty_hoop_menu_label, mighty_hoop_preset,
+    HOOPS, Studio, accessory_hoop,
     standard_hoop,
 };
 pub use zigzag::editor::machines::{Machines, YOURS};
@@ -16,7 +16,9 @@ use zigzag::document::Document;
 #[allow(unused_imports)]
 use zigzag::document::Settings;
 use zigzag::machine::profile::{self, Profile};
-use zigzag::{i18n::tr, tr};
+use zigzag::hoop::Hoop;
+use zigzag::i18n::tr;
+use zigzag::tr;
 
 
 
@@ -125,6 +127,14 @@ pub(crate) fn hoop_name((w, h): (f64, f64)) -> String {
     match standard_hoop((w, h)) {
         Some(x) => zigzag::editor::machines::display_hoop(x.1, w, h),
         None => crate::units::fmt_size(w * 10.0, h * 10.0),
+    }
+}
+
+/// [`hoop_name`], and its shape if it's round or oval.
+pub(crate) fn shaped_hoop_name(h: Hoop) -> String {
+    match zigzag::editor::machines::shape_word(h.shape, true) {
+        Some(word) => format!("{} · {}", crate::units::fmt_size(h.w * 10.0, h.h * 10.0), word),
+        None => hoop_name(h.size()),
     }
 }
 
@@ -256,7 +266,7 @@ impl Studio {
     pub fn choose_machine(&mut self, id: Option<&str>) {
         match id.and_then(|id| self.ws.machines.find(id)).cloned() {
             Some(p) => p.apply(&mut self.ed.doc.settings, !self.ed.doc.shapes.is_empty()),
-            None => self.ed.doc.settings.machine = None,
+            None => self.ed.doc.settings.leave_machine(),
         }
         self.hoop_custom = false;
         self.ws.machines.current = self.ed.doc.settings.machine.clone();
@@ -288,8 +298,8 @@ impl Studio {
                 p.apply(&mut self.ed.stable.settings, keep_hoop);
             }
             None => {
-                self.ed.doc.settings.machine = None;
-                self.ed.stable.settings.machine = None;
+                self.ed.doc.settings.leave_machine();
+                self.ed.stable.settings.leave_machine();
             }
         }
         self.hoop_custom = false;
@@ -461,63 +471,54 @@ impl Studio {
         picked
     }
 
-    /// The menu label for `here` if it matches a chosen Mighty Hoop preset,
-    /// the document's machine, or a standard hoop (without allocating the
-    /// whole hoop menu every frame).
-    pub(crate) fn hoop_selected_label(&self, here: (f64, f64)) -> Option<String> {
-        if let Some(h) = mighty_hoop_preset(self.ed.doc.settings.hoop_preset.as_deref(), here) {
-            return Some(zigzag::editor::machines::display_hoop(h.1, h.2, h.3));
+    /// The menu label for the document's hoop if it's another maker's, one
+    /// of its machine's, or a standard one (without allocating the whole
+    /// hoop menu every frame).
+    pub(crate) fn hoop_selected_label(&self) -> Option<String> {
+        let s = &self.ed.doc.settings;
+        if let Some((brand, h)) = accessory_hoop(s) {
+            return Some(format!("{} · {} {}", crate::units::fmt_size(s.hoop.0 * 10.0, s.hoop.1 * 10.0), brand.name, h.name));
         }
-        let machine = self.machine();
-        if let Some(&h) = machine
-            .iter()
-            .flat_map(|p| &p.hoops)
-            .find(|&&h| zigzag::machine::profile::same_hoop(h, here))
-        {
-            return Some(hoop_name(h));
+        let here = s.hoop();
+        let same = |h: &Hoop| h.shape == here.shape && zigzag::machine::profile::same_hoop(h.size(), here.size());
+        if self.machine().is_some_and(|p| p.all_hoops().any(|h| same(&h))) {
+            return Some(shaped_hoop_name(here));
         }
-        HOOPS
-            .iter()
-            .find(|h| zigzag::machine::profile::same_hoop((h.2, h.3), here))
-            .map(|h| hoop_name((h.2, h.3)))
+        HOOPS.iter().any(|h| same(&Hoop::rect(h.2, h.3))).then(|| shaped_hoop_name(here))
     }
 
-    /// Collapsible Mighty Hoop section inside the Document panel's Hoop menu.
-    /// Returns the chosen hoop's preset id and sewing field (mm) when clicked.
-    pub(crate) fn mighty_hoop_menu(
-        &self,
-        ui: &mut egui::Ui,
-        here: (f64, f64),
-        preset: Option<&str>,
-        custom: bool,
-    ) -> Option<(&'static str, (f64, f64))> {
-        let open_id = egui::Id::unique("hoop-mighty-open");
-        let mut is_open: bool = ui.data_mut(|d| {
-            *d.get_temp_mut_or_insert_with(open_id, || {
-                !custom && mighty_hoop_preset(preset, here).is_some()
-            })
-        });
-        if brand_row(ui, MIGHTY_HOOP_BRAND, is_open, false) {
-            is_open = !is_open;
-        }
-        ui.data_mut(|d| d.insert_temp(open_id, is_open));
-        if !is_open {
-            return None;
-        }
+    /// Other makers' hoops inside the Document panel's Hoop menu, each
+    /// maker's folded away. The chosen hoop's id and sewing field (on the
+    /// document's machine) when one is clicked.
+    pub(crate) fn accessory_hoop_menu(&self, ui: &mut egui::Ui, custom: bool) -> Option<(&'static str, Hoop)> {
+        let on = accessory_hoop(&self.ed.doc.settings).filter(|_| !custom).map(|(_, h)| h.id);
+        let model = self.machine().map(|p| self.ws.machines.model_of(p).unwrap_or(p).id.as_str());
         let mut picked = None;
-        for h in &MIGHTY_HOOPS {
-            let size = (h.2, h.3);
-            let on = !custom && preset == Some(h.0) && zigzag::machine::profile::same_hoop(size, here);
-            let label = mighty_hoop_menu_label(h.1, h.2, h.3);
-            let clicked = ui
-                .horizontal(|ui| {
-                    ui.add_space(BRAND_INDENT);
-                    ui.selectable_label(on, label).clicked()
-                })
-                .inner;
-            if clicked {
-                picked = Some((h.0, size));
-                ui.close();
+        for brand in zigzag::machine::accessory::BRANDS {
+            let open_id = egui::Id::unique(("hoop-brand-open", brand.name));
+            let mut is_open: bool = ui.data_mut(|d| {
+                *d.get_temp_mut_or_insert_with(open_id, || brand.hoops.iter().any(|h| on == Some(h.id)))
+            });
+            if brand_row(ui, brand.name, is_open, false) {
+                is_open = !is_open;
+            }
+            ui.data_mut(|d| d.insert_temp(open_id, is_open));
+            if !is_open {
+                continue;
+            }
+            for h in brand.hoops {
+                let field = h.on(model);
+                let label = format!("{} · {}", crate::units::fmt_size(field.w * 10.0, field.h * 10.0), h.name);
+                let clicked = ui
+                    .horizontal(|ui| {
+                        ui.add_space(BRAND_INDENT);
+                        ui.selectable_label(on == Some(h.id), label).clicked()
+                    })
+                    .inner;
+                if clicked {
+                    picked = Some((h.id, field));
+                    ui.close();
+                }
             }
         }
         picked
@@ -525,18 +526,17 @@ impl Studio {
 
     /// The Document panel's Hoop menu entries: the machine's hoops (if the
     /// document has one this computer knows), then the standard ones it
-    /// hasn't. Each is (size, name), with `true` on the first of the
+    /// hasn't. Each is (hoop, name), with `true` on the first of the
     /// second group when both have entries (a separator goes before it).
-    pub(crate) fn hoop_menu(&self) -> Vec<((f64, f64), String, bool)> {
-        let mut out: Vec<((f64, f64), String, bool)> = Vec::new();
+    pub(crate) fn hoop_menu(&self) -> Vec<(Hoop, String, bool)> {
         let machine = self.machine();
-        for &h in machine.iter().flat_map(|p| &p.hoops) {
-            out.push((h, hoop_name(h), false));
-        }
+        let mut out: Vec<(Hoop, String, bool)> =
+            machine.iter().flat_map(|p| p.all_hoops()).map(|h| (h, shaped_hoop_name(h), false)).collect();
         let own = out.len();
         for h in &HOOPS {
-            if machine.is_none_or(|p| !p.has_hoop((h.2, h.3))) {
-                out.push(((h.2, h.3), hoop_name((h.2, h.3)), own > 0 && out.len() == own));
+            let h = Hoop::rect(h.2, h.3);
+            if !out[..own].iter().any(|o| o.0 == h) {
+                out.push((h, shaped_hoop_name(h), own > 0 && out.len() == own));
             }
         }
         out
@@ -1225,33 +1225,33 @@ mod tests {
 
         h.get_by_label("Hoop").click();
         h.run_steps(3);
-        assert!(h.query_by_label("111 × 111 mm · 5.5″").is_none(), "collapsed at first");
+        assert!(h.query_by_label("115 × 115 mm · 5.5″").is_none(), "collapsed at first");
         h.get_by_label("Mighty Hoop").click();
         h.run_steps(3);
-        h.get_by_label("111 × 111 mm · 5.5″").scroll_to_me();
+        h.get_by_label("115 × 115 mm · 5.5″").scroll_to_me();
         h.run_steps(20);
-        h.get_by_label("111 × 111 mm · 5.5″").click();
+        h.get_by_label("115 × 115 mm · 5.5″").click();
         h.run_steps(4);
-        assert_eq!(h.state().hoop_dims(), (111.0, 111.0));
+        assert_eq!(h.state().hoop_dims(), (115.0, 115.0));
         assert_eq!(
             h.state().ed.doc.settings.hoop_preset.as_deref(),
-            Some("mighty-111x111")
+            Some("mighty-115x115")
         );
         assert!(!h.state().hoop_custom);
-        assert_eq!(h.state().hoop_label(), "111 × 111 mm · Mighty Hoop 5.5″");
+        assert_eq!(h.state().hoop_label(), "115 × 115 mm · Mighty Hoop 5.5″");
         assert!(h.query_by_label("Hoop height").is_none(), "not custom");
 
         // Saving and reopening preserves the chosen Mighty Hoop preset label.
         let saved = h.state().ed.doc.to_svg().unwrap();
-        assert!(saved.contains("hoop_preset=mighty-111x111"), "{saved}");
+        assert!(saved.contains("hoop_preset=mighty-115x115"), "{saved}");
         let reopened = Document::from_svg(&saved, "mighty", None).unwrap();
         h.state_mut().new_tab();
         h.state_mut().set_document(reopened);
         h.run_steps(3);
-        assert_eq!(h.state().hoop_label(), "111 × 111 mm · Mighty Hoop 5.5″");
+        assert_eq!(h.state().hoop_label(), "115 × 115 mm · Mighty Hoop 5.5″");
         assert!(h.query_by_label("Hoop height").is_none());
 
-        // Switching to Custom with the exact same 111 × 111 mm dimensions
+        // Switching to Custom with the exact same 115 × 115 mm dimensions
         // clears the preset and keeps the Custom label after reopening.
         h.get_by_label("Hoop").click();
         h.run_steps(3);
@@ -1259,15 +1259,15 @@ mod tests {
         h.run_steps(20);
         h.get_by_label("Custom").click();
         h.run_steps(4);
-        assert_eq!(h.state().hoop_dims(), (111.0, 111.0));
+        assert_eq!(h.state().hoop_dims(), (115.0, 115.0));
         assert_eq!(h.state().ed.doc.settings.hoop_preset, None);
-        assert_eq!(h.state().hoop_label(), "Custom · 111 × 111 mm");
+        assert_eq!(h.state().hoop_label(), "Custom · 115 × 115 mm");
         assert!(h.query_by_label("Hoop height").is_some());
 
         // A Custom choice in this tab must not override the original tab's preset.
         h.state_mut().switch_tab(0);
         h.run_steps(4);
-        assert_eq!(h.state().hoop_label(), "111 × 111 mm · Mighty Hoop 5.5″");
+        assert_eq!(h.state().hoop_label(), "115 × 115 mm · Mighty Hoop 5.5″");
         assert!(!h.state().hoop_custom);
         assert!(h.query_by_label("Hoop height").is_none(), "switched tabs");
         h.state_mut().switch_tab(1);
@@ -1278,11 +1278,11 @@ mod tests {
         // Undo and redo change only the preset, not the field dimensions.
         h.state_mut().ed.pending_history = Some(crate::app::History::Undo);
         h.run_steps(4);
-        assert_eq!(h.state().hoop_label(), "111 × 111 mm · Mighty Hoop 5.5″");
+        assert_eq!(h.state().hoop_label(), "115 × 115 mm · Mighty Hoop 5.5″");
         assert!(h.query_by_label("Hoop height").is_none(), "undid Custom");
         h.state_mut().ed.pending_history = Some(crate::app::History::Redo);
         h.run_steps(4);
-        assert_eq!(h.state().hoop_label(), "Custom · 111 × 111 mm");
+        assert_eq!(h.state().hoop_label(), "Custom · 115 × 115 mm");
         assert!(h.query_by_label("Hoop height").is_some());
 
         let saved_custom = h.state().ed.doc.to_svg().unwrap();
@@ -1290,9 +1290,43 @@ mod tests {
         let reopened_custom = Document::from_svg(&saved_custom, "custom", None).unwrap();
         h.state_mut().set_document(reopened_custom);
         h.run_steps(3);
-        assert_eq!(h.state().hoop_dims(), (111.0, 111.0));
-        assert_eq!(h.state().hoop_label(), "Custom · 111 × 111 mm");
+        assert_eq!(h.state().hoop_dims(), (115.0, 115.0));
+        assert_eq!(h.state().hoop_label(), "Custom · 115 × 115 mm");
         assert!(h.query_by_label("Hoop height").is_some());
+    }
+
+    #[test]
+    fn a_hoops_name_and_place_in_the_menu_say_its_shape() {
+        use zigzag::hoop::HoopShape;
+        let mut s = Studio::with_file(None, None);
+        s.choose_machine(Some("brother-pr1055x"));
+        let menu = s.hoop_menu();
+        let named = |name: &str| menu.iter().find(|x| x.1 == name).map(|x| x.0);
+        let round = named("100 × 100 mm · round").unwrap();
+        assert_eq!(round.shape, HoopShape::Round);
+        assert_eq!(named("100 × 100 mm · Skitch / PE"), Some(Hoop::rect(100.0, 100.0)));
+        s.ed.doc.settings.set_hoop(round, None);
+        assert_eq!(s.hoop_selected_label().as_deref(), Some("100 × 100 mm · round"));
+        assert_eq!(s.hoop_label(), "100 × 100 mm · round · Brother PR1055X (10-needle)");
+        // An extra: never picked for someone, only by them.
+        for size in [(120.0, 40.0), (80.0, 135.0)] {
+            assert_eq!(s.ws.hoop_for_size(size).unwrap().shape, HoopShape::Rect, "{size:?}");
+        }
+        // Agents name it as they're told it, and a size alone is the square.
+        for (id, shape) in [("130x130 round", "round"), ("100x100", "rect"), ("100x100 round", "round")] {
+            let r = s.run_tool("set_document", &serde_json::json!({ "hoop": id }));
+            assert!(!r.is_error, "{id}");
+            assert_eq!(s.ed.doc.settings.hoop().shape.id(), shape, "{id}");
+        }
+        // A Mighty Hoop is the size its maker says, and on a Melco, Melco's.
+        for (machine, size) in [("brother-pr1055x", (115.0, 115.0)), ("melco-summit", (111.0, 111.0))] {
+            s.choose_machine(Some(machine));
+            let model = s.machine().map(|p| p.id.clone());
+            let field = zigzag::machine::accessory::find("mighty-115x115").unwrap().1.on(model.as_deref());
+            assert_eq!(field.size(), size);
+            s.ed.doc.settings.set_hoop(field, Some("mighty-115x115"));
+            assert!(s.hoop_label().ends_with("· Mighty Hoop 5.5″"), "{}", s.hoop_label());
+        }
     }
 
     #[test]

@@ -11708,13 +11708,21 @@ impl Design {
         b
     }
 
-    /// Every point sewn, in mm from the design's origin.
-    pub fn points_mm(&self) -> impl Iterator<Item = (f64, f64)> + '_ {
-        self.blocks
-            .iter()
-            .flat_map(|blk| blk.runs.iter())
-            .flat_map(|r| r.pts.iter())
-            .map(|p| (p.x / 10.0, p.y / 10.0))
+    /// How far the design reaches, in mm from its origin, as the few points
+    /// that decide whether it fits `hoop`: the corners of its box for a
+    /// rectangle, and for any other shape the corners of the stitches'
+    /// outline (a round badge fits a round hoop its box's corners don't).
+    /// None for a design with no stitches.
+    pub fn reach_in(&self, hoop: &crate::hoop::Hoop) -> Vec<(f64, f64)> {
+        let mm = |p: &P| (p.x / 10.0, p.y / 10.0);
+        let b = self.bounds();
+        if b.is_empty() {
+            return Vec::new();
+        }
+        if hoop.shape == crate::hoop::HoopShape::Rect {
+            return crate::hoop::corners(mm(&b.min), mm(&b.max)).to_vec();
+        }
+        crate::hoop::hull(self.blocks.iter().flat_map(|b| &b.runs).flat_map(|r| r.pts.iter().map(mm)).collect())
     }
 
     /// Move the design so its bounding box is centered on the origin.
