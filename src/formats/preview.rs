@@ -10,6 +10,8 @@ use std::fmt::Write;
 pub struct PreviewOptions {
     /// Hoop (width, height) in mm to outline, centered on the origin.
     pub hoop_mm: Option<(f64, f64)>,
+    /// The hoop's shape, drawn with its outline (straight corners by default).
+    pub hoop_shape: crate::hoop::HoopShape,
     /// Fabric color behind the stitches.
     pub background: [u8; 3],
     pub show_jumps: bool,
@@ -70,6 +72,7 @@ impl Default for PreviewOptions {
     fn default() -> Self {
         PreviewOptions {
             hoop_mm: Some((100.0, 100.0)),
+            hoop_shape: crate::hoop::HoopShape::Rect,
             background: [244, 241, 234],
             show_jumps: true,
             thread_mm: 0.32,
@@ -180,12 +183,18 @@ fn svg_layer(d: &Design, opt: &PreviewOptions, background: bool) -> String {
         );
     }
     if let Some((hw, hh)) = opt.hoop_mm {
-        let _ = write!(
-            s,
-            r##"<rect x="{:.1}" y="{:.1}" width="{hw:.1}" height="{hh:.1}" rx="4" fill="none" stroke="#9a9488" stroke-width="0.3" stroke-dasharray="2 1"/>"##,
-            -hw / 2.0,
-            -hh / 2.0
-        );
+        const LINE: &str = r##"fill="none" stroke="#9a9488" stroke-width="0.3" stroke-dasharray="2 1"/>"##;
+        let (x, y) = (-hw / 2.0, -hh / 2.0);
+        let _ = match opt.hoop_shape {
+            crate::hoop::HoopShape::Round => write!(s, r#"<circle cx="0" cy="0" r="{:.1}" {LINE}"#, hw.min(hh) / 2.0),
+            crate::hoop::HoopShape::Oval => write!(s, r#"<ellipse cx="0" cy="0" rx="{:.1}" ry="{:.1}" {LINE}"#, -x, -y),
+            // (A plain one with corners just softened, as it's always been.)
+            crate::hoop::HoopShape::Rect => write!(s, r#"<rect x="{x:.1}" y="{y:.1}" width="{hw:.1}" height="{hh:.1}" rx="4" {LINE}"#),
+            shape => {
+                let r = crate::hoop::Hoop::new(hw, hh, shape).corner_radius();
+                write!(s, r#"<rect x="{x:.1}" y="{y:.1}" width="{hw:.1}" height="{hh:.1}" rx="{r:.1}" {LINE}"#)
+            }
+        };
     }
     if let Some(art) = &opt.art {
         write_art(&mut s, art);
@@ -506,6 +515,39 @@ mod tests {
         assert!(!svg.contains("<polyline"));
         let png = render_png(&Design::default(), &opt, 300).unwrap();
         assert_eq!(&png[..8], b"\x89PNG\r\n\x1a\n");
+    }
+
+    #[test]
+    fn the_hoops_shape_is_drawn_with_its_outline() {
+        use crate::hoop::HoopShape;
+        let round = write_svg(
+            &Design::default(),
+            &PreviewOptions {
+                hoop_mm: Some((91.0, 91.0)),
+                hoop_shape: HoopShape::Round,
+                ..Default::default()
+            },
+        );
+        assert!(round.contains(r##"<circle cx="0" cy="0" r="45.5""##), "{round}");
+        assert!(!round.contains("<rect x=\"-45.5\""), "{round}");
+        let rounded = write_svg(
+            &Design::default(),
+            &PreviewOptions {
+                hoop_mm: Some((100.0, 60.0)),
+                hoop_shape: HoopShape::Rounded { radius: 12.0 },
+                ..Default::default()
+            },
+        );
+        assert!(rounded.contains(r##"rx="12.0""##), "{rounded}");
+        // A plain hoop, as it was before there were shapes.
+        let rect = write_svg(
+            &Design::default(),
+            &PreviewOptions {
+                hoop_mm: Some((100.0, 60.0)),
+                ..Default::default()
+            },
+        );
+        assert!(rect.contains(r##"rx="4""##), "{rect}");
     }
 
     #[test]

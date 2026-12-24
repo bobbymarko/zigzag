@@ -277,8 +277,9 @@ impl Workspace {
     }
 
     /// Let go of a bracket, its text back where it was before it was
-    /// dragged.
+    /// dragged; and of an appliqué's distance, its outline back as it was.
     pub fn call_off_bracket(&mut self, ed: &mut Editor) {
+        self.take_around(ed);
         if self.bracket.take().is_some_and(|d| d.changed) {
             ed.doc = ed.stable.clone();
             ed.undo.pop();

@@ -131,7 +131,7 @@ impl Studio {
                 let mut said = trn!("Exported {n} file to {file}", "Exported {n} files to {file}", n = n, file = file);
                 let omitted = bundle::omitted(&formats);
                 if !omitted.is_empty() {
-                    let why = tr!("Skipped {formats}. See README.txt for format limits.", formats = omitted);
+                    let why = skipped_formats(&omitted);
                     said = format!("{said}. {why}");
                 }
                 said
@@ -140,6 +140,10 @@ impl Studio {
         };
         self.export_all_writing = None;
     }
+}
+
+pub(crate) fn skipped_formats(omitted: &str) -> String {
+    tr!("Skipped {formats}. See README.txt for format limits.", formats = omitted)
 }
 
 #[cfg(test)]

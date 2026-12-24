@@ -218,6 +218,25 @@ pub fn text_props(new: bool) -> Value {
     p
 }
 
+/// The least and most spacing, mm, an object's stitches may be set to. (The
+/// open stitches are spaced wider than rows of fill: as far as their panels
+/// go.)
+fn spacing_range(p: &crate::params::Params) -> (f64, f64) {
+    use crate::params::defaults;
+    let of = |r: std::ops::RangeInclusive<f64>| (*r.start(), *r.end());
+    match p.kind {
+        Some(Kind::Meander) => (0.1, 8.0),
+        Some(Kind::Blanket | Kind::Ripple) => (0.1, 6.0),
+        Some(Kind::Contour) => (0.1, *defaults::CONTOUR_SPACING_MM.end()),
+        Some(Kind::Couching) => of(defaults::COUCHING_SPACING_MM),
+        Some(Kind::Photo) => of(crate::photo::SPACING_MM),
+        Some(Kind::Applique) if !p.applique_cover().tacks() => {
+            of(defaults::APPLIQUE_PRONG_SPACING_MM)
+        }
+        _ => (0.1, 2.0),
+    }
+}
+
 /// Apply text tool arguments onto a spec.
 pub fn apply_text_args(spec: &mut crate::document::TextSpec, args: &Value) -> Result<(), String> {
     if let Some(v) = args.get("text") {
@@ -401,6 +420,7 @@ pub fn only_reads(name: &str) -> bool {
 /// the rest stay, and so does a picture that's being drawn over.
 pub fn empty_for_the_same_job(d: &mut Document) {
     let old = std::mem::replace(d, Document::empty());
+    d.reserve_uids_from(&old);
     d.settings = old.settings.clone();
     if !old.references.is_empty() {
         // (All of them or none: one that can't be carried is rare, and
@@ -816,6 +836,13 @@ fn color_stops(v: &Value) -> Option<Vec<crate::params::FadeStop>> {
 /// end_mm), added to its schema (a `json!` that big runs out of macro
 /// recursion).
 pub fn with_more_props(mut tool: Value) -> Value {
+    // (And these, on their own for the same reason.)
+    let satins = json!({
+        "satin_directions_mm": { "type": ["array", "null"], "maxItems": 64, "items": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 } }, "description": "Satin on a filled shape: which way its stitches lie (the Stitch Direction lines). Lines [[[x1, y1], [x2, y2]], …] in mm from the hoop center, each drawn right across the column along a stitch; the stitches turn smoothly from one to the next. For stitches that stay parallel all along a column, draw one near each end as well as one in the middle: a single line lets them fan out toward the ends. In place of the ones it has; null or []: ZigZag chooses again. get_design lists the ones set." },
+        "satin_breaks_mm": { "type": ["array", "null"], "maxItems": 64, "items": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 } }, "description": "Satin on a filled shape: where it breaks into separate columns (Virtual Divisions). Lines [[[x1, y1], [x2, y2]], …] in mm from the hoop center, each right across the shape from edge to edge (its ends go to the outline). A part between breaks is a column of its own, with a direction of its own: give one for each in satin_directions_mm, or it follows the stitches there now. In place of the ones it has; null or []: ZigZag chooses again." },
+        "satin_style": { "type": ["string", "null"], "enum": ["satin", "s", "zigzag", null], "description": "The pattern a satin's stitches make: satin (the default; null puts it back), each stitch straight across; s, each split into a shallow S, a curvy, less shiny texture; zigzag, a light, open column." },
+        "satin_threads": { "type": ["array", "null"], "minItems": 2, "maxItems": 4, "items": { "type": "string" }, "description": "Satin in several threads: two to four colors #rrggbb, a strip of the column each, side by side across its width. Null: one thread, the object's color." },
+    });
     let extra = json!({
         "color_stops": { "type": ["array", "null"], "minItems": 2, "maxItems": 8, "items": { "type": "object", "properties": { "at": { "type": "number", "minimum": 0, "maximum": 100 }, "color": { "type": "string" }, "opacity": { "type": "number", "minimum": 0, "maximum": 100 } }, "required": ["at"] }, "description": "Fill: a gradient across the shape, at right angles to its rows, from thread to thread, to bare cloth, or both. Each stop has at (percent of the way across), color (#rrggbb; left out for the object's own color, which one stop must be) and opacity (percent of the rows sewn there: 100 unless given, 0 bare cloth). A sunset on color #702090: [{\"at\": 0}, {\"at\": 40, \"color\": \"#e05020\"}, {\"at\": 100, \"color\": \"#f0d040\"}]. One that also thins out to nothing: add \"opacity\": 0 to the last. Stops nearer together change faster. All opaque, the threads share one fill's rows, so it's as solid as a plain fill (underlay and patterns included) and needs no base under it. With any less than 100, what's under it shows and it has no underlay, as with fade, whose place it takes. Each color is one more thread change. Null: none." },
         "texture": { "type": ["string", "null"], "enum": ["standard", "natural", "fur", "thread_painting", null], "description": "Fill preset. Sets stagger, randomness, feather_mm, feather_side and feather_position before individual overrides. Fur feathers both ends, thread_painting just the end. Both feather inside by default." },
@@ -844,6 +871,7 @@ pub fn with_more_props(mut tool: Value) -> Value {
         "applique_tack": { "type": ["string", "null"], "enum": ["off", "zigzag", "e", "v", "run", null], "description": "An appliqué's tack-down, which holds the piece before it's trimmed (with a satin cover only: an E or V cover has none). Zigzag (the default; null puts it back): a narrow zigzag on the edge. E or V: E or V stitch on the edge, prongs into the piece. Run: a running line 1 mm inside the edge, so it catches the piece even if it shifted. Off: no tack-down and no stop for it; the piece is cut to shape before it's laid down." },
         "applique_material": { "type": ["boolean", "null"], "description": "An appliqué first sews its outline on the appliqué fabric, then stops so the piece can be cut out on that line (PE-Design's Appliqué material step). false or null: not sewn (the default)." },
         "applique_place_twice": { "type": ["boolean", "null"], "description": "An appliqué's placement line is sewn there and back, so it's easier to see. false or null: once (the default)." },
+        "applique_distance_mm": { "type": ["number", "null"], "description": "How far an appliqué made by add_applique_around reaches past the design it's under, mm (0.5 to 30; null: 3, the usual). It's drawn again from the design's outline as it was then, so it can go in as well as out. Only for one whose own outline hasn't been changed since (get_design shows the setting then)." },
         "satin_corner": { "type": ["string", "null"], "enum": ["auto", "hand", "mitre", "cap", null], "description": "How a satin stroke or border turns the sharp corners of its line (45 to 150 degrees of turn), as Pulse names them. Auto (the default; null puts it back): one column all the way round, its stitches fanning round the inside. Hand (Hand Sewn Corner): the column into the corner runs on square to the far side of the next, which starts square against it. Mitre (Mitered Corner): both columns end on the line from the inside of the corner to its outside point, their stitches square and meeting along it. Cap (Capped Corner): both end square where they meet inside, and a cap of its own covers the corner, its point cut off. A tapered brush always turns as Auto does." },
         "satin_brush_angle": { "type": ["number", "null"], "description": "The angle a flat or an oval satin_brush's edge is held at, degrees, like a calligraphy pen: 0 lying flat, 90 upright, anticlockwise as it's seen (45 leans like a slash). Lines across the edge sew at width_mm, lines along it thin. null: the brush's own (flat 45, oval 0). Choosing another satin_brush puts it back to that brush's own. Turning the object turns it too." },
         "satin_position_pct": { "type": ["number", "null"], "description": "Where a satin stroke or border sits on its line, 0 to 100: 0 all outside the edge, 50 centered on it (the default; null puts it back), 100 all inside. On a closed shape or a border, 100 is always inside. On an open line, 100 is left of the way it runs from its start to its end (a line drawn left to right goes up), and 100 − x puts it on the other side. An appliqué's cover takes it too, held to 25 to 75 (less on a cover under 3 mm wide) so it always covers the fabric's raw edge and the tack-down, which stay on the edge; get_design gives the position it's sewn at. A satin between two rails, and the columns of a filled shape, aren't moved by it." },
@@ -857,12 +885,39 @@ pub fn with_more_props(mut tool: Value) -> Value {
         "start_mm": { "type": ["array", "null"], "items": { "type": "number" }, "minItems": 2, "maxItems": 2, "description": "Where sewing starts, as a point [x, y] in mm from the hoop center: moved to the nearest point of the object's outline, and kept as start. Null: the planner chooses." },
         "end_mm": { "type": ["array", "null"], "items": { "type": "number" }, "minItems": 2, "maxItems": 2, "description": "Where sewing ends, as a point [x, y] in mm from the hoop center: moved to the nearest point of the object's outline, and kept as end. Null: the planner chooses (for a join or a link, the point nearest the next object)." },
     });
-    if let (Some(props), Value::Object(extra)) =
-        (tool["inputSchema"]["properties"].as_object_mut(), extra)
-    {
-        props.extend(extra);
+    for more in [extra, satins] {
+        if let (Some(props), Value::Object(more)) = (tool["inputSchema"]["properties"].as_object_mut(), more) {
+            props.extend(more);
+        }
     }
     tool
+}
+
+/// Lines `[[[x1, y1], [x2, y2]], …]` (mm) in design units: None where `key`
+/// isn't given, and none of them for null.
+fn lines_mm(args: &Value, key: &str) -> Result<Option<Vec<[P; 2]>>, String> {
+    let point = |v: &Value| {
+        let q = v.as_array().filter(|q| q.len() == 2)?;
+        let n = |v: &Value| v.as_f64().filter(|x| x.abs() <= 1000.0).map(|x| x * 10.0);
+        Some(P::new(n(&q[0])?, n(&q[1])?))
+    };
+    match args.get(key) {
+        None => Ok(None),
+        Some(Value::Null) => Ok(Some(Vec::new())),
+        Some(v) => v
+            .as_array()
+            .filter(|a| a.len() <= 64)
+            .and_then(|a| {
+                a.iter()
+                    .map(|l| {
+                        let l = l.as_array().filter(|l| l.len() == 2)?;
+                        Some([point(&l[0])?, point(&l[1])?])
+                    })
+                    .collect()
+            })
+            .map(Some)
+            .ok_or(format!("{key} must be up to 64 lines [[[x1, y1], [x2, y2]], …] in mm, or null")),
+    }
 }
 
 pub fn mm(v: f64) -> f64 {
@@ -880,6 +935,20 @@ pub fn effect_lengths(e: &crate::distort::Effect, k: f64) -> crate::distort::Eff
         *to = *detail;
     }
     out
+}
+
+/// How far an appliqué is to reach past its design (mm), as `key` says:
+/// null, the usual distance.
+fn around_mm(args: &Value, key: &str) -> Result<Option<f64>, String> {
+    let range = super::around::RANGE_MM;
+    match args.get(key) {
+        None => Ok(None),
+        Some(Value::Null) => Ok(Some(super::around::USUAL_MM)),
+        Some(v) => match v.as_f64().filter(|d| range.contains(d)) {
+            Some(mm) => Ok(Some(mm)),
+            None => Err(format!("`{key}` must be a number from {} to {}", range.start(), range.end())),
+        },
+    }
 }
 
 /// An effect as agents read it: its name and settings (`Effect::text`),
@@ -923,6 +992,7 @@ pub fn is_read_only_tool(name: &str) -> bool {
             | "get_path"
             | "get_stitches"
             | "measure_stitching"
+            | "compare_original"
             | "list_documents"
             | "list_machines"
             | "gui_guide"
@@ -1140,7 +1210,9 @@ impl Workspace {
                 .filter(|(b, _)| ul & b != 0)
                 .map(|(_, n)| *n)
                 .collect();
-                settings.insert("mean_width_mm".into(), json!(mm(w)));
+                if !s.is_stitched_area() {
+                    settings.insert("mean_width_mm".into(), json!(mm(w)));
+                }
                 if matches!(s.geometry, Geometry::Fill { .. }) {
                     settings.insert("border".into(), json!(p.is_border()));
                     settings.insert("cut".into(), json!(p.satin_cut()));
@@ -1182,6 +1254,24 @@ impl Workspace {
                 settings.insert("satin_edge_b_pct".into(), json!(p.edge_b.unwrap_or(0.)));
                 settings.insert("lean".into(), json!(p.satin_lean()));
                 settings.insert("even".into(), json!(p.satin_even()));
+                if let Some(style) = p.style {
+                    settings.insert("satin_style".into(), json!(style.name()));
+                }
+                if let Some(colors) = &p.colors {
+                    settings.insert("satin_threads".into(), json!(colors.iter().map(|&c| hex(c)).collect::<Vec<_>>()));
+                }
+                if let Some(g) = s.guides() {
+                    for (key, lines) in [("satin_directions_mm", &g.angle_lines), ("satin_breaks_mm", &g.slice_lines)] {
+                        if !lines.is_empty() {
+                            let lines: Vec<Value> = lines
+                                .iter()
+                                .filter_map(|l| g.line(l))
+                                .map(|l| json!(l.map(|q| [mm(q.x / 10.0), mm(q.y / 10.0)])))
+                                .collect();
+                            settings.insert(key.into(), Value::Array(lines));
+                        }
+                    }
+                }
                 if let Some((a, b)) = p.rails {
                     settings.insert("rails".into(), json!([a, b]));
                 }
@@ -1238,6 +1328,9 @@ impl Workspace {
                 settings.insert("applique_cover".into(), json!(cover.name()));
                 settings.insert("applique_material".into(), json!(p.applique_material == Some(true)));
                 settings.insert("applique_place_twice".into(), json!(p.applique_place_twice == Some(true)));
+                if let Some(a) = ed.doc.arounds(&[i]).first() {
+                    settings.insert("applique_distance_mm".into(), json!((a.by * 10.0).round() / 100.0));
+                }
                 if cover == crate::params::AppliqueCover::Satin {
                     settings.insert("spacing_mm".into(), json!(p.satin_spacing(&f)));
                     settings.insert(
@@ -1255,7 +1348,7 @@ impl Workspace {
                     None => {
                         let mut steps = Vec::new();
                         if p.applique_material == Some(true) {
-                            steps.extend(["appliqué material outline", "stop: cut the piece out"]);
+                            steps.extend(["cutting guide on the appliqué fabric", "stop: cut the piece out"]);
                         }
                         if p.applique_place_twice == Some(true) {
                             steps.push("placement line, sewn twice");
@@ -1276,7 +1369,7 @@ impl Workspace {
                     // (Broken apart: this object sews one step alone.)
                     Some(st) => {
                         let what = match st {
-                            crate::params::AppliqueStep::Material => "appliqué material",
+                            crate::params::AppliqueStep::Material => "cutting guide",
                             crate::params::AppliqueStep::Placement => "placement line",
                             crate::params::AppliqueStep::TackDown => "tack-down",
                             crate::params::AppliqueStep::Cover => "cover",
@@ -1436,7 +1529,7 @@ impl Workspace {
                 "id": p.id,
                 "brand": self.machines.brand_of(p),
                 "name": p.name,
-                "hoops": p.hoops.iter().map(|&h| hoop(h)).collect::<Vec<_>>(),
+                "hoops": p.all_hoops().map(crate::machine::profile::hoop_id).collect::<Vec<_>>(),
                 "default_hoop": hoop(p.default_hoop),
                 "format": p.format,
                 "min_stitch_mm": p.min_stitch_mm,
@@ -1895,6 +1988,13 @@ impl Workspace {
         let b = ed.design.bounds();
         let total = ed.design.stitch_count();
         let (hw, hh) = ed.doc.settings.hoop;
+        let hoop = ed.doc.settings.hoop();
+        let (hoop_shape, hoop_radius) = match hoop.shape {
+            crate::hoop::HoopShape::Rect => ("rect", 0.0),
+            crate::hoop::HoopShape::Rounded { radius } => ("rounded", radius),
+            crate::hoop::HoopShape::Round => ("round", hoop.corner_radius()),
+            crate::hoop::HoopShape::Oval => ("oval", 0.0),
+        };
         let fabric = ed.doc.settings.fabric();
         let mut v = json!({
             "coordinates": "millimetres; origin = hoop center; +x right, +y down",
@@ -1907,7 +2007,7 @@ impl Workspace {
                 "selected": ed.selected_names(),
                 "fabric": fabric.id,
                 "fabric_name": fabric.name,
-                "hoop": { "id": crate::document::format_hoop((hw, hh)), "name": self.hoop_label(ed, false), "width_mm": hw, "height_mm": hh },
+                "hoop": { "id": crate::machine::profile::hoop_id(hoop), "name": self.hoop_label(ed, false), "width_mm": hw, "height_mm": hh, "shape": hoop_shape, "corner_radius_mm": hoop_radius },
                 "machine": ed.doc.settings.machine.as_ref().map(|id| json!({
                     "id": id,
                     "name": self.machine_label(ed),
@@ -2032,7 +2132,6 @@ impl Workspace {
         self.fit_view();
         let shapes: Vec<_> = added.iter().map(|&i| ed.doc.shapes[i].clone()).collect();
         let b = crate::svg::shapes_bounds(&shapes);
-        let (hw, hh) = ed.doc.settings.hoop;
         let group = shapes
             .first()
             .and_then(|s| s.groups.first())
@@ -2043,7 +2142,7 @@ impl Workspace {
             "group": group,
             "width_mm": b.width().round() / 10.0,
             "height_mm": b.height().round() / 10.0,
-            "fits_hoop": b.width() <= hw * 10.0 + 0.5 && b.height() <= hh * 10.0 + 0.5,
+            "fits_hoop": ed.doc.settings.hoop().holds(&crate::editor::tools::layout::reach(&shapes), 0.0, false),
             "total_objects": ed.doc.shapes.len(),
             "design_problems": ed.issues.iter().filter(|x| x.shape.is_none()).map(|x| issue_json(x, &ed.names)).collect::<Vec<_>>(),
         });
@@ -2472,10 +2571,7 @@ impl Workspace {
 
     pub fn tool_add_applique_around(&mut self, ed: &mut Editor, args: &Value) -> Result<ToolResult, String> {
         let idx = self.resolve_many(ed, args.get("objects"))?;
-        let mm = match args.get("distance_mm") {
-            None | Some(Value::Null) => 3.0,
-            Some(v) => v.as_f64().filter(|d| (0.5..=30.0).contains(d)).ok_or("`distance_mm` must be a number from 0.5 to 30")?,
-        };
+        let mm = around_mm(args, "distance_mm")?.unwrap_or(super::around::USUAL_MM);
         let mut new = 0;
         self.structural(ed, |d| {
             new = d.add_applique_around(&idx, mm * 10.0)?;
@@ -3561,45 +3657,45 @@ impl Workspace {
                         .join(", ")
                 ));
             }
+            if !matches!(k, Kind::Contour | Kind::Skip) {
+                p.open = None;
+            }
             p.kind = Some(k);
         }
         if let Some(v) = num("angle")? {
             p.angle = v.map(crate::editor::objects::normalize_angle);
         }
+        // (First: how wide and how far apart it may be sewn go by it.)
+        if let Some(v) = args.get("applique_cover") {
+            use crate::params::AppliqueCover;
+            let cover = match v {
+                Value::Null => None,
+                _ => Some(
+                    v.as_str()
+                        .and_then(AppliqueCover::parse)
+                        .ok_or("`applique_cover` must be satin, e or v")?,
+                ),
+            }
+            .filter(|c| *c != AppliqueCover::Satin);
+            if cover != p.applique_cover {
+                // (A satin's width and density aren't a line of prongs'.)
+                if args.get("width_mm").is_none() {
+                    p.width = None;
+                }
+                if args.get("spacing_mm").is_none() {
+                    p.spacing = None;
+                }
+            }
+            p.applique_cover = cover;
+        }
         if let Some(v) = num("spacing_mm")? {
             // (The open stitches are spaced wider than rows of fill: as
             // far as their panels go.)
-            let (least, most) = match p.kind {
-                Some(Kind::Meander) => (0.1, 8.0),
-                Some(Kind::Blanket | Kind::Ripple) => (0.1, 6.0),
-                Some(Kind::Contour) => (0.1, *crate::params::defaults::CONTOUR_SPACING_MM.end()),
-                Some(Kind::Couching) => (
-                    *crate::params::defaults::COUCHING_SPACING_MM.start(),
-                    *crate::params::defaults::COUCHING_SPACING_MM.end(),
-                ),
-                Some(Kind::Photo) => (
-                    *crate::photo::SPACING_MM.start(),
-                    *crate::photo::SPACING_MM.end(),
-                ),
-                _ => (0.1, 2.0),
-            };
+            let (least, most) = spacing_range(&p);
             p.spacing = v.map(|x| x.clamp(least, most));
         } else if args.get("kind").is_some() {
             // (A wide meander made a fill keeps rows a fill can have.)
-            let (least, most) = match p.kind {
-                Some(Kind::Meander) => (0.1, 8.0),
-                Some(Kind::Blanket | Kind::Ripple) => (0.1, 6.0),
-                Some(Kind::Contour) => (0.1, *crate::params::defaults::CONTOUR_SPACING_MM.end()),
-                Some(Kind::Couching) => (
-                    *crate::params::defaults::COUCHING_SPACING_MM.start(),
-                    *crate::params::defaults::COUCHING_SPACING_MM.end(),
-                ),
-                Some(Kind::Photo) => (
-                    *crate::photo::SPACING_MM.start(),
-                    *crate::photo::SPACING_MM.end(),
-                ),
-                _ => (0.1, 2.0),
-            };
+            let (least, most) = spacing_range(&p);
             p.spacing = p.spacing.map(|x: f64| x.clamp(least, most));
         }
         if let Some(v) = num("length_mm")? {
@@ -3629,6 +3725,10 @@ impl Workspace {
                     let r = crate::params::defaults::COUCHING_WIDTH_MM;
                     (*r.start(), *r.end())
                 }
+                Some(Kind::Applique) if !p.applique_cover().tacks() => {
+                    let r = crate::params::defaults::APPLIQUE_PRONG_WIDTH_MM;
+                    (*r.start(), *r.end())
+                }
                 _ => (0.3, 15.0),
             };
             p.width = v.map(|x| x.clamp(least, most));
@@ -3642,28 +3742,6 @@ impl Workspace {
                 _ => Some(v.as_str().and_then(crate::stitch::satin::SatinBrush::parse)
                     .ok_or("`satin_brush` must be round, flat, oval or tapered")?),
             });
-        }
-        if let Some(v) = args.get("applique_cover") {
-            use crate::params::AppliqueCover;
-            let cover = match v {
-                Value::Null => None,
-                _ => Some(
-                    v.as_str()
-                        .and_then(AppliqueCover::parse)
-                        .ok_or("`applique_cover` must be satin, e or v")?,
-                ),
-            }
-            .filter(|c| *c != AppliqueCover::Satin);
-            if cover != p.applique_cover {
-                // (A satin's width and density aren't a line of prongs'.)
-                if args.get("width_mm").is_none() {
-                    p.width = None;
-                }
-                if args.get("spacing_mm").is_none() {
-                    p.spacing = None;
-                }
-            }
-            p.applique_cover = cover;
         }
         if let Some(v) = args.get("applique_tack") {
             use crate::params::AppliqueTack;
@@ -3784,6 +3862,13 @@ impl Workspace {
             p.lean = v
                 .map(|x| x.clamp(-crate::params::MAX_LEAN, crate::params::MAX_LEAN))
                 .filter(|x| *x != 0.0);
+        }
+        let distance = around_mm(args, "applique_distance_mm")?;
+        if distance.is_some() && ed.doc.arounds(&[i]).is_empty() {
+            return Err(format!(
+                "{} isn't an appliqué that add_applique_around made, or its outline has been changed since: it has no distance to set",
+                ed.names[i]
+            ));
         }
         if let Some(v) = flag("applique_material")? {
             p.applique_material = v.filter(|&x| x);
@@ -3980,6 +4065,41 @@ impl Workspace {
         if matches!(line, Line::None) {
             p.straighten_rows();
         }
+        // A satin's stitch directions, and its breaks.
+        let directions = lines_mm(args, "satin_directions_mm")?;
+        let breaks = lines_mm(args, "satin_breaks_mm")?;
+        let lays = directions.is_some() || breaks.is_some();
+        if lays
+            && !(p.kind == Some(Kind::Satin)
+                && !p.is_border()
+                && matches!(shape.geometry, Geometry::Fill { .. }))
+        {
+            return Err(format!(
+                "{} isn't a filled shape sewn in satin: only that takes satin_directions_mm and satin_breaks_mm (a two-rail satin's stitches follow its rungs: edit_path)",
+                ed.names[i]
+            ));
+        }
+        match args.get("satin_style") {
+            None => {}
+            Some(Value::Null) => p.style = None,
+            Some(v) => {
+                use crate::stitch::satin::SatinStyle;
+                let style = v.as_str().and_then(SatinStyle::parse).ok_or("satin_style must be satin, s or zigzag")?;
+                p.style = (style != SatinStyle::Plain).then_some(style);
+            }
+        }
+        match args.get("satin_threads") {
+            None => {}
+            Some(Value::Null) => p.colors = None,
+            Some(v) => {
+                let colors = v
+                    .as_array()
+                    .filter(|a| (2..=4).contains(&a.len()))
+                    .and_then(|a| a.iter().map(|c| parse_hex(c.as_str()?)).collect::<Option<Vec<_>>>())
+                    .ok_or("satin_threads must be two to four colors #rrggbb, or null")?;
+                p.colors = Some(colors);
+            }
+        }
         if args.get("motif").is_some() {
             p.pattern_id = None;
         }
@@ -4134,6 +4254,7 @@ impl Workspace {
         }
         if let Some(v) = flag("stop")? {
             p.stop = v.filter(|&x| x);
+            p.piece_stop = false;
         }
         if let Some(v) = flag("hidden")? {
             p.hide = v.filter(|&x| x);
@@ -4252,6 +4373,13 @@ impl Workspace {
                     }
                     Line::Keep | Line::None => {}
                 }
+            }
+            if lays {
+                d.sync()?;
+                d.lay_satin(idx, directions.as_deref(), breaks.as_deref())?;
+            }
+            if let Some(mm) = distance {
+                d.set_around(&[idx], mm * 10.0)?;
             }
             if let Some(pin) = &pin {
                 pin.apply(d);
@@ -4764,7 +4892,7 @@ impl Workspace {
         if let Some(m) = args.get("machine") {
             let name = m.as_str().ok_or("machine must be a string")?;
             if name.trim().eq_ignore_ascii_case("none") {
-                s.machine = None;
+                s.leave_machine();
             } else {
                 let p = self.machines.named(name).ok_or(format!(
                     "unknown machine; use \"none\" or one of {} (see list_machines)",
@@ -4793,11 +4921,16 @@ impl Workspace {
         }
         if let Some(h) = args.get("hoop") {
             let id = h.as_str().ok_or("hoop must be a string")?;
-            s.hoop = crate::document::parse_hoop(id).ok_or(format!(
-                "hoop must be width by height in mm, each side 10 to 1000 (e.g. 150x220); the standard hoops are {}",
+            let hoop = crate::hoop::Hoop::parse_with(id, |size| {
+                s.machine.as_deref()
+                    .and_then(|m| self.machines.find(m))
+                    .and_then(|p| p.hoop_of(size))
+                    .map_or(crate::hoop::HoopShape::Rect, |h| h.shape)
+            }).ok_or(format!(
+                "hoop must be width by height in mm, each side 10 to 1000 (e.g. 150x220), and its shape after it if it isn't a rectangle (e.g. \"130x130 round\"); the standard hoops are {}",
                 HOOPS.iter().map(|h| h.0).collect::<Vec<_>>().join(", ")
             ))?;
-            s.hoop_preset = None;
+            s.set_hoop(hoop, None);
         }
         if let Some(v) = args.get("remove_overlaps") {
             s.remove_overlaps = v.as_bool().ok_or("remove_overlaps must be true or false")?;
@@ -5513,7 +5646,7 @@ impl Workspace {
                         }));
                     }
                 }
-                Kind::Satin => {
+                Kind::Satin if !s.is_stitched_area() => {
                     let w = crate::editor::objects::mean_satin_width(s);
                     if w >= f.satin_underlay_from.max(1.5) && p.satin_underlay_for(&f, w) == 0 {
                         underlay_off.push(json!({
@@ -5680,7 +5813,7 @@ impl Workspace {
                 if last != Some(i) {
                     why.push("it isn't sewn last: a border sewn early perforates the backing, and what's sewn after it pulls the patch out of shape inside it. Move it to the end of the sewing order (move_object to the last place)");
                 }
-                if width < 2.5 {
+                if width < 2.5 && !shapes[i].is_stitched_area() {
                     why.push("it's narrower than 2.5 mm: if this is a patch to be cut out, its edge needs 3 to 5 mm of satin to cover the cut and hold it (as a frame sewn on a garment it's fine)");
                 }
                 (!why.is_empty()).then(|| {
@@ -5716,7 +5849,7 @@ impl Workspace {
         for &i in live.iter().filter(|&&i| kind(i) == Kind::Satin) {
             let p = &shapes[i].params;
             let Some(m) = p.satin_underlay else { continue };
-            if !p.underlay_on() || m == 0 {
+            if !p.underlay_on() || m == 0 || shapes[i].is_stitched_area() {
                 continue;
             }
             let w = crate::editor::objects::mean_satin_width(&shapes[i]);
@@ -6027,6 +6160,7 @@ impl Workspace {
         };
         let opt = crate::formats::preview::PreviewOptions {
             hoop_mm: None,
+            hoop_shape: ed.doc.settings.hoop().shape,
             background: ed.doc.settings.cloth,
             show_jumps: false,
             thread_mm: THREAD_MM,
@@ -6130,6 +6264,7 @@ impl Workspace {
         let art = artwork.then(|| self.artwork(ed));
         let opt = PreviewOptions {
             hoop_mm: fit_hoop.then(|| ed.doc.settings.hoop),
+            hoop_shape: ed.doc.settings.hoop().shape,
             background: ed.doc.settings.cloth,
             show_jumps,
             thread_mm,
@@ -6612,7 +6747,7 @@ pub fn tool_batch_steps(a: &mut (impl Agent + ?Sized), args: &Value) -> ToolResu
             || (atomic
                 && matches!(
                     tool,
-                    "undo" | "redo" | "open_file" | "switch_document" | "new_document"
+                    "undo" | "redo" | "open_file" | "switch_document" | "new_document" | "make_editable"
                 ))
         {
             Err(format!("`{tool}` can't run inside an atomic batch."))
@@ -6687,6 +6822,7 @@ pub fn tool_batch_steps(a: &mut (impl Agent + ?Sized), args: &Value) -> ToolResu
             "save"
                 | "export"
                 | "export_names"
+                | "export_sizes"
                 | "send_to_skitch"
                 | "send_to_machine"
                 | "resolve_note"

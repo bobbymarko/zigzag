@@ -7,7 +7,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
-#: src/studio/commands.rs src/studio/theme_preview.rs
+#: src/studio/commands.rs src/studio/teach.rs src/studio/theme_preview.rs
 msgid "File"
 msgstr "Arquivo"
 
@@ -43,7 +43,7 @@ msgstr "Importar…"
 msgid "Import Reference Image…"
 msgstr "Importar imagem de referência…"
 
-#: src/studio/commands.rs src/studio/library.rs src/studio/personalise.rs src/studio/share.rs src/studio/threads.rs src/studio/update.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/transfer.rs
+#: src/studio/commands.rs src/studio/library.rs src/studio/personalise.rs src/studio/share.rs src/studio/sizes.rs src/studio/threads.rs src/studio/update.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/transfer.rs
 msgid "Close"
 msgstr "Fechar"
 
@@ -75,33 +75,29 @@ msgstr "Exportar"
 msgid "Your Machine…"
 msgstr "Sua máquina…"
 
-#: src/studio/commands.rs
+#: src/formats/mod.rs src/studio/commands.rs
 msgid "PES (Brother, Baby Lock: PE800, PE900, Skitch USB)"
 msgstr "PES (Brother, Baby Lock: PE800, PE900, Skitch USB)"
 
-#: src/studio/commands.rs
+#: src/formats/mod.rs src/studio/commands.rs
 msgid "DST (Tajima: most commercial machines)"
 msgstr "DST (Tajima: a maioria das máquinas industriais)"
 
-#: src/studio/commands.rs
+#: src/formats/mod.rs src/studio/commands.rs
 msgid "EXP (Melco, Bernina)"
 msgstr "EXP (Melco, Bernina)"
 
-#: src/studio/commands.rs
+#: src/formats/mod.rs src/studio/commands.rs
 msgid "JEF (Janome, Elna)"
 msgstr "JEF (Janome, Elna)"
 
-#: src/studio/commands.rs
+#: src/formats/mod.rs src/studio/commands.rs
 msgid "VP3 (Husqvarna Viking, Pfaff)"
 msgstr "VP3 (Husqvarna Viking, Pfaff)"
 
-#: src/studio/commands.rs
+#: src/formats/mod.rs src/studio/commands.rs
 msgid "PEC (Brother, stitches only)"
 msgstr "PEC (Brother, só pontos)"
-
-#: src/studio/commands.rs
-msgid "PEN (Brother Skitch over Bluetooth)"
-msgstr "PEN (Brother Skitch via Bluetooth)"
 
 #: src/studio/commands.rs
 msgid "Production Worksheet (HTML)…"
@@ -115,9 +111,13 @@ msgstr "Exportar área de teste…"
 msgid "Export All Formats…"
 msgstr "Exportar todos os formatos…"
 
-#: src/studio/commands.rs
+#: src/studio/commands.rs src/studio/teach.rs
 msgid "Export Names…"
 msgstr "Exportar nomes…"
+
+#: src/studio/commands.rs
+msgid "Export Sizes…"
+msgstr "Exportar tamanhos…"
 
 #: src/studio/commands.rs src/studio/template_ui.rs
 msgid "Print"
@@ -299,6 +299,10 @@ msgstr "Estreitar à largura do cetim"
 msgid "Release Compound Path"
 msgstr "Liberar demarcador composto"
 
+#: src/studio/commands.rs src/studio/dock.rs
+msgid "Merge Run Segments"
+msgstr "Mesclar segmentos de corrido"
+
 #: src/studio/commands.rs
 msgid "Simplify…"
 msgstr "Simplificar…"
@@ -471,15 +475,15 @@ msgstr "Ponto"
 msgid "Stitch Type"
 msgstr "Tipo de ponto"
 
-#: src/studio/commands.rs src/studio/dock.rs src/studio/theme_preview.rs src/studio/thread_parts.rs src/studio/threads.rs src/studio/widgets.rs
+#: src/studio/commands.rs src/studio/convert_review.rs src/studio/dock.rs src/studio/theme_preview.rs src/studio/thread_parts.rs src/studio/threads.rs src/studio/widgets.rs
 msgid "Fill"
 msgstr "Preenchimento"
 
-#: src/editor/tools/brush.rs src/editor/tools/pen.rs src/studio/commands.rs src/studio/dock.rs src/studio/theme_preview.rs src/studio/trace_ui/controls.rs src/studio/widgets.rs
+#: src/editor/tools/brush.rs src/editor/tools/pen.rs src/studio/commands.rs src/studio/convert_review.rs src/studio/dock.rs src/studio/theme_preview.rs src/studio/trace_ui/controls.rs src/studio/widgets.rs
 msgid "Satin"
 msgstr "Cetim"
 
-#: src/editor/tools/brush.rs src/studio/commands.rs src/studio/dock.rs src/studio/lettering.rs src/studio/trace_ui/controls.rs src/studio/widgets.rs
+#: src/editor/tools/brush.rs src/studio/commands.rs src/studio/convert_review.rs src/studio/dock.rs src/studio/lettering.rs src/studio/trace_ui/controls.rs src/studio/widgets.rs
 msgid "Run"
 msgstr "Corrido"
 
@@ -540,8 +544,8 @@ msgid "Break into Columns"
 msgstr "Dividir em colunas"
 
 #: src/studio/commands.rs
-msgid "Add Appliqué Around…"
-msgstr "Adicionar aplicação ao redor…"
+msgid "Add Appliqué Around"
+msgstr "Adicionar aplicação ao redor"
 
 #: src/studio/commands.rs
 msgid "Break Apart Appliqué"
@@ -631,7 +635,7 @@ msgstr "Ajustar à janela"
 msgid "Actual Size"
 msgstr "Tamanho real"
 
-#: src/limits.rs src/studio/chrome.rs src/studio/commands.rs src/studio/trace_ui/controls.rs
+#: src/limits.rs src/studio/chrome.rs src/studio/commands.rs src/studio/convert_review.rs src/studio/trace_ui/controls.rs
 msgid "Shapes"
 msgstr "Formas"
 
@@ -702,6 +706,10 @@ msgstr "Pontos da agulha"
 #: src/studio/commands.rs
 msgid "Jump Stitches"
 msgstr "Saltos"
+
+#: src/studio/commands.rs
+msgid "Sewing Area"
+msgstr "Área de bordado"
 
 #: src/studio/commands.rs
 msgid "Density Map"
@@ -842,6 +850,10 @@ msgstr "Ajustes…"
 #: src/studio/commands.rs src/studio/update.rs
 msgid "Quit ZigZag"
 msgstr "Encerrar ZigZag"
+
+#: src/formats/mod.rs
+msgid "PEN (Brother Skitch over Bluetooth)"
+msgstr "PEN (Brother Skitch via Bluetooth)"
 
 #: src/machine/profile.rs
 msgid "Bluetooth (Brother Skitch)"
@@ -1582,8 +1594,8 @@ msgid "Design is {w} × {h} mm; the hoop sews {hoop_w} × {hoop_h} mm. Turned a 
 msgstr "O design tem {w} × {h} mm; o bastidor borda {hoop_w} × {hoop_h} mm. Girado um quarto de volta, ele cabe."
 
 #: src/issue_text.rs
-msgid "Design fits the hoop but isn't centered in it."
-msgstr "O design cabe no bastidor, mas está fora do centro."
+msgid "Outside the hoop's sewing field where it sits: moved to the center, it fits."
+msgstr "Fora da área de bordado onde está: movido para o centro, ele cabe."
 
 #: src/issue_text.rs
 msgid "Close to the hoop's edge: {room} mm away; leave {limit} mm for the presser foot: make it smaller, or use a bigger hoop."
@@ -1592,6 +1604,14 @@ msgstr "Perto da borda do bastidor: a {room} mm; deixe {limit} mm para o calcado
 #: src/issue_text.rs
 msgid "Close to the hoop's edge: {room} mm away; leave {limit} mm for the presser foot: turn it a quarter turn, which leaves that."
 msgstr "Perto da borda do bastidor: a {room} mm; deixe {limit} mm para o calcador: gire o design um quarto de volta, que deixa esse espaço."
+
+#: src/issue_text.rs
+msgid "Part of the design is outside the hoop's sewing field: a round hoop, or one with rounded corners, leaves its corners unsewn."
+msgstr "Parte do desenho está fora da área de bordado: um bastidor redondo, ou com cantos arredondados, deixa seus cantos sem bordar."
+
+#: src/issue_text.rs
+msgid "Part of the design is outside the hoop's sewing field: a round hoop, or one with rounded corners, leaves its corners unsewn. Turned a quarter turn, it fits."
+msgstr "Parte do desenho está fora da área de bordado: um bastidor redondo, ou com cantos arredondados, deixa seus cantos sem bordar. Girado em um quarto de volta, ele cabe."
 
 #: src/issue_text.rs
 msgid "Covered by objects on top; it won't be sewn."
@@ -2829,6 +2849,16 @@ msgstr "Prova · Aprovada {when}"
 msgid "Proof · Changes asked for {when}"
 msgstr "Prova · Alterações pedidas {when}"
 
+#: src/editor/machines.rs
+msgctxt "hoop"
+msgid "round"
+msgstr "redondo"
+
+#: src/editor/machines.rs
+msgctxt "hoop"
+msgid "oval"
+msgstr "oval"
+
 #: src/editor/machines.rs src/studio/dock.rs src/studio/patterns.rs
 msgid "Custom"
 msgstr "Personalizado"
@@ -3737,6 +3767,10 @@ msgid "This object's stitches can't be edited one by one."
 msgstr "Os pontos deste objeto não podem ser editados um a um."
 
 #: src/editor/tools/stitch_edit.rs
+msgid "Editing the stitches of \"{name}\": its cover. Tick Underlay for its placement line. Esc when done."
+msgstr "Editando os pontos de “{name}”: a cobertura. Marque Reforço para a linha de posicionamento. Esc ao terminar."
+
+#: src/editor/tools/stitch_edit.rs
 msgid "Editing the stitches of \"{name}\": its satin cover. Tick Underlay for its placement line and tack-down. Esc when done."
 msgstr "Editando os pontos de “{name}”: a cobertura de cetim. Marque Reforço para a linha de posicionamento e a fixação. Esc ao terminar."
 
@@ -3866,7 +3900,7 @@ msgstr[1] "As edições de pontos de {n} objetos se perderam: seus pontos foram 
 msgid "Version {version} · SVG to machine embroidery"
 msgstr "Versão {version} · SVG para bordado à máquina"
 
-#: src/studio/about.rs src/studio/distort.rs src/studio/fonts.rs src/studio/layout.rs src/studio/path_tools.rs src/studio/rotate.rs src/studio/rulers.rs src/studio/shapes.rs src/studio/shortcuts.rs src/studio/simplify.rs src/studio/support.rs src/studio/update.rs
+#: src/studio/about.rs src/studio/convert_review.rs src/studio/distort.rs src/studio/fonts.rs src/studio/layout.rs src/studio/path_tools.rs src/studio/rotate.rs src/studio/rulers.rs src/studio/shapes.rs src/studio/shortcuts.rs src/studio/simplify.rs src/studio/support.rs src/studio/update.rs
 msgid "OK"
 msgstr "OK"
 
@@ -3902,7 +3936,7 @@ msgstr "Conta"
 msgid "Screen name"
 msgstr "Nome público"
 
-#: src/studio/account.rs src/studio/agent.rs src/studio/distort.rs src/studio/font_explorer.rs src/studio/layout.rs src/studio/lettering.rs src/studio/library.rs src/studio/path_tools.rs src/studio/patterns.rs src/studio/recolor_artwork.rs src/studio/rehearse/live.rs src/studio/rotate.rs src/studio/rulers.rs src/studio/shapes.rs src/studio/shortcuts.rs src/studio/simplify.rs src/studio/support.rs src/studio/swatches.rs src/studio/tabs.rs src/studio/teach.rs src/studio/template_ui.rs src/studio/test_region.rs src/studio/thread_match.rs src/studio/trace_ui.rs src/studio/update.rs src/studio/wlan.rs src/studio/wlan/connect.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/setup.rs src/studio/wlan/queue.rs
+#: src/studio/account.rs src/studio/agent.rs src/studio/distort.rs src/studio/font_explorer.rs src/studio/layout.rs src/studio/lettering.rs src/studio/library.rs src/studio/machine_export.rs src/studio/path_tools.rs src/studio/patterns.rs src/studio/recolor_artwork.rs src/studio/rehearse/live.rs src/studio/rotate.rs src/studio/rulers.rs src/studio/shapes.rs src/studio/shortcuts.rs src/studio/simplify.rs src/studio/support.rs src/studio/swatches.rs src/studio/tabs.rs src/studio/teach.rs src/studio/template_ui.rs src/studio/test_region.rs src/studio/thread_match.rs src/studio/trace_ui.rs src/studio/update.rs src/studio/wlan.rs src/studio/wlan/connect.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/setup.rs src/studio/wlan/queue.rs
 msgid "Cancel"
 msgstr "Cancelar"
 
@@ -3989,6 +4023,80 @@ msgstr "Excluir permanentemente a conta de convidado criada ao compartilhar nest
 #: src/studio/account.rs
 msgid "Delete Permanently"
 msgstr "Excluir permanentemente"
+
+#: src/studio/add_fonts.rs src/studio/fonts.rs
+msgid "Added the font “{name}”."
+msgstr "Fonte “{name}” adicionada."
+
+#: src/studio/add_fonts.rs
+msgid "Added {n} font."
+msgid_plural "Added {n} fonts."
+msgstr[0] "{n} fonte adicionada."
+msgstr[1] "{n} fontes adicionadas."
+
+#: src/studio/add_fonts.rs
+msgid "Couldn't read {n} native BX font."
+msgid_plural "Couldn't read {n} native BX fonts."
+msgstr[0] "Não foi possível ler {n} fonte BX nativa."
+msgstr[1] "Não foi possível ler {n} fontes BX nativas."
+
+#: src/studio/add_fonts.rs
+msgid "Type your text in Embrilliance, export it as a PES and open that here."
+msgstr "Digite o texto no Embrilliance, exporte como PES e abra aqui."
+
+#: src/studio/add_fonts.rs
+msgid "Couldn't read {n} file as a font: {files}."
+msgid_plural "Couldn't read {n} files as fonts: {files}."
+msgstr[0] "Não foi possível ler {n} arquivo como fonte: {files}."
+msgstr[1] "Não foi possível ler {n} arquivos como fontes: {files}."
+
+#: src/studio/add_fonts.rs
+msgid "Couldn't add {files}: {error}."
+msgstr "Não foi possível adicionar {files}: {error}."
+
+#: src/studio/add_fonts.rs
+msgid "Left out {n} font with another's name: {files}."
+msgid_plural "Left out {n} fonts with another's name: {files}."
+msgstr[0] "{n} fonte ignorada por ter o nome de outra: {files}."
+msgstr[1] "{n} fontes ignoradas por terem o nome de outra: {files}."
+
+#: src/studio/add_fonts.rs
+msgid "{n} font was in the font menu already."
+msgid_plural "{n} fonts were in the font menu already."
+msgstr[0] "{n} fonte já estava no menu de fontes."
+msgstr[1] "{n} fontes já estavam no menu de fontes."
+
+#: src/studio/add_fonts.rs
+msgid "No BX, TTF or OTF fonts in {folder}."
+msgstr "Nenhuma fonte BX, TTF ou OTF em {folder}."
+
+#: src/studio/add_fonts.rs
+msgid "{files} and {n} more"
+msgstr "{files} e mais {n}"
+
+#: src/studio/add_fonts.rs src/studio/commands.rs
+msgid "Fonts"
+msgstr "Fontes"
+
+#: src/studio/add_fonts.rs
+msgid "BX fonts"
+msgstr "Fontes BX"
+
+#: src/studio/add_fonts.rs
+msgid "Couldn't add the fonts: {error}"
+msgstr "Não foi possível adicionar as fontes: {error}"
+
+#: src/studio/add_fonts.rs src/studio/fonts.rs
+msgid "There's no folder to keep fonts in"
+msgstr "Não há uma pasta para guardar as fontes"
+
+#: src/studio/add_fonts.rs
+msgid "Adding fonts…"
+msgstr "Adicionando fontes…"
+
+#: src/studio/add_fonts.rs src/studio/export_all.rs src/studio/sizes.rs
+msgid "it stopped before it was done"
+msgstr "parou antes de terminar"
 
 #: src/studio/agent.rs
 msgid "in Terminal"
@@ -4882,6 +4990,18 @@ msgid "Not all of these lines are used yet. {reason}"
 msgstr "Nem todas estas linhas são usadas ainda. {reason}"
 
 #: src/studio/applique_steps.rs
+msgid "Sewing {n} step together: every placement line, a stop, then each piece sewn down with a stop before the next. Lay each piece of fabric down at its stop."
+msgid_plural "Sewing {n} steps together: every placement line, a stop, then each piece sewn down with a stop before the next. Lay each piece of fabric down at its stop."
+msgstr[0] "Bordando {n} etapa junta: todas as linhas de posicionamento, uma parada, depois cada peça costurada com uma parada antes da próxima. Coloque cada peça de tecido na sua parada."
+msgstr[1] "Bordando {n} etapas juntas: todas as linhas de posicionamento, uma parada, depois cada peça costurada com uma parada antes da próxima. Coloque cada peça de tecido na sua parada."
+
+#: src/studio/applique_steps.rs
+msgid "Sewing {n} step together: every placement line, a stop, then every cover. Each step's thread and settings are its own."
+msgid_plural "Sewing {n} steps together: every placement line, a stop, then every cover. Each step's thread and settings are its own."
+msgstr[0] "Bordando {n} etapa junta: todas as linhas de posicionamento, uma parada, depois todas as coberturas. A linha e os ajustes de cada etapa são próprios."
+msgstr[1] "Bordando {n} etapas juntas: todas as linhas de posicionamento, uma parada, depois todas as coberturas. A linha e os ajustes de cada etapa são próprios."
+
+#: src/studio/applique_steps.rs
 msgid "Sewing {n} step together: every placement line, a stop, then each tack-down with a stop after it, then every cover. Lay each piece of fabric down at its stop."
 msgid_plural "Sewing {n} steps together: every placement line, a stop, then each tack-down with a stop after it, then every cover. Lay each piece of fabric down at its stop."
 msgstr[0] "Bordando {n} etapa junta: todas as linhas de posicionamento, uma parada, depois cada alinhavo com uma parada em seguida, depois todas as coberturas. Coloque cada peça de tecido na sua parada."
@@ -4894,10 +5014,14 @@ msgstr[0] "Bordando {n} etapa junta: todas as linhas de posicionamento, uma para
 msgstr[1] "Bordando {n} etapas juntas: todas as linhas de posicionamento, uma parada, todos os alinhavos, uma parada, depois todas as coberturas. A linha e os ajustes de cada etapa são próprios."
 
 #: src/studio/applique_steps.rs
-msgid "Broke it into its placement line, tack-down and cover, sewn as before with a stop after the first two. Each step's thread and settings are its own."
-msgid_plural "Broke {n} appliqués into their placement lines, tack-downs and covers, sewn as before. Each step's thread and settings are its own."
-msgstr[0] "Separada em linha de posicionamento, alinhavo e cobertura, bordada como antes com uma parada após as duas primeiras. A linha e os ajustes de cada etapa são próprios."
-msgstr[1] "{n} aplicações separadas em linhas de posicionamento, alinhavos e coberturas, bordadas como antes. A linha e os ajustes de cada etapa são próprios."
+msgid "Broke the appliqué into its steps, sewn as before."
+msgid_plural "Broke {n} appliqués into their steps, sewn as before."
+msgstr[0] "Aplicação separada em suas etapas, bordada como antes."
+msgstr[1] "{n} aplicações separadas em suas etapas, bordadas como antes."
+
+#: src/studio/applique_steps.rs
+msgid "Each outline is sewn first, with a stop to cut the piece out."
+msgstr "Cada contorno é bordado primeiro, com uma parada para recortar a peça."
 
 #: src/studio/applique_steps.rs
 msgid "The text is outlines now: Type › Convert to Text makes it one text again."
@@ -5015,7 +5139,7 @@ msgstr "Mostrar no Explorador"
 msgid "Show in Folder"
 msgstr "Mostrar na pasta"
 
-#: src/studio/browse.rs src/studio/personalise.rs src/studio/test_region.rs
+#: src/studio/browse.rs src/studio/convert_review.rs src/studio/personalise.rs src/studio/sizes.rs src/studio/test_region.rs
 msgid "{n} stitch"
 msgid_plural "{n} stitches"
 msgstr[0] "{n} ponto"
@@ -5101,7 +5225,7 @@ msgstr "Como estes limites se chamam no arquivo para onde são exportados: o nom
 msgid "Check by the limits in a stitch limits file (.json): a shop's, or your own from another computer."
 msgstr "Verificar pelos limites de um arquivo de limites de pontos (.json): de uma loja, ou os seus de outro computador."
 
-#: src/studio/check_limits.rs src/studio/settings.rs src/studio/test_region.rs
+#: src/studio/check_limits.rs src/studio/settings.rs src/studio/sizes.rs src/studio/test_region.rs
 msgid "Export…"
 msgstr "Exportar…"
 
@@ -5180,6 +5304,14 @@ msgstr "Pontos da agulha"
 #: src/studio/chrome.rs
 msgid "Jump stitches"
 msgstr "Saltos"
+
+#: src/studio/chrome.rs src/studio/sew.rs
+msgid "Sewing area"
+msgstr "Área de bordado"
+
+#: src/studio/chrome.rs
+msgid "Where this hoop lets the machine sew, and inside it the room to leave for the presser foot."
+msgstr "Onde a máquina pode bordar com este bastidor e, dentro dele, o espaço a deixar para o calcador."
 
 #: src/studio/chrome.rs
 msgid "Density map"
@@ -5407,11 +5539,11 @@ msgstr "Corrigir tudo"
 msgid "The agent is working"
 msgstr "O agente está trabalhando"
 
-#: src/studio/chrome.rs src/studio/dock.rs src/studio/issue_spot.rs
+#: src/studio/chrome.rs src/studio/convert_review.rs src/studio/dock.rs src/studio/issue_spot.rs
 msgid "Ask {agent}"
 msgstr "Pedir a {agent}"
 
-#: src/studio/chrome.rs
+#: src/studio/chrome.rs src/studio/convert_review.rs
 msgid "Ask {agent} to fix these in the design"
 msgstr "Pedir ao {agent} que corrija isto no design"
 
@@ -5500,10 +5632,6 @@ msgstr "Arte em SVG"
 msgid "Images to trace"
 msgstr "Imagens para traçar"
 
-#: src/studio/commands.rs src/studio/fonts.rs
-msgid "Fonts"
-msgstr "Fontes"
-
 #: src/studio/commands.rs
 msgid "{file} isn't there any more."
 msgstr "{file} não está mais lá."
@@ -5532,6 +5660,138 @@ msgstr "Nada grosso: no máximo {peak} mm de linha por milímetro quadrado."
 msgid "Yellow: over {thick} mm of thread a square millimetre, {yellow}% of the stitching. Red: over {piled}, where Issues says it piles up, {red}% (most {peak})."
 msgstr "Amarelo: mais de {thick} mm de linha por milímetro quadrado, {yellow}% do bordado. Vermelho: mais de {piled}, onde Problemas diz que a linha se acumula, {red}% (máximo {peak})."
 
+#: src/studio/convert_review.rs
+msgid "“{text}” in {font}"
+msgstr "“{text}” em {font}"
+
+#: src/studio/convert_review.rs src/studio/lettering.rs src/studio/personalise.rs
+msgid "Text"
+msgstr "Texto"
+
+#: src/studio/convert_review.rs
+msgid "Each letter a shape of its own"
+msgstr "Cada letra é uma forma separada"
+
+#: src/studio/convert_review.rs
+msgid "Rows of stitches"
+msgstr "Fileiras de pontos"
+
+#: src/studio/convert_review.rs
+msgid "Stitches swing from side to side"
+msgstr "Os pontos vão de um lado ao outro"
+
+#: src/studio/convert_review.rs
+msgid "Original Stitches"
+msgstr "Pontos originais"
+
+#: src/studio/convert_review.rs
+msgid "Kept exactly as sewn"
+msgstr "Exatamente como bordado"
+
+#: src/studio/convert_review.rs
+msgid "A single line of stitches"
+msgstr "Uma única linha de pontos"
+
+#: src/studio/convert_review.rs
+msgid "Couldn't change that part: {error}"
+msgstr "Não foi possível mudar essa parte: {error}"
+
+#: src/studio/convert_review.rs src/studio/recolor_artwork.rs src/studio/review.rs src/studio/trace_ui.rs
+msgid "Original"
+msgstr "Original"
+
+#: src/studio/convert_review.rs
+msgid "Editable"
+msgstr "Editável"
+
+#: src/studio/convert_review.rs
+msgid "Make Editable"
+msgstr "Tornar editável"
+
+#: src/studio/convert_review.rs
+msgid "Your design is editable: {n} object. Save it to keep it that way."
+msgid_plural "Your design is editable: {n} objects. Save it to keep it that way."
+msgstr[0] "Seu design está editável: {n} objeto. Salve para mantê-lo assim."
+msgstr[1] "Seu design está editável: {n} objetos. Salve para mantê-lo assim."
+
+#: src/studio/convert_review.rs
+msgid "No clear shapes in this file"
+msgstr "Nenhuma forma clara neste arquivo"
+
+#: src/studio/convert_review.rs
+msgid "Its stitches are as they were, and still sew."
+msgstr "Os pontos continuam como estavam e ainda podem ser bordados."
+
+#: src/studio/convert_review.rs
+msgid "This file has stitches only"
+msgstr "Este arquivo só tem pontos"
+
+#: src/studio/convert_review.rs
+msgid "Make it editable to change its shapes, sizes and stitch types."
+msgstr "Torne-o editável para mudar formas, tamanhos e tipos de ponto."
+
+#: src/studio/convert_review.rs src/studio/crash.rs
+msgid "Not Now"
+msgstr "Agora não"
+
+#: src/studio/convert_review.rs
+msgid "{n}% match"
+msgstr "{n}% igual"
+
+#: src/studio/convert_review.rs
+msgid "{n} part to check"
+msgid_plural "{n} parts to check"
+msgstr[0] "{n} parte a conferir"
+msgstr[1] "{n} partes a conferir"
+
+#: src/studio/convert_review.rs
+msgid "Nothing left to check"
+msgstr "Nada mais a conferir"
+
+#: src/studio/convert_review.rs src/studio/font_explorer.rs src/studio/review.rs
+msgid "Side by Side"
+msgstr "Lado a lado"
+
+#: src/studio/convert_review.rs
+msgid "Differences"
+msgstr "Diferenças"
+
+#: src/studio/convert_review.rs src/studio/dock.rs src/studio/personalise.rs src/studio/review.rs src/studio/sew.rs src/studio/sizes.rs src/studio/wlan.rs
+msgid "Stop"
+msgstr "Parar"
+
+#: src/studio/convert_review.rs src/studio/settings.rs src/studio/sew.rs src/studio/stitch_edit.rs src/studio/wlan/connect/firmware.rs
+msgid "Done"
+msgstr "OK"
+
+#: src/studio/convert_review.rs
+msgid "No clear shape here, so its stitches are as they were sewn."
+msgstr "Não há uma forma clara aqui, então os pontos continuam como foram bordados."
+
+#: src/studio/convert_review.rs
+msgid "Too wide or too winding to be all satin."
+msgstr "Largo ou sinuoso demais para ser todo em cetim."
+
+#: src/studio/convert_review.rs
+msgid "This sews differently from the original."
+msgstr "Isto borda diferente do original."
+
+#: src/studio/convert_review.rs
+msgid "Letters, read as text. Check the words and the font."
+msgstr "Letras lidas como texto. Confira as palavras e a fonte."
+
+#: src/studio/convert_review.rs
+msgid "These look like letters, but no font here matches them exactly."
+msgstr "Parecem letras, mas nenhuma fonte daqui corresponde exatamente."
+
+#: src/studio/convert_review.rs
+msgid "Looks Right"
+msgstr "Está certo"
+
+#: src/studio/convert_review.rs
+msgid "ZigZag’s guess"
+msgstr "Palpite do ZigZag"
+
 #: src/studio/crash.rs
 msgid "Crash logs are kept in {folder}."
 msgstr "Os relatórios de falhas ficam em {folder}."
@@ -5551,10 +5811,6 @@ msgstr "Ele guardou um breve registro do que deu errado. Relatar ajuda a corrigi
 #: src/studio/crash.rs
 msgid "Report on GitHub…"
 msgstr "Relatar no GitHub…"
-
-#: src/studio/crash.rs
-msgid "Not Now"
-msgstr "Agora não"
 
 #: src/studio/crash.rs src/studio/mcp_chip.rs src/studio/settings.rs
 msgid "Show Log"
@@ -6169,10 +6425,6 @@ msgstr "Renomeado para {name}."
 msgid "Couldn't rename it: {error}."
 msgstr "Não foi possível renomear: {error}."
 
-#: src/studio/dock.rs src/studio/personalise.rs src/studio/review.rs src/studio/sew.rs src/studio/wlan.rs
-msgid "Stop"
-msgstr "Parar"
-
 #: src/studio/dock.rs src/studio/widgets.rs
 msgid "Fewer Stitch Types"
 msgstr "Menos tipos de ponto"
@@ -6487,24 +6739,6 @@ msgstr "As fileiras ficam à mesma distância em toda parte"
 msgid "Each row is a smaller copy of the outline, closer together where the shape is narrow. A shape without one clear middle, like an H, gets even rows."
 msgstr "Cada fileira é uma cópia menor do contorno, mais juntas onde a forma é estreita. Uma forma sem um centro claro, como um H, recebe fileiras uniformes."
 
-#: src/studio/dock.rs
-msgctxt "rows"
-msgid "Round"
-msgstr "Redondos"
-
-#: src/studio/dock.rs
-msgctxt "rows"
-msgid "Sharp"
-msgstr "Vivos"
-
-#: src/studio/dock.rs
-msgid "The rows go round inner corners in a curve, like at the top of a heart"
-msgstr "As fileiras contornam os cantos internos em curva, como no topo de um coração"
-
-#: src/studio/dock.rs
-msgid "The rows keep inner corners sharp. A spiral may divide there, a heart into two."
-msgstr "As fileiras mantêm vivos os cantos internos. Uma espiral pode se dividir ali, um coração em duas."
-
 #: src/studio/dock.rs src/studio/rehearse.rs src/studio/sew.rs
 msgid "Start"
 msgstr "Iniciar"
@@ -6545,6 +6779,28 @@ msgid "Each ring is tied off and cut, so nothing shows between them. Takes longe
 msgstr "Cada anel é arrematado e cortado, e nada aparece entre eles. Leva mais tempo para bordar."
 
 #: src/studio/dock.rs
+msgid "Distance between the rows"
+msgstr "Distância entre as fileiras"
+
+#: src/studio/dock.rs
+msgctxt "rows"
+msgid "Round"
+msgstr "Redondos"
+
+#: src/studio/dock.rs
+msgctxt "rows"
+msgid "Sharp"
+msgstr "Vivos"
+
+#: src/studio/dock.rs
+msgid "The rows go round inner corners in a curve, like at the top of a heart"
+msgstr "As fileiras contornam os cantos internos em curva, como no topo de um coração"
+
+#: src/studio/dock.rs
+msgid "The rows keep inner corners sharp. A spiral may divide there, a heart into two."
+msgstr "As fileiras mantêm vivos os cantos internos. Uma espiral pode se dividir ali, um coração em duas."
+
+#: src/studio/dock.rs
 msgid "Join at"
 msgstr "Unir em"
 
@@ -6567,10 +6823,6 @@ msgstr "Os círculos giram em torno do meio da forma"
 #: src/studio/dock.rs
 msgid "Drag the marker in the shape to where the circles should have their center"
 msgstr "Arraste o marcador na forma até onde deve ficar o centro dos círculos"
-
-#: src/studio/dock.rs
-msgid "Distance between the rows"
-msgstr "Distância entre as fileiras"
 
 #: src/studio/dock.rs
 msgid "Distance between prongs"
@@ -6669,40 +6921,12 @@ msgid "Sew with the couching foot \"Y\" and the yarn threaded through it, at 350
 msgstr "Borde com o calcador de couching \"Y\" e a lã passada por ele, a 350 pontos por minuto. A máquina para antes de cada linha."
 
 #: src/studio/dock.rs
-msgid "Sews the outline on the appliqué fabric alone, then the machine stops to cut the piece out (Break Apart Appliqué)."
-msgstr "Borda só o contorno no tecido da aplicação, depois a máquina para para você recortar a peça (Separar aplicação)."
+msgid "Distance"
+msgstr "Distância"
 
 #: src/studio/dock.rs
-msgid "Sews the placement line alone, then the machine stops (Break Apart Appliqué)."
-msgstr "Borda só a linha de posicionamento, depois a máquina para (Separar aplicação)."
-
-#: src/studio/dock.rs
-msgid "Sews the tack-down alone, then the machine stops (Break Apart Appliqué)."
-msgstr "Borda só o alinhavo, depois a máquina para (Separar aplicação)."
-
-#: src/studio/dock.rs
-msgid "Sews the cover alone (Break Apart Appliqué)."
-msgstr "Borda só a cobertura (Separar aplicação)."
-
-#: src/studio/dock.rs
-msgid "Steps"
-msgstr "Etapas"
-
-#: src/studio/dock.rs
-msgid "Appliqué material"
-msgstr "Tecido da aplicação"
-
-#: src/studio/dock.rs
-msgid "First sews the outline on the appliqué fabric, then stops: take the fabric out and cut the piece on that line, so it fits the placement line."
-msgstr "Primeiro borda o contorno no tecido da aplicação e para: tire o tecido e recorte a peça nessa linha, para que ela encaixe na linha de posicionamento."
-
-#: src/studio/dock.rs
-msgid "Placement line twice"
-msgstr "Linha de posicionamento dupla"
-
-#: src/studio/dock.rs
-msgid "Sews the placement line there and back, so it's easier to see."
-msgstr "Borda a linha de posicionamento de ida e volta, para ficar mais fácil de ver."
+msgid "How far the fabric reaches past the design"
+msgstr "Quanto o tecido passa do design"
 
 #: src/studio/dock.rs
 msgid "Cover stitch"
@@ -6721,14 +6945,6 @@ msgid "The stitch over the fabric's raw edge. Satin: a dense column. E stitch an
 msgstr "O ponto sobre a borda crua do tecido. Cetim: uma coluna densa. Ponto E e ponto V: uma linha ao longo da borda com dentes para dentro da peça, que a prendem sozinhos, então não há fixação."
 
 #: src/studio/dock.rs
-msgid "Tack-down"
-msgstr "Fixação"
-
-#: src/studio/dock.rs
-msgid "What holds the piece down before you trim it, with a stop after it. Run is sewn a little inside the edge so it always catches the piece. Off: cut the piece to shape before you lay it down."
-msgstr "O que prende a peça antes de você aparar, com uma parada depois. O corrido é bordado um pouco para dentro da borda para sempre pegar a peça. Desativado: corte a peça no formato antes de colocá-la."
-
-#: src/studio/dock.rs
 msgid "Reach"
 msgstr "Alcance"
 
@@ -6739,10 +6955,6 @@ msgstr "Quanto os dentes entram na peça"
 #: src/studio/dock.rs
 msgid "How far apart the prongs are along the edge"
 msgstr "Distância entre os dentes ao longo da borda"
-
-#: src/studio/dock.rs
-msgid "Cover"
-msgstr "Cobertura"
 
 #: src/studio/dock.rs
 msgid "Satin cover width"
@@ -6759,6 +6971,38 @@ msgstr "Reforço"
 #: src/studio/dock.rs
 msgid "Under the cover"
 msgstr "Sob a cobertura"
+
+#: src/studio/dock.rs src/studio/widgets.rs
+msgid "Tack-down"
+msgstr "Fixação"
+
+#: src/studio/dock.rs
+msgid "What holds the piece down before you trim it, with a stop after it. Run is sewn a little inside the edge so it always catches the piece. Off: cut the piece to shape before you lay it down."
+msgstr "O que prende a peça antes de você aparar, com uma parada depois. O corrido é bordado um pouco para dentro da borda para sempre pegar a peça. Desativado: corte a peça no formato antes de colocá-la."
+
+#: src/studio/dock.rs src/studio/widgets.rs
+msgid "Placement line"
+msgstr "Posicionamento"
+
+#: src/studio/dock.rs
+msgid "Sew twice"
+msgstr "Bordar duas vezes"
+
+#: src/studio/dock.rs
+msgid "Sews the placement line there and back, so it's easier to see."
+msgstr "Borda a linha de posicionamento de ida e volta, para ficar mais fácil de ver."
+
+#: src/studio/dock.rs src/studio/widgets.rs
+msgid "Cutting guide"
+msgstr "Guia de corte"
+
+#: src/studio/dock.rs
+msgid "Sew on the appliqué fabric first"
+msgstr "Primeiro no tecido da aplicação"
+
+#: src/studio/dock.rs
+msgid "First sews the outline on the appliqué fabric, then stops: take the fabric out and cut the piece on that line, so it fits the placement line."
+msgstr "Primeiro borda o contorno no tecido da aplicação e para: tire o tecido e recorte a peça nessa linha, para que ela encaixe na linha de posicionamento."
 
 #: src/studio/dock.rs
 msgid "How close the wandering line comes to itself"
@@ -7395,10 +7639,6 @@ msgid "Exporting every format to {file}…"
 msgstr "Exportando todos os formatos para {file}…"
 
 #: src/studio/export_all.rs
-msgid "it stopped before it was done"
-msgstr "parou antes de terminar"
-
-#: src/studio/export_all.rs
 msgid "Exported {n} file to {file}"
 msgid_plural "Exported {n} files to {file}"
 msgstr[0] "{n} arquivo exportado para {file}"
@@ -7504,10 +7744,6 @@ msgstr "Mostrar fontes incompatíveis"
 msgid "Font Explorer"
 msgstr "Explorador de fontes"
 
-#: src/studio/font_explorer.rs src/studio/review.rs
-msgid "Side by Side"
-msgstr "Lado a lado"
-
 #: src/studio/font_explorer.rs
 msgid "Use Font"
 msgstr "Usar fonte"
@@ -7565,10 +7801,6 @@ msgid "Bold Italic"
 msgstr "Negrito itálico"
 
 #: src/studio/fonts.rs
-msgid "There's no folder to keep fonts in"
-msgstr "Não há uma pasta para guardar as fontes"
-
-#: src/studio/fonts.rs
 msgid "That isn't a font file"
 msgstr "Não é um arquivo de fonte"
 
@@ -7593,16 +7825,8 @@ msgid "This design's lettering is set in {font}, which isn't installed here and 
 msgstr "As letras deste design usam {font}, que não está instalada aqui e não é uma que o ZigZag consiga baixar. Elas são mostradas, e seriam bordadas, numa fonte substituta. Instale {font} e abra o design de novo para vê-lo como foi feito."
 
 #: src/studio/fonts.rs
-msgid "BX fonts"
-msgstr "Fontes BX"
-
-#: src/studio/fonts.rs
 msgid "{file} is in the font menu already."
 msgstr "{file} já está no menu de fontes."
-
-#: src/studio/fonts.rs
-msgid "Added the font “{name}”."
-msgstr "Fonte “{name}” adicionada."
 
 #: src/studio/fonts.rs
 msgid "Couldn't add the font {file}: {error}"
@@ -7720,7 +7944,7 @@ msgstr "O design foi alterado enquanto os problemas eram corrigidos, então as c
 msgid "drag or delete the picked points"
 msgstr "arraste ou apague os pontos escolhidos"
 
-#: src/studio/issue_spot.rs src/studio/simplify.rs
+#: src/studio/issue_spot.rs src/studio/simplify.rs src/studio/wlan.rs
 msgid "{n} of {total}"
 msgstr "{n} de {total}"
 
@@ -7735,6 +7959,34 @@ msgstr "Próximo"
 #: src/studio/issue_spot.rs src/studio/threads.rs
 msgid "Close (Esc)"
 msgstr "Fechar (Esc)"
+
+#: src/studio/layout.rs
+msgid "The selection doesn't have two editable Run segments. Select two or more Run segments in the same thread; unlock or show them, avoid outlines or text, and discard hand stitch edits."
+msgstr "A seleção não tem dois segmentos de corrido editáveis. Selecione dois ou mais segmentos de corrido da mesma linha; desbloqueie-os ou mostre-os, evite contornos ou texto e descarte os pontos editados à mão."
+
+#: src/studio/layout.rs
+msgid "The selected Run segments don't share the same thread and drawing kind. Select segments in the same thread, all lines or all filled shapes."
+msgstr "Os segmentos de corrido selecionados não têm a mesma linha e o mesmo tipo de desenho. Selecione segmentos da mesma linha, todos linhas ou todos formas preenchidas."
+
+#: src/studio/layout.rs
+msgid "The selected Run segments aren't touching within 0.1 mm. Move or extend them until their edges touch, then try again."
+msgstr "Os segmentos de corrido selecionados não estão encostados dentro de 0,1 mm. Mova-os ou estenda-os até que suas bordas se toquem e tente novamente."
+
+#: src/studio/layout.rs
+msgid "A Stop is set between the selected Run segments, so the machine pauses there. Turn off that Stop, then try again."
+msgstr "Há uma parada (Parar) entre os segmentos de corrido selecionados, e a máquina pausa ali. Desative essa parada e tente novamente."
+
+#: src/studio/layout.rs
+msgid "Merging would put one of the selected Run segments under an object sewn between them. Place the segments next to each other in the sewing order, then try again."
+msgstr "Ao mesclar, um dos segmentos de corrido selecionados ficaria embaixo de um objeto bordado entre eles. Coloque os segmentos um após o outro na ordem de bordado e tente novamente."
+
+#: src/studio/layout.rs
+msgid "One of the selected shapes lies inside another, and merging would remove its stitches. Leave it out of the selection, then try again."
+msgstr "Uma das formas selecionadas está dentro de outra, e a mesclagem removeria os pontos dela. Tire-a da seleção e tente novamente."
+
+#: src/studio/layout.rs
+msgid "The segments couldn't be merged: {error}. Check that they are editable Run segments in the same thread, drawn alike and touching."
+msgstr "Não foi possível mesclar os segmentos: {error}. Verifique se são segmentos de corrido editáveis, da mesma linha, desenhados da mesma forma e encostados."
 
 #: src/studio/layout.rs
 msgid "W"
@@ -7789,6 +8041,14 @@ msgstr[1] "Liberado em {n} objetos, agrupados. Cada um tem seus próprios ajuste
 #: src/studio/layout.rs
 msgid "Couldn't release: {error}"
 msgstr "Não foi possível liberar: {error}"
+
+#: src/studio/layout.rs
+msgid "Merged {n} running-stitch segments into {m}."
+msgstr "Mesclados {n} segmentos de corrido em {m}."
+
+#: src/studio/layout.rs
+msgid "Couldn't merge the run segments"
+msgstr "Não foi possível mesclar os segmentos de corrido"
 
 #: src/studio/layout.rs
 msgid "Narrowed {n} stroke to what satin sews: a stitch right across it now."
@@ -7941,28 +8201,16 @@ msgid "A new shape around each selected object (inside, if negative), sewn just 
 msgstr "Uma nova forma em volta de cada objeto selecionado (por dentro, se negativo), bordada logo antes dele."
 
 #: src/studio/layout.rs
-msgid "Add Appliqué Around"
-msgstr "Adicionar aplicação ao redor"
+msgid "Appliqué added."
+msgstr "Aplicação adicionada."
 
 #: src/studio/layout.rs
-msgid "Distance"
-msgstr "Distância"
+msgid "Couldn't add the appliqué: {error}"
+msgstr "Não foi possível adicionar a aplicação: {error}"
 
 #: src/studio/layout.rs
-msgid "Distance around the design"
-msgstr "Distância ao redor do desenho"
-
-#: src/studio/layout.rs
-msgid "A piece of appliqué fabric under the selected design, this far around it, sewn just before it. The design stays as it is."
-msgstr "Uma peça de tecido de aplicação sob o desenho selecionado, a essa distância ao redor, bordada logo antes dele. O desenho continua como está."
-
-#: src/studio/layout.rs
-msgid "Added an appliqué {distance} around it, sewn first: set its steps in the Stitch panel."
-msgstr "Aplicação adicionada a {distance} ao redor, bordada primeiro: ajuste as etapas no painel Ponto."
-
-#: src/studio/layout.rs
-msgid "Couldn't add an appliqué around it: {error}"
-msgstr "Não foi possível adicionar uma aplicação ao redor: {error}"
+msgid "Couldn't change the distance: {error}"
+msgstr "Não foi possível mudar a distância: {error}"
 
 #: src/studio/layout.rs
 msgid "Proportions locked"
@@ -8024,10 +8272,6 @@ msgstr "Baixada de zigzag.diy ao ser escolhida"
 msgid "Its letters were digitized {size} tall: this far from that, their stitches stretch or crowd."
 msgstr "As letras foram digitalizadas com {size} de altura: tão longe disso, os pontos esticam ou se amontoam."
 
-#: src/studio/lettering.rs src/studio/personalise.rs
-msgid "Text"
-msgstr "Texto"
-
 #: src/studio/lettering.rs
 msgid "Your text"
 msgstr "Seu texto"
@@ -8041,8 +8285,16 @@ msgid "Add Fonts"
 msgstr "Adicionar fontes"
 
 #: src/studio/lettering.rs
-msgid "Add a font file: BX, TTF or OTF"
-msgstr "Adicionar um arquivo de fonte: BX, TTF ou OTF"
+msgid "Add BX, TTF or OTF fonts: files, or a folder of them"
+msgstr "Adicionar fontes BX, TTF ou OTF: arquivos ou uma pasta"
+
+#: src/studio/lettering.rs
+msgid "Add Files…"
+msgstr "Adicionar arquivos…"
+
+#: src/studio/lettering.rs
+msgid "Add Folder…"
+msgstr "Adicionar pasta…"
 
 #: src/studio/lettering.rs src/studio/shapes.rs
 msgid "Height"
@@ -8564,6 +8816,22 @@ msgid "{doing} didn't work: {error}"
 msgstr "{doing} não funcionou: {error}"
 
 #: src/studio/machine_export.rs
+msgid "It's {size}. {machine} sews up to {hoop}, so it may not open the file."
+msgstr "Ele tem {size}. {machine} borda até {hoop}, então talvez não abra o arquivo."
+
+#: src/studio/machine_export.rs
+msgid "It's {size}. The hoop is {hoop}, so your machine may not open the file."
+msgstr "Ele tem {size}. O bastidor tem {hoop}, então sua máquina talvez não abra o arquivo."
+
+#: src/studio/machine_export.rs
+msgid "This design is too big for the hoop."
+msgstr "Este design é grande demais para o bastidor."
+
+#: src/studio/machine_export.rs
+msgid "Export Anyway"
+msgstr "Exportar mesmo assim"
+
+#: src/studio/machine_export.rs
 msgid "{format} ({machine})…"
 msgstr "{format} ({machine})…"
 
@@ -8675,7 +8943,7 @@ msgstr "O estúdio foi iniciado com --no-mcp. Inicie sem isso para deixar os age
 msgid "Agents can still work headless, on a document no one sees: zigzag-studio --mcp-stdio."
 msgstr "Os agentes ainda podem trabalhar sem interface, num documento que ninguém vê: zigzag-studio --mcp-stdio."
 
-#: src/studio/mcp_chip.rs src/studio/rehearse/live.rs src/studio/wlan.rs
+#: src/studio/mcp_chip.rs src/studio/rehearse/live.rs src/studio/wlan.rs src/studio/wlan/connect.rs
 msgid "Address"
 msgstr "Endereço"
 
@@ -9103,7 +9371,7 @@ msgid_plural "{n} replaced"
 msgstr[0] "{n} substituído"
 msgstr[1] "{n} substituídos"
 
-#: src/studio/personalise.rs
+#: src/studio/personalise.rs src/studio/sizes.rs
 msgid "{n} couldn't be written"
 msgid_plural "{n} couldn't be written"
 msgstr[0] "{n} não gravado"
@@ -9123,7 +9391,7 @@ msgstr "{size} de largura: mais largo que o bastidor ({hoop})"
 msgid "{size} tall: taller than the hoop ({hoop})"
 msgstr "{size} de altura: mais alto que o bastidor ({hoop})"
 
-#: src/studio/personalise.rs
+#: src/studio/personalise.rs src/studio/sizes.rs
 msgid "Letters {size} tall: under {least}, hard to read"
 msgstr "Letras de {size}: abaixo de {least}, difíceis de ler"
 
@@ -9163,11 +9431,11 @@ msgid_plural "{n} names"
 msgstr[0] "{n} nome"
 msgstr[1] "{n} nomes"
 
-#: src/studio/personalise.rs src/studio/test_region.rs
+#: src/studio/personalise.rs src/studio/sizes.rs src/studio/test_region.rs
 msgid "Format"
 msgstr "Formato"
 
-#: src/studio/personalise.rs
+#: src/studio/personalise.rs src/studio/sizes.rs
 msgid "Worksheet for each"
 msgstr "Ficha para cada um"
 
@@ -9179,7 +9447,7 @@ msgstr "Uma ficha de produção (HTML) ao lado de cada arquivo, com o nome como 
 msgid "The files go here, each named after its name"
 msgstr "Os arquivos vão aqui, cada um com o seu nome"
 
-#: src/studio/personalise.rs
+#: src/studio/personalise.rs src/studio/sizes.rs
 msgid "Exported {n} of {total}"
 msgstr "{n} de {total} exportados"
 
@@ -9209,7 +9477,7 @@ msgstr "Não foi possível bordar “{name}”: {error}"
 msgid "Widest: {name}"
 msgstr "Mais largo: {name}"
 
-#: src/studio/personalise.rs
+#: src/studio/personalise.rs src/studio/sizes.rs
 msgid "Not written: {error}"
 msgstr "Não gravado: {error}"
 
@@ -9222,10 +9490,6 @@ msgid "Exported {n} name to {folder}"
 msgid_plural "Exported {n} names to {folder}"
 msgstr[0] "{n} nome exportado para {folder}"
 msgstr[1] "{n} nomes exportados para {folder}"
-
-#: src/studio/recolor_artwork.rs src/studio/review.rs src/studio/trace_ui.rs
-msgid "Original"
-msgstr "Original"
 
 #: src/studio/recolor_artwork.rs
 msgid "Red"
@@ -9813,10 +10077,6 @@ msgstr "Nome da máquina"
 #: src/studio/settings.rs
 msgid "Rename {name}"
 msgstr "Renomear {name}"
-
-#: src/studio/settings.rs src/studio/sew.rs src/studio/stitch_edit.rs src/studio/wlan/connect/firmware.rs
-msgid "Done"
-msgstr "OK"
 
 #: src/studio/settings.rs
 msgid "Done Editing {part}"
@@ -10842,10 +11102,6 @@ msgid "Serial"
 msgstr "Número de série"
 
 #: src/studio/sew.rs
-msgid "Sewing area"
-msgstr "Área de bordado"
-
-#: src/studio/sew.rs
 msgid "Since service"
 msgstr "Desde a revisão"
 
@@ -11343,6 +11599,38 @@ msgstr "{n} min"
 msgid "{what}: {before} to {after}"
 msgstr "{what}: de {before} para {after}"
 
+#: src/studio/sizes.rs
+msgid "Stopped: nothing was written"
+msgstr "Parado: nada foi gravado"
+
+#: src/studio/sizes.rs
+msgid "Exported {n} size"
+msgid_plural "Exported {n} sizes"
+msgstr[0] "{n} tamanho exportado"
+msgstr[1] "{n} tamanhos exportados"
+
+#: src/studio/sizes.rs
+msgid "{n} object keeps its own stitches: they're stretched, not worked out again"
+msgid_plural "{n} objects keep their own stitches: they're stretched, not worked out again"
+msgstr[0] "{n} objeto mantém seus próprios pontos: eles são esticados, não recalculados"
+msgstr[1] "{n} objetos mantêm seus próprios pontos: eles são esticados, não recalculados"
+
+#: src/studio/sizes.rs
+msgid "Export Sizes"
+msgstr "Exportar tamanhos"
+
+#: src/studio/sizes.rs
+msgid "The design made to fill each hoop you tick, all in one .zip. Its stitches are worked out again for each size, not stretched."
+msgstr "O desenho ajustado a cada bastidor marcado, tudo em um .zip. Os pontos são recalculados para cada tamanho, não esticados."
+
+#: src/studio/sizes.rs
+msgid "All Formats"
+msgstr "Todos os formatos"
+
+#: src/studio/sizes.rs
+msgid "{name} is already there: export again and choose it to replace it"
+msgstr "{name} já existe: exporte de novo e escolha-o para substituí-lo"
+
 #: src/studio/slash.rs
 msgid "Whatever {agent} uses on its own"
 msgstr "O que o {agent} usa por conta própria"
@@ -11442,12 +11730,20 @@ msgid "Stitch position"
 msgstr "Posição do ponto"
 
 #: src/studio/stitch_bar.rs
+msgid "Cut the piece out"
+msgstr "Recortar a peça"
+
+#: src/studio/stitch_bar.rs
 msgid "Place the fabric"
 msgstr "Posicionar o tecido"
 
 #: src/studio/stitch_bar.rs
 msgid "Trim the fabric"
 msgstr "Recortar o tecido"
+
+#: src/studio/stitch_bar.rs
+msgid "Put the appliqué fabric in"
+msgstr "Colocar o tecido da aplicação"
 
 #: src/studio/stitch_edit.rs
 msgid "Add Point Before"
@@ -12723,7 +13019,7 @@ msgstr "Esta versão não tem um download que o ZigZag possa instalar sozinho."
 msgid "Couldn't copy the update into place ({error})."
 msgstr "Não foi possível copiar a atualização para o lugar ({error})."
 
-#: src/studio/update/windows.rs
+#: src/studio/update.rs src/studio/update/windows.rs
 msgid "ZigZag couldn't keep your unsaved changes. Save your documents and try again."
 msgstr "O ZigZag não conseguiu manter as alterações não salvas. Salve seus documentos e tente novamente."
 
@@ -13196,6 +13492,10 @@ msgid "Multiple"
 msgstr "Vários"
 
 #: src/studio/widgets.rs
+msgid "Cover"
+msgstr "Cobertura"
+
+#: src/studio/widgets.rs
 msgid "Rows of stitches covering an area wider than ~{width}."
 msgstr "Fileiras de pontos cobrindo uma área com mais de ~{width} de largura."
 
@@ -13376,8 +13676,44 @@ msgid "No files on the stick."
 msgstr "Nenhum arquivo no pendrive."
 
 #: src/studio/wlan/connect/nearby.rs
-msgid "No stick on this network is showing a code. Connect this computer to the same Wi-Fi as the stick."
-msgstr "Nenhum pen drive nesta rede está exibindo um código. Conecte este computador ao mesmo Wi-Fi do pen drive."
+msgid "ZigZag needs curl to reach the stick"
+msgstr "O ZigZag precisa do curl para acessar o pen drive"
+
+#: src/studio/wlan/connect/nearby.rs
+msgid "Install curl, then try again."
+msgstr "Instale o curl e tente novamente."
+
+#: src/studio/wlan/connect/nearby.rs
+msgid "No stick answered at {address}"
+msgstr "Nenhum pen drive respondeu em {address}"
+
+#: src/studio/wlan/connect/nearby.rs
+msgid "Check the address on the stick's screen."
+msgstr "Verifique o endereço na tela dele."
+
+#: src/studio/wlan/connect/nearby.rs
+msgid "Found a stick, but couldn't connect"
+msgstr "Um pen drive foi encontrado, mas não foi possível conectar"
+
+#: src/studio/wlan/connect/nearby.rs
+msgid "A VPN or firewall may be in the way."
+msgstr "Uma VPN ou um firewall pode estar impedindo."
+
+#: src/studio/wlan/connect/nearby.rs
+msgid "No stick found yet"
+msgstr "Nenhum pen drive encontrado ainda"
+
+#: src/studio/wlan/connect/nearby.rs
+msgid "Is it on the same Wi-Fi? You can also enter the address on its screen."
+msgstr "Ele está no mesmo Wi-Fi? Você também pode digitar o endereço que aparece na tela dele."
+
+#: src/studio/wlan/connect/nearby.rs
+msgid "{name} needs a new code"
+msgstr "{name} precisa de um novo código"
+
+#: src/studio/wlan/connect/nearby.rs
+msgid "Hold BOOT for two seconds, then enter the new digits."
+msgstr "Mantenha BOOT pressionado por dois segundos e digite os novos dígitos."
 
 #: src/studio/wlan/connect/nearby.rs
 msgid "More than one stick is showing a code. Pair them one at a time."
@@ -13595,6 +13931,18 @@ msgstr "Entre para parear com este código ou use os oito dígitos exibidos no p
 msgid "What is ZigZag Connect?"
 msgstr "O que é o ZigZag Connect?"
 
+#: src/studio/wlan.rs src/studio/wlan/connect.rs
+msgid "Local Network Permission"
+msgstr "Permissão de rede local"
+
+#: src/studio/wlan.rs src/studio/wlan/connect.rs
+msgid "System Settings opens at Privacy & Security. Open Local Network there."
+msgstr "Os Ajustes do Sistema abrem em Privacidade e Segurança. Abra Rede Local ali."
+
+#: src/studio/wlan/connect.rs
+msgid "Manual Address"
+msgstr "Endereço manual"
+
 #: src/studio/wlan/connect.rs
 msgid "Pair a stick"
 msgstr "Parear um pen drive"
@@ -13670,10 +14018,6 @@ msgstr "Já está enviando."
 #: src/studio/wlan.rs
 msgid "Instructions"
 msgstr "Instruções"
-
-#: src/studio/wlan.rs
-msgid "Local Network Permission"
-msgstr "Permissão de rede local"
 
 #: src/studio/wlan.rs
 msgid "Pick the drive to send to first."
@@ -13808,14 +14152,6 @@ msgid "Send the design to this machine"
 msgstr "Enviar o design para esta máquina"
 
 #: src/studio/wlan.rs
-msgid "Connecting"
-msgstr "Conectando"
-
-#: src/studio/wlan.rs
-msgid "Looking on this network · {k} of {of} addresses"
-msgstr "Procurando nesta rede · {k} de {of} endereços"
-
-#: src/studio/wlan.rs
 msgid "The machine to send to. Click to choose another"
 msgstr "A máquina de destino. Clique para escolher outra"
 
@@ -13824,12 +14160,12 @@ msgid "0 of {n} found"
 msgstr "0 de {n} encontradas"
 
 #: src/studio/wlan.rs
-msgid "Every address on this computer's network was asked whether it's a machine that takes designs. A network searched a moment ago answers at once."
-msgstr "Cada endereço da rede deste computador foi consultado para saber se é uma máquina que aceita desenhos. Uma rede buscada há pouco responde na hora."
+msgid "Looking on this network · {k} of {of} addresses"
+msgstr "Procurando nesta rede · {k} de {of} endereços"
 
 #: src/studio/wlan.rs
-msgid "Still looking…"
-msgstr "Ainda procurando…"
+msgid "Every address on this computer's network was asked whether it's a machine that takes designs. A network searched a moment ago answers at once."
+msgstr "Cada endereço da rede deste computador foi consultado para saber se é uma máquina que aceita desenhos. Uma rede buscada há pouco responde na hora."
 
 #: src/studio/wlan.rs
 msgid "e.g. 192.168.1.50"
@@ -13930,10 +14266,6 @@ msgid "Didn't send: {error}"
 msgstr "Não enviado: {error}"
 
 #: src/studio/wlan.rs
-msgid "System Settings opens at Privacy & Security. Open Local Network there."
-msgstr "Os Ajustes do Sistema abrem em Privacidade e Segurança. Abra Rede Local ali."
-
-#: src/studio/wlan.rs
 msgid "Privacy & Security"
 msgstr "Privacidade e Segurança"
 
@@ -13958,12 +14290,13 @@ msgid "Local Network: ZigZag's switch turned on"
 msgstr "Rede Local: chave do ZigZag ativada"
 
 #: src/studio/wlan.rs
-msgid "Look again for a machine"
-msgstr "Procurar uma máquina de novo"
+msgctxt "machine"
+msgid "Looking…"
+msgstr "Buscando…"
 
 #: src/studio/wlan.rs
-msgid "No machine to send to yet"
-msgstr "Ainda não há máquina para onde enviar"
+msgid "Look again for a machine"
+msgstr "Procurar uma máquina de novo"
 
 #: src/studio/wlan.rs
 msgid "Didn't answer. Is it on and awake?"
@@ -13984,6 +14317,10 @@ msgstr "memória não lida"
 #: src/studio/wlan.rs
 msgid "{host} · firmware {firmware}"
 msgstr "{host} · firmware {firmware}"
+
+#: src/studio/wlan.rs
+msgid "Still looking…"
+msgstr "Ainda procurando…"
 
 #: src/studio/wlan.rs
 msgid "USB cable · {size} free"

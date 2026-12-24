@@ -28,6 +28,17 @@ pub enum Geometry {
     },
 }
 
+impl Geometry {
+    /// Vertices of all rings or stroke centerlines, in design units.
+    pub fn points(&self) -> impl Iterator<Item = &P> {
+        let (rings, lines): (&[Polyline], &[(Polyline, bool)]) = match self {
+            Self::Fill { rings, .. } => (rings, &[]),
+            Self::Stroke { lines, .. } => (&[], lines),
+        };
+        rings.iter().chain(lines.iter().map(|(line, _)| line)).flatten()
+    }
+}
+
 /// Which paint of an SVG element a shape came from.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Part {
@@ -140,6 +151,16 @@ impl Shape {
     /// The satin guides it's sewn by, if it has any that count.
     pub fn guides(&self) -> Option<&crate::stitch::satin_guides::SatinGuides> {
         self.satin_guides.as_ref().filter(|_| self.keeps_satin_guides())
+    }
+
+    /// Whether it's an area whose stitches are given (lettering in a BX
+    /// font, or edited by hand) and not made from its outline. What it
+    /// covers is that outline, whatever its type: no satin columns are
+    /// looked for in it, which none of its stitches would be sewn by. (In
+    /// a BX letter, traced from its stitches, that's slow work.) Not a
+    /// border, sewn along the outline: that doesn't cover what's inside.
+    pub fn is_stitched_area(&self) -> bool {
+        self.stitches.is_some() && matches!(self.geometry, Geometry::Fill { .. }) && !self.params.is_border()
     }
 
     /// Lettering in a single-line font (see `retraced`): lines that are a
@@ -332,7 +353,21 @@ pub fn bundled_font_dir() -> Option<std::path::PathBuf> {
 
 /// Every font file (TTF, OTF, TTC) in `dir` and the folders in it, sorted.
 pub fn font_files(dir: &std::path::Path) -> Vec<std::path::PathBuf> {
-    fn walk(dir: &std::path::Path, depth: usize, out: &mut Vec<std::path::PathBuf>) {
+    files_in(dir, &|p| {
+        p.extension()
+            .and_then(|e| e.to_str())
+            .is_some_and(|e| matches!(e.to_ascii_lowercase().as_str(), "ttf" | "otf" | "ttc"))
+    })
+}
+
+/// The files `wanted` in `dir` and the folders in it, sorted.
+pub fn files_in(dir: &std::path::Path, wanted: &dyn Fn(&std::path::Path) -> bool) -> Vec<std::path::PathBuf> {
+    fn walk(
+        dir: &std::path::Path,
+        depth: usize,
+        wanted: &dyn Fn(&std::path::Path) -> bool,
+        out: &mut Vec<std::path::PathBuf>,
+    ) {
         if depth > 16 {
             return;
         }
@@ -343,22 +378,18 @@ pub fn font_files(dir: &std::path::Path) -> Vec<std::path::PathBuf> {
         entries.sort();
         for p in entries {
             if p.is_dir() {
-                // (A linked font file is read; a linked folder isn't
-                // followed, as it can lead back up the tree.)
+                // (A linked file is read; a linked folder isn't followed,
+                // as it can lead back up the tree.)
                 if !p.is_symlink() {
-                    walk(&p, depth + 1, out);
+                    walk(&p, depth + 1, wanted, out);
                 }
-            } else if p
-                .extension()
-                .and_then(|e| e.to_str())
-                .is_some_and(|e| matches!(e.to_ascii_lowercase().as_str(), "ttf" | "otf" | "ttc"))
-            {
+            } else if wanted(&p) {
                 out.push(p);
             }
         }
     }
     let mut out = Vec::new();
-    walk(dir, 0, &mut out);
+    walk(dir, 0, wanted, &mut out);
     out
 }
 
@@ -727,22 +758,27 @@ fn fonts_cell() -> &'static std::sync::RwLock<Option<std::sync::Arc<usvg::fontdb
 /// keep the fonts they were parsed with; anything parsed after sees these.
 /// Returns how many faces were added (a file can hold several).
 pub fn add_fonts(files: &[std::path::PathBuf]) -> usize {
+    // Read before the list of fonts is locked: hundreds of files take a
+    // while, and the window looks at its fonts every frame.
+    let mut new = usvg::fontdb::Database::new();
+    for f in files {
+        // A file that isn't a font adds nothing (fontdb logs it).
+        let _ = new.load_font_file(f);
+    }
     // (The system's, loaded first if they weren't yet.)
     fontdb();
-    // Held from reading the fonts there are to putting the longer list
+    if new.is_empty() {
+        return 0;
+    }
+    // Held from looking at the fonts there are to putting the longer list
     // back, so two calls at once don't each drop the other's.
     let mut cell = fonts_cell().write().unwrap_or_else(|e| e.into_inner());
     let mut db = cell.as_deref().cloned().unwrap_or_default();
-    let before = db.len();
-    for f in files {
-        // A file that isn't a font adds nothing (fontdb logs it).
-        let _ = db.load_font_file(f);
+    for face in new.faces() {
+        db.push_face_info(face.clone());
     }
-    let added = db.len() - before;
-    if added > 0 {
-        *cell = Some(std::sync::Arc::new(db));
-    }
-    added
+    *cell = Some(std::sync::Arc::new(db));
+    new.len()
 }
 
 /// Make a font usable for lettering from its bytes: the web build, which
@@ -1746,12 +1782,7 @@ pub fn flatten_bez(path: &crate::bezier::BezPath) -> Vec<(Polyline, bool)> {
 pub fn shapes_bounds(shapes: &[Shape]) -> crate::geom::Bounds {
     let mut b = crate::geom::Bounds::empty();
     for s in shapes {
-        match &s.geometry {
-            Geometry::Fill { rings, .. } => rings.iter().flatten().for_each(|&p| b.add(p)),
-            Geometry::Stroke { lines, .. } => {
-                lines.iter().flat_map(|(l, _)| l).for_each(|&p| b.add(p))
-            }
-        }
+        s.geometry.points().for_each(|&p| b.add(p));
     }
     b
 }
@@ -2234,6 +2265,49 @@ mod added_fonts_tests {
                 let d = crate::design::plan("t", &shapes, &crate::design::PlanOptions::default());
                 assert_eq!(d.trim_count(), 0, "{font} {ch}");
                 assert!(d.stitch_count() > 5, "{font} {ch}");
+            }
+        }
+    }
+
+    /// Small script, whose strokes have points closer together than what
+    /// counts as meeting: every stroke is still sewn, each word in the
+    /// pieces it's written in.
+    #[test]
+    fn small_single_line_script_keeps_every_stroke() {
+        if std::env::var_os("ZIGZAG_FONT_DIR").is_some() {
+            return;
+        }
+        for (font, text, pieces) in [
+            ("Hershey Script", "Mississippi", 5),
+            ("Hershey Script", "Hello there", 2),
+            ("EMS Allure", "Hello there", 2),
+        ] {
+            let svg = format!(
+                r##"<svg xmlns="http://www.w3.org/2000/svg" width="80mm" height="40mm" viewBox="0 0 80 40"><text id="fill" x="4" y="28" font-family="{font}" font-size="6" fill="#000000">{text}</text></svg>"##
+            );
+            let shapes = load(svg.as_bytes()).unwrap();
+            let Geometry::Stroke { lines, .. } = &shapes[0].geometry else {
+                panic!("{font}: not lines");
+            };
+            let d = crate::design::plan("t", &shapes, &crate::design::PlanOptions::default());
+            assert_eq!(d.trim_count() + 1, pieces, "{font} {text:?}");
+            let plain: Vec<Polyline> = lines.iter().map(|(l, _)| l.clone()).collect();
+            let sewn = crate::stitch::stroke::joined(&plain, 5.0);
+            for w in plain.iter().flat_map(|l| l.windows(2)) {
+                for k in 0..=4 {
+                    let p = w[0] + (w[1] - w[0]) * (k as f64 / 4.0);
+                    let off = sewn
+                        .iter()
+                        .flat_map(|l| l.windows(2))
+                        .map(|s| {
+                            let v = s[1] - s[0];
+                            let l2 = v.dot(v);
+                            let u = if l2 > 0.0 { ((p - s[0]).dot(v) / l2).clamp(0.0, 1.0) } else { 0.0 };
+                            p.dist(s[0] + v * u)
+                        })
+                        .fold(f64::MAX, f64::min);
+                    assert!(off <= 5.5, "{font} {text:?}: {:.2} mm not sewn", off / 10.0);
+                }
             }
         }
     }

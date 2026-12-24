@@ -2456,6 +2456,62 @@ pub(super) fn columns(comp: &[Polyline]) -> Option<(Vec<Rails>, bool)> {
     }
 }
 
+/// The turns (degrees) [`turned_columns`] reads a shape at: all the way
+/// round, since thinning takes its pixels from one side and then another,
+/// and none the same way across the grid as the next.
+const TURNS: [f64; 9] = [37.0, 74.0, 111.0, 148.0, 185.0, 222.0, 259.0, 296.0, 333.0];
+
+/// The most holes (a B has two), and points in its outlines, a shape read
+/// turned may have.
+const TURNED_HOLES: usize = 2;
+const TURNED_POINTS: usize = 800;
+
+/// [`columns`], for a shape that can't be read as it lies: with the grid
+/// it's thinned on turned under it.
+///
+/// Thinning goes by pixels, so the skeleton of a shape depends a little on
+/// how it lies on them: a fork a pixel or two along, a spur kept or not.
+/// Mostly that makes no difference, but a letter whose strokes are only
+/// just told apart was read at one angle and not at another (a large
+/// Georgia S at 23 angles of 36), and sewn as a fill. Of the readings there
+/// are, the one whose stitches keep to the shape best and lean least.
+pub(super) fn turned_columns(comp: &[Polyline]) -> Option<Vec<Rails>> {
+    // (Nothing a letter wouldn't be: reading it nine times over would take
+    // longer than all the rest of its plan, and seldom find anything.)
+    if comp.len() > 1 + TURNED_HOLES || comp.iter().map(Vec::len).sum::<usize>() > TURNED_POINTS {
+        return None;
+    }
+    // (Nothing that could be a skeleton as it lies: a tangle, or more
+    // pixels than are worth thinning, however it's turned.)
+    skeleton_of(comp)?;
+    let origin = *comp.first()?.first()?;
+    let turn = |p: P, (sin, cos): (f64, f64)| P::new(p.x * cos - p.y * sin, p.x * sin + p.y * cos);
+    let read = |deg: f64| {
+        let (sin, cos) = deg.to_radians().sin_cos();
+        let turned: Vec<Polyline> = comp
+            .iter()
+            .map(|ring| ring.iter().map(|&p| turn(p - origin, (sin, cos))).collect())
+            .collect();
+        let (mut found, unsure) = columns(&turned)?;
+        for r in &mut found {
+            for p in r.a.iter_mut().chain(r.b.iter_mut()) {
+                let back = turn(*p, (-sin, cos)) + origin;
+                // (A point of the outline is that point again, not a
+                // rounding away from it.)
+                let own = comp.iter().flatten().find(|q| q.dist(back) < 1e-6);
+                *p = own.copied().unwrap_or(back);
+            }
+        }
+        let astray: usize = found.iter().map(|r| super::columns::astray(comp, r)).sum();
+        Some((unsure, astray, lean(&found), found))
+    };
+    crate::design::in_parallel(TURNS.to_vec(), read)
+        .into_iter()
+        .flatten()
+        .min_by(|x, y| (x.0, x.1).cmp(&(y.0, y.1)).then(x.2.total_cmp(&y.2)))
+        .map(|(_, _, _, found)| found)
+}
+
 /// [`columns`], by one reading of the skeleton; whether any cut was made
 /// square that wouldn't have been; and whether an 8 was taken for two
 /// rings.

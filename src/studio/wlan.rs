@@ -28,7 +28,7 @@ use zigzag::machine::SendStop;
 #[cfg(any(test, debug_assertions))]
 use zigzag::machine::wlan::SimMachine;
 use zigzag::machine::wlan::{self, Found, Memory, Receipt, Wlan};
-use zigzag::{i18n::tr, tr, trn};
+use zigzag::{i18n::{tr, trc}, tr, trn};
 
 /// A message in the language in use when `shown` (for the window), else
 /// in English (for agents, who are told only English). Both are written
@@ -508,12 +508,6 @@ impl WlanSend {
         if s.searching.is_none() && !s.looking_again && retry_due(ctx, since, at) {
             self.look(ctx, true);
         }
-    }
-
-    /// The window is still looking by itself (see [`Self::keep_looking`]),
-    /// which it says, as its looks don't show.
-    pub fn still_looking(&self) -> bool {
-        self.looking_since.is_some_and(still_looking)
     }
 
     /// Look for USB drives now, waiting for the answer (for agents).
@@ -1075,7 +1069,7 @@ impl Studio {
             ext,
             &self.ed.doc.settings.export_options(),
             |cmds| {
-                problem = self.too_big(sewn_bounds(cmds), field, 0.0, shown);
+                problem = self.too_big(Some(cmds), field, shown);
                 anyhow::ensure!(problem.is_none(), "too big");
                 Ok(())
             },
@@ -1083,15 +1077,18 @@ impl Studio {
         .map_err(|e| problem.take().unwrap_or_else(|| couldnt_write(shown, &e)))
     }
 
-    /// Why stitches this big can't be sewn, if they can't: past the
-    /// machine's `field` by more than `over` mm, or past the hoop.
+    /// Check the plan while editing, then the actual needle points before
+    /// sending. Only the plan gets half a grid step for rounding.
     fn too_big(
         &self,
-        b: zigzag::geom::Bounds,
+        cmds: Option<&[zigzag::formats::Cmd]>,
         field: Option<(f64, f64)>,
-        over: f64,
         shown: bool,
     ) -> Option<String> {
+        let (b, over) = match cmds {
+            Some(cmds) => (sewn_bounds(cmds), 0.0),
+            None => (self.design_bounds(), 0.05),
+        };
         // (A millionth of a mm of arithmetic isn't too big.)
         let past = |(w, h): (f64, f64), over: f64| {
             b.width() > (w + over) * 10.0 + 0.001 || b.height() > (h + over) * 10.0 + 0.001
@@ -1106,8 +1103,17 @@ impl Studio {
                 format!("Too big for this machine: it sews up to {size}.")
             ));
         }
-        past(self.hoop_dims(), 0.0)
-            .then(|| said!(shown, tr("Too big for the hoop."), "Too big for the hoop."))
+        // (Against the stitches in a round hoop, or one with rounded
+        // corners: a round badge fits where its box's corners don't.)
+        let hoop = self.ed.doc.settings.hoop();
+        let out = past(hoop.size(), 0.0) || (hoop.shape != zigzag::hoop::HoopShape::Rect && {
+            let pts = match cmds {
+                Some(cmds) => zigzag::formats::sewn_hull_mm(cmds),
+                None => self.ed.design.reach_in(&hoop),
+            };
+            !hoop.holds(&pts, 0.0, false)
+        });
+        out.then(|| said!(shown, tr("Too big for the hoop."), "Too big for the hoop."))
     }
 
     /// The files for a USB drive, in the machine's format, with what goes
@@ -1152,7 +1158,7 @@ impl Studio {
         }
         let field = found.and_then(|f| f.info.field_mm);
         // (Half a step over the field may be an exact fit once rounded.)
-        self.too_big(self.design_bounds(), field, 0.05, shown)
+        self.too_big(None, field, shown)
     }
 
     /// Send to where's chosen, for agents (why not, in English).
@@ -1509,9 +1515,7 @@ impl Studio {
             let cell = ctx.fonts_mut(|f| f.row_height(&heading));
             // (With nowhere to send, Refresh is on the No machine found
             // row instead.)
-            let none = !self.has_connect_stick() && s.searching.is_none()
-                && (!wifi || (s.searched && s.none_live()))
-                && (!usb || (s.drives.is_empty() && (wifi || s.drives_listed)));
+            let none = self.shows_no_machine(&s);
             let n = f32::from(u8::from(wifi) + u8::from(!none));
             let gap = space::XS;
             let close_width = if closable { cell + gap } else { 0. };
@@ -2029,9 +2033,16 @@ impl Studio {
                         );
                     }
                 },
-                None,
             );
         });
+    }
+
+    /// The machine list has the row with the machine's name, what to check
+    /// and Refresh: nothing to send to, or not found yet.
+    fn shows_no_machine(&self, s: &Snap) -> bool {
+        !self.has_connect_stick()
+            && (!self.sends_wifi() || s.none_live())
+            && (self.usb_format().is_none() || s.drives.is_empty())
     }
 
     /// Where to send: one box with the machines found on the network and
@@ -2041,7 +2052,9 @@ impl Studio {
         let p = pal_ui(ui);
         let ctx = ui.ctx().clone();
         let wifi = self.sends_wifi();
-        let still = wifi && self.wlan.still_looking();
+        // (What to say of a search that found none comes with its end, under
+        // what's there, and stays while Refresh looks again.)
+        let missed = wifi && s.searched;
         let usb = self.usb_format().is_some();
         // A paired stick replaces the empty discovery row. Still list any
         // actual Wi-Fi machines and cable drives alongside it.
@@ -2050,10 +2063,15 @@ impl Studio {
             return;
         }
         let dest = self.wlan_dest(s);
-        // Nowhere to send: no machine answered and none's plugged in.
-        let none = !has_stick && s.searching.is_none()
-            && (!wifi || (s.searched && s.none_live()))
-            && (!usb || (s.drives.is_empty() && (wifi || s.drives_listed)));
+        // Nowhere to send: no machine answered and none's plugged in, or
+        // that isn't known yet (the row's there from the start, so its
+        // links don't move when it is).
+        let none = self.shows_no_machine(s);
+        let known = if wifi {
+            s.searched && s.searching.is_none()
+        } else {
+            !usb || s.drives_listed
+        };
         let mut help_toggle = false;
         let mut setup = false;
         let mut permission = false;
@@ -2126,61 +2144,37 @@ impl Studio {
                 |ui| {
             ui.set_width(rows_w);
             ui.spacing_mut().item_spacing.y = space::S;
-            if let (Some((k, of)), true) = (s.searching, s.found.is_empty() && s.drives.is_empty())
-            {
-                slot(ui, across.max, false, |ui| {
-                    let t = ui.input(|i| i.time) as f32;
-                    // (Its outline traced in green: on its way to connected.)
-                    let r = mark_tile(ui);
-                    crate::sew::paint_machine_trace(
-                        ui.painter(),
-                        r,
-                        p.separator,
-                        crate::sew::GOOD,
-                        t,
-                    );
-                    ui.ctx()
-                        .request_repaint_after(std::time::Duration::from_millis(33));
-                    two_line_block(
-                        ui,
-                        |ui| {
-                            let strong = ui.visuals().strong_text_color();
-                            ui.label(connecting_text(13.0, strong, t)).widget_info(|| {
-                                egui::WidgetInfo::labeled(egui::Role::Label, true, tr("Connecting"))
-                            });
-                        },
-                        |ui| {
-                            caption(
-                                ui,
-                                if of > 0 {
-                                    tr!(
-                                        "Looking on this network · {k} of {of} addresses",
-                                        k = k,
-                                        of = of
-                                    )
-                                } else {
-                                    tr("Looking on this network").into()
-                                },
-                            );
-                        },
-                        None,
-                    );
-                });
-            } else if none {
+            if none {
                 // The machine by name, which is also the menu to change it
                 // (as a print window names the printer and lists the
                 // others); under it, that it wasn't found and, as links,
                 // what to check (folded) and, on a Mac for the network, the
                 // permission to look at. Refresh at the right looks again.
                 divide(ui);
-                again = slot(ui, across.max, true, |ui| {
+                let button = look_width(ui);
+                again = slot(ui, across.max, button, s.searching.is_some(), |ui| {
                     let r = mark_tile(ui);
-                    // (Grey, struck through: none there, and nothing wrong.)
-                    paint_no_machine(ui.painter(), r, p.secondary, ui.visuals().window_fill);
+                    // (Grey, struck through: none there, and nothing wrong.
+                    // Its outline traced in green while it's looked for.)
+                    if known {
+                        paint_no_machine(ui.painter(), r, p.secondary, ui.visuals().window_fill);
+                    } else if s.searching.is_some() {
+                        crate::sew::paint_machine_trace(
+                            ui.painter(),
+                            r,
+                            p.separator,
+                            crate::sew::GOOD,
+                            ui.input(|i| i.time) as f32,
+                        );
+                        ui.ctx()
+                            .request_repaint_after(std::time::Duration::from_millis(33));
+                    } else {
+                        crate::icons::paint(ui.painter(), r, Icon::Machine, p.secondary);
+                    }
                     two_line_block(
                         ui,
                         |ui| {
-                            let resp = name_menu(ui, &name)
+                            let resp = name_menu(ui, &name, button)
                                 .on_hover_text(tr("The machine to send to. Click to choose another"));
                             egui::Popup::menu(&resp)
                                 // (Opening a brand doesn't close the list:
@@ -2209,36 +2203,69 @@ impl Studio {
                         |ui| {
                             // Keep the links together and leave space for Refresh.
                             // Longer translations and macOS permissions can wrap.
-                            let size = Vec2::new(ui.available_width() - SEND_W - ROW_GAP, 15.0);
+                            let size = Vec2::new(ui.available_width() - button - ROW_GAP, 15.0);
                             let layout = egui::Layout::left_to_right(egui::Align::Center).with_main_wrap(true);
                             ui.allocate_ui_with_layout(size, layout, |ui| {
                                 ui.spacing_mut().item_spacing.x = space::M;
-                                // (And how far it looked: a search that's over
-                                // at once still went to every address.)
-                                let none = if wifi && s.looked > 0 {
-                                    tr!("0 of {n} found", n = s.looked)
-                                } else {
-                                    tr("Not found").to_string()
+                                // How far it's looked, or that it wasn't found,
+                                // in the room of the longest it can say, so the
+                                // links after it stay where they are.
+                                // (A search that's over at once still went to
+                                // every address, so that's said too. Until one
+                                // counts them: a network has 254.)
+                                let of = match s.searching {
+                                    Some((_, of)) if of > 0 => of,
+                                    _ if s.looked > 0 => s.looked,
+                                    _ => 254,
                                 };
-                                ui.add(egui::Label::new(RichText::new(none).size(11.5).color(p.secondary)).truncate())
-                                    .on_hover_text(tr("Every address on this computer's network was asked whether it's a machine that takes designs. A network searched a moment ago answers at once."));
+                                let not_found = tr("Not found").to_string();
+                                let none_of = tr!("0 of {n} found", n = of);
+                                let text = |t: &str| RichText::new(t).size(11.5).color(p.secondary);
+                                let wide = |ui: &egui::Ui, t: &str| {
+                                    egui::WidgetText::from(text(t))
+                                        .into_galley(ui, Some(egui::TextWrapMode::Extend), f32::INFINITY, egui::TextStyle::Body)
+                                        .size()
+                                };
+                                let mut room = wide(ui, &not_found);
+                                if wifi {
+                                    room = room.max(wide(ui, &none_of)).max(wide(ui, &tr!("{n} of {total}", n = of, total = of)));
+                                }
+                                let (at, _) = ui.allocate_exact_size(
+                                    room.min(Vec2::new(ui.available_width(), f32::INFINITY)),
+                                    egui::Sense::hover(),
+                                );
+                                // (A ui of its own, which doesn't move what's next.)
+                                let mut cell = ui.new_child(
+                                    egui::UiBuilder::new()
+                                        .id_salt("looked")
+                                        .max_rect(at)
+                                        .layout(egui::Layout::left_to_right(egui::Align::Center)),
+                                );
+                                let mut say = |t: &str| cell.add(egui::Label::new(text(t)).truncate());
+                                match s.searching {
+                                    Some((k, of)) if wifi && of > 0 => {
+                                        let whole = tr!("Looking on this network · {k} of {of} addresses", k = k, of = of);
+                                        say(&tr!("{n} of {total}", n = k, total = of)).widget_info(|| {
+                                            egui::WidgetInfo::labeled(egui::Role::Label, true, &whole)
+                                        });
+                                    }
+                                    _ if known => {
+                                        say(if wifi && s.looked > 0 { &none_of } else { &not_found })
+                                            .on_hover_text(tr("Every address on this computer's network was asked whether it's a machine that takes designs. A network searched a moment ago answers at once."));
+                                    }
+                                    _ => {}
+                                }
                                 help_toggle = underlined_on(ui, tr("Instructions"), 0.0);
                                 setup = self.use_connect_link(ui);
-                                if wifi
+                                if missed
                                     && cfg!(target_os = "macos")
                                     && underlined_on(ui, tr("Local Network Permission"), 0.0)
                                 {
-                                    // (Privacy & Security: macOS has no address
-                                    // for its Local Network page, tried on macOS
-                                    // 26; one that takes this one lands on it.)
-                                    let _ = std::process::Command::new(crate::teach::rehearse::program("open"))
-                                        .arg("x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?Privacy_LocalNetwork")
-                                        .spawn();
+                                    open_local_network();
                                     permission = true;
                                 }
                             });
                         },
-                        still.then(|| tr("Still looking…")),
                     );
                 });
             }
@@ -2248,7 +2275,6 @@ impl Studio {
                         Row::Missing {
                             asking: s.looking_up.as_deref() == Some(&f.host),
                             unanswered: s.unanswered.as_deref() == Some(&f.host),
-                            still,
                         }
                     } else {
                         let (state, tip) = send_state(self, &Dest::Wifi(f.host.clone()), Some(f));
@@ -2680,6 +2706,15 @@ fn text_format(size: f32, color: Color32) -> egui::TextFormat {
     }
 }
 
+/// The Mac's Local Network switches. (Privacy & Security: macOS has no
+/// address for that page itself, tried on macOS 26; one that takes this
+/// one lands on it.)
+fn open_local_network() {
+    let _ = std::process::Command::new(crate::teach::rehearse::program("open"))
+        .arg("x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?Privacy_LocalNetwork")
+        .spawn();
+}
+
 /// Small underlined text that opens or closes a section (true when
 /// clicked), on a line as tall as text of `line` points (when it's
 /// beside bigger text), so the two sit on one baseline.
@@ -3039,7 +3074,8 @@ enum SendState {
     Ready,
     Retry,
     Check,
-    /// Show progress without offering Stop for a single Connect upload.
+    /// Show progress without offering Stop: a single Connect upload, or
+    /// a search.
     Working(&'static str),
     /// A stoppable transfer, optionally with progress text.
     Sending(Option<String>),
@@ -3309,14 +3345,39 @@ const CORNER_ICON: f32 = 26.0;
 /// The space between the window's sections.
 const BOX_PAD: f32 = space::S + 4.0;
 
-/// A row in the machine list that isn't a machine (connecting, none
-/// found): Send at its right, greyed, there being nowhere to send yet.
-/// With none found, Refresh there instead (true when clicked).
-fn slot(ui: &mut egui::Ui, right: f32, refresh: bool, add: impl FnOnce(&mut egui::Ui)) -> bool {
+/// What the row's button says while the network's searched.
+fn looking() -> &'static str {
+    trc("machine", "Looking…")
+}
+
+/// How wide the row's button is: as wide as a machine's Send, or what the
+/// longer of its two words takes, so it's the same for both.
+fn look_width(ui: &egui::Ui) -> f32 {
+    let wide = |text: &str, font: egui::FontId| {
+        ui.painter().layout_no_wrap(text.to_owned(), font, Color32::WHITE).size().x
+    };
+    let refresh = wide(tr("Refresh"), egui::TextStyle::Button.resolve(ui.style()))
+        + 2.0 * ui.spacing().button_padding.x;
+    let looking = wide(looking(), egui::FontId::proportional(SEND_FONT)) + 16.0;
+    refresh.max(looking).ceil().clamp(SEND_W, 140.0)
+}
+
+/// The row in the machine list that isn't a machine (none found, or not
+/// yet): at its right, where a machine's Send is, Refresh (true when
+/// clicked), or that it's looking, as Send says it's sending. It's level
+/// with the icon however many lines the row has, so it stays there as
+/// they come and go.
+fn slot(
+    ui: &mut egui::Ui,
+    right: f32,
+    width: f32,
+    searching: bool,
+    add: impl FnOnce(&mut egui::Ui),
+) -> bool {
     let rect = slot_framed(ui, false, add).response.rect;
     let at = egui::Rect::from_center_size(
-        Pos2::new(right - SEND_W / 2.0, rect.center().y),
-        Vec2::new(SEND_W, SEND_SIZE),
+        Pos2::new(right - width / 2.0, rect.top() + MARK / 2.0),
+        Vec2::new(width, SEND_SIZE),
     );
     let mut ui = ui.new_child(
         egui::UiBuilder::new()
@@ -3324,14 +3385,13 @@ fn slot(ui: &mut egui::Ui, right: f32, refresh: bool, add: impl FnOnce(&mut egui
             .max_rect(at)
             .layout(egui::Layout::centered_and_justified(egui::Direction::LeftToRight)),
     );
-    if refresh {
-        return ui
-            .add(egui::Button::new(tr("Refresh")))
-            .on_hover_text(tr("Look again for a machine"))
-            .clicked();
+    if searching {
+        send_button(&mut ui, &SendState::Working(looking()));
+        return false;
     }
-    send_button(&mut ui, &SendState::Off).on_hover_text(tr("No machine to send to yet"));
-    false
+    ui.add(egui::Button::new(tr("Refresh")).truncate())
+        .on_hover_text(tr("Look again for a machine"))
+        .clicked()
 }
 
 /// The machine icon's size at a row's left, and the gap after it.
@@ -3345,22 +3405,19 @@ const MARK_ICON: f32 = 20.0;
 /// The two lines beside a picture or icon: the first, then the second,
 /// each a fixed height and centred on the square beside them. The design,
 /// a machine, Connecting and No machine found all use it, so their lines
-/// sit alike whatever is on them (text, a link, swatches). A row with
-/// more to say (Still looking…) has it on a line of its own under them,
-/// clear of the row's button, so no language runs it under the button.
+/// sit alike whatever is on them (text, a link, swatches).
 fn two_line_block(
     ui: &mut egui::Ui,
     first: impl FnOnce(&mut egui::Ui),
     second: impl FnOnce(&mut egui::Ui),
-    third: Option<&str>,
 ) {
     const LINE1: f32 = 18.0;
     const LINE2: f32 = 15.0;
     const GAP: f32 = 2.0;
     ui.vertical(|ui| {
         ui.spacing_mut().item_spacing.y = GAP;
-        let lines = LINE1 + (GAP + LINE2) * if third.is_some() { 2.0 } else { 1.0 };
-        ui.add_space(((MARK - lines) / 2.0).max(0.0));
+        // (Level with the icon, should the second wrap onto more lines.)
+        ui.add_space((MARK - (LINE1 + GAP + LINE2)) / 2.0);
         let w = ui.available_width();
         for (h, add) in [
             (LINE1, Box::new(first) as Box<dyn FnOnce(&mut egui::Ui)>),
@@ -3375,17 +3432,6 @@ fn two_line_block(
                 },
             );
         }
-        if let Some(t) = third {
-            ui.allocate_ui_with_layout(
-                Vec2::new(w - SEND_W - ROW_GAP, LINE2),
-                egui::Layout::left_to_right(egui::Align::Center),
-                |ui| {
-                    ui.set_height(LINE2);
-                    let p = pal_ui(ui);
-                    ui.add(egui::Label::new(RichText::new(t).size(11.0).color(p.secondary)).truncate());
-                },
-            );
-        }
     });
 }
 
@@ -3396,11 +3442,11 @@ const NAME_MENU_W: f32 = 280.0;
 /// The machine's name on the No machine found row, with an arrow after
 /// it: a menu's button, in the row's own type (a framed one would stand
 /// taller than the line). Shortened to leave the row's Refresh clear.
-fn name_menu(ui: &mut egui::Ui, name: &str) -> egui::Response {
+fn name_menu(ui: &mut egui::Ui, name: &str, button: f32) -> egui::Response {
     const ARROW: f32 = 10.0;
     const GAP: f32 = 4.0;
     let p = pal_ui(ui);
-    let room = (ui.available_width() - SEND_W - ROW_GAP - GAP - ARROW).max(40.0);
+    let room = (ui.available_width() - button - ROW_GAP - GAP - ARROW).max(40.0);
     let galley = egui::WidgetText::from(RichText::new(name).size(13.0).strong()).into_galley(
         ui,
         Some(egui::TextWrapMode::Truncate),
@@ -3467,24 +3513,6 @@ fn paint_no_machine(painter: &egui::Painter, r: egui::Rect, ink: Color32, behind
     let w = crate::icons::line_width(r.width(), painter.pixels_per_point());
     painter.line_segment(slash, egui::Stroke::new(3.0 * w, behind));
     painter.line_segment(slash, egui::Stroke::new(w, ink));
-}
-
-/// "Connecting" with its dots counting up (none to three, again and
-/// again). The dots not shown yet are there, unseen, so the text keeps
-/// its width.
-fn connecting_text(size: f32, color: Color32, t: f32) -> egui::text::LayoutJob {
-    let shown = ((t * 2.5) as usize) % 4;
-    let mut job = egui::text::LayoutJob::default();
-    job.append(tr("Connecting"), 0.0, text_format(size, color));
-    for k in 0..3 {
-        let c = if k < shown {
-            color
-        } else {
-            Color32::TRANSPARENT
-        };
-        job.append(".", 0.0, text_format(size, c));
-    }
-    job
 }
 
 /// One machine found: a row to pick (highlighted when picked, as a list's
@@ -3580,7 +3608,6 @@ pub(crate) fn discovery_row(ui: &mut egui::Ui, searching: bool, retrying: bool) 
                     else { tr("Is it on, awake, and on this network?") };
                 ui.add(egui::Label::new(RichText::new(hint).size(11.).color(p.secondary)).truncate());
             },
-            None,
         );
     }).response.rect;
     let at = egui::Rect::from_center_size(
@@ -3598,8 +3625,7 @@ enum Row {
     Candidate,
     /// One that answered: its Send, and what that says when pointed at.
     Live(SendState, String),
-    /// `still`: the window's still looking for it by itself.
-    Missing { asking: bool, unanswered: bool, still: bool },
+    Missing { asking: bool, unanswered: bool },
 }
 
 /// What was clicked on a row.
@@ -3701,8 +3727,6 @@ fn dest_row(
                         .truncate(),
                 );
             },
-            matches!(state, Row::Missing { still: true, asking: false, .. })
-                .then(|| tr("Still looking…")),
         );
     });
     // Its button at the box's right edge, in a ui of its own (so the
@@ -4035,7 +4059,7 @@ mod tests {
         s.ed.doc.settings = settings;
         s.replan();
         let field = Some((100.0, 100.0));
-        assert_eq!(s.too_big(s.design_bounds(), field, 0.05, false), None);
+        assert_eq!(s.too_big(None, field, false), None);
         let e = s.wlan_file(field, false).unwrap_err();
         assert!(e.starts_with("Too big for this machine"), "{e}");
         // With room in the field, and in the hoop, it's written.
@@ -4047,6 +4071,63 @@ mod tests {
         s.ed.doc.settings.lock = Lock::new(LockStyle::None, 0.4, 3);
         assert!(s.wlan_file(field, false).is_ok());
         assert!(sim.received().is_empty());
+    }
+
+    #[test]
+    fn ties_can_cross_a_round_edge_inside_the_bounding_box() {
+        use zigzag::formats::{Lock, LockStyle};
+        use zigzag::hoop::{Hoop, HoopShape};
+        let svg = r#"<svg xmlns="http://www.w3.org/2000/svg" width="100mm" height="100mm" viewBox="-500 -500 1000 1000">
+          <path id="test_manual" fill="none" stroke="red" d="M353 353L360 340L0 0L-360 -340L-353 -353"/></svg>"#;
+        let mut s = Studio::with_file(None, None);
+        s.ed.doc = zigzag::document::Document::from_svg(svg, "ties", None).unwrap();
+        s.ed.doc.settings.set_hoop(Hoop::new(100.0, 100.0, HoopShape::Round), None);
+        s.ed.doc.settings.lock = Lock::new(LockStyle::Triangle, 2.0, 3);
+        s.replan();
+        assert_eq!(s.too_big(None, None, false), None);
+        assert_eq!(s.fitting_file("pes", None, false).unwrap_err(), "Too big for the hoop.");
+        s.ed.doc.settings.lock = Lock::new(LockStyle::None, 2.0, 3);
+        assert!(s.fitting_file("pes", None, false).is_ok());
+    }
+
+    /// A round badge fits a round hoop its box's corners don't: it's sent,
+    /// and the checks, Fit to Hoop, Shrink to Fit and a bigger hoop agree.
+    #[test]
+    fn a_round_badge_goes_in_a_round_hoop() {
+        use zigzag::hoop::{Hoop, HoopShape};
+        let badge = |r: f64, s: &mut Studio| {
+            let svg = format!(r##"<svg xmlns="http://www.w3.org/2000/svg" width="300mm" height="300mm" viewBox="0 0 300 300"><circle cx="150" cy="150" r="{r}" fill="#c00000"/></svg>"##);
+            let settings = s.ed.doc.settings.clone();
+            s.ed.doc = zigzag::document::Document::from_svg(&svg, "badge", None).unwrap();
+            s.ed.doc.settings = settings;
+            s.replan();
+        };
+        let mut s = Studio::with_file(None, None);
+        s.choose_machine(Some("bernina-e-16"));
+        s.ed.doc.settings.set_hoop(Hoop::new(90.0, 90.0, HoopShape::Round), None);
+        badge(41.0, &mut s);
+        assert!(s.ed.issues.iter().all(|i| i.shape.is_some()), "{:?}", s.ed.issues);
+        assert!(s.fitting_file("exp", None, false).is_ok());
+        // Too big for it: the next round one is big enough.
+        badge(52.0, &mut s);
+        assert_eq!(s.fitting_file("exp", None, false).unwrap_err(), "Too big for the hoop.");
+        assert!(s.design_over_hoop());
+        s.ws.fix_issues(&mut s.ed);
+        assert_eq!(s.ed.doc.settings.hoop(), Hoop::new(120.0, 120.0, HoopShape::Round));
+        assert!(!s.design_over_hoop());
+        // Fit to Hoop fills the circle from inside and from outside it.
+        for r in [10.0, 140.0] {
+            badge(r, &mut s);
+            let k = s.fit_to_hoop(false).unwrap();
+            assert!((r * k - (60.0 - crate::layout::HOOP_MARGIN_MM)).abs() < 0.5, "{r} × {k}");
+        }
+        // A square in it stops at its corners.
+        let svg = r##"<svg xmlns="http://www.w3.org/2000/svg" width="300mm" height="300mm" viewBox="0 0 300 300"><rect x="140" y="140" width="20" height="20" fill="#c00000"/></svg>"##;
+        let settings = s.ed.doc.settings.clone();
+        s.ed.doc = zigzag::document::Document::from_svg(svg, "square", None).unwrap();
+        s.ed.doc.settings = settings;
+        let k = s.fit_to_hoop(false).unwrap();
+        assert!((10.0 * k * 2f64.sqrt() - 58.0).abs() < 0.5, "{k}");
     }
 
     #[test]
@@ -4291,6 +4372,70 @@ mod tests {
         assert!(h.state_mut().wlan_send_design().is_err());
     }
 
+    /// The window's links stay where they are when the USB drives are
+    /// listed (a click then would miss them), and nothing's said to be
+    /// missing before.
+    #[test]
+    fn the_links_stay_put_when_the_usb_drives_are_listed() {
+        let (mut h, _) = studio("brother-4x4");
+        h.state_mut().wlan.sim_drives = Some(SimDrives::new());
+        h.state_mut().send_action();
+        until(&mut h, "listed", |s| s.drives_listed);
+        let mut places = |listed: bool| {
+            let shared = h.state().wlan.shared.clone();
+            shared.lock().unwrap().drives_listed = listed;
+            h.run_steps(3);
+            assert_eq!(h.query_by_label("Not found").is_some(), listed);
+            ["Instructions", "Use ZigZag Connect", "Refresh"].map(|l| h.get_by_label(l).rect())
+        };
+        let before = places(false);
+        assert_eq!(before, places(true));
+    }
+
+    /// The same through a search of the network: as it starts, counts and
+    /// ends with nothing found, and when Refresh looks again for a machine
+    /// that was found once and is off. A machine with Wi-Fi isn't offered
+    /// a stick at any point.
+    #[test]
+    fn the_links_stay_put_through_a_wifi_search() {
+        let (mut h, _) = studio("brother-4x4-wlan");
+        h.state_mut().send_action();
+        until(&mut h, "found", |s| s.searched && !s.found.is_empty());
+        assert!(h.query_by_label("Use ZigZag Connect").is_none());
+        let off = h.state().wlan.snapshot().found;
+        for found in [Vec::new(), off] {
+            let mut first = None;
+            // (None: over.)
+            for at in [Some((0, 0)), Some((16, 254)), Some((254, 254)), None] {
+                {
+                    let shared = h.state().wlan.shared.clone();
+                    let mut s = shared.lock().unwrap();
+                    s.searching = at;
+                    s.searched = at.is_none() || !found.is_empty();
+                    s.looked = if at.is_none() { 254 } else { 0 };
+                    s.missing = found.iter().map(|f| f.host.clone()).collect();
+                    s.found = found.clone();
+                }
+                h.run_steps(3);
+                // (The button says which: looking, or to look again.)
+                let (button, not) = if at.is_some() {
+                    ("Looking…", "Refresh")
+                } else {
+                    ("Refresh", "Looking…")
+                };
+                assert!(h.query_by_label(not).is_none());
+                let places = ["Instructions", button].map(|l| h.get_by_label(l).rect());
+                assert_eq!(*first.get_or_insert(places), places, "{at:?}");
+                assert!(h.query_by_label("Use ZigZag Connect").is_none());
+                assert_eq!(h.query_by_label("0 of 254 found").is_some(), at.is_none());
+                assert_eq!(
+                    h.query_by_label("Looking on this network · 16 of 254 addresses").is_some(),
+                    at == Some((16, 254))
+                );
+            }
+        }
+    }
+
     #[test]
     fn the_status_bar_follows_the_wifi_machine() {
         let (mut h, _sim) = studio("brother-5x7");
@@ -4329,11 +4474,8 @@ mod tests {
         h.state_mut().send_action();
         until(&mut h, "searched", |s| s.searched && s.searching.is_none());
         assert!(h.state().wlan.snapshot().found.is_empty());
-        // (Its looks don't show, so it says it's still looking, on a line
-        // of its own.)
         h.run_steps(2);
         assert!(h.query_by_label("0 of 254 found").is_some());
-        assert_eq!(h.query_all_by_label("Still looking…").count(), 1);
         // It joins: found by the next look, without Refresh.
         h.state_mut().wlan.sim = Some(sim);
         h.run_steps(3);
@@ -4344,6 +4486,7 @@ mod tests {
             h.run_steps(1);
             let s = h.state().wlan.snapshot();
             assert!(s.searching.is_none(), "a look again isn't shown");
+            assert!(h.query_by_label("Looking…").is_none(), "nor on the button");
             if !s.found.is_empty() {
                 break;
             }
@@ -4363,7 +4506,6 @@ mod tests {
         h.run_steps(2);
         // (Under No machine found, and under the machine known from before.)
         assert!(h.query_by_label("Not found on this network").is_some());
-        assert_eq!(h.query_all_by_label("Still looking…").count(), 2);
         h.state_mut().wlan.looking_since = ago(11 * 60);
         h.state_mut().wlan.shared.lock().unwrap().searched_at = ago(21);
         h.run_steps(5);
@@ -4371,7 +4513,6 @@ mod tests {
             h.state().wlan.snapshot().searched_at.unwrap().elapsed() >= Duration::from_secs(20),
             "stopped looking"
         );
-        assert_eq!(h.query_all_by_label("Still looking…").count(), 0, "and says so");
         // Refresh during a quiet look shows that one, rather than doing
         // nothing.
         h.state_mut().wlan.shared.lock().unwrap().looking_again = true;
@@ -4455,6 +4596,9 @@ mod tests {
         let (mut h, _) = studio("brother-4x4");
         h.state_mut().wlan.sim_drives = Some(SimDrives::new());
         h.get_by_label("USB machine status").click();
+        // (The button moves once the drives are listed, which is on a
+        // thread: not while it's being clicked.)
+        until(&mut h, "listed", |s| s.drives_listed);
         h.run_steps(6);
         h.get_by_label("Use ZigZag Connect").click();
         h.run_steps(20);

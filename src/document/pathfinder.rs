@@ -50,7 +50,7 @@ const TOUCHING: f64 = 1.0;
 /// shrunk back, the outline elsewhere kept as it was. Shapes drawn side by
 /// side, or snapped to edges a rounding apart, are one piece, not two in
 /// one object (sewn as two, with a seam).
-fn close_gaps(rings: Vec<Polyline>) -> Vec<Polyline> {
+pub(super) fn close_gaps(rings: Vec<Polyline>) -> Vec<Polyline> {
     let closed = boolean::offset(
         &boolean::offset(&rings, FillRule::NonZero, TOUCHING / 2.0),
         FillRule::NonZero,
@@ -87,7 +87,7 @@ fn bounds_of(rings: &[Polyline]) -> Bounds {
 }
 
 /// Whether boxes `a` and `b` come within `pad` of one another.
-fn boxes_meet(a: &Bounds, b: &Bounds, pad: f64) -> bool {
+pub(super) fn boxes_meet(a: &Bounds, b: &Bounds, pad: f64) -> bool {
     a.min.x <= b.max.x + pad
         && b.min.x <= a.max.x + pad
         && a.min.y <= b.max.y + pad

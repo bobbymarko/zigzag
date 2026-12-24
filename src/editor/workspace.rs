@@ -184,6 +184,10 @@ pub struct Workspace {
     /// pointer.
     pub bracket: Option<super::tools::path_text::BracketDrag>,
     pub bracket_hot: Option<super::tools::path_text::Bracket>,
+    /// An appliqué's distance from its design being dragged, and the
+    /// pieces it was last asked of.
+    pub around: Option<super::tools::around::Held>,
+    pub around_found: super::tools::around::Found,
     /// Smart guides: what points snap to, and the snap to show.
     pub snap: super::snap::SnapState,
     /// How points are caught (see [`Workspace::set_guides`]).
@@ -243,6 +247,8 @@ impl Default for Workspace {
             system_cursor: None,
             bracket: None,
             bracket_hot: None,
+            around: None,
+            around_found: Default::default(),
             snap: Default::default(),
             guides: Cell::new(Default::default()),
         }
@@ -455,6 +461,7 @@ impl Workspace {
             || self.marquee.is_some()
             || self.angle_drag.is_some()
             || self.bracket.is_some()
+            || self.around.is_some()
             || self.shapes.drag.is_some()
             || self.brush.active()
             || !self.gesture.trail.is_empty()
@@ -484,7 +491,7 @@ impl Workspace {
             self.repaint = true;
             return true;
         }
-        if self.bracket.is_some() {
+        if self.bracket.is_some() || self.around.is_some() {
             self.call_off_bracket(ed);
             return true;
         }

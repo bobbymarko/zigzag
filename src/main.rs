@@ -38,6 +38,15 @@ enum Cmd {
         /// worksheet or preview.
         #[arg(long, requires = "all")]
         no_extras: bool,
+        /// The design at the size of each of these hoops, in mm
+        /// (100x100,130x180,200x200): scaled to fill it, its stitches
+        /// worked out again. `-o` is one .zip: every machine format, each
+        /// size in a folder of its own, or with --size-format one.
+        #[arg(long, value_name = "HOOPS", value_delimiter = ',', value_parser = parse_hoop, conflicts_with_all = ["all", "objects", "hoop"])]
+        sizes: Vec<(f64, f64)>,
+        /// With --sizes: only this machine format (pes, dst, …).
+        #[arg(long, value_name = "FORMAT", requires = "sizes")]
+        size_format: Option<String>,
         /// The hoop for previews and checks, in mm: WIDTHxHEIGHT (130x180)
         /// or one number for a square. Default: the hoop saved in the file
         /// (100 × 100 if none).
@@ -372,6 +381,8 @@ pub fn run() -> Result<()> {
             out,
             all,
             no_extras,
+            sizes,
+            size_format,
             hoop,
             objects,
             place,
@@ -379,6 +390,9 @@ pub fn run() -> Result<()> {
         } => {
             if all && out.len() != 1 {
                 bail!("--all writes into one folder or .zip: give one -o");
+            }
+            if !sizes.is_empty() && out.len() != 1 {
+                bail!("--sizes writes one .zip: give one -o");
             }
             let t0 = Instant::now();
             let mut doc = settings.open(&input)?;
@@ -391,6 +405,9 @@ pub fn run() -> Result<()> {
                     .place_file(file, at)
                     .with_context(|| format!("placing {}", file.display()))?;
                 eprintln!("placed {} ({} objects)", file.display(), added.len());
+            }
+            if !sizes.is_empty() {
+                return write_sizes(&doc, &sizes, size_format, &out[0]);
             }
             let hoop = hoop.unwrap_or(doc.settings.hoop);
             let t_load = t0.elapsed();
@@ -410,7 +427,7 @@ pub fn run() -> Result<()> {
                 }
             }
             summary(&d);
-            print_checks(&doc, &d, hoop, &settings.judged_by(&doc)?);
+            print_checks(&doc, &d, hoop_for(&doc, hoop), &settings.judged_by(&doc)?);
             eprintln!(
                 "loaded in {:.1} ms, planned in {:.1} ms, total {:.1} ms",
                 ms(t_load),
@@ -483,7 +500,7 @@ pub fn run() -> Result<()> {
                 photo.width_mm, photo.height_mm, photo.rows
             );
             summary(&d);
-            print_checks(&doc, &d, hoop, &settings.judged_by(&doc)?);
+            print_checks(&doc, &d, hoop_for(&doc, hoop), &settings.judged_by(&doc)?);
         }
         Cmd::Check { input, strict, settings } => {
             let doc = settings.open(&input)?;
@@ -493,7 +510,7 @@ pub fn run() -> Result<()> {
                 eprintln!("checking by {n}'s limits");
             }
             let hoop = by.hoop(&d, doc.settings.hoop);
-            let (bad, notes) = print_checks(&doc, &d, hoop, &by);
+            let (bad, notes) = print_checks(&doc, &d, hoop_for(&doc, hoop), &by);
             if bad > 0 || (strict && notes > 0) {
                 eprintln!("{}: outside the limits ({bad} errors and warnings{})", input.display(), if strict { format!(", {notes} notes") } else { String::new() });
                 std::process::exit(1);
@@ -519,7 +536,7 @@ pub fn run() -> Result<()> {
                 settings_note(&doc.settings)
             );
             summary(&d);
-            print_checks(&doc, &d, doc.settings.hoop, &settings.judged_by(&doc)?);
+            print_checks(&doc, &d, doc.settings.hoop(), &settings.judged_by(&doc)?);
         }
         Cmd::Fabrics => {
             for f in FABRICS {
@@ -645,6 +662,36 @@ fn write_all(doc: &Document, d: &Design, path: &Path, hoop: (f64, f64), extras: 
     Ok(())
 }
 
+/// `convert --sizes`: the design at each hoop's size, in one zip.
+fn write_sizes(doc: &Document, hoops: &[(f64, f64)], format: Option<String>, path: &Path) -> Result<()> {
+    use zigzag::document::{format_hoop, sizes};
+    if let Some(f) = &format
+        && zigzag::machine::profile::machine_format(f).is_none()
+    {
+        bail!("unknown machine format '{f}' (use pes, dst, exp, jef, vp3 or pec)");
+    }
+    let batch = sizes::Batch { format: format.map(|f| f.to_ascii_lowercase()), worksheet: None };
+    let stop = std::sync::atomic::AtomicBool::new(false);
+    let made = sizes::export_sizes(doc, &sizes::tidy_hoops(hoops), &batch, path, &stop, &|_, _| {})?;
+    for o in &made {
+        let hoop = format_hoop(o.hoop_mm);
+        match (&o.error, &o.fit) {
+            (Some(e), _) => eprintln!("{hoop}: not written: {e}"),
+            (None, Some(f)) => {
+                eprintln!("{hoop}: {:.0} x {:.0} mm, {} stitches", f.width_mm, f.height_mm, o.stitches);
+                f.warnings.iter().for_each(|w| eprintln!("  {}", w.message()));
+            }
+            (None, None) => {}
+        }
+    }
+    let written = made.iter().filter(|o| o.error.is_none()).count();
+    if written == 0 {
+        bail!("none of the sizes could be made");
+    }
+    eprintln!("wrote {} ({written} size{})", path.display(), if written == 1 { "" } else { "s" });
+    Ok(())
+}
+
 fn write_output(doc: &Document, d: &Design, path: &Path, hoop: (f64, f64)) -> Result<()> {
     let ext = path
         .extension()
@@ -653,8 +700,8 @@ fn write_output(doc: &Document, d: &Design, path: &Path, hoop: (f64, f64)) -> Re
         .to_ascii_lowercase();
     let bytes = match ext.as_str() {
         "html" => worksheet(doc, d, hoop)?.into_bytes(),
-        "svg" => preview::write_svg(d, &preview::PreviewOptions { hoop_mm: Some(hoop), ..Default::default() }).into_bytes(),
-        "png" => preview::render_png(d, &preview::PreviewOptions { hoop_mm: Some(hoop), ..Default::default() }, 1200)?,
+        "svg" => preview::write_svg(d, &preview::PreviewOptions { hoop_mm: Some(hoop), hoop_shape: hoop_for(doc, hoop).shape, ..Default::default() }).into_bytes(),
+        "png" => preview::render_png(d, &preview::PreviewOptions { hoop_mm: Some(hoop), hoop_shape: hoop_for(doc, hoop).shape, ..Default::default() }, 1200)?,
         other if zigzag::machine::profile::machine_format(other).is_some() => {
             zigzag::formats::write_format_with(d, other, &doc.settings.export_options())?
         }
@@ -736,9 +783,20 @@ impl SettingsArgs {
     }
 }
 
+/// The hoop to check a design in: its own, with its shape, when that's the
+/// size asked for; else the size asked for as a plain rectangle.
+fn hoop_for(doc: &Document, own: (f64, f64)) -> zigzag::hoop::Hoop {
+    let h = doc.settings.hoop();
+    if (h.w - own.0).abs() < 0.005 && (h.h - own.1).abs() < 0.005 {
+        h
+    } else {
+        zigzag::hoop::Hoop::rect(own.0, own.1)
+    }
+}
+
 /// Print the checks; how many errors and warnings there were, and how
 /// many notes.
-fn print_checks(doc: &Document, d: &Design, hoop: (f64, f64), by: &JudgedBy) -> (usize, usize) {
+fn print_checks(doc: &Document, d: &Design, hoop: zigzag::hoop::Hoop, by: &JudgedBy) -> (usize, usize) {
     let names = doc.object_names();
     let mut opt = doc.plan_options();
     opt.limits = by.limits;
@@ -771,9 +829,8 @@ fn print_checks(doc: &Document, d: &Design, hoop: (f64, f64), by: &JudgedBy) -> 
 /// easy to miss otherwise, since picking a machine doesn't ask for them.
 fn machine_lines(p: &zigzag::machine::profile::Profile) -> String {
     let hoops: Vec<String> = p
-        .hoops
-        .iter()
-        .map(|&h| zigzag::document::format_hoop(h))
+        .all_hoops()
+        .map(zigzag::machine::profile::hoop_id)
         .collect();
     let min_stitch = p
         .min_stitch_mm

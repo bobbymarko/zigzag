@@ -2,7 +2,7 @@
 //! and no server between. A stick paired here answers the same calls the
 //! server does, so sending and the file list don't care which they have.
 use super::*;
-use super::nearby::{Out, none_open, several_open};
+use super::nearby::{self, Miss, Out};
 use std::collections::BTreeMap;
 use zigzag_ecp::{self as ecp, Carrier, Refused, Session, net, store::Store};
 
@@ -97,6 +97,11 @@ impl State {
         Ok(self.store.as_mut().unwrap())
     }
 
+    /// The paired sticks' IDs, each with the address it had.
+    fn known(&mut self) -> Vec<(String, String)> {
+        self.store().map(|st| st.sticks.iter().filter_map(|p| Some((p.id.clone(), p.address.clone()?))).collect()).unwrap_or_default()
+    }
+
     fn save(&mut self) -> Result<(), String> {
         let (Some(path), Some(store)) = (file(), &self.store) else {
             return Ok(());
@@ -131,10 +136,7 @@ pub(super) fn same(id: &str, ecp: &str, label: &str) {
 pub(super) fn look(wait: Duration) -> Vec<Near> {
     // (A test never asks the network.)
     let mut addresses = if cfg!(test) { Vec::new() } else { net::discover(wait) };
-    let known: Vec<(String, String)> = {
-        let mut s = state();
-        s.store().map(|st| st.sticks.iter().filter_map(|p| Some((p.id.clone(), p.address.clone()?))).collect()).unwrap_or_default()
-    };
+    let known = state().known();
     for (_, address) in &known {
         if !addresses.contains(address) {
             addresses.push(address.clone());
@@ -456,14 +458,11 @@ fn unreachable() -> String {
 
 /// Pairs with the stick on this network that's showing a code, and
 /// returns its own name and the one it announces. The code never leaves
-/// this computer.
-pub(super) fn pair(code: &str) -> Result<(String, String, String), String> {
-    let open: Vec<Near> = look(Duration::from_millis(1500)).into_iter().filter(|n| n.info.pairing_open).collect();
-    let stick = match open.as_slice() {
-        [one] => one.clone(),
-        [] => return Err(none_open()),
-        _ => return Err(several_open()),
-    };
+/// this computer. `at` is its address, if the person gave one.
+pub(super) fn pair(code: &str, at: Option<&str>) -> Result<(String, String, String), Miss> {
+    let known = state().known();
+    let (info, address) = nearby::find(at, &known)?;
+    let stick = Near { info, address, paired: false };
     let key = state().store()?.key.clone();
     let carrier = net::Local { http: &Out, address: stick.address.clone() };
     let theirs = ecp::pair(&carrier, &key, &stick.info.id, code, "ZigZag").map_err(said)?;
@@ -1150,7 +1149,7 @@ mod tests {
             s.store().unwrap().paired(&id, [0; 32], "Sewing room", Some(address.clone()));
         }
         command("code 11112222");
-        let (paired, ..) = pair("11112222").unwrap();
+        let (paired, ..) = pair("11112222", None).unwrap();
         assert_eq!(paired, id);
         assert!(api(&id).is_some());
         assert!(!relayed(&id));

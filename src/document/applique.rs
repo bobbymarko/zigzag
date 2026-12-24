@@ -40,7 +40,9 @@ pub enum Sewn {
     Together,
     /// Every placement line, a stop, then each tack-down followed by a
     /// stop, every cover: the fabric laid down a piece at a time (Stitch › Appliqué ›
-    /// Sew Appliqué Steps Together › One Piece at a Time).
+    /// Sew Appliqué Steps Together › One Piece at a Time). A piece with no
+    /// tack-down is held down by its cover, so the stop is after that, for
+    /// the next such piece.
     EachPiece,
 }
 
@@ -221,6 +223,29 @@ impl Document {
                 if reordered {
                     (p.trim, p.join) = (None, None);
                 }
+            }
+        }
+        // Pieces with no tack-down are laid down for their covers: a stop
+        // after each but the last, a piece at a time. (Any the last has is
+        // its own. All at once again, the stops put there go.)
+        let held_by_cover: Vec<usize> = of
+            .get(&AppliqueStep::Cover)
+            .into_iter()
+            .flatten()
+            .filter_map(|&u| self.index_of_uid(u))
+            .filter(|&k| self.shapes[k].params.applique_tack().is_none())
+            .collect();
+        for (n, &k) in held_by_cover.iter().enumerate() {
+            let p = &mut self.shapes[k].params;
+            let pause = sewn == Sewn::EachPiece && n + 1 < held_by_cover.len();
+            if pause && p.stop != Some(true) {
+                p.stop = Some(true);
+                p.piece_stop = true;
+            } else if !pause && p.piece_stop {
+                // The last cover may have been followed by another piece
+                // before a deletion or reorder. Only remove our own stops.
+                p.stop = None;
+                p.piece_stop = false;
             }
         }
         for u in &order {
@@ -545,6 +570,83 @@ mod tests {
         assert_eq!(points, before, "only the stops changed");
     }
 
+    /// Three appliqués side by side, each with its own words in its id.
+    fn three(said: [&str; 3]) -> Document {
+        let each: String = ["a", "b", "c"]
+            .iter()
+            .zip(said)
+            .enumerate()
+            .map(|(n, (name, said))| {
+                let x = 2 + 25 * n;
+                format!(r##"<rect id="{name}_applique{said}" x="{x}" y="2" width="20" height="20" fill="#336699"/>"##)
+            })
+            .collect();
+        let svg = format!(r##"<svg xmlns="http://www.w3.org/2000/svg" width="80mm" height="40mm" viewBox="0 0 80 40">{each}</svg>"##);
+        Document::from_svg(&svg, "t", None).unwrap()
+    }
+
+    /// The names of the steps the machine stops after.
+    fn stops(d: &Document) -> Vec<String> {
+        (0..d.shapes.len()).filter(|&i| d.shapes[i].params.stop == Some(true)).map(|i| d.name_of(i)).collect()
+    }
+
+    #[test]
+    fn a_piece_with_no_tack_down_is_laid_down_for_its_cover() {
+        for said in ["_cover=e", "_cover=v", "_tack=off"] {
+            let mut d = three([said; 3]);
+            let made = d.break_apart_applique(&[0, 1, 2], Sewn::EachPiece).unwrap();
+            // Placements | a's cover | b's | c's: a stop for each piece.
+            assert_eq!(stops(&d), ["c_placement", "a_cover", "b_cover"], "{said}");
+            assert_eq!(d.plan().blocks.len(), 4, "{said}");
+            // All at once: only the one for all the fabric.
+            let made = d.break_apart_applique(&made, Sewn::Together).unwrap();
+            assert_eq!(stops(&d), ["c_placement"], "{said}");
+            assert_eq!(d.plan().blocks.len(), 2, "{said}");
+            // And a piece at a time again.
+            d.break_apart_applique(&made, Sewn::EachPiece).unwrap();
+            assert_eq!(stops(&d), ["c_placement", "a_cover", "b_cover"], "{said}");
+        }
+        // With one that's tacked down: a's fabric at the first stop, b's
+        // once a is tacked, c's once b is covered.
+        let mut d = three(["", "_cover=e", "_cover=v"]);
+        d.break_apart_applique(&[0, 1, 2], Sewn::EachPiece).unwrap();
+        assert_eq!(stops(&d), ["c_placement", "a_tack-down", "b_cover"]);
+        let mut d = three(["", "_cover=e", "_cover=v"]);
+        d.break_apart_applique(&[0, 1, 2], Sewn::Together).unwrap();
+        assert_eq!(stops(&d), ["c_placement", "a_tack-down"]);
+    }
+
+    #[test]
+    fn deleting_the_last_piece_releases_the_new_last_covers_pause() {
+        for mode in [Sewn::EachPiece, Sewn::Together] {
+            let mut d = three(["_cover=e"; 3]);
+            d.break_apart_applique(&[0, 1, 2], Sewn::EachPiece).unwrap();
+            d.delete_many(&[2, 5]).unwrap();
+            assert!(d.shapes[3].params.piece_stop);
+            d.break_apart_applique(&[0, 1, 2, 3], mode).unwrap();
+            assert!(!d.shapes[3].params.piece_stop);
+            if mode == Sewn::Together {
+                assert_eq!(stops(&d), ["b_placement"]);
+            } else {
+                assert_eq!(stops(&d), ["b_placement", "a_cover"]);
+            }
+        }
+    }
+
+    #[test]
+    fn a_stop_asked_for_after_an_applique_stays_when_its_sewn_with_others() {
+        let mut d = three(["_cover=e_stop=1", "_cover=e", "_cover=e_stop=1"]);
+        let all = d.break_apart_applique(&[0, 1, 2], Sewn::Together).unwrap();
+        assert_eq!(stops(&d), ["c_placement", "a_cover", "c_cover"]);
+        let all = d.break_apart_applique(&all, Sewn::Together).unwrap();
+        assert_eq!(stops(&d), ["c_placement", "a_cover", "c_cover"]);
+        d.break_apart_applique(&all, Sewn::EachPiece).unwrap();
+        let mut d = Document::from_svg(&d.to_svg().unwrap(), "again", None).unwrap();
+        let all: Vec<_> = (0..d.shapes.len()).collect();
+        d.break_apart_applique(&all, Sewn::Together).unwrap();
+        assert_eq!(stops(&d), ["c_placement", "a_cover", "c_cover"]);
+    }
+
     #[test]
     fn changing_the_stop_pattern_keeps_edited_step_connections() {
         use crate::params::Join;
@@ -697,7 +799,7 @@ mod tests {
             .filter(|b| b.color == [0x33, 0x66, 0x99])
             .count();
         assert_eq!(blue, 3);
-        // Only V stitch pieces: one stop in all, the tack-downs' stop with none to make.
+        // Only V stitch pieces, one at a time: a stop to lay each of them.
         let mut d = doc();
         let (leaf, moon) = (named(&d, "leaf"), named(&d, "moon"));
         for i in [leaf, moon] {
@@ -720,7 +822,7 @@ mod tests {
             made.iter()
                 .map(|&i| d.shapes[i].params.stop)
                 .collect::<Vec<_>>(),
-            [None, Some(true), None, None]
+            [None, Some(true), Some(true), None]
         );
         assert_eq!(
             d.plan()
@@ -728,8 +830,56 @@ mod tests {
                 .iter()
                 .filter(|b| b.color == [0x33, 0x66, 0x99])
                 .count(),
-            2
+            3
         );
+    }
+
+    #[test]
+    fn the_machine_stops_before_an_outline_sewn_on_the_applique_fabric() {
+        use AppliqueStep::*;
+        // After a fill in the same thread that asks to be sewn on to what's
+        // next, whole and broken apart; and first of all (nothing to stop).
+        let page = |before: &str| {
+            let svg = format!(
+                r##"<svg xmlns="http://www.w3.org/2000/svg" width="80mm" height="40mm" viewBox="0 0 80 40">
+                {before}<rect id="leaf_applique_material=1" x="5" y="5" width="20" height="20" fill="#336699"/></svg>"##
+            );
+            Document::from_svg(&svg, "t", None).unwrap()
+        };
+        let steps = |d: &Document| -> Vec<Option<AppliqueStep>> {
+            let plan = d.plan();
+            assert!(plan.blocks.iter().all(|b| !b.runs.is_empty()));
+            (0..plan.blocks.len()).map(|k| plan.applique_steps.get(&k).copied()).collect()
+        };
+        let whole = [Some(Material), Some(Placement), Some(TackDown), Some(Cover)];
+        let after = [&[None], &whole[..]].concat();
+        assert_eq!(steps(&page("")), whole);
+        for join in ["", "_join=run", "_stop=1"] {
+            let mut d = page(&format!(r##"<rect id="patch_fill{join}" x="40" y="5" width="20" height="20" fill="#336699"/>"##));
+            assert_eq!(steps(&d), after, "after a fill{join}");
+            let leaf = named(&d, "leaf");
+            d.break_apart_applique(&[leaf], Sewn::Apart).unwrap();
+            assert_eq!(steps(&d), after, "broken apart, after a fill{join}");
+        }
+    }
+
+    #[test]
+    fn an_outline_on_the_applique_fabric_adds_nothing_to_the_thread_on_the_design() {
+        use crate::checks::ThreadDensity;
+        let plan = |said: &str| {
+            let svg = format!(
+                r##"<svg xmlns="http://www.w3.org/2000/svg" width="40mm" height="40mm" viewBox="0 0 40 40">
+                <rect id="leaf_applique{said}" x="5" y="5" width="20" height="20" fill="#336699"/></svg>"##
+            );
+            Document::from_svg(&svg, "t", None).unwrap().plan()
+        };
+        for cover in ["", "_cover=e", "_tack=off"] {
+            let (without, with) = (plan(cover), plan(&format!("_material=1{cover}")));
+            assert_eq!(with.blocks.len(), without.blocks.len() + 1);
+            assert!(with.sewn_apart(0) && !with.sewn_apart(1) && !without.sewn_apart(0));
+            let peak = |d: &crate::design::Design| ThreadDensity::of(d).peak();
+            assert_eq!(peak(&with), peak(&without), "{cover}");
+        }
     }
 
     #[test]
@@ -814,54 +964,6 @@ mod tests {
         assert_eq!(d.name_of(made[0]), "moon_material");
         assert_eq!(d.shapes[made[0]].params.stop, Some(true));
         assert_eq!(made.len(), 7);
-    }
-
-    #[test]
-    fn an_applique_added_around_a_design_is_one_solid_piece_sewn_before_it() {
-        let mut d = doc();
-        let leaf = named(&d, "leaf");
-        let (n, was) = (d.shapes.len(), d.shapes[leaf].params.clone());
-        let Geometry::Fill { rings, .. } = d.shapes[leaf].geometry.clone() else {
-            unreachable!()
-        };
-        let made = d.add_applique_around(&[leaf], 30.0).unwrap();
-        assert_eq!(d.shapes.len(), n + 1);
-        let leaf = named(&d, "leaf");
-        assert!(made < leaf, "sewn before the design");
-        assert_eq!(d.shapes[leaf].params, was, "the design stays as it was");
-        let s = &d.shapes[made];
-        assert_eq!(s.params.kind, Some(Kind::Applique));
-        assert_eq!(s.params.step, None);
-        assert_eq!(d.name_of(made), "leaf_patch");
-        let Geometry::Fill { rings: piece, .. } = &s.geometry else {
-            panic!("a filled shape")
-        };
-        assert_eq!(piece.len(), 1, "one outline, no holes");
-        // 3 mm out all round.
-        let b = |rs: &[crate::geom::Polyline]| {
-            let pts = rs.iter().flatten();
-            let xs: Vec<f64> = pts.clone().map(|p| p.x).collect();
-            let ys: Vec<f64> = pts.map(|p| p.y).collect();
-            (
-                xs.iter().copied().fold(f64::INFINITY, f64::min),
-                xs.iter().copied().fold(f64::NEG_INFINITY, f64::max),
-                ys.iter().copied().fold(f64::INFINITY, f64::min),
-                ys.iter().copied().fold(f64::NEG_INFINITY, f64::max),
-            )
-        };
-        let (a, g) = (b(&rings), b(piece));
-        for (was, now) in [(a.0, g.0 + 30.0), (a.2, g.2 + 30.0), (a.1 + 30.0, g.1), (a.3 + 30.0, g.3)] {
-            assert!((was - now).abs() < 1.0, "{a:?} -> {g:?}");
-        }
-        // Sewn, before the design.
-        let plan = d.plan();
-        assert!(plan.per_shape[made] > 0);
-        let at = |i: usize| plan.sew_order.iter().position(|&k| k == i).unwrap();
-        assert!(at(made) < at(leaf));
-        // Nothing selected, or no distance: nothing made.
-        assert!(d.add_applique_around(&[], 30.0).is_err());
-        assert!(d.add_applique_around(&[leaf], 0.0).is_err());
-        assert_eq!(d.shapes.len(), n + 1);
     }
 
     fn text(d: &mut Document, text: &str, at: (f64, f64)) -> usize {

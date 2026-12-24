@@ -71,6 +71,8 @@ pub struct Tab {
     pub(crate) plan: crate::session::KeptPlan,
     /// Its conversation with the agent (each document has its own).
     pub(crate) chat: crate::agent::Chat,
+    /// Its conversion to artwork, if it's a stitch file.
+    convert: crate::convert_review::ConvertReview,
     /// What the agent deleted from it (see `Editor::deleted_names`).
     deleted_names: Vec<String>,
 }
@@ -107,6 +109,7 @@ impl Tab {
             rec,
             plan: Default::default(),
             chat: Default::default(),
+            convert: Default::default(),
             deleted_names: Vec::new(),
         }
     }
@@ -371,6 +374,7 @@ impl Studio {
         self.swap_doc(&mut t);
         self.session.swap_doc(&mut t.saved, &mut t.rec, &mut t.plan);
         self.agent.swap_chat(&mut t.chat);
+        std::mem::swap(&mut self.convert, &mut t.convert);
         self.tabs.list[i] = t;
     }
 
@@ -518,6 +522,7 @@ impl Studio {
         self.layout.swatch_dialog = None;
         self.layout.recolor_dialog = None;
         self.layout.convert_dialog = None;
+        self.layout.merge_error = None;
         self.call_off_bracket();
         self.lettering.edit = None;
         self.close_picker();
@@ -805,9 +810,12 @@ impl Studio {
 
     /// A question about the document in front, or about them all, waits for
     /// its answer: whether to save before closing or quitting, or over a
-    /// file changed meanwhile.
+    /// file changed meanwhile, or to export a design that's too big.
     pub(crate) fn asking(&self) -> bool {
-        self.tabs.asking || self.tabs.outside.is_some() || self.tabs.quit == Quit::Asking
+        self.tabs.asking
+            || self.tabs.outside.is_some()
+            || self.tabs.quit == Quit::Asking
+            || self.export_held.is_some()
     }
 
     /// Whether files wait to be opened: they would come in front of the

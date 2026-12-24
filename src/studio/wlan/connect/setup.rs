@@ -44,7 +44,7 @@ pub(crate) struct Flow {
     wifi_help: bool,
     include_sign_in: bool,
     focus_email: bool,
-    pairing: bool,
+    pub(super) pairing: bool,
     intro_image: Option<egui::TextureHandle>,
 }
 
@@ -73,6 +73,8 @@ impl Studio {
         self.wlan.shown_page = Page::Main;
         self.wlan.slide = None;
         self.wlan.connect.code.clear();
+        self.wlan.connect.address = None;
+        self.wlan.connect.address_open = false;
         self.wlan.connect.error = None;
     }
 
@@ -221,7 +223,7 @@ impl Studio {
         let s = &mut self.wlan.setup;
         ui.horizontal_top(|ui| {
             ui.add_space(4.);
-            stick_screen(ui,true,false);
+            stick_screen(ui, Screen::Qr);
             ui.add_space(6.);
             ui.vertical(|ui| {
                 ui.set_width(ui.available_width());
@@ -380,7 +382,6 @@ impl Studio {
         });
     }
     fn connect_pair_page(&mut self, ui: &mut Ui) {
-        let p = pal_ui(ui);
         // (What's typed outlives the panel being made again for whoever
         // has just signed in, or for nobody.)
         let typed = std::mem::take(&mut self.wlan.connect.code);
@@ -398,26 +399,39 @@ impl Studio {
         }
         ui.horizontal_top(|ui| {
             ui.add_space(4.);
-            stick_screen(ui, false, waiting);
+            stick_screen(ui, match () {
+                () if waiting => Screen::Linked,
+                () if s.error.is_some() => s.screen,
+                () => Screen::Code,
+            });
             ui.add_space(6.);
             ui.vertical(|ui| {
                 ui.set_width(ui.available_width());
                 ui.spacing_mut().item_spacing.y = 7.;
-                ui.label(
-                    RichText::new(tr("Enter the pairing code"))
-                        .size(16.)
-                        .strong(),
-                );
+                let title = tr("Enter the pairing code");
                 // (Paired once: signed in, ZigZag adds it to the account
                 // itself. An older stick's six characters are still taken.)
-                ui.label(if guest {
+                let how = if guest {
                     tr("With the screen facing you and the USB plug pointing down, hold BOOT, the button on the left, for two seconds and let go. Then enter the eight digits it shows.")
                 } else {
                     tr("With the screen facing you and the USB plug pointing down, hold BOOT, the button on the left, for two seconds and let go. Then enter the eight digits it shows. It's added to your account too, to send from anywhere.")
-                });
+                };
+                if s.error.is_some() {
+                    // In place of the instructions, until the next try: were
+                    // they back at the first digit, the code would move.
+                    said(ui, s, Some((title, 16.)));
+                } else {
+                    ui.label(RichText::new(title).size(16.).strong());
+                    ui.label(how);
+                }
+                let opened = ways(ui, s);
+                if s.address_open && let Some(address) = &mut s.address {
+                    ui.add_space(3.);
+                    address_field(ui, address, egui::Margin::symmetric(10, 5), !waiting, opened);
+                }
                 // (Room around the code: it's what the page is for.)
                 ui.add_space(6.);
-                let input = ui.add(
+                ui.add(
                     egui::TextEdit::singleline(&mut s.code)
                         .id_salt("device-pairing-code")
                         .align(egui::Align2::CENTER_CENTER)
@@ -429,15 +443,9 @@ impl Studio {
                         .margin(egui::Margin::symmetric(10, 5))
                         .interactive(!waiting),
                 );
-                if input.changed() {
-                    s.error = None;
-                }
                 ui.add_space(6.);
             });
         });
-        if let Some(error) = &s.error {
-            ui.colored_label(p.error, error);
-        }
         theme::hline(ui);
         if waiting {
             ui.horizontal(|ui| {
@@ -459,7 +467,7 @@ impl Studio {
                 } else if dialog::primary(
                     ui,
                     tr("Pair device"),
-                    code.is_some() && self.wlan.connect.pending.is_none(),
+                    code.is_some() && self.wlan.connect.pending.is_none() && self.wlan.connect.address_reads(),
                 )
                 .clicked()
                 {
@@ -589,15 +597,33 @@ fn setup_steps(ui: &mut Ui, page: Stage, sign_in: bool) {
         }
     });
 }
+/// What the picture of the stick has on its screen.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub(super) enum Screen {
+    /// To set up its Wi-Fi with.
+    Qr,
+    /// The eight digits that pair it.
+    #[default]
+    Code,
+    Linked,
+    /// No stick was found.
+    Missing,
+    /// It's there, but can't be connected to.
+    Blocked,
+    /// It has no code to pair with now.
+    NoCode,
+}
+
 /// A small outline of the physical stick. The QR symbol carries no data.
-/// (`digits`: the code it shows is the eight that pair it with this
-/// computer, not an account's six characters.)
-fn stick_screen(ui: &mut Ui, wifi: bool, linked: bool) {
+fn stick_screen(ui: &mut Ui, screen: Screen) {
     use egui::{Align2, FontId, Rect, Stroke, StrokeKind, Vec2};
     let (r, resp) = ui.allocate_exact_size(Vec2::new(50., 90.), Sense::hover());
     let paint = ui.painter();
     let palette = pal_ui(ui);
-    let ink = if palette.dark {
+    let ink = if screen == Screen::Missing {
+        // (Fainter: it isn't there.)
+        palette.secondary
+    } else if palette.dark {
         Color32::WHITE
     } else {
         palette.text
@@ -620,40 +646,69 @@ fn stick_screen(ui: &mut Ui, wifi: bool, linked: bool) {
     for x in [19., 28.] {
         outline(x, 79., 3., 3., 0, Stroke::new(1., ink));
     }
-    if wifi {
-        // Three location markers, plus a few short marks to suggest the QR code.
-        let stroke = Stroke::new(1.7, ink);
-        for (x, y) in [(12., 24.), (28., 24.), (12., 40.)] {
-            outline(x, y, 10., 10., 1, stroke);
-            paint.rect_filled(
-                Rect::from_min_size(at(x + 3.5, y + 3.5), Vec2::splat(3.)),
-                0,
-                ink,
-            );
+    match screen {
+        Screen::Qr => {
+            // Three location markers, plus a few short marks to suggest the QR code.
+            let stroke = Stroke::new(1.7, ink);
+            for (x, y) in [(12., 24.), (28., 24.), (12., 40.)] {
+                outline(x, y, 10., 10., 1, stroke);
+                paint.rect_filled(
+                    Rect::from_min_size(at(x + 3.5, y + 3.5), Vec2::splat(3.)),
+                    0,
+                    ink,
+                );
+            }
+            for (x, y, w, h) in [
+                (27., 39., 3., 6.),
+                (33., 39., 6., 3.),
+                (30., 45., 6., 3.),
+                (27., 48., 3., 3.),
+                (36., 45., 3., 6.),
+            ] {
+                paint.rect_filled(Rect::from_min_size(at(x, y), Vec2::new(w, h)), 0, ink);
+            }
+            resp.on_hover_text(tr("Scan the QR code on your stick."));
         }
-        for (x, y, w, h) in [
-            (27., 39., 3., 6.),
-            (33., 39., 6., 3.),
-            (30., 45., 6., 3.),
-            (27., 48., 3., 3.),
-            (36., 45., 3., 6.),
-        ] {
-            paint.rect_filled(Rect::from_min_size(at(x, y), Vec2::new(w, h)), 0, ink);
+        Screen::Linked => draw_check(ui, at(25., 37.), 21., ink),
+        Screen::Missing => {
+            paint.text(at(25., 37.), Align2::CENTER_CENTER, "?", FontId::proportional(30.), ink);
         }
-        resp.on_hover_text(tr("Scan the QR code on your stick."));
-    } else if linked {
-        draw_check(ui, at(25., 37.), 21., ink);
-    } else {
-        for (code, y) in [("1234", 29.), ("5678", 45.)] {
-            paint.text(
-                at(25., y),
-                Align2::CENTER_CENTER,
-                code,
-                FontId::monospace(14.),
-                ink,
-            );
+        Screen::Blocked => {
+            // Wi-Fi's rings, struck through.
+            let from = at(25., 46.);
+            for radius in [7., 13., 19.] {
+                let arc = (0..=16).map(|i| {
+                    let a = (-135. + 90. * i as f32 / 16.).to_radians();
+                    from + Vec2::new(a.cos(), a.sin()) * radius
+                });
+                paint.add(egui::Shape::line(arc.collect(), Stroke::new(2., ink)));
+            }
+            paint.circle_filled(from, 2.2, ink);
+            let strike = [at(13., 25.), at(37., 49.)];
+            paint.line_segment(strike, Stroke::new(6., ui.visuals().window_fill));
+            paint.line_segment(strike, Stroke::new(2., ink));
         }
-        resp.on_hover_text(tr("Example pairing code on the stick"));
+        Screen::NoCode => {
+            // Where the digits go, with none there.
+            for y in [31., 47.] {
+                for i in 0..4 {
+                    let x = 9.5 + 8.6 * i as f32;
+                    paint.line_segment([at(x, y), at(x + 5.2, y)], Stroke::new(2., ink));
+                }
+            }
+        }
+        Screen::Code => {
+            for (code, y) in [("1234", 29.), ("5678", 45.)] {
+                paint.text(
+                    at(25., y),
+                    Align2::CENTER_CENTER,
+                    code,
+                    FontId::monospace(14.),
+                    ink,
+                );
+            }
+            resp.on_hover_text(tr("Example pairing code on the stick"));
+        }
     }
 }
 
@@ -744,7 +799,6 @@ fn stick_row(
                 ui.set_max_width((ui.available_width() - width - ROW_GAP).max(100.));
                 details(ui);
             },
-            None,
         );
     });
     let rect = inner.response.rect;
@@ -784,8 +838,10 @@ impl Studio {
         self.wlan.page = Page::Connect;
     }
 
+    /// The link to set a stick up. (Not for a machine with Wi-Fi of its
+    /// own, which has no need of one: Settings can still pair it.)
     pub(in crate::wlan) fn use_connect_link(&self, ui: &mut Ui) -> bool {
-        if self.offers_connect() && !self.has_connect_stick() {
+        if self.offers_connect() && !self.sends_wifi() && !self.has_connect_stick() {
             let text = tr("Use ZigZag Connect");
             let r = ui
                 .add(
@@ -912,7 +968,7 @@ impl Studio {
                     stick_row(
                         ui,
                         |ui| {
-                            if name_menu(ui, machine).clicked() {
+                            if name_menu(ui, machine, SEND_W).clicked() {
                                 settings.set(true);
                             }
                         },

@@ -116,6 +116,8 @@ Source: "{#SourceDir}\NOTICE"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#SourceDir}\THIRD-PARTY-NOTICES.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#SourceDir}\README.txt"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#SourceDir}\fonts\*"; DestDir: "{app}\fonts"; Flags: ignoreversion
+; The model that reads letters in stitch files, when it's in this build.
+Source: "{#SourceDir}\letters\*"; DestDir: "{app}\letters"; Flags: ignoreversion skipifsourcedoesntexist
 ; Keep this signed installer for recovery, including for all-user installs.
 ; Studio copies and verifies it before handing control to the next installer.
 ; Last, after every program: a Setup that stops at one that's in use leaves

@@ -1,34 +1,303 @@
 # Changelog
 
-## Unreleased
+## 0.1.28 — 2026-12-24
+
+Happy holidays, and thank you to everyone who contributed to this release:
+Maarten Thomassen, Pedro Henrique, Steven Horner and wesleydanieell.
+
+### Editable stitch files
+
+- Open a stitch file (PES, DST, EXP, JEF, VP3…) and edit it like any other
+  design. Choose **Make Editable**, and its stitches become fills, satins
+  and lines you can reshape, resize and recolor, in the same threads and
+  sewing order. Undo brings the file's own stitches back.
+- Letters come back as text. ZigZag reads the words, finds the font they
+  were set in among the fonts on your computer, BX fonts too, and puts real
+  text in the letters' place when it sews as the file does. Type to change
+  it. If no font matches, the letters stay shapes, and you can still choose
+  text in the closest font. The words are read on your computer by
+  StitchLetter, a small model that comes with ZigZag. Your design isn't
+  sent anywhere.
+- Parts that ZigZag isn't sure of are marked, and so are parts that cut the
+  thread much more often than the file does, or leave gaps between columns.
+  Click a marker to read that part as a fill, as satin, or as its original
+  stitches. **Side by Side** and **Differences** compare the design with
+  the file it came from.
+- With an agent connected, the sparkle in the review bar has it go over a
+  stitch file made editable. It compares each part with the file's own
+  stitches, reads parts another way and puts their directions, breaks and
+  settings right. You watch it work on the canvas, with what still differs
+  marked and how close the design is in the bar. Stop it at any time; each
+  change can be undone.
+- A fill the file sews in sections, with a jump between them, comes back as
+  one shape: a head sewn around an eye, say, even where the file goes
+  straight on from the last of it to the body. So does one sewn in strips
+  that each turn a little from the last, like foil. It gets one stitch
+  direction, halfway between theirs.
+- Satins come back with their stitches lying the way the file sews them,
+  and broken into columns where the file breaks them.
+- A file sewn finer than usual keeps its shortest stitch (0.2 mm), so the
+  edges of its fills stay as smooth as they were.
+
+### Export
+
+- **File › Export › Export Sizes…** makes a design in several sizes at
+  once. Tick the hoops, and each gets a file with the design made to fill
+  it, all in one .zip with a README. Stitches are worked out again for each
+  size, not stretched. The window says how big each will be and warns about
+  letters too small to read. Agents have `export_sizes`, and the command
+  line has `zigzag convert --sizes`.
+- **Export Names…** has moved from the File menu into **File › Export**,
+  beside it.
+- ZigZag asks before exporting a design that's too big for your machine's
+  hoops. The machine may not open the file, and doesn't always say why.
+- PEN is no longer in the Export lists. It's what ZigZag sends to a Brother
+  Skitch over Bluetooth, and other Brother machines can't open it. Use PES
+  for those. **Send to Skitch** works as before.
+
+### Lettering
+
+- Satin letters are sewn as fills less often, most of all large serif and
+  heavy letters that are turned. Some letters, such as a Georgia S at an
+  angle, could be read as strokes one way up but not another.
+- Lettering in a font with a number in its name, such as a BX font called
+  "Rivermill Shelley 2 Inch", is drawn and sewn in that font instead of a
+  plain default one. Designs already saved with one come back right when
+  you open them. Thanks to Steven Horner.
+- Add a whole folder of fonts at once. The button beside the font menu, now
+  a folder with a +, offers **Add Files…**, where you can pick several, and
+  **Add Folder…**, which adds every BX, TTF, OTF and TTC font in a folder
+  and the folders inside it. Dropping a folder on the window does the same.
+  They're copied into ZigZag's own fonts, so they keep working if the folder
+  moves. The status line says how many were added and what couldn't be read.
+  Text you have selected keeps its font.
+- ZigZag can't open native BX fonts, only stitch-based ones. When you add a
+  native one, it now says what to do instead: type your text in
+  Embrilliance, export it as a PES and open that in ZigZag.
+- **Font Explorer**'s button, beside the font menu, is now a row of books.
+- Kerning on the second line of a text, and those after it, moves the letter
+  you set it on. Before, it moved the letter after, or none at all in a BX
+  font. Designs already saved open with their kerning in the right place, so
+  check the spacing of any you had adjusted to make up for it. Thanks to
+  Steven Horner.
+- Lettering in a BX font set to **Satin** no longer takes seconds to work out
+  when it's over something else. Its stitches are the font's own either way.
+  Thanks to Steven Horner.
+
+### Satin
+
+- A satin with its **End** point partway along is sewn toward it from both
+  ends, and finishes there. Before, the whole satin was sewn first, then a
+  line of running stitches went over the top of it to the point. Now the
+  thread gets to the far end out of sight, under stitches still to come,
+  each time you move the point. Letters and other satins of several columns
+  do the same, and are cut less often on the way.
+- A satin line begins at its **Start** point when that's partway along, not
+  at the nearest end.
+
+### Grid
+
+- **View › Snap to Grid** turns snapping off while the grid stays showing.
+  It's in **View Options** too, and on unless you turn it off. Thanks to
+  Pedro Henrique.
+
+### Pen and Curvature
+
+- **Settings › General › Pen and Curvature** turns snapping off for just
+  those two tools: **Smart Guides**, for guides and other objects, and
+  **Grid**, each by itself. Both are on unless you turn them off, and other
+  tools keep their snapping. Thanks to wesleydanieell
+  ([#201](https://github.com/simpsoka/zigzag/pull/201)).
+
+### Direct Selection
+
+- With **Direct Selection**, drag from empty canvas to select points with a
+  box. Shift adds to the selection and Option (Alt) takes away, as with the
+  Lasso. To pan, hold Space and drag, or use the Hand tool.
+- With **Direct Selection**, hold ⌘ (Ctrl) and drag from a corner point
+  to pull out both its handles, or from a point that has one to pull out the
+  other. Shift keeps the handle to 45° angles. ⌘-click (Ctrl-click) a point
+  to switch it between a corner and a curve. Thanks to Maarten Thomassen.
+
+### Agent
+
+- Agents can set which way a satin's stitches lie, where a satin breaks
+  into columns, its stitch pattern (satin, S-stitch, zig-zag) and its
+  threads.
+- Agents are now asked to reply in plain text, so replies in the **Agent**
+  panel (Gemini's most of all) aren't full of stray asterisks and other
+  Markdown marks.
+
+### ZigZag Connect
+
+- When a stick can't be paired, ZigZag now says why: it found the stick but
+  its code has run out or been used, it found the stick but couldn't
+  connect to it, or it found no stick at all. Each says what to try. On a
+  Mac, a link opens System Settings for the Local Network permission.
+- On Linux, a stick is found with a firewall such as ufw on. If curl isn't
+  installed, ZigZag says so.
+- If ZigZag can't find the stick, you can enter the address on the stick's
+  screen instead.
+- **Send to Machine** no longer offers **Use ZigZag Connect** for a machine
+  with Wi-Fi of its own. A stick you've already paired with one still
+  shows, and you can pair one in **Settings › ZigZag Connect**.
+- In the same window, **Instructions**, **Refresh** and **Use ZigZag
+  Connect** stay in one place while ZigZag looks for your machine. They
+  used to move when it wasn't found. While it searches, the button says
+  **Looking…**, then **Refresh** again.
+
+### Linux
+
+- ZigZag updates itself when it runs from a folder you can write to, such as
+  one in your home folder. **Update** in the toolbar downloads the new
+  version, checks it, and **Relaunch to Update** reopens ZigZag with your
+  documents as they were. Anything else you keep in the folder is left
+  alone. The version before is kept for two weeks, to go back to. Thanks to
+  Pedro Henrique.
+
+### Mac App Store
+
+- ZigZag no longer contains a private macOS call that kept it out of the
+  Mac App Store. Nothing in the app used it.
+
+### Stitch-out
+
+- Playing or dragging through the stitch-out no longer hides the fabric,
+  the grid or reference pictures around the design. Only the stitches
+  still to come are faded.
+
+### Hoops
+
+- **View › Sewing Area** draws where your hoop lets the machine sew, in the
+  hoop's own shape, and inside it the room to leave for the presser foot.
+  It's off until you turn it on.
+- ZigZag knows round hoops, and hoops with rounded corners. A design is
+  checked against the hoop's real shape: a round badge fits a round hoop,
+  and a square one that would sew past its edge is reported. Fit to Hoop,
+  Fix Issues, Export and sending to a machine all go by the shape too.
+- Brother PR machines have their 100, 130 and 160 mm round frames, and the
+  BERNINA E 16 its 90, 120 and 150 mm round hoops.
+- The Hoop menu has SewTalent and Magnetic Maggie hoops beside Mighty Hoop,
+  and Mighty Hoop's 4.375″ round.
+- On a Melco, Mighty Hoops have the sewing fields Melco's own software gives
+  them, a few millimeters smaller. Thanks to Steven Horner.
+- The Ricoma EM-1010 has the four hoops it comes with.
+
+### Contour Fill
 
 - **Contour Fill** has clearer choices. **Follow** the **Shape** or a
   **Circle**, each as **Rings** or a **Spiral**, so a spiral can follow the
   outline and rings can be round. **Coverage** is gone: one **Spacing** goes
   from 0.25 to 20 mm.
 - Contour rows can be **Even** or **Flexible**, each a smaller copy of the
-  outline. **Join** says whether a stitch leads from ring to ring or each is
-  tied off and cut, and **Start** whether a spiral begins at the center or
-  the edge.
+  outline. A long, narrow shape keeps even rows either way, as copies would
+  pile up along its sides. **Join** says whether a stitch leads from ring
+  to ring or each is tied off and cut, and **Start** whether a spiral
+  begins at the center or the edge.
 - A contour spiral that follows the shape no longer comes out messy in the
   middle of a star. Where a shape's rows part, as in an H, each part gets
   its own spiral with nothing sewn between them.
-- Contours in designs you already have sew as before, but for spirals set to
-  Open, which get these fixes. Agents can set `contour_follow`,
-  `contour_rows`, `contour_rings`, `contour_start`, `contour_corners`,
-  `contour_join_mm` and
+- Solid contours in designs you already have sew as before. Ones set to
+  **Open** keep their rows and what's beneath them, with fewer stitches
+  round curves, and their spirals get these fixes.
+- Among the panel's advanced settings, **Corners** says whether a contour's
+  rows go round inner corners, like the top of a heart, in a curve or stay
+  **Sharp**. **Join at** is where its rings are joined and **Center** what
+  its circles go round: set either to **Custom** and drag its marker.
+- With an **End** point, a contour is sewn from the middle out and finishes
+  on its outside ring, beside the point. Before, it finished in the middle
+  and a line of stitches went out across the rings. A spiral that starts at
+  the edge still finishes in the middle, whatever its End point.
+- Agents can set `contour_follow`, `contour_rows`, `contour_rings`,
+  `contour_start`, `contour_corners`, `contour_join_mm` and
   `contour_center_mm`.
-- **Corners** says whether a contour's rows go round inner corners, like the
-  top of a heart, in a curve or stay **Sharp**.
-- Choose where a contour's rings are joined (**Join at**) and what its
-  circles go round (**Center**): set either to **Custom** and drag its marker.
-- With **Direct Selection**, drag from empty canvas to select points with a
-  box. Shift adds to the selection and Option (Alt) takes away, as with the
-  Lasso. To pan, hold Space and drag, or use the Hand tool.
-- With **Direct Selection**, hold ⌘ (Ctrl) and drag from a corner point
-  to pull out both its handles, or from a point that has one to pull out the
-  other. Shift keeps the handle to 45° angles. ⌘-click (Ctrl-click) a point to switch it
-  between a corner and a curve.
+- Thanks to Maarten Thomassen for the new contour choices and spirals.
+
+### Meander and Cross-stitch
+
+- Meander and cross-stitch fills begin at their **Start** point and finish
+  at their **End** point with nothing sewn across the fill to get there.
+  With both, the thread goes from one to the other over the fill's own
+  lines. Before, a straight line crossed the fill to each point.
+
+### Appliqué
+
+- Choose the stitch that covers an appliqué's edge: **Satin**, **E stitch**
+  or **V stitch**. E and V stitches hold the fabric down themselves, so
+  there's no tack-down and one stop less. Set how far they reach in and how
+  far apart they are.
+- Under a satin cover, the **Tack-down** can be **Zigzag** as before, **E
+  stitch**, **V stitch**, a **Run** just inside the edge, or **Off**.
+- Two extras are off until you tick them. **Cutting guide** first sews the
+  outline on the appliqué fabric by itself, with a stop before it to put
+  that fabric in and one after it to cut the piece out, so the piece fits
+  the placement line. **Placement line › Sew twice** sews that line there
+  and back, so it's easier to see.
+- The cover's width, now called **Width**, and its other settings are
+  together under **Cover stitch**, at the top.
+- An appliqué broken apart is easier to read in Layers and Sequence: each
+  step has its own icon and says what it is, and steps in one thread are
+  under one thread row.
+- **Stitch › Appliqué › Add Appliqué Around** puts a piece of fabric under
+  what you've selected, reaching 3 mm past it all round, and sews it just
+  before the design. **Distance**, in the Stitch panel, moves its edge out
+  or in, whenever you like.
+- An appliqué with an **End** point has its edge sewn round from there and
+  back to it. Before, the edge was sewn round from the outline's first
+  point, then a line of stitches went straight across the fabric to the end
+  point.
+- Other appliqués in designs you already have sew as before.
+- **Sew Appliqué Steps Together › One Piece at a Time** stops for each piece
+  of fabric, whichever cover it has.
+- The Sequence no longer says **stop** where the machine goes straight on
+  from an appliqué's cover to the next object.
+- Agents can set `applique_cover`, `applique_tack`, `applique_material`,
+  `applique_place_twice` and `applique_distance_mm`, and put a piece under a
+  design with `add_applique_around`.
+- Thanks to Maarten Thomassen for the covers, tack-downs, steps and Add
+  Appliqué Around.
+
+### Run, Blanket and Couching
+
+- A **Blanket** stitch with an **End** point stays on its own line all the
+  way there. Around a closed shape it's sewn from that point and back to it.
+  Along an open line it's sewn whole, then goes back over the line to the
+  point. Before, a line of stitches went straight across the shape.
+- A **Run** with an **End** point does the same, however many times it's sewn
+  over. With a **Start** point too, a closed one goes round from there, then
+  on by the shorter way to the end. Letters in a single-line font go back
+  along their strokes.
+- **Couching** with an **End** point no longer lays yarn straight across the
+  shape to it. A closed line goes round from that point and back to it. An
+  open one finishes at the end nearer the point, as going back over yarn
+  catches it on the foot. A shape filled with yarn ends where its
+  **Sequence** does.
+- **Object › Path › Merge Run Segments** joins running stitches that touch,
+  in the same thread, into one object that's sewn without a trim between
+  them. Curves keep their points and handles. Where lines branch, the
+  thread goes back along a line to reach the rest. Pieces with a **Stop**
+  between them, or something sewn between them that they'd end up under,
+  stay as they are, and ZigZag says why. Thanks to wesleydanieell
+  ([#193](https://github.com/simpsoka/zigzag/pull/193)).
+
+### Sewing order
+
+- **Offset Path** sews its new shape just before the one it's made from,
+  also after you've changed the sewing order or when they're in a group.
+  It could be sewn last, over the design, or under the group's background.
+- **Outline Stroke**, **Create Outlines**, **Release Compound Path** and a
+  line changed to a fill keep their place in the same way.
+
+### Offset Path and Pathfinder
+
+- Straight sides stay straight on shapes whose corners all turn alike, such
+  as a hexagon or an octagon. They bulged outward.
+
+### Keeping your work safe
+
+- On a Mac, **Relaunch to Update** no longer quits when ZigZag can't keep
+  your unsaved changes, if the disk is full, say. It tells you and stays
+  open, so you can save them first.
 
 ## 0.1.27 — 2026-12-21
 

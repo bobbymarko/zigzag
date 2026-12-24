@@ -69,8 +69,21 @@ catalog to read saved traces.
 | `zigzag-editor` | Window-independent editing tools and optional wgpu rendering |
 | `zigzag-studio-ui` | Shared egui controls, icons, theme, units and canvas input |
 | `zigzag-matte` | Background removal models and optional ONNX inference |
+| `zigzag-letters` | Reading the words in a stitch file with StitchLetter |
 | `zigzag-cli` | The `zigzag` command |
 | `zigzag-mcp` | The standalone MCP bridge |
+
+StitchLetter's model is in `letters/`, with
+[a license of its own](../letters/LICENSE.txt). The code that runs it is under
+the same license as the rest. You can use the model in a copy of ZigZag you
+build for yourself, and keep it in a fork's source. An app you publish from a
+fork has to leave it out: delete the `letters` folder before you build. ZigZag
+works without it, and Make Editable leaves letters as shapes (on a Mac, the
+system's own reader still finds some).
+
+For a new version of the model, replace `letters/stitchletter.onnx` and put its
+SHA-256 in `packaging/letters.sh`. Every version stays in the repository's
+history, about 3 MB each, so add one only when it's ready for a release.
 
 ```
 zigzag/

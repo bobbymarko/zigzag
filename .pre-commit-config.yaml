@@ -6,13 +6,14 @@ repos:
     hooks:
       # Keep generated tables and binary assets out of the two fixers.
       - id: trailing-whitespace
-        exclude: &preserve '^(po/.*\.(po|pot)$|packaging/windows/messages/.*\.isl$|.*\.(tsv|zzplan|pes|pec|dst|exp|jef|vp3|pen|zhs|cse|ttf|otf|icns|ico|png|jpg|jpeg|gif|mp4)$)'
+        exclude: &preserve '^(po/.*\.(po|pot)$|packaging/windows/messages/.*\.isl$|.*\.(tsv|zzplan|pes|pec|dst|exp|jef|vp3|pen|zhs|cse|ttf|otf|onnx|icns|ico|png|jpg|jpeg|gif|mp4)$)'
       - id: end-of-file-fixer
         exclude: *preserve
       - id: check-yaml
         args: ["--unsafe"]
       - id: check-toml
       - id: check-added-large-files
+        exclude: '^letters/stitchletter\.onnx$'
       - id: check-merge-conflict
       - id: check-case-conflict
 
@@ -51,10 +52,10 @@ repos:
 
       - id: cargo-test-gui
         stages: [manual]
-        name: cargo test --features gui
+        name: cargo test --features gui,connect-direct
         description: Run the full test suite including editor/GUI and translation checks.
         entry: cargo test
         language: system
-        args: ["--locked", "--features", "gui"]
+        args: ["--locked", "--features", "gui,connect-direct"]
         files: '\.(rs|toml|po|pot)$'
         pass_filenames: false

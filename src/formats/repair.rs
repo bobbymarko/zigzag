@@ -594,22 +594,23 @@ fn remaining(d: &Design) -> Vec<String> {
 
 /// The smallest common hoop the design fits (either way round), and the
 /// machines ZigZag knows with a hoop it fits: by the rule the app picks a
-/// file's hoop by ([`smallest_hoop_fitting`]).
+/// file's hoop by ([`smallest_shaped_fitting`]).
 ///
-/// [`smallest_hoop_fitting`]: crate::machine::profile::smallest_hoop_fitting
+/// [`smallest_shaped_fitting`]: crate::machine::profile::smallest_shaped_fitting
 pub fn fits(s: &Stats) -> (Option<(f64, f64)>, Vec<String>) {
-    use crate::machine::profile::{builtin_hoops, smallest_hoop_fitting};
+    use crate::machine::profile::{builtin_hoops, smallest_shaped_fitting};
     if s.stitches == 0 {
         return (None, Vec::new());
     }
     let size = (s.width_mm, s.height_mm);
     let profiles = builtin_hoops();
-    let hoops: Vec<(f64, f64)> = profiles.iter().flat_map(|&(_, hs)| hs.iter().copied()).collect();
-    let hoop = smallest_hoop_fitting(&hoops, size, true);
+    // (Told by its size alone, so a rectangular one.)
+    let plain = profiles.iter().flat_map(|m| m.hoops).copied().filter(|h| h.shape == crate::hoop::HoopShape::Rect);
+    let hoop = smallest_shaped_fitting(plain, size, true).map(|h| h.size());
     let machines = profiles
         .iter()
-        .filter(|&&(_, hs)| smallest_hoop_fitting(hs, size, true).is_some())
-        .map(|&(name, _)| name.to_string())
+        .filter(|m| smallest_shaped_fitting(m.hoops.iter().copied(), size, true).is_some())
+        .map(|m| m.name.to_string())
         .collect();
     (hoop, machines)
 }

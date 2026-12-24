@@ -191,6 +191,13 @@ impl Studio {
                         {
                             self.prefs.save();
                         }
+                        if ui
+                            .checkbox(&mut self.prefs.show_sewing_area, tr("Sewing area"))
+                            .on_hover_text(tr("Where this hoop lets the machine sew, and inside it the room to leave for the presser foot."))
+                            .changed()
+                        {
+                            self.prefs.save();
+                        }
                         // (Run as the View menu runs them: turning the
                         // density map on also says what its colors mean.)
                         use crate::commands::Action;
@@ -254,7 +261,7 @@ impl Studio {
             // The document's machine, and the file it reads, first.
             if let Some((name, ext)) = self
                 .machine()
-                .and_then(|p| Some((p.name.clone(), p.format?)))
+                .and_then(|p| Some((p.name.clone(), p.format.filter(|f| *f != "pen")?)))
             {
                 ui.horizontal(|ui| {
                     ui.add_space(8.0);
@@ -269,7 +276,7 @@ impl Studio {
                 ui.add_space(8.0);
                 caption(ui, tr("Machine files"));
             });
-            for (ext, label) in zigzag::formats::MACHINE_FORMATS {
+            for (ext, label) in zigzag::formats::export_formats() {
                 // "PES (Brother, Baby Lock: …)": the brands, without the brackets.
                 let brands = tr(label)
                     .split_once(" (")

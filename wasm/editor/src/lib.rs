@@ -18,6 +18,7 @@ use zigzag::editor::{Editor, History};
 use zigzag::document::lettering::TextSpec;
 use zigzag::document::{Document, Placement};
 use zigzag::geom::{Bounds, FillRule, P};
+use zigzag::hoop::{Hoop, HoopShape};
 use zigzag::params::{Fabric, Kind, Params};
 use zigzag::recolor;
 use zigzag::svg::{Geometry, Part, Shape};
@@ -285,8 +286,8 @@ impl Studio {
     /// Start over with an empty document (one undo step).
     pub fn clear(&mut self) {
         let mut doc = Document::empty();
-        doc.settings.hoop = self.doc().settings.hoop;
-        doc.settings.hoop_preset = self.doc().settings.hoop_preset.clone();
+        let s = &self.doc().settings;
+        doc.settings.set_hoop(s.hoop(), s.hoop_preset.as_deref());
         self.swap_in(doc);
     }
 
@@ -802,6 +803,7 @@ impl Studio {
             "name": self.doc().name,
             "fabric": s.fabric,
             "hoop": [s.hoop.0, s.hoop.1],
+            "hoop_shape": s.hoop().shape.id(),
             "cloth": hex(s.cloth),
             "remove_overlaps": s.remove_overlaps,
             "group_colors": s.group_colors,
@@ -810,7 +812,8 @@ impl Studio {
     }
 
     /// Change the document's settings: any of `name`, `fabric`, `hoop`
-    /// (`[w, h]` mm), `cloth`, `remove_overlaps`, `group_colors`.
+    /// (`[w, h]` mm), `hoop_shape` (`rect`, `round`, `oval` or `r19`),
+    /// `cloth`, `remove_overlaps`, `group_colors`. A new size alone is rectangular.
     pub fn set_settings(&mut self, json: &str) -> Result<(), JsError> {
         let v: Value = serde_json::from_str(json).map_err(err)?;
         self.edit(|d| {
@@ -822,11 +825,20 @@ impl Studio {
             {
                 d.settings.fabric = f.to_string();
             }
-            if let Some(h) = v.get("hoop").and_then(Value::as_array)
-                && let (Some(w), Some(hh)) = (h.first().and_then(Value::as_f64), h.get(1).and_then(Value::as_f64))
-            {
-                d.settings.hoop = (w.clamp(20.0, 500.0), hh.clamp(20.0, 500.0));
-                d.settings.hoop_preset = None;
+            let size = v.get("hoop").and_then(Value::as_array).and_then(|h| {
+                Some((h.first()?.as_f64()?.clamp(20.0, 500.0), h.get(1)?.as_f64()?.clamp(20.0, 500.0)))
+            });
+            if size.is_some() || v.get("hoop_shape").is_some() {
+                let (w, h) = size.unwrap_or(d.settings.hoop);
+                let shape = match v.get("hoop_shape") {
+                    Some(id) => id.as_str().and_then(HoopShape::parse).ok_or_else(|| anyhow::anyhow!("Invalid hoop shape"))?,
+                    None => HoopShape::Rect,
+                };
+                anyhow::ensure!(shape != HoopShape::Round || w == h, "A round hoop must be as wide as it is high");
+                let hoop = Hoop::new(w, h, shape);
+                if d.settings.hoop() != hoop {
+                    d.settings.set_hoop(hoop, None);
+                }
             }
             if let Some(c) = v.get("cloth").and_then(Value::as_str).and_then(parse_hex) {
                 d.settings.cloth = c;
@@ -1027,6 +1039,21 @@ impl Studio {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn clearing_preserves_the_resolved_hoop_and_resizing_replaces_it() {
+        let mut studio = Studio::new();
+        studio.set_settings(r#"{"hoop":[100,100],"hoop_shape":"round"}"#).unwrap();
+        studio.clear();
+        assert_eq!(studio.doc().settings.hoop().shape, HoopShape::Round);
+        assert_eq!(serde_json::from_str::<Value>(&studio.settings()).unwrap()["hoop_shape"], "round");
+        studio.set_settings(r#"{"hoop":[140,180]}"#).unwrap();
+        let svg = studio.to_svg().unwrap();
+        let saved = Document::from_svg(&svg, "new", None).unwrap();
+        assert_eq!(saved.settings.hoop(), Hoop::rect(140., 180.));
+        studio.set_settings(r#"{"hoop_shape":"r19"}"#).unwrap();
+        assert_eq!(studio.doc().settings.hoop().shape, HoopShape::Rounded { radius: 19. });
+    }
 
     #[test]
     fn manual_hoop_sizes_do_not_restore_a_previous_preset() {

@@ -208,7 +208,7 @@ pub fn changes(tool: &str, args: &serde_json::Value) -> bool {
         // (These aren't read-only to the undo history, but they change
         // nothing that's sewn.)
         "review_design" | "select" | "offer_choices" | "ask_teach_or_do" | "show_comparison" | "save_variant"
-        | "start_variants" | "resolve_note" | "switch_document" | "save" | "export" | "export_names"
+        | "start_variants" | "resolve_note" | "switch_document" | "save" | "export" | "export_names" | "export_sizes"
         | "send_to_machine" | "send_to_skitch" | "make_picture" => false,
         _ => !crate::tools::is_read_only_tool(tool),
     }

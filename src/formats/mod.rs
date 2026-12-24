@@ -35,6 +35,12 @@ pub const MACHINE_FORMATS: [(&str, &str); 7] = [
     ("pen", "PEN (Brother Skitch over Bluetooth)"),
 ];
 
+/// The [`MACHINE_FORMATS`] Export offers. Not PEN: that's what's sent to a
+/// Skitch over Bluetooth, and no machine opens it from a USB stick.
+pub fn export_formats() -> impl Iterator<Item = (&'static str, &'static str)> {
+    MACHINE_FORMATS.into_iter().filter(|f| f.0 != "pen")
+}
+
 /// Machine files ZigZag can open.
 pub const READABLE_FORMATS: [&str; 8] = ["pes", "pec", "dst", "exp", "jef", "vp3", "zhs", "cse"];
 
@@ -748,6 +754,12 @@ pub fn object_ranges(d: &Design, ext: &str, opt: &ExportOptions) -> Option<Vec<O
         stitch += is_stitch as usize;
     }
     Some(out)
+}
+
+/// The outline of the needle positions as written, in mm. Jumps and trims
+/// don't pierce the fabric. Locks and rounded intermediate stitches do.
+pub fn sewn_hull_mm(cmds: &[Cmd]) -> Vec<(f64, f64)> {
+    crate::hoop::hull(cmds.iter().filter(|c| c.op == Op::Stitch).map(|c| (c.x / 10.0, c.y / 10.0)).collect())
 }
 
 /// Bounds over every command position (pyembroidery's `pattern.bounds()`).

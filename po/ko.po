@@ -7,7 +7,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: src/studio/commands.rs src/studio/theme_preview.rs
+#: src/studio/commands.rs src/studio/teach.rs src/studio/theme_preview.rs
 msgid "File"
 msgstr "파일"
 
@@ -43,7 +43,7 @@ msgstr "가져오기…"
 msgid "Import Reference Image…"
 msgstr "참조 이미지 가져오기…"
 
-#: src/studio/commands.rs src/studio/library.rs src/studio/personalise.rs src/studio/share.rs src/studio/threads.rs src/studio/update.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/transfer.rs
+#: src/studio/commands.rs src/studio/library.rs src/studio/personalise.rs src/studio/share.rs src/studio/sizes.rs src/studio/threads.rs src/studio/update.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/transfer.rs
 msgid "Close"
 msgstr "닫기"
 
@@ -75,33 +75,29 @@ msgstr "내보내기"
 msgid "Your Machine…"
 msgstr "내 자수기…"
 
-#: src/studio/commands.rs
+#: src/formats/mod.rs src/studio/commands.rs
 msgid "PES (Brother, Baby Lock: PE800, PE900, Skitch USB)"
 msgstr "PES (Brother, Baby Lock: PE800, PE900, Skitch USB)"
 
-#: src/studio/commands.rs
+#: src/formats/mod.rs src/studio/commands.rs
 msgid "DST (Tajima: most commercial machines)"
 msgstr "DST (Tajima: 대부분의 업무용 자수기)"
 
-#: src/studio/commands.rs
+#: src/formats/mod.rs src/studio/commands.rs
 msgid "EXP (Melco, Bernina)"
 msgstr "EXP (Melco, Bernina)"
 
-#: src/studio/commands.rs
+#: src/formats/mod.rs src/studio/commands.rs
 msgid "JEF (Janome, Elna)"
 msgstr "JEF (Janome, Elna)"
 
-#: src/studio/commands.rs
+#: src/formats/mod.rs src/studio/commands.rs
 msgid "VP3 (Husqvarna Viking, Pfaff)"
 msgstr "VP3 (Husqvarna Viking, Pfaff)"
 
-#: src/studio/commands.rs
+#: src/formats/mod.rs src/studio/commands.rs
 msgid "PEC (Brother, stitches only)"
 msgstr "PEC (Brother, 스티치만)"
-
-#: src/studio/commands.rs
-msgid "PEN (Brother Skitch over Bluetooth)"
-msgstr "PEN (Bluetooth로 Brother Skitch)"
 
 #: src/studio/commands.rs
 msgid "Production Worksheet (HTML)…"
@@ -115,9 +111,13 @@ msgstr "시험 영역 내보내기…"
 msgid "Export All Formats…"
 msgstr "모든 형식 내보내기…"
 
-#: src/studio/commands.rs
+#: src/studio/commands.rs src/studio/teach.rs
 msgid "Export Names…"
 msgstr "이름 내보내기…"
+
+#: src/studio/commands.rs
+msgid "Export Sizes…"
+msgstr "크기별 내보내기…"
 
 #: src/studio/commands.rs src/studio/template_ui.rs
 msgid "Print"
@@ -299,6 +299,10 @@ msgstr "새틴 너비로 좁히기"
 msgid "Release Compound Path"
 msgstr "컴파운드 패스 풀기"
 
+#: src/studio/commands.rs src/studio/dock.rs
+msgid "Merge Run Segments"
+msgstr "런 세그먼트 병합"
+
 #: src/studio/commands.rs
 msgid "Simplify…"
 msgstr "단순화…"
@@ -471,15 +475,15 @@ msgstr "스티치"
 msgid "Stitch Type"
 msgstr "스티치 유형"
 
-#: src/studio/commands.rs src/studio/dock.rs src/studio/theme_preview.rs src/studio/thread_parts.rs src/studio/threads.rs src/studio/widgets.rs
+#: src/studio/commands.rs src/studio/convert_review.rs src/studio/dock.rs src/studio/theme_preview.rs src/studio/thread_parts.rs src/studio/threads.rs src/studio/widgets.rs
 msgid "Fill"
 msgstr "채우기"
 
-#: src/editor/tools/brush.rs src/editor/tools/pen.rs src/studio/commands.rs src/studio/dock.rs src/studio/theme_preview.rs src/studio/trace_ui/controls.rs src/studio/widgets.rs
+#: src/editor/tools/brush.rs src/editor/tools/pen.rs src/studio/commands.rs src/studio/convert_review.rs src/studio/dock.rs src/studio/theme_preview.rs src/studio/trace_ui/controls.rs src/studio/widgets.rs
 msgid "Satin"
 msgstr "새틴"
 
-#: src/editor/tools/brush.rs src/studio/commands.rs src/studio/dock.rs src/studio/lettering.rs src/studio/trace_ui/controls.rs src/studio/widgets.rs
+#: src/editor/tools/brush.rs src/studio/commands.rs src/studio/convert_review.rs src/studio/dock.rs src/studio/lettering.rs src/studio/trace_ui/controls.rs src/studio/widgets.rs
 msgid "Run"
 msgstr "런"
 
@@ -540,8 +544,8 @@ msgid "Break into Columns"
 msgstr "열로 나누기"
 
 #: src/studio/commands.rs
-msgid "Add Appliqué Around…"
-msgstr "주위에 아플리케 추가…"
+msgid "Add Appliqué Around"
+msgstr "주위에 아플리케 추가"
 
 #: src/studio/commands.rs
 msgid "Break Apart Appliqué"
@@ -631,7 +635,7 @@ msgstr "화면에 맞추기"
 msgid "Actual Size"
 msgstr "실제 크기"
 
-#: src/limits.rs src/studio/chrome.rs src/studio/commands.rs src/studio/trace_ui/controls.rs
+#: src/limits.rs src/studio/chrome.rs src/studio/commands.rs src/studio/convert_review.rs src/studio/trace_ui/controls.rs
 msgid "Shapes"
 msgstr "도형"
 
@@ -702,6 +706,10 @@ msgstr "바늘 땀"
 #: src/studio/commands.rs
 msgid "Jump Stitches"
 msgstr "점프 스티치"
+
+#: src/studio/commands.rs
+msgid "Sewing Area"
+msgstr "자수 영역"
 
 #: src/studio/commands.rs
 msgid "Density Map"
@@ -842,6 +850,10 @@ msgstr "설정…"
 #: src/studio/commands.rs src/studio/update.rs
 msgid "Quit ZigZag"
 msgstr "ZigZag 종료"
+
+#: src/formats/mod.rs
+msgid "PEN (Brother Skitch over Bluetooth)"
+msgstr "PEN (Bluetooth로 Brother Skitch)"
 
 #: src/machine/profile.rs
 msgid "Bluetooth (Brother Skitch)"
@@ -1575,8 +1587,8 @@ msgid "Design is {w} × {h} mm; the hoop sews {hoop_w} × {hoop_h} mm. Turned a 
 msgstr "디자인이 자수틀보다 큼: 디자인은 {w} × {h} mm이고, 자수틀이 수놓을 수 있는 범위는 {hoop_w} × {hoop_h} mm입니다. 90도 돌리면 맞습니다."
 
 #: src/issue_text.rs
-msgid "Design fits the hoop but isn't centered in it."
-msgstr "디자인이 자수틀에 맞지만 중앙에 있지 않습니다."
+msgid "Outside the hoop's sewing field where it sits: moved to the center, it fits."
+msgstr "현재 위치가 자수 영역 밖에 있습니다. 가운데로 옮기면 들어갑니다."
 
 #: src/issue_text.rs
 msgid "Close to the hoop's edge: {room} mm away; leave {limit} mm for the presser foot: make it smaller, or use a bigger hoop."
@@ -1585,6 +1597,14 @@ msgstr "자수틀 가장자리에 가까움: {room} mm 떨어져 있습니다. �
 #: src/issue_text.rs
 msgid "Close to the hoop's edge: {room} mm away; leave {limit} mm for the presser foot: turn it a quarter turn, which leaves that."
 msgstr "자수틀 가장자리에 가까움: {room} mm 떨어져 있습니다. 노루발을 위해 {limit} mm를 남기세요. 90도 돌리면 그만큼 남습니다."
+
+#: src/issue_text.rs
+msgid "Part of the design is outside the hoop's sewing field: a round hoop, or one with rounded corners, leaves its corners unsewn."
+msgstr "디자인의 일부가 자수 영역 밖에 있습니다. 원형 프레임이나 모서리가 둥근 프레임에서는 모서리가 자수되지 않습니다."
+
+#: src/issue_text.rs
+msgid "Part of the design is outside the hoop's sewing field: a round hoop, or one with rounded corners, leaves its corners unsewn. Turned a quarter turn, it fits."
+msgstr "디자인의 일부가 자수 영역 밖에 있습니다. 원형 프레임이나 모서리가 둥근 프레임에서는 모서리가 자수되지 않습니다. 90도 회전하면 들어갑니다."
 
 #: src/issue_text.rs
 msgid "Covered by objects on top; it won't be sewn."
@@ -2814,6 +2834,16 @@ msgstr "시안 · {when} 승인됨"
 msgid "Proof · Changes asked for {when}"
 msgstr "시안 · {when} 수정 요청됨"
 
+#: src/editor/machines.rs
+msgctxt "hoop"
+msgid "round"
+msgstr "원형"
+
+#: src/editor/machines.rs
+msgctxt "hoop"
+msgid "oval"
+msgstr "타원형"
+
 #: src/editor/machines.rs src/studio/dock.rs src/studio/patterns.rs
 msgid "Custom"
 msgstr "사용자 지정"
@@ -3691,6 +3721,10 @@ msgid "This object's stitches can't be edited one by one."
 msgstr "이 오브젝트의 스티치는 하나씩 편집할 수 없습니다."
 
 #: src/editor/tools/stitch_edit.rs
+msgid "Editing the stitches of \"{name}\": its cover. Tick Underlay for its placement line. Esc when done."
+msgstr "‘{name}’의 스티치를 편집하는 중입니다: 덮개. 배치선은 언더레이를 체크하면 나옵니다. 마치면 Esc."
+
+#: src/editor/tools/stitch_edit.rs
 msgid "Editing the stitches of \"{name}\": its satin cover. Tick Underlay for its placement line and tack-down. Esc when done."
 msgstr "‘{name}’의 스티치를 편집하는 중입니다: 가장자리 새틴. 위치 선과 고정 스티치는 언더레이를 체크하면 나옵니다. 마치면 Esc."
 
@@ -3817,7 +3851,7 @@ msgstr[0] "오브젝트 {n}개의 스티치 편집 내용이 사라졌습니다.
 msgid "Version {version} · SVG to machine embroidery"
 msgstr "버전 {version} · SVG를 기계 자수로"
 
-#: src/studio/about.rs src/studio/distort.rs src/studio/fonts.rs src/studio/layout.rs src/studio/path_tools.rs src/studio/rotate.rs src/studio/rulers.rs src/studio/shapes.rs src/studio/shortcuts.rs src/studio/simplify.rs src/studio/support.rs src/studio/update.rs
+#: src/studio/about.rs src/studio/convert_review.rs src/studio/distort.rs src/studio/fonts.rs src/studio/layout.rs src/studio/path_tools.rs src/studio/rotate.rs src/studio/rulers.rs src/studio/shapes.rs src/studio/shortcuts.rs src/studio/simplify.rs src/studio/support.rs src/studio/update.rs
 msgid "OK"
 msgstr "확인"
 
@@ -3853,7 +3887,7 @@ msgstr "계정"
 msgid "Screen name"
 msgstr "표시 이름"
 
-#: src/studio/account.rs src/studio/agent.rs src/studio/distort.rs src/studio/font_explorer.rs src/studio/layout.rs src/studio/lettering.rs src/studio/library.rs src/studio/path_tools.rs src/studio/patterns.rs src/studio/recolor_artwork.rs src/studio/rehearse/live.rs src/studio/rotate.rs src/studio/rulers.rs src/studio/shapes.rs src/studio/shortcuts.rs src/studio/simplify.rs src/studio/support.rs src/studio/swatches.rs src/studio/tabs.rs src/studio/teach.rs src/studio/template_ui.rs src/studio/test_region.rs src/studio/thread_match.rs src/studio/trace_ui.rs src/studio/update.rs src/studio/wlan.rs src/studio/wlan/connect.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/setup.rs src/studio/wlan/queue.rs
+#: src/studio/account.rs src/studio/agent.rs src/studio/distort.rs src/studio/font_explorer.rs src/studio/layout.rs src/studio/lettering.rs src/studio/library.rs src/studio/machine_export.rs src/studio/path_tools.rs src/studio/patterns.rs src/studio/recolor_artwork.rs src/studio/rehearse/live.rs src/studio/rotate.rs src/studio/rulers.rs src/studio/shapes.rs src/studio/shortcuts.rs src/studio/simplify.rs src/studio/support.rs src/studio/swatches.rs src/studio/tabs.rs src/studio/teach.rs src/studio/template_ui.rs src/studio/test_region.rs src/studio/thread_match.rs src/studio/trace_ui.rs src/studio/update.rs src/studio/wlan.rs src/studio/wlan/connect.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/setup.rs src/studio/wlan/queue.rs
 msgid "Cancel"
 msgstr "취소"
 
@@ -3940,6 +3974,75 @@ msgstr "이 Mac에서 공유할 때 생성된 게스트 계정을 영구적으�
 #: src/studio/account.rs
 msgid "Delete Permanently"
 msgstr "영구 삭제"
+
+#: src/studio/add_fonts.rs src/studio/fonts.rs
+msgid "Added the font “{name}”."
+msgstr "서체 “{name}”을(를) 추가했습니다."
+
+#: src/studio/add_fonts.rs
+msgid "Added {n} font."
+msgid_plural "Added {n} fonts."
+msgstr[0] "서체 {n}개를 추가했습니다."
+
+#: src/studio/add_fonts.rs
+msgid "Couldn't read {n} native BX font."
+msgid_plural "Couldn't read {n} native BX fonts."
+msgstr[0] "네이티브 BX 서체 {n}개를 읽을 수 없습니다."
+
+#: src/studio/add_fonts.rs
+msgid "Type your text in Embrilliance, export it as a PES and open that here."
+msgstr "Embrilliance에서 텍스트를 입력하고 PES로 내보낸 다음 여기에서 여십시오."
+
+#: src/studio/add_fonts.rs
+msgid "Couldn't read {n} file as a font: {files}."
+msgid_plural "Couldn't read {n} files as fonts: {files}."
+msgstr[0] "파일 {n}개를 서체로 읽을 수 없습니다: {files}."
+
+#: src/studio/add_fonts.rs
+msgid "Couldn't add {files}: {error}."
+msgstr "{files}을(를) 추가할 수 없습니다: {error}."
+
+#: src/studio/add_fonts.rs
+msgid "Left out {n} font with another's name: {files}."
+msgid_plural "Left out {n} fonts with another's name: {files}."
+msgstr[0] "다른 서체와 이름이 같은 서체 {n}개를 제외했습니다: {files}."
+
+#: src/studio/add_fonts.rs
+msgid "{n} font was in the font menu already."
+msgid_plural "{n} fonts were in the font menu already."
+msgstr[0] "서체 {n}개는 이미 서체 메뉴에 있습니다."
+
+#: src/studio/add_fonts.rs
+msgid "No BX, TTF or OTF fonts in {folder}."
+msgstr "{folder}에 BX, TTF, OTF 서체가 없습니다."
+
+#: src/studio/add_fonts.rs
+msgid "{files} and {n} more"
+msgstr "{files} 외 {n}개"
+
+#: src/studio/add_fonts.rs src/studio/commands.rs
+msgid "Fonts"
+msgstr "서체"
+
+#: src/studio/add_fonts.rs
+msgid "BX fonts"
+msgstr "BX 서체"
+
+#: src/studio/add_fonts.rs
+msgid "Couldn't add the fonts: {error}"
+msgstr "서체를 추가할 수 없습니다: {error}"
+
+#: src/studio/add_fonts.rs src/studio/fonts.rs
+msgid "There's no folder to keep fonts in"
+msgstr "서체를 보관할 폴더가 없습니다"
+
+#: src/studio/add_fonts.rs
+msgid "Adding fonts…"
+msgstr "서체 추가 중…"
+
+#: src/studio/add_fonts.rs src/studio/export_all.rs src/studio/sizes.rs
+msgid "it stopped before it was done"
+msgstr "끝나기 전에 멈췄습니다"
 
 #: src/studio/agent.rs
 msgid "in Terminal"
@@ -4824,6 +4927,16 @@ msgid "Not all of these lines are used yet. {reason}"
 msgstr "아직 사용되지 않는 선이 있습니다. {reason}"
 
 #: src/studio/applique_steps.rs
+msgid "Sewing {n} step together: every placement line, a stop, then each piece sewn down with a stop before the next. Lay each piece of fabric down at its stop."
+msgid_plural "Sewing {n} steps together: every placement line, a stop, then each piece sewn down with a stop before the next. Lay each piece of fabric down at its stop."
+msgstr[0] "{n}개 단계를 함께 박습니다: 모든 배치선, 정지, 그다음 원단을 한 장씩 박고 다음 장 전에 정지. 정지할 때마다 원단을 한 장씩 올리세요."
+
+#: src/studio/applique_steps.rs
+msgid "Sewing {n} step together: every placement line, a stop, then every cover. Each step's thread and settings are its own."
+msgid_plural "Sewing {n} steps together: every placement line, a stop, then every cover. Each step's thread and settings are its own."
+msgstr[0] "{n}개 단계를 함께 박습니다: 모든 배치선, 정지, 그다음 모든 덮개. 각 단계의 실과 설정은 따로입니다."
+
+#: src/studio/applique_steps.rs
 msgid "Sewing {n} step together: every placement line, a stop, then each tack-down with a stop after it, then every cover. Lay each piece of fabric down at its stop."
 msgid_plural "Sewing {n} steps together: every placement line, a stop, then each tack-down with a stop after it, then every cover. Lay each piece of fabric down at its stop."
 msgstr[0] "{n}개 단계를 함께 박습니다: 모든 배치선, 정지, 각 가봉 뒤에 정지, 그다음 모든 덮개. 정지할 때마다 원단을 한 장씩 올리세요."
@@ -4834,9 +4947,13 @@ msgid_plural "Sewing {n} steps together: every placement line, a stop, every tac
 msgstr[0] "{n}개 단계를 함께 박습니다: 모든 배치선, 정지, 모든 가봉, 정지, 그다음 모든 덮개. 각 단계의 실과 설정은 따로입니다."
 
 #: src/studio/applique_steps.rs
-msgid "Broke it into its placement line, tack-down and cover, sewn as before with a stop after the first two. Each step's thread and settings are its own."
-msgid_plural "Broke {n} appliqués into their placement lines, tack-downs and covers, sewn as before. Each step's thread and settings are its own."
-msgstr[0] "아플리케 {n}개를 배치선, 가봉, 덮개로 분리했습니다. 이전처럼 처음 두 단계 뒤에 멈춥니다. 각 단계의 실과 설정은 따로입니다."
+msgid "Broke the appliqué into its steps, sewn as before."
+msgid_plural "Broke {n} appliqués into their steps, sewn as before."
+msgstr[0] "아플리케 {n}개를 단계별로 분리했습니다. 이전처럼 박습니다."
+
+#: src/studio/applique_steps.rs
+msgid "Each outline is sewn first, with a stop to cut the piece out."
+msgstr "각 윤곽선을 먼저 박고, 조각을 오려내도록 멈춥니다."
 
 #: src/studio/applique_steps.rs
 msgid "The text is outlines now: Type › Convert to Text makes it one text again."
@@ -4952,7 +5069,7 @@ msgstr "탐색기에서 보기"
 msgid "Show in Folder"
 msgstr "폴더에서 보기"
 
-#: src/studio/browse.rs src/studio/personalise.rs src/studio/test_region.rs
+#: src/studio/browse.rs src/studio/convert_review.rs src/studio/personalise.rs src/studio/sizes.rs src/studio/test_region.rs
 msgid "{n} stitch"
 msgid_plural "{n} stitches"
 msgstr[0] "{n}땀"
@@ -5035,7 +5152,7 @@ msgstr "내보낸 파일에서 이 제한을 부르는 이름입니다. 예: 가
 msgid "Check by the limits in a stitch limits file (.json): a shop's, or your own from another computer."
 msgstr "스티치 제한 파일(.json)의 제한으로 검사합니다: 가게의 파일이나 다른 컴퓨터에서 만든 내 파일."
 
-#: src/studio/check_limits.rs src/studio/settings.rs src/studio/test_region.rs
+#: src/studio/check_limits.rs src/studio/settings.rs src/studio/sizes.rs src/studio/test_region.rs
 msgid "Export…"
 msgstr "내보내기…"
 
@@ -5114,6 +5231,14 @@ msgstr "바늘 땀"
 #: src/studio/chrome.rs
 msgid "Jump stitches"
 msgstr "점프 스티치"
+
+#: src/studio/chrome.rs src/studio/sew.rs
+msgid "Sewing area"
+msgstr "자수 영역"
+
+#: src/studio/chrome.rs
+msgid "Where this hoop lets the machine sew, and inside it the room to leave for the presser foot."
+msgstr "이 자수틀에서 기계가 수놓을 수 있는 영역과, 그 안쪽에 노루발을 위해 남겨 둘 여유입니다."
 
 #: src/studio/chrome.rs
 msgid "Density map"
@@ -5339,11 +5464,11 @@ msgstr "모두 수정"
 msgid "The agent is working"
 msgstr "에이전트 작업 중"
 
-#: src/studio/chrome.rs src/studio/dock.rs src/studio/issue_spot.rs
+#: src/studio/chrome.rs src/studio/convert_review.rs src/studio/dock.rs src/studio/issue_spot.rs
 msgid "Ask {agent}"
 msgstr "{agent}에게 요청"
 
-#: src/studio/chrome.rs
+#: src/studio/chrome.rs src/studio/convert_review.rs
 msgid "Ask {agent} to fix these in the design"
 msgstr "{agent}에게 디자인의 이 문제 수정 요청"
 
@@ -5432,10 +5557,6 @@ msgstr "SVG 아트워크"
 msgid "Images to trace"
 msgstr "따라 그릴 이미지"
 
-#: src/studio/commands.rs src/studio/fonts.rs
-msgid "Fonts"
-msgstr "서체"
-
 #: src/studio/commands.rs
 msgid "{file} isn't there any more."
 msgstr "{file}이(가) 더 이상 없습니다."
@@ -5464,6 +5585,136 @@ msgstr "두꺼운 곳 없음: 제곱밀리미터당 실 최대 {peak} mm."
 msgid "Yellow: over {thick} mm of thread a square millimetre, {yellow}% of the stitching. Red: over {piled}, where Issues says it piles up, {red}% (most {peak})."
 msgstr "노랑: 제곱밀리미터당 실 {thick} mm 초과, 자수의 {yellow}%. 빨강: {piled} 초과, 문제에서 실이 쌓인다고 하는 곳, {red}% (최대 {peak})."
 
+#: src/studio/convert_review.rs
+msgid "“{text}” in {font}"
+msgstr "“{text}” ({font})"
+
+#: src/studio/convert_review.rs src/studio/lettering.rs src/studio/personalise.rs
+msgid "Text"
+msgstr "텍스트"
+
+#: src/studio/convert_review.rs
+msgid "Each letter a shape of its own"
+msgstr "글자마다 따로 된 도형"
+
+#: src/studio/convert_review.rs
+msgid "Rows of stitches"
+msgstr "땀이 줄지어 놓임"
+
+#: src/studio/convert_review.rs
+msgid "Stitches swing from side to side"
+msgstr "좌우로 오가는 땀"
+
+#: src/studio/convert_review.rs
+msgid "Original Stitches"
+msgstr "원본 땀"
+
+#: src/studio/convert_review.rs
+msgid "Kept exactly as sewn"
+msgstr "수놓은 그대로 유지"
+
+#: src/studio/convert_review.rs
+msgid "A single line of stitches"
+msgstr "한 줄로 된 땀"
+
+#: src/studio/convert_review.rs
+msgid "Couldn't change that part: {error}"
+msgstr "이 부분을 변경할 수 없습니다: {error}"
+
+#: src/studio/convert_review.rs src/studio/recolor_artwork.rs src/studio/review.rs src/studio/trace_ui.rs
+msgid "Original"
+msgstr "원본"
+
+#: src/studio/convert_review.rs
+msgid "Editable"
+msgstr "편집 가능"
+
+#: src/studio/convert_review.rs
+msgid "Make Editable"
+msgstr "편집 가능하게"
+
+#: src/studio/convert_review.rs
+msgid "Your design is editable: {n} object. Save it to keep it that way."
+msgid_plural "Your design is editable: {n} objects. Save it to keep it that way."
+msgstr[0] "디자인을 편집할 수 있습니다: 오브젝트 {n}개. 이대로 유지하려면 저장하세요."
+
+#: src/studio/convert_review.rs
+msgid "No clear shapes in this file"
+msgstr "이 파일에 뚜렷한 도형이 없습니다"
+
+#: src/studio/convert_review.rs
+msgid "Its stitches are as they were, and still sew."
+msgstr "땀은 그대로이며 계속 수놓을 수 있습니다."
+
+#: src/studio/convert_review.rs
+msgid "This file has stitches only"
+msgstr "이 파일에는 땀만 있습니다"
+
+#: src/studio/convert_review.rs
+msgid "Make it editable to change its shapes, sizes and stitch types."
+msgstr "편집 가능하게 하면 도형, 크기, 스티치 종류를 바꿀 수 있습니다."
+
+#: src/studio/convert_review.rs src/studio/crash.rs
+msgid "Not Now"
+msgstr "나중에"
+
+#: src/studio/convert_review.rs
+msgid "{n}% match"
+msgstr "{n}% 일치"
+
+#: src/studio/convert_review.rs
+msgid "{n} part to check"
+msgid_plural "{n} parts to check"
+msgstr[0] "확인할 부분 {n}개"
+
+#: src/studio/convert_review.rs
+msgid "Nothing left to check"
+msgstr "확인할 부분 없음"
+
+#: src/studio/convert_review.rs src/studio/font_explorer.rs src/studio/review.rs
+msgid "Side by Side"
+msgstr "나란히"
+
+#: src/studio/convert_review.rs
+msgid "Differences"
+msgstr "차이"
+
+#: src/studio/convert_review.rs src/studio/dock.rs src/studio/personalise.rs src/studio/review.rs src/studio/sew.rs src/studio/sizes.rs src/studio/wlan.rs
+msgid "Stop"
+msgstr "정지"
+
+#: src/studio/convert_review.rs src/studio/settings.rs src/studio/sew.rs src/studio/stitch_edit.rs src/studio/wlan/connect/firmware.rs
+msgid "Done"
+msgstr "완료"
+
+#: src/studio/convert_review.rs
+msgid "No clear shape here, so its stitches are as they were sewn."
+msgstr "뚜렷한 도형이 없어 땀을 수놓은 그대로 두었습니다."
+
+#: src/studio/convert_review.rs
+msgid "Too wide or too winding to be all satin."
+msgstr "전체를 새틴으로 하기에는 너무 넓거나 구불구불합니다."
+
+#: src/studio/convert_review.rs
+msgid "This sews differently from the original."
+msgstr "원본과 다르게 수놓입니다."
+
+#: src/studio/convert_review.rs
+msgid "Letters, read as text. Check the words and the font."
+msgstr "글자를 텍스트로 읽었습니다. 단어와 서체를 확인하세요."
+
+#: src/studio/convert_review.rs
+msgid "These look like letters, but no font here matches them exactly."
+msgstr "글자처럼 보이지만 정확히 맞는 서체가 없습니다."
+
+#: src/studio/convert_review.rs
+msgid "Looks Right"
+msgstr "맞음"
+
+#: src/studio/convert_review.rs
+msgid "ZigZag’s guess"
+msgstr "ZigZag의 추측"
+
 #: src/studio/crash.rs
 msgid "Crash logs are kept in {folder}."
 msgstr "충돌 로그는 {folder}에 보관됩니다."
@@ -5483,10 +5734,6 @@ msgstr "무엇이 잘못되었는지 짧은 로그를 남겨 두었습니다. �
 #: src/studio/crash.rs
 msgid "Report on GitHub…"
 msgstr "GitHub에 보고…"
-
-#: src/studio/crash.rs
-msgid "Not Now"
-msgstr "나중에"
 
 #: src/studio/crash.rs src/studio/mcp_chip.rs src/studio/settings.rs
 msgid "Show Log"
@@ -6093,10 +6340,6 @@ msgstr "이름 변경: {name}."
 msgid "Couldn't rename it: {error}."
 msgstr "이름을 변경할 수 없습니다: {error}."
 
-#: src/studio/dock.rs src/studio/personalise.rs src/studio/review.rs src/studio/sew.rs src/studio/wlan.rs
-msgid "Stop"
-msgstr "정지"
-
 #: src/studio/dock.rs src/studio/widgets.rs
 msgid "Fewer Stitch Types"
 msgstr "스티치 유형 줄이기"
@@ -6406,24 +6649,6 @@ msgstr "줄 간격이 어디서나 같습니다"
 msgid "Each row is a smaller copy of the outline, closer together where the shape is narrow. A shape without one clear middle, like an H, gets even rows."
 msgstr "각 줄은 윤곽을 줄인 모양이며 도형이 좁은 곳에서 더 촘촘합니다. H처럼 뚜렷한 가운데가 없는 도형은 균일한 줄이 됩니다."
 
-#: src/studio/dock.rs
-msgctxt "rows"
-msgid "Round"
-msgstr "둥글게"
-
-#: src/studio/dock.rs
-msgctxt "rows"
-msgid "Sharp"
-msgstr "뾰족하게"
-
-#: src/studio/dock.rs
-msgid "The rows go round inner corners in a curve, like at the top of a heart"
-msgstr "하트 위쪽처럼 안쪽 모서리를 줄이 곡선으로 돕니다"
-
-#: src/studio/dock.rs
-msgid "The rows keep inner corners sharp. A spiral may divide there, a heart into two."
-msgstr "줄이 안쪽 모서리를 뾰족하게 유지합니다. 나선이 그곳에서 나뉠 수 있으며 하트는 둘이 됩니다."
-
 #: src/studio/dock.rs src/studio/rehearse.rs src/studio/sew.rs
 msgid "Start"
 msgstr "시작"
@@ -6464,6 +6689,28 @@ msgid "Each ring is tied off and cut, so nothing shows between them. Takes longe
 msgstr "고리마다 매듭짓고 잘라 사이에 아무것도 보이지 않습니다. 수놓는 시간이 더 걸립니다."
 
 #: src/studio/dock.rs
+msgid "Distance between the rows"
+msgstr "줄 사이의 거리"
+
+#: src/studio/dock.rs
+msgctxt "rows"
+msgid "Round"
+msgstr "둥글게"
+
+#: src/studio/dock.rs
+msgctxt "rows"
+msgid "Sharp"
+msgstr "뾰족하게"
+
+#: src/studio/dock.rs
+msgid "The rows go round inner corners in a curve, like at the top of a heart"
+msgstr "하트 위쪽처럼 안쪽 모서리를 줄이 곡선으로 돕니다"
+
+#: src/studio/dock.rs
+msgid "The rows keep inner corners sharp. A spiral may divide there, a heart into two."
+msgstr "줄이 안쪽 모서리를 뾰족하게 유지합니다. 나선이 그곳에서 나뉠 수 있으며 하트는 둘이 됩니다."
+
+#: src/studio/dock.rs
 msgid "Join at"
 msgstr "연결 위치"
 
@@ -6486,10 +6733,6 @@ msgstr "원이 도형의 가운데를 중심으로 돕니다"
 #: src/studio/dock.rs
 msgid "Drag the marker in the shape to where the circles should have their center"
 msgstr "도형 안의 표시를 원의 중심이 될 곳으로 끄세요"
-
-#: src/studio/dock.rs
-msgid "Distance between the rows"
-msgstr "줄 사이의 거리"
 
 #: src/studio/dock.rs
 msgid "Distance between prongs"
@@ -6588,40 +6831,12 @@ msgid "Sew with the couching foot \"Y\" and the yarn threaded through it, at 350
 msgstr "카우칭 노루발 \"Y\"에 털실을 끼우고 분당 350땀으로 수를 놓으세요. 선마다 시작 전에 기계가 멈춥니다."
 
 #: src/studio/dock.rs
-msgid "Sews the outline on the appliqué fabric alone, then the machine stops to cut the piece out (Break Apart Appliqué)."
-msgstr "아플리케 원단에 윤곽선만 박고, 조각을 오려 낼 수 있게 기계가 멈춥니다(아플리케 분리)."
+msgid "Distance"
+msgstr "거리"
 
 #: src/studio/dock.rs
-msgid "Sews the placement line alone, then the machine stops (Break Apart Appliqué)."
-msgstr "배치선만 박은 뒤 기계가 멈춥니다(아플리케 분리)."
-
-#: src/studio/dock.rs
-msgid "Sews the tack-down alone, then the machine stops (Break Apart Appliqué)."
-msgstr "가봉만 박은 뒤 기계가 멈춥니다(아플리케 분리)."
-
-#: src/studio/dock.rs
-msgid "Sews the cover alone (Break Apart Appliqué)."
-msgstr "덮개만 박습니다(아플리케 분리)."
-
-#: src/studio/dock.rs
-msgid "Steps"
-msgstr "단계"
-
-#: src/studio/dock.rs
-msgid "Appliqué material"
-msgstr "아플리케 원단"
-
-#: src/studio/dock.rs
-msgid "First sews the outline on the appliqué fabric, then stops: take the fabric out and cut the piece on that line, so it fits the placement line."
-msgstr "먼저 아플리케 원단에 윤곽선을 박고 멈춥니다: 원단을 꺼내 그 선을 따라 조각을 오리면 배치선에 꼭 맞습니다."
-
-#: src/studio/dock.rs
-msgid "Placement line twice"
-msgstr "배치선 두 번"
-
-#: src/studio/dock.rs
-msgid "Sews the placement line there and back, so it's easier to see."
-msgstr "배치선을 왕복으로 박아 더 잘 보이게 합니다."
+msgid "How far the fabric reaches past the design"
+msgstr "원단이 디자인 밖으로 나오는 정도"
 
 #: src/studio/dock.rs
 msgid "Cover stitch"
@@ -6640,14 +6855,6 @@ msgid "The stitch over the fabric's raw edge. Satin: a dense column. E stitch an
 msgstr "원단의 잘린 가장자리를 덮는 스티치. 새틴: 촘촘한 기둥. E 스티치와 V 스티치: 가장자리를 따라가는 선과 조각 안쪽으로 들어가는 갈래로, 스스로 조각을 고정하므로 고정 스티치가 없습니다."
 
 #: src/studio/dock.rs
-msgid "Tack-down"
-msgstr "고정 스티치"
-
-#: src/studio/dock.rs
-msgid "What holds the piece down before you trim it, with a stop after it. Run is sewn a little inside the edge so it always catches the piece. Off: cut the piece to shape before you lay it down."
-msgstr "다듬기 전에 조각을 고정하는 스티치로, 뒤에 정지가 있습니다. 런은 가장자리보다 조금 안쪽에 박아 항상 조각을 잡습니다. 끔: 올리기 전에 조각을 모양대로 자르세요."
-
-#: src/studio/dock.rs
 msgid "Reach"
 msgstr "깊이"
 
@@ -6658,10 +6865,6 @@ msgstr "갈래가 조각 안쪽으로 들어가는 길이"
 #: src/studio/dock.rs
 msgid "How far apart the prongs are along the edge"
 msgstr "가장자리를 따라 갈래 사이의 간격"
-
-#: src/studio/dock.rs
-msgid "Cover"
-msgstr "덮개"
 
 #: src/studio/dock.rs
 msgid "Satin cover width"
@@ -6678,6 +6881,38 @@ msgstr "언더레이"
 #: src/studio/dock.rs
 msgid "Under the cover"
 msgstr "덮개 아래"
+
+#: src/studio/dock.rs src/studio/widgets.rs
+msgid "Tack-down"
+msgstr "고정 스티치"
+
+#: src/studio/dock.rs
+msgid "What holds the piece down before you trim it, with a stop after it. Run is sewn a little inside the edge so it always catches the piece. Off: cut the piece to shape before you lay it down."
+msgstr "다듬기 전에 조각을 고정하는 스티치로, 뒤에 정지가 있습니다. 런은 가장자리보다 조금 안쪽에 박아 항상 조각을 잡습니다. 끔: 올리기 전에 조각을 모양대로 자르세요."
+
+#: src/studio/dock.rs src/studio/widgets.rs
+msgid "Placement line"
+msgstr "배치선"
+
+#: src/studio/dock.rs
+msgid "Sew twice"
+msgstr "두 번 박기"
+
+#: src/studio/dock.rs
+msgid "Sews the placement line there and back, so it's easier to see."
+msgstr "배치선을 왕복으로 박아 더 잘 보이게 합니다."
+
+#: src/studio/dock.rs src/studio/widgets.rs
+msgid "Cutting guide"
+msgstr "재단선"
+
+#: src/studio/dock.rs
+msgid "Sew on the appliqué fabric first"
+msgstr "아플리케 원단에 먼저 박기"
+
+#: src/studio/dock.rs
+msgid "First sews the outline on the appliqué fabric, then stops: take the fabric out and cut the piece on that line, so it fits the placement line."
+msgstr "먼저 아플리케 원단에 윤곽선을 박고 멈춥니다: 원단을 꺼내 그 선을 따라 조각을 오리면 배치선에 꼭 맞습니다."
 
 #: src/studio/dock.rs
 msgid "How close the wandering line comes to itself"
@@ -7311,10 +7546,6 @@ msgid "Exporting every format to {file}…"
 msgstr "모든 형식을 {file}(으)로 내보내는 중…"
 
 #: src/studio/export_all.rs
-msgid "it stopped before it was done"
-msgstr "끝나기 전에 멈췄습니다"
-
-#: src/studio/export_all.rs
 msgid "Exported {n} file to {file}"
 msgid_plural "Exported {n} files to {file}"
 msgstr[0] "파일 {n}개를 {file}(으)로 내보냄"
@@ -7419,10 +7650,6 @@ msgstr "호환되지 않는 글꼴 표시"
 msgid "Font Explorer"
 msgstr "글꼴 탐색기"
 
-#: src/studio/font_explorer.rs src/studio/review.rs
-msgid "Side by Side"
-msgstr "나란히"
-
 #: src/studio/font_explorer.rs
 msgid "Use Font"
 msgstr "글꼴 사용"
@@ -7480,10 +7707,6 @@ msgid "Bold Italic"
 msgstr "굵은 기울임꼴"
 
 #: src/studio/fonts.rs
-msgid "There's no folder to keep fonts in"
-msgstr "서체를 보관할 폴더가 없습니다"
-
-#: src/studio/fonts.rs
 msgid "That isn't a font file"
 msgstr "서체 파일이 아닙니다"
 
@@ -7508,16 +7731,8 @@ msgid "This design's lettering is set in {font}, which isn't installed here and 
 msgstr "이 디자인의 레터링은 {font} 서체로 되어 있지만, 여기에 설치되어 있지 않고 ZigZag에서 다운로드할 수도 없습니다. 대체 서체로 표시되며 수놓기도 대체 서체로 됩니다. 만든 그대로 보려면 {font}을(를) 설치하고 디자인을 다시 여십시오."
 
 #: src/studio/fonts.rs
-msgid "BX fonts"
-msgstr "BX 서체"
-
-#: src/studio/fonts.rs
 msgid "{file} is in the font menu already."
 msgstr "{file}은(는) 이미 서체 메뉴에 있습니다."
-
-#: src/studio/fonts.rs
-msgid "Added the font “{name}”."
-msgstr "서체 “{name}”을(를) 추가했습니다."
 
 #: src/studio/fonts.rs
 msgid "Couldn't add the font {file}: {error}"
@@ -7635,7 +7850,7 @@ msgstr "문제를 수정하는 동안 디자인이 변경되어 수정이 적용
 msgid "drag or delete the picked points"
 msgstr "선택한 점을 끌거나 삭제"
 
-#: src/studio/issue_spot.rs src/studio/simplify.rs
+#: src/studio/issue_spot.rs src/studio/simplify.rs src/studio/wlan.rs
 msgid "{n} of {total}"
 msgstr "{n} / {total}"
 
@@ -7650,6 +7865,34 @@ msgstr "다음"
 #: src/studio/issue_spot.rs src/studio/threads.rs
 msgid "Close (Esc)"
 msgstr "닫기(Esc)"
+
+#: src/studio/layout.rs
+msgid "The selection doesn't have two editable Run segments. Select two or more Run segments in the same thread; unlock or show them, avoid outlines or text, and discard hand stitch edits."
+msgstr "선택 항목에 편집 가능한 런 세그먼트가 두 개 없습니다. 같은 실의 런 세그먼트를 두 개 이상 선택하고, 잠금을 해제하거나 표시하며, 윤곽선이나 문자를 피하고 수동 편집한 바늘을 버리세요."
+
+#: src/studio/layout.rs
+msgid "The selected Run segments don't share the same thread and drawing kind. Select segments in the same thread, all lines or all filled shapes."
+msgstr "선택한 런 세그먼트가 같은 실과 같은 그리기 종류를 공유하지 않습니다. 같은 실의 세그먼트를 모두 선 또는 모두 채워진 도형으로 선택하세요."
+
+#: src/studio/layout.rs
+msgid "The selected Run segments aren't touching within 0.1 mm. Move or extend them until their edges touch, then try again."
+msgstr "선택한 런 세그먼트가 0.1 mm 이내로 닿아 있지 않습니다. 가장자리가 닿을 때까지 이동하거나 늘린 뒤 다시 시도하세요."
+
+#: src/studio/layout.rs
+msgid "A Stop is set between the selected Run segments, so the machine pauses there. Turn off that Stop, then try again."
+msgstr "선택한 런 세그먼트 사이에 정지가 설정되어 있어 기계가 그곳에서 멈춥니다. 그 정지를 끈 뒤 다시 시도하세요."
+
+#: src/studio/layout.rs
+msgid "Merging would put one of the selected Run segments under an object sewn between them. Place the segments next to each other in the sewing order, then try again."
+msgstr "병합하면 선택한 런 세그먼트 중 하나가 그 사이에 수놓이는 개체 아래로 들어갑니다. 자수 순서에서 세그먼트를 나란히 붙여 놓은 뒤 다시 시도하세요."
+
+#: src/studio/layout.rs
+msgid "One of the selected shapes lies inside another, and merging would remove its stitches. Leave it out of the selection, then try again."
+msgstr "선택한 도형 중 하나가 다른 도형 안에 있어 병합하면 그 도형의 스티치가 사라집니다. 그 도형을 선택에서 뺀 뒤 다시 시도하세요."
+
+#: src/studio/layout.rs
+msgid "The segments couldn't be merged: {error}. Check that they are editable Run segments in the same thread, drawn alike and touching."
+msgstr "세그먼트를 병합할 수 없습니다: {error}. 같은 실에 있고 비슷하게 그려졌으며 서로 닿아 있는 편집 가능한 런 세그먼트인지 확인하세요."
 
 #: src/studio/layout.rs
 msgid "W"
@@ -7703,6 +7946,14 @@ msgstr[0] "오브젝트 {n}개로 풀어 그룹화했습니다. 이제 각각 �
 #: src/studio/layout.rs
 msgid "Couldn't release: {error}"
 msgstr "풀 수 없습니다: {error}"
+
+#: src/studio/layout.rs
+msgid "Merged {n} running-stitch segments into {m}."
+msgstr "런 세그먼트 {n}개를 {m}개로 병합했습니다."
+
+#: src/studio/layout.rs
+msgid "Couldn't merge the run segments"
+msgstr "런 세그먼트를 병합할 수 없습니다"
 
 #: src/studio/layout.rs
 msgid "Narrowed {n} stroke to what satin sews: a stitch right across it now."
@@ -7844,28 +8095,16 @@ msgid "A new shape around each selected object (inside, if negative), sewn just 
 msgstr "선택한 각 오브젝트 둘레에 새 모양(음수면 안쪽)을 만들어 바로 앞에 수놓습니다."
 
 #: src/studio/layout.rs
-msgid "Add Appliqué Around"
-msgstr "주위에 아플리케 추가"
+msgid "Appliqué added."
+msgstr "아플리케를 추가했습니다."
 
 #: src/studio/layout.rs
-msgid "Distance"
-msgstr "거리"
+msgid "Couldn't add the appliqué: {error}"
+msgstr "아플리케를 추가할 수 없습니다: {error}"
 
 #: src/studio/layout.rs
-msgid "Distance around the design"
-msgstr "디자인 주위 거리"
-
-#: src/studio/layout.rs
-msgid "A piece of appliqué fabric under the selected design, this far around it, sewn just before it. The design stays as it is."
-msgstr "선택한 디자인 아래에 이만큼 주위로 넓힌 아플리케 원단 조각을 두고, 디자인 바로 앞에 박습니다. 디자인은 그대로입니다."
-
-#: src/studio/layout.rs
-msgid "Added an appliqué {distance} around it, sewn first: set its steps in the Stitch panel."
-msgstr "주위 {distance}에 아플리케를 추가했습니다. 먼저 박습니다: 스티치 패널에서 단계를 설정하세요."
-
-#: src/studio/layout.rs
-msgid "Couldn't add an appliqué around it: {error}"
-msgstr "주위에 아플리케를 추가할 수 없습니다: {error}"
+msgid "Couldn't change the distance: {error}"
+msgstr "거리를 바꿀 수 없습니다: {error}"
 
 #: src/studio/layout.rs
 msgid "Proportions locked"
@@ -7927,10 +8166,6 @@ msgstr "선택하면 zigzag.diy에서 다운로드"
 msgid "Its letters were digitized {size} tall: this far from that, their stitches stretch or crowd."
 msgstr "글자는 높이 {size}로 디지타이징되었습니다. 이만큼 달라지면 땀이 늘어나거나 촘촘해집니다."
 
-#: src/studio/lettering.rs src/studio/personalise.rs
-msgid "Text"
-msgstr "텍스트"
-
 #: src/studio/lettering.rs
 msgid "Your text"
 msgstr "텍스트 입력"
@@ -7944,8 +8179,16 @@ msgid "Add Fonts"
 msgstr "서체 추가"
 
 #: src/studio/lettering.rs
-msgid "Add a font file: BX, TTF or OTF"
-msgstr "서체 파일 추가: BX, TTF 또는 OTF"
+msgid "Add BX, TTF or OTF fonts: files, or a folder of them"
+msgstr "BX, TTF 또는 OTF 서체 추가: 파일 또는 폴더"
+
+#: src/studio/lettering.rs
+msgid "Add Files…"
+msgstr "파일 추가…"
+
+#: src/studio/lettering.rs
+msgid "Add Folder…"
+msgstr "폴더 추가…"
 
 #: src/studio/lettering.rs src/studio/shapes.rs
 msgid "Height"
@@ -8465,6 +8708,22 @@ msgid "{doing} didn't work: {error}"
 msgstr "실패({doing}): {error}"
 
 #: src/studio/machine_export.rs
+msgid "It's {size}. {machine} sews up to {hoop}, so it may not open the file."
+msgstr "크기는 {size}입니다. {machine}: 최대 {hoop}까지 수놓을 수 있어 파일을 열지 못할 수 있습니다."
+
+#: src/studio/machine_export.rs
+msgid "It's {size}. The hoop is {hoop}, so your machine may not open the file."
+msgstr "크기는 {size}입니다. 자수틀이 {hoop}이므로 자수기가 파일을 열지 못할 수 있습니다."
+
+#: src/studio/machine_export.rs
+msgid "This design is too big for the hoop."
+msgstr "이 디자인은 자수틀에 비해 너무 큽니다."
+
+#: src/studio/machine_export.rs
+msgid "Export Anyway"
+msgstr "그래도 내보내기"
+
+#: src/studio/machine_export.rs
 msgid "{format} ({machine})…"
 msgstr "{format}({machine})…"
 
@@ -8576,7 +8835,7 @@ msgstr "스튜디오가 --no-mcp로 시작되었습니다. 에이전트가 캔�
 msgid "Agents can still work headless, on a document no one sees: zigzag-studio --mcp-stdio."
 msgstr "에이전트는 화면 없이 보이지 않는 문서에서도 작업할 수 있습니다: zigzag-studio --mcp-stdio."
 
-#: src/studio/mcp_chip.rs src/studio/rehearse/live.rs src/studio/wlan.rs
+#: src/studio/mcp_chip.rs src/studio/rehearse/live.rs src/studio/wlan.rs src/studio/wlan/connect.rs
 msgid "Address"
 msgstr "주소"
 
@@ -8995,7 +9254,7 @@ msgid "{n} replaced"
 msgid_plural "{n} replaced"
 msgstr[0] "{n}개 바꿈"
 
-#: src/studio/personalise.rs
+#: src/studio/personalise.rs src/studio/sizes.rs
 msgid "{n} couldn't be written"
 msgid_plural "{n} couldn't be written"
 msgstr[0] "{n}개 쓰지 못함"
@@ -9013,7 +9272,7 @@ msgstr "너비 {size}: 자수틀({hoop})보다 넓음"
 msgid "{size} tall: taller than the hoop ({hoop})"
 msgstr "높이 {size}: 자수틀({hoop})보다 높음"
 
-#: src/studio/personalise.rs
+#: src/studio/personalise.rs src/studio/sizes.rs
 msgid "Letters {size} tall: under {least}, hard to read"
 msgstr "글자 높이 {size}: {least} 미만이라 읽기 어려움"
 
@@ -9051,11 +9310,11 @@ msgid "{n} name"
 msgid_plural "{n} names"
 msgstr[0] "이름 {n}개"
 
-#: src/studio/personalise.rs src/studio/test_region.rs
+#: src/studio/personalise.rs src/studio/sizes.rs src/studio/test_region.rs
 msgid "Format"
 msgstr "형식"
 
-#: src/studio/personalise.rs
+#: src/studio/personalise.rs src/studio/sizes.rs
 msgid "Worksheet for each"
 msgstr "각각 작업 지시서"
 
@@ -9067,7 +9326,7 @@ msgstr "각 파일 옆에 작업 지시서(HTML), 이름을 제목으로"
 msgid "The files go here, each named after its name"
 msgstr "파일은 여기에, 각자의 이름으로 저장됩니다"
 
-#: src/studio/personalise.rs
+#: src/studio/personalise.rs src/studio/sizes.rs
 msgid "Exported {n} of {total}"
 msgstr "{total}개 중 {n}개 내보냄"
 
@@ -9096,7 +9355,7 @@ msgstr "“{name}”을(를) 수놓지 못함: {error}"
 msgid "Widest: {name}"
 msgstr "가장 넓음: {name}"
 
-#: src/studio/personalise.rs
+#: src/studio/personalise.rs src/studio/sizes.rs
 msgid "Not written: {error}"
 msgstr "쓰지 못함: {error}"
 
@@ -9108,10 +9367,6 @@ msgstr "기존 파일을 바꿈"
 msgid "Exported {n} name to {folder}"
 msgid_plural "Exported {n} names to {folder}"
 msgstr[0] "이름 {n}개를 {folder}에 내보냄"
-
-#: src/studio/recolor_artwork.rs src/studio/review.rs src/studio/trace_ui.rs
-msgid "Original"
-msgstr "원본"
 
 #: src/studio/recolor_artwork.rs
 msgid "Red"
@@ -9690,10 +9945,6 @@ msgstr "자수기 이름"
 #: src/studio/settings.rs
 msgid "Rename {name}"
 msgstr "이름 변경: {name}"
-
-#: src/studio/settings.rs src/studio/sew.rs src/studio/stitch_edit.rs src/studio/wlan/connect/firmware.rs
-msgid "Done"
-msgstr "완료"
 
 #: src/studio/settings.rs
 msgid "Done Editing {part}"
@@ -10716,10 +10967,6 @@ msgid "Serial"
 msgstr "일련번호"
 
 #: src/studio/sew.rs
-msgid "Sewing area"
-msgstr "자수 영역"
-
-#: src/studio/sew.rs
 msgid "Since service"
 msgstr "점검 이후"
 
@@ -11214,6 +11461,36 @@ msgstr "{n}분"
 msgid "{what}: {before} to {after}"
 msgstr "{what}: {before} → {after}"
 
+#: src/studio/sizes.rs
+msgid "Stopped: nothing was written"
+msgstr "정지됨: 아무것도 쓰지 않음"
+
+#: src/studio/sizes.rs
+msgid "Exported {n} size"
+msgid_plural "Exported {n} sizes"
+msgstr[0] "크기 {n}개를 내보냄"
+
+#: src/studio/sizes.rs
+msgid "{n} object keeps its own stitches: they're stretched, not worked out again"
+msgid_plural "{n} objects keep their own stitches: they're stretched, not worked out again"
+msgstr[0] "객체 {n}개는 원래 스티치를 유지합니다: 다시 계산하지 않고 늘립니다"
+
+#: src/studio/sizes.rs
+msgid "Export Sizes"
+msgstr "크기별 내보내기"
+
+#: src/studio/sizes.rs
+msgid "The design made to fill each hoop you tick, all in one .zip. Its stitches are worked out again for each size, not stretched."
+msgstr "선택한 자수틀마다 꽉 차게 맞춘 디자인을 .zip 하나에 담습니다. 스티치는 늘리지 않고 크기마다 다시 계산합니다."
+
+#: src/studio/sizes.rs
+msgid "All Formats"
+msgstr "모든 형식"
+
+#: src/studio/sizes.rs
+msgid "{name} is already there: export again and choose it to replace it"
+msgstr "{name}이(가) 이미 있습니다: 바꾸려면 다시 내보내면서 이 파일을 선택하세요"
+
 #: src/studio/slash.rs
 msgid "Whatever {agent} uses on its own"
 msgstr "{agent} 자체 기본값"
@@ -11312,12 +11589,20 @@ msgid "Stitch position"
 msgstr "스티치 위치"
 
 #: src/studio/stitch_bar.rs
+msgid "Cut the piece out"
+msgstr "조각 오려내기"
+
+#: src/studio/stitch_bar.rs
 msgid "Place the fabric"
 msgstr "원단 올리기"
 
 #: src/studio/stitch_bar.rs
 msgid "Trim the fabric"
 msgstr "원단 자르기"
+
+#: src/studio/stitch_bar.rs
+msgid "Put the appliqué fabric in"
+msgstr "아플리케 원단 끼우기"
 
 #: src/studio/stitch_edit.rs
 msgid "Add Point Before"
@@ -12582,7 +12867,7 @@ msgstr "이 릴리스에는 ZigZag가 직접 설치할 수 있는 다운로드�
 msgid "Couldn't copy the update into place ({error})."
 msgstr "업데이트를 제자리에 복사할 수 없습니다({error})."
 
-#: src/studio/update/windows.rs
+#: src/studio/update.rs src/studio/update/windows.rs
 msgid "ZigZag couldn't keep your unsaved changes. Save your documents and try again."
 msgstr "ZigZag에서 저장하지 않은 변경 사항을 보관할 수 없습니다. 문서를 저장한 후 다시 시도하세요."
 
@@ -13055,6 +13340,10 @@ msgid "Multiple"
 msgstr "여러 개"
 
 #: src/studio/widgets.rs
+msgid "Cover"
+msgstr "덮개"
+
+#: src/studio/widgets.rs
 msgid "Rows of stitches covering an area wider than ~{width}."
 msgstr "폭이 약 {width}보다 넓은 영역을 덮는 스티치 줄."
 
@@ -13235,8 +13524,44 @@ msgid "No files on the stick."
 msgstr "스틱에 파일이 없습니다."
 
 #: src/studio/wlan/connect/nearby.rs
-msgid "No stick on this network is showing a code. Connect this computer to the same Wi-Fi as the stick."
-msgstr "이 네트워크에 코드를 표시 중인 USB 메모리가 없습니다. 이 컴퓨터를 USB 메모리와 같은 Wi-Fi에 연결하세요."
+msgid "ZigZag needs curl to reach the stick"
+msgstr "USB 메모리에 연결하려면 curl이 필요합니다"
+
+#: src/studio/wlan/connect/nearby.rs
+msgid "Install curl, then try again."
+msgstr "curl을 설치한 후 다시 시도하세요."
+
+#: src/studio/wlan/connect/nearby.rs
+msgid "No stick answered at {address}"
+msgstr "{address}에서 응답하는 USB 메모리가 없습니다"
+
+#: src/studio/wlan/connect/nearby.rs
+msgid "Check the address on the stick's screen."
+msgstr "화면의 주소를 확인하세요."
+
+#: src/studio/wlan/connect/nearby.rs
+msgid "Found a stick, but couldn't connect"
+msgstr "USB 메모리를 찾았지만 연결할 수 없습니다"
+
+#: src/studio/wlan/connect/nearby.rs
+msgid "A VPN or firewall may be in the way."
+msgstr "VPN이나 방화벽 때문일 수 있습니다."
+
+#: src/studio/wlan/connect/nearby.rs
+msgid "No stick found yet"
+msgstr "아직 USB 메모리를 찾지 못했습니다"
+
+#: src/studio/wlan/connect/nearby.rs
+msgid "Is it on the same Wi-Fi? You can also enter the address on its screen."
+msgstr "같은 Wi-Fi에 연결되어 있나요? 화면의 주소를 입력해도 됩니다."
+
+#: src/studio/wlan/connect/nearby.rs
+msgid "{name} needs a new code"
+msgstr "{name}에 새 코드가 필요합니다"
+
+#: src/studio/wlan/connect/nearby.rs
+msgid "Hold BOOT for two seconds, then enter the new digits."
+msgstr "BOOT를 2초간 누른 다음 새 숫자를 입력하세요."
 
 #: src/studio/wlan/connect/nearby.rs
 msgid "More than one stick is showing a code. Pair them one at a time."
@@ -13454,6 +13779,18 @@ msgstr "이 코드로 페어링하려면 로그인하거나 USB 메모리에 표
 msgid "What is ZigZag Connect?"
 msgstr "ZigZag Connect란?"
 
+#: src/studio/wlan.rs src/studio/wlan/connect.rs
+msgid "Local Network Permission"
+msgstr "로컬 네트워크 권한"
+
+#: src/studio/wlan.rs src/studio/wlan/connect.rs
+msgid "System Settings opens at Privacy & Security. Open Local Network there."
+msgstr "시스템 설정의 개인정보 보호 및 보안이 열립니다. 거기서 로컬 네트워크를 여십시오."
+
+#: src/studio/wlan/connect.rs
+msgid "Manual Address"
+msgstr "주소 직접 입력"
+
 #: src/studio/wlan/connect.rs
 msgid "Pair a stick"
 msgstr "USB 메모리 페어링"
@@ -13529,10 +13866,6 @@ msgstr "이미 보내는 중입니다."
 #: src/studio/wlan.rs
 msgid "Instructions"
 msgstr "사용법"
-
-#: src/studio/wlan.rs
-msgid "Local Network Permission"
-msgstr "로컬 네트워크 권한"
 
 #: src/studio/wlan.rs
 msgid "Pick the drive to send to first."
@@ -13667,14 +14000,6 @@ msgid "Send the design to this machine"
 msgstr "디자인을 이 자수기로 보내기"
 
 #: src/studio/wlan.rs
-msgid "Connecting"
-msgstr "연결 중"
-
-#: src/studio/wlan.rs
-msgid "Looking on this network · {k} of {of} addresses"
-msgstr "이 네트워크 검색 중 · 주소 {k}/{of}"
-
-#: src/studio/wlan.rs
 msgid "The machine to send to. Click to choose another"
 msgstr "보낼 자수기입니다. 클릭하여 다른 자수기 선택"
 
@@ -13683,12 +14008,12 @@ msgid "0 of {n} found"
 msgstr "{n}개 중 0개"
 
 #: src/studio/wlan.rs
-msgid "Every address on this computer's network was asked whether it's a machine that takes designs. A network searched a moment ago answers at once."
-msgstr "이 컴퓨터의 네트워크에 있는 모든 주소에 디자인을 받는 기기인지 물었습니다. 방금 검색한 네트워크는 바로 응답합니다."
+msgid "Looking on this network · {k} of {of} addresses"
+msgstr "이 네트워크 검색 중 · 주소 {k}/{of}"
 
 #: src/studio/wlan.rs
-msgid "Still looking…"
-msgstr "계속 찾는 중…"
+msgid "Every address on this computer's network was asked whether it's a machine that takes designs. A network searched a moment ago answers at once."
+msgstr "이 컴퓨터의 네트워크에 있는 모든 주소에 디자인을 받는 기기인지 물었습니다. 방금 검색한 네트워크는 바로 응답합니다."
 
 #: src/studio/wlan.rs
 msgid "e.g. 192.168.1.50"
@@ -13788,10 +14113,6 @@ msgid "Didn't send: {error}"
 msgstr "보내지 못했습니다: {error}"
 
 #: src/studio/wlan.rs
-msgid "System Settings opens at Privacy & Security. Open Local Network there."
-msgstr "시스템 설정의 개인정보 보호 및 보안이 열립니다. 거기서 로컬 네트워크를 여십시오."
-
-#: src/studio/wlan.rs
 msgid "Privacy & Security"
 msgstr "개인정보 보호 및 보안"
 
@@ -13816,12 +14137,13 @@ msgid "Local Network: ZigZag's switch turned on"
 msgstr "로컬 네트워크: ZigZag 스위치 켜짐"
 
 #: src/studio/wlan.rs
-msgid "Look again for a machine"
-msgstr "자수기 다시 찾기"
+msgctxt "machine"
+msgid "Looking…"
+msgstr "찾는 중…"
 
 #: src/studio/wlan.rs
-msgid "No machine to send to yet"
-msgstr "아직 보낼 자수기 없음"
+msgid "Look again for a machine"
+msgstr "자수기 다시 찾기"
 
 #: src/studio/wlan.rs
 msgid "Didn't answer. Is it on and awake?"
@@ -13842,6 +14164,10 @@ msgstr "메모리 읽지 않음"
 #: src/studio/wlan.rs
 msgid "{host} · firmware {firmware}"
 msgstr "{host} · 펌웨어 {firmware}"
+
+#: src/studio/wlan.rs
+msgid "Still looking…"
+msgstr "계속 찾는 중…"
 
 #: src/studio/wlan.rs
 msgid "USB cable · {size} free"

@@ -192,7 +192,13 @@ pub enum Status {
     /// The version before this one is being put back.
     GoingBack(Version),
     /// The new app is in place: quit, and it opens.
-    Relaunch,
+    Relaunch(Version),
+    /// The same, but the unsaved changes couldn't be written down for it to
+    /// open with: ZigZag stays open for them to be saved, and the new one
+    /// opens whenever this one is quit. (On Windows it isn't in place until
+    /// this one has quit: that's a failed update.)
+    #[cfg_attr(windows, allow(dead_code))]
+    Unkept(Version),
     /// The new app is in place, but what reopens ZigZag couldn't be
     /// started: it's for the person to quit and open it again.
     Swapped(Version),
@@ -1202,49 +1208,113 @@ pub fn prepare_linux(
     Ok(stage)
 }
 
-/// In the kept folder, the note of what the installed release is made of
-/// (one name from the top of its folder to a line). An update and a Go Back
-/// move only these: whatever else is in the install folder (a design saved
-/// there, say) is never touched.
+/// Relative file names, one per line. A directory such as fonts/ can
+/// hold the person's own files too and is never moved as a unit.
 const SHIPPED: &str = "shipped";
+const PACKAGE_FILES: &str = ".ZigZag-files";
 
-/// The names at the top of `dir`: what a release ships.
-fn shipped_names(dir: &Path) -> Result<Vec<std::ffi::OsString>, String> {
-    let entries = std::fs::read_dir(dir)
+fn shipped_names(dir: &Path) -> Result<Vec<PathBuf>, String> {
+    fn walk(dir: &Path, at: &Path, out: &mut Vec<PathBuf>) -> std::io::Result<()> {
+        for e in std::fs::read_dir(dir.join(at))? {
+            let e = e?;
+            let name = at.join(e.file_name());
+            if e.file_type()?.is_dir() {
+                walk(dir, &name, out)?;
+            } else if e.file_type()?.is_file()
+                && name.to_str().is_some_and(|s| !s.contains(['\n', '\r']))
+            {
+                out.push(name);
+            } else {
+                return Err(std::io::Error::other(format!("Unexpected release entry {}", name.display())));
+            }
+        }
+        Ok(())
+    }
+    let mut files = Vec::new();
+    walk(dir, Path::new(""), &mut files)
         .map_err(|e| tr!("Couldn't read {folder} ({error}).", folder = dir.display(), error = e))?;
-    Ok(entries.flatten().map(|e| e.file_name()).collect())
+    files.sort();
+    Ok(files)
 }
 
-/// What the release installed here is made of, as noted when it went in.
-fn noted_shipped(install_dir: &Path) -> Vec<std::ffi::OsString> {
+fn file_list(files: &[PathBuf]) -> String {
+    files.iter().map(|n| format!("{}\n", n.display())).collect()
+}
+
+fn noted_shipped(install_dir: &Path) -> Vec<PathBuf> {
     kept_dir(&linux_exe(install_dir))
         .and_then(|keep| std::fs::read_to_string(keep.join(SHIPPED)).ok())
-        .map(|t| t.lines().filter(|l| !l.is_empty()).map(Into::into).collect())
+        .or_else(|| std::fs::read_to_string(install_dir.join(PACKAGE_FILES)).ok())
+        .map(|t| t.lines().filter(|l| !l.is_empty()).map(PathBuf::from).collect())
         .unwrap_or_default()
 }
 
-/// Move each of `names` that's in `from` into `to`, putting back the ones
-/// already moved if one fails. The names moved.
-fn move_named(
-    from: &Path,
-    to: &Path,
-    names: &[std::ffi::OsString],
-) -> Result<Vec<std::ffi::OsString>, String> {
-    let mut moved = Vec::new();
-    for name in names {
-        let src = from.join(name);
-        if src.symlink_metadata().is_err() {
-            continue;
-        }
-        if let Err(e) = std::fs::rename(&src, to.join(name)) {
-            for m in moved.into_iter().rev() {
-                let _ = std::fs::rename(to.join(&m), from.join(&m));
+/// Never descend through a linked parent in the install tree, or move a
+/// directory that happens to have the name of a shipped file.
+fn release_path(root: &Path, name: &Path, create: bool) -> std::io::Result<PathBuf> {
+    use std::io::{Error, ErrorKind};
+    let mut path = root.to_owned();
+    let mut parts = name.components().peekable();
+    while let Some(part) = parts.next() {
+        let std::path::Component::Normal(n) = part else {
+            return Err(Error::other("Invalid release path"));
+        };
+        path.push(n);
+        if parts.peek().is_some() {
+            match path.symlink_metadata() {
+                Ok(m) if m.is_dir() => {}
+                Ok(_) => return Err(Error::other(format!("Not a directory: {}", path.display()))),
+                Err(e) if e.kind() == ErrorKind::NotFound && create => std::fs::create_dir(&path)?,
+                Err(e) => return Err(e),
             }
-            return Err(format!("{e}"));
         }
-        moved.push(name.clone());
+    }
+    Ok(path)
+}
+
+/// Move only regular files and never overwrite a different file on the
+/// way in. Roll back the whole move if any file was blocked.
+fn move_named(from: &Path, to: &Path, names: &[PathBuf]) -> Result<Vec<PathBuf>, String> {
+    let mut moved: Vec<PathBuf> = Vec::new();
+    for name in names {
+        let one = || -> std::io::Result<()> {
+            let src = release_path(from, name, false)?;
+            if !src.symlink_metadata()?.is_file() {
+                return Err(std::io::Error::other(format!("Not a regular file: {}", src.display())));
+            }
+            let dst = release_path(to, name, true)?;
+            match dst.symlink_metadata() {
+                Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
+                Err(e) => return Err(e),
+                Ok(_) => return Err(std::io::Error::other(format!("Already exists: {}", dst.display()))),
+            }
+            std::fs::rename(src, dst)
+        };
+        match one() {
+            Ok(()) => moved.push(name.clone()),
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound && !from.join(name).exists() => continue,
+            Err(e) => {
+                for m in moved.iter().rev() {
+                    let _ = std::fs::rename(to.join(m), from.join(m));
+                }
+                return Err(format!("{e}"));
+            }
+        }
     }
     Ok(moved)
+}
+
+/// A failed move can leave empty parent directories. Clean those up
+/// without ever removing a file that couldn't be put back.
+fn remove_empty_tree(dir: &Path) {
+    if let Ok(entries) = std::fs::read_dir(dir) {
+        for e in entries.flatten() {
+            if e.file_type().is_ok_and(|t| t.is_dir()) {
+                remove_empty_tree(&e.path());
+            }
+        }
+    }
+    let _ = std::fs::remove_dir(dir);
 }
 
 fn aside_failed(e: impl std::fmt::Display) -> String {
@@ -1266,12 +1336,11 @@ pub fn swap_linux(stage: &Path, install_dir: &Path) -> Result<(), String> {
         .ok_or_else(|| by_hand(tr("The update that was ready isn't there any more.")))?;
     let name = name.trim().to_string();
     let shipped = shipped_names(&new_dir)?;
-    // (What the last update installed goes too: a file this release drops.)
-    let mut leaving = shipped.clone();
-    for n in noted_shipped(install_dir) {
-        if !leaving.contains(&n) {
-            leaving.push(n);
-        }
+    // On a first update the extracted package lists its files. Older
+    // packages without a list can only be matched by exact file name.
+    let mut leaving = noted_shipped(install_dir);
+    if leaving.is_empty() {
+        leaving.clone_from(&shipped);
     }
 
     let old_dir = stage.join("ZigZag-old");
@@ -1281,14 +1350,14 @@ pub fn swap_linux(stage: &Path, install_dir: &Path) -> Result<(), String> {
         Err(e) => {
             // (Nothing was moved: the empty folder doesn't stay to hold this
             // update back, which can be tried again.)
-            let _ = std::fs::remove_dir(&old_dir);
+            remove_empty_tree(&old_dir);
             return Err(aside_failed(e));
         }
     };
     if let Err(e) = move_named(&new_dir, install_dir, &shipped) {
         return Err(match move_named(&old_dir, install_dir, &aside) {
             Ok(_) => {
-                let _ = std::fs::remove_dir(&old_dir);
+                remove_empty_tree(&old_dir);
                 tr!(
                     "Couldn't put the update in place ({error}). Nothing was changed.",
                     error = e
@@ -1306,11 +1375,7 @@ pub fn swap_linux(stage: &Path, install_dir: &Path) -> Result<(), String> {
     if keep_previous(&linux_exe(install_dir), &old_dir, &name)
         && let Some(keep) = kept_dir(&linux_exe(install_dir))
     {
-        let list: String = shipped
-            .iter()
-            .map(|n| format!("{}\n", n.to_string_lossy()))
-            .collect();
-        let _ = std::fs::write(keep.join(SHIPPED), list);
+        let _ = std::fs::write(keep.join(SHIPPED), file_list(&shipped));
     }
     Ok(())
 }
@@ -1335,14 +1400,14 @@ pub fn go_back_linux(install_dir: &Path) -> Result<PathBuf, String> {
     let aside = match move_named(install_dir, &left, &current) {
         Ok(moved) => moved,
         Err(e) => {
-            let _ = std::fs::remove_dir(&left);
+            remove_empty_tree(&left);
             return Err(aside_failed(e));
         }
     };
     if let Err(e) = move_named(&kept, install_dir, &restoring) {
         return Err(match move_named(&left, install_dir, &aside) {
             Ok(_) => {
-                let _ = std::fs::remove_dir(&left);
+                remove_empty_tree(&left);
                 tr!(
                     "Couldn't put the earlier version in place ({error}). Nothing was changed.",
                     error = e
@@ -1416,25 +1481,42 @@ ZIGZAG_WATCH_STARTUP=$(cat "$keep/pending") "$exe" >/dev/null 2>&1
 [ -e "$keep/pending" ] || exit 0
 [ $(( $(date +%s) - began )) -lt "$5" ] || exit 0
 [ -d "$keep/ZigZag.kept" ] && [ -f "$keep/shipped" ] || exit 0
-mkdir -p "$keep/ZigZag.failed" || exit 0
-while IFS= read -r n; do
-    [ -n "$n" ] || continue
-    if [ -e "$2/$n" ] || [ -L "$2/$n" ]; then mv "$2/$n" "$keep/ZigZag.failed/" || true; fi
-done < "$keep/shipped"
-for f in "$keep/ZigZag.kept"/* "$keep/ZigZag.kept"/.[!.]* "$keep/ZigZag.kept"/..?*; do
-    [ -e "$f" ] || [ -L "$f" ] || continue
-    mv "$f" "$2/" || {
-        for r in "$keep/ZigZag.failed"/* "$keep/ZigZag.failed"/.[!.]* "$keep/ZigZag.failed"/..?*; do
-            [ -e "$r" ] || [ -L "$r" ] || continue
-            mv "$r" "$2/" || true
+# Move only files listed by each release. Keep the directory trees in
+# place, including files the user keeps there.
+failed="$keep/ZigZag.failed"
+old="$keep/ZigZag.kept"
+mkdir "$failed" || exit 1
+move_files() {
+    while IFS= read -r n; do
+        case "/$n/" in *"/../"*|*"//"*|*"/./"*) return 1 ;; esac
+        [ -e "$1/$n" ] || continue
+        [ -f "$1/$n" ] && [ ! -L "$1/$n" ] || return 1
+        [ ! -e "$2/$n" ] && [ ! -L "$2/$n" ] || return 1
+        parent="$n"
+        while [ "${parent%/*}" != "$parent" ]; do
+            parent=${parent%/*}
+            [ ! -L "$1/$parent" ] && [ ! -L "$2/$parent" ] || return 1
         done
-        exit 1
-    }
-done
+        case "$n" in */*) mkdir -p "$2/${n%/*}" || return 1 ;; esac
+        mv "$1/$n" "$2/$n" || return 1
+        if [ -n "$4" ]; then printf '%s\n' "$n" >> "$4" || return 1; fi
+    done < "$3"
+}
+if ! move_files "$2" "$failed" "$keep/shipped" ||
+   ! move_files "$old" "$2" "$keep/restoring" "$failed/.restored"; then
+    if [ -f "$failed/.restored" ]; then move_files "$2" "$old" "$failed/.restored"; fi
+    move_files "$failed" "$2" "$keep/shipped"
+    exit 1
+fi
+rm -f "$keep/restoring"
 mv "$keep/pending" "$keep/put-back"
 rm -rf "$keep/ZigZag.failed" "$keep/ZigZag.kept" "$keep/shipped"
 nohup "$exe" >/dev/null 2>&1 &"#;
     let keep = kept_dir(&linux_exe(install_dir)).unwrap_or_default();
+    if keep.join(PENDING).exists() && keep.join(KEPT_APP).is_dir() {
+        let restoring = shipped_names(&keep.join(KEPT_APP))?;
+        std::fs::write(keep.join("restoring"), file_list(&restoring)).map_err(aside_failed)?;
+    }
     let said = trace
         .and_then(|t| std::fs::File::create(t).ok())
         .map_or_else(Stdio::null, Stdio::from);
@@ -1716,7 +1798,8 @@ impl Updater {
                 | Status::Downloading { .. }
                 | Status::Installing(_)
                 | Status::GoingBack(_)
-                | Status::Relaunch
+                | Status::Relaunch(_)
+                | Status::Unkept(_)
                 | Status::Swapped(_)
         ) {
             self.open |= asked;
@@ -1874,7 +1957,7 @@ impl Updater {
         std::thread::spawn(move || {
             let version = release.version;
             let to = match Self::swap_and_relaunch(&stage, &release) {
-                Ok(true) => Status::Relaunch,
+                Ok(true) => Status::Relaunch(version),
                 Ok(false) => Status::Swapped(version),
                 Err(why) => Status::Failed {
                     release: Some(release),
@@ -2001,7 +2084,8 @@ impl Updater {
             Status::Downloading { .. }
                 | Status::Installing(_)
                 | Status::Ready { .. }
-                | Status::Relaunch
+                | Status::Relaunch(_)
+                | Status::Unkept(_)
                 | Status::Swapped(_)
         ) {
             // (Under way already, unasked: from here it's asked for.)
@@ -2058,7 +2142,7 @@ impl Updater {
             let to = match fetched {
                 Err(why) => failed(why),
                 Ok(stage) if then_relaunch => match Self::swap_and_relaunch(&stage, &release) {
-                    Ok(true) => Status::Relaunch,
+                    Ok(true) => Status::Relaunch(release.version),
                     Ok(false) => Status::Swapped(release.version),
                     Err(why) => failed(why),
                 },
@@ -2218,7 +2302,8 @@ impl Updater {
             Status::Downloading { .. }
                 | Status::Installing(_)
                 | Status::GoingBack(_)
-                | Status::Relaunch
+                | Status::Relaunch(_)
+                | Status::Unkept(_)
                 | Status::Swapped(_)
         ) {
             return;
@@ -2236,7 +2321,7 @@ impl Updater {
                     Some(dir) => match go_back_linux(&dir) {
                         Err(why) => failed(why),
                         Ok(left) => match relaunch_after_quit_linux(std::process::id(), &dir, &left) {
-                            Ok(()) => Status::Relaunch,
+                            Ok(()) => Status::Relaunch(to),
                             Err(_) => Status::Swapped(to),
                         },
                     },
@@ -2253,7 +2338,7 @@ impl Updater {
                         Err(why) => failed(why),
                         Ok(left) => {
                             match relaunch_after_quit(std::process::id(), &app, &left, "open") {
-                                Ok(()) => Status::Relaunch,
+                                Ok(()) => Status::Relaunch(to),
                                 Err(_) => Status::Swapped(to),
                             }
                         }
@@ -2503,7 +2588,7 @@ impl crate::app::Studio {
                 true,
                 None,
             ),
-            Status::Swapped(v) => (
+            Status::Swapped(v) | Status::Unkept(v) => (
                 Release {
                     version: *v,
                     notes: String::new(),
@@ -2783,9 +2868,17 @@ impl crate::app::Studio {
         let status = self.updater.status();
         // Installed: quit, and the new one opens (every tab comes back,
         // as after any quit).
-        if status == Status::Relaunch {
+        if let Status::Relaunch(_version) = status {
             #[cfg(windows)]
-            if let Err(failure) = windows::before_quit(|| self.save_for_update()) {
+            let kept = windows::before_quit(|| self.save_for_update());
+            // (Once: closing can take a few frames.)
+            #[cfg(not(windows))]
+            let kept = if self.tabs.quit == crate::tabs::Quit::Go || self.save_for_update() {
+                Ok(())
+            } else {
+                Err(Status::Unkept(_version))
+            };
+            if let Err(failure) = kept {
                 self.updater.show(failure);
                 self.updater.open = true;
                 ctx.request_repaint();
@@ -2805,7 +2898,7 @@ impl crate::app::Studio {
         let can_install = can_install();
         let (mut close, mut install, mut download, mut cancel, mut again, mut skip) =
             (false, false, false, false, false, false);
-        let (mut back, mut quit) = (false, false);
+        let (mut back, mut quit) = (false, None);
         // Go Back to 0.1.14, while it's kept.
         let previous = self.updater.previous().filter(|_| can_install);
         let go_back = |ui: &mut egui::Ui| {
@@ -2971,20 +3064,23 @@ impl crate::app::Studio {
                             );
                         });
                     }
-                    Status::Relaunch => {
+                    Status::Relaunch(_) => {
                         dialog::heading(ui, tr("Reopening ZigZag…"));
                     }
-                    Status::Swapped(v) => {
+                    Status::Swapped(v) | Status::Unkept(v) => {
                         dialog::heading(
                             ui,
                             &tr!("ZigZag {version} is in place", version = version_name(*v)),
                         );
                         dialog::body(
                             ui,
-                            tr("ZigZag couldn't reopen itself. Quit it and open it again to finish: your open documents come back."),
+                            match status {
+                                Status::Unkept(_) => tr("ZigZag couldn't keep your unsaved changes. Save your documents and try again."),
+                                _ => tr("ZigZag couldn't reopen itself. Quit it and open it again to finish: your open documents come back."),
+                            },
                         );
                         dialog::buttons(ui, |ui| {
-                            quit = dialog::primary(ui, tr("Quit ZigZag"), true).clicked();
+                            quit = dialog::primary(ui, tr("Quit ZigZag"), true).clicked().then_some(*v);
                             close = dialog::secondary(ui, tr("Later")).clicked();
                         });
                     }
@@ -3041,9 +3137,9 @@ impl crate::app::Studio {
         if back {
             self.updater.go_back(ctx);
         }
-        if quit {
+        if let Some(version) = quit {
             // (Quit as a relaunch does: the tabs come back when it's opened.)
-            self.updater.show(Status::Relaunch);
+            self.updater.show(Status::Relaunch(version));
             ctx.request_repaint();
         }
         if download {
@@ -3946,10 +4042,10 @@ mod tests {
         let done = Arc::new(AtomicBool::new(false));
         u.check_with(&ctx, false, None, asking(done.clone()));
         assert!(matches!(u.status(), Status::Ready { .. }), "ready meanwhile");
-        u.show(Status::Relaunch);
+        u.show(Status::Relaunch([99, 0, 0]));
         done.store(true, Ordering::SeqCst);
         std::thread::sleep(std::time::Duration::from_millis(200));
-        assert_eq!(u.status(), Status::Relaunch);
+        assert_eq!(u.status(), Status::Relaunch([99, 0, 0]));
         // Skipped while the feed was being asked.
         let mut u = Updater::default();
         u.show(ready());
@@ -4304,6 +4400,27 @@ mod tests {
     }
 
     #[test]
+    fn linux_update_refuses_a_new_file_that_collides_with_a_personal_one() {
+        let dir = std::env::temp_dir().join(format!("zigzag-linux-collision-{}", std::process::id()));
+        let stage = dir.join(".ZigZag-update-1-1");
+        for root in [&dir, &stage.join("ZigZag")] {
+            std::fs::create_dir_all(root.join("fonts")).unwrap();
+            std::fs::write(root.join("zigzag-studio"), "binary").unwrap();
+            std::fs::write(root.join("fonts/regular.ttf"), "font").unwrap();
+        }
+        std::fs::write(dir.join(PACKAGE_FILES), ".ZigZag-files\nfonts/regular.ttf\nzigzag-studio\n").unwrap();
+        std::fs::write(dir.join("fonts/bold.ttf"), "personal").unwrap();
+        std::fs::write(stage.join("ZigZag/fonts/bold.ttf"), "incoming").unwrap();
+        std::fs::write(stage.join(READY), "9.9.9").unwrap();
+        assert!(swap_linux(&stage, &dir).is_err());
+        assert_eq!(std::fs::read_to_string(dir.join("fonts/bold.ttf")).unwrap(), "personal");
+        assert_eq!(std::fs::read_to_string(dir.join("fonts/regular.ttf")).unwrap(), "font");
+        assert!(dir.join("zigzag-studio").is_file());
+        assert!(!stage.join("ZigZag-old").exists());
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
     fn linux_swap_and_go_back_move_only_zigzags_own_files() {
         let root = std::env::temp_dir().join(format!("zigzag-linux-swap-test-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
@@ -4312,6 +4429,11 @@ mod tests {
         std::fs::create_dir_all(install.join("fonts")).unwrap();
         std::fs::write(install.join("zigzag-studio"), "old-bin").unwrap();
         std::fs::write(install.join("fonts/a.ttf"), "old-font").unwrap();
+        std::fs::write(install.join("fonts/personal.ttf"), "mine").unwrap();
+        std::fs::create_dir_all(install.join("share/icons")).unwrap();
+        std::fs::write(install.join("share/icons/my-icon"), "mine").unwrap();
+        std::fs::write(install.join("share/icons/app"), "old").unwrap();
+        std::fs::write(install.join(PACKAGE_FILES), ".ZigZag-files\nzigzag-studio\nfonts/a.ttf\nshare/icons/app\n").unwrap();
         // Not ZigZag's: a design saved in the install folder, and a folder of them.
         std::fs::write(install.join("my-design.svg"), "mine").unwrap();
         std::fs::create_dir_all(install.join("designs")).unwrap();
@@ -4320,11 +4442,17 @@ mod tests {
         std::fs::create_dir_all(stage.join("ZigZag/fonts")).unwrap();
         std::fs::write(stage.join("ZigZag/zigzag-studio"), "new-bin").unwrap();
         std::fs::write(stage.join("ZigZag/fonts/a.ttf"), "new-font").unwrap();
+        std::fs::create_dir_all(stage.join("ZigZag/share/icons")).unwrap();
+        std::fs::write(stage.join("ZigZag/share/icons/app"), "new").unwrap();
         std::fs::write(stage.join(READY), "9.9.9").unwrap();
 
         swap_linux(&stage, &install).unwrap();
         assert_eq!(std::fs::read_to_string(install.join("zigzag-studio")).unwrap(), "new-bin");
         assert_eq!(std::fs::read_to_string(install.join("fonts/a.ttf")).unwrap(), "new-font");
+        assert_eq!(std::fs::read_to_string(install.join("fonts/personal.ttf")).unwrap(), "mine");
+        assert_eq!(std::fs::read_to_string(install.join("share/icons/my-icon")).unwrap(), "mine");
+        assert_eq!(std::fs::read_to_string(install.join("share/icons/app")).unwrap(), "new");
+        std::fs::write(install.join("fonts/another.ttf"), "added").unwrap();
         assert!(previous(&linux_exe(&install)).is_some());
         assert!(install.join(KEPT_DIR).join(PENDING).exists());
         // What isn't ZigZag's stays where it is, and isn't kept as the old version.
@@ -4338,6 +4466,10 @@ mod tests {
         // Saved since the update.
         std::fs::write(install.join("saved-since.svg"), "later").unwrap();
         let left = go_back_linux(&install).unwrap();
+        assert_eq!(std::fs::read_to_string(install.join("fonts/another.ttf")).unwrap(), "added");
+        assert_eq!(std::fs::read_to_string(install.join("fonts/personal.ttf")).unwrap(), "mine");
+        assert_eq!(std::fs::read_to_string(install.join("share/icons/my-icon")).unwrap(), "mine");
+        assert_eq!(std::fs::read_to_string(install.join("share/icons/app")).unwrap(), "old");
         assert_eq!(std::fs::read_to_string(install.join("zigzag-studio")).unwrap(), "old-bin");
         assert_eq!(std::fs::read_to_string(install.join("fonts/a.ttf")).unwrap(), "old-font");
         assert!(left.join("zigzag-studio").exists());
@@ -4410,7 +4542,8 @@ mod tests {
         std::fs::set_permissions(&old_bin, std::fs::Permissions::from_mode(0o755)).unwrap();
         std::fs::write(keep.join(KEPT_APP).join("fonts/a.ttf"), "old-font").unwrap();
         std::fs::write(keep.join(PENDING), "9.9.9").unwrap();
-        std::fs::write(keep.join(SHIPPED), "zigzag-studio\nfonts\n").unwrap();
+        std::fs::write(keep.join(SHIPPED), "zigzag-studio\nfonts/a.ttf\n").unwrap();
+        std::fs::write(install.join("fonts/user.ttf"), "mine").unwrap();
         // Not ZigZag's: it stays through the rollback.
         std::fs::write(install.join("my-design.svg"), "mine").unwrap();
         std::thread::sleep(std::time::Duration::from_millis(300));
@@ -4433,6 +4566,7 @@ mod tests {
         assert_eq!(std::fs::read_to_string(install.join("fonts/a.ttf")).unwrap(), "old-font");
         assert_eq!(std::fs::read_to_string(install.join("my-design.svg")).unwrap(), "mine");
         assert!(!keep.join(PENDING).exists() && !keep.join(KEPT_APP).exists());
+        assert_eq!(std::fs::read_to_string(install.join("fonts/user.ttf")).unwrap(), "mine");
         assert!(!leftovers.exists());
 
         let mut u = Updater::default();

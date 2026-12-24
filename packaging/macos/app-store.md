@@ -96,6 +96,33 @@ plain HTTP on the local network, nothing sealed (`connect/nearby.rs`).
 Its `zigzag-ecp` has no cryptography crates in it (the `sealed` feature is
 off): check with `cargo tree` if that crate changes.
 
+### The incoming connections entitlement
+
+`com.apple.security.network.server` is needed, although ZigZag is no web
+server: the sandbox refuses every `bind` without it, and that includes
+listening for UDP replies. Apple's automated check can't see this and may
+ask. Keep this in **App Review Information › Notes**, and send the same as
+a reply if the question comes up:
+
+> ZigZag sends designs to embroidery machines on the local network, and
+> needs com.apple.security.network.server to receive their replies.
+>
+> 1. Necchi Logica NCH05AX machines (MyPatterns protocol). ZigZag broadcasts a
+>    UDP discovery message, and machines reply to UDP port 8889 on the Mac.
+>    ZigZag binds that port to receive the discovery, status and transfer
+>    replies. To see it: choose the Necchi Logica NCH05AX as the machine,
+>    open Send to Machine and click Wi-Fi (experimental).
+> 2. ZigZag Connect, a Wi-Fi USB stick that plugs into an embroidery
+>    machine. ZigZag binds a UDP socket to receive the sticks' mDNS replies
+>    when it looks for them on the network.
+> 3. Opening files in the window that's already open. ZigZag listens on a
+>    TCP port on 127.0.0.1 only, so a second launch can hand its files to
+>    the running app. This can be seen without any hardware: with ZigZag
+>    open, run `lsof -nP -iTCP -sTCP:LISTEN | grep -i zigzag`.
+>
+> Without this entitlement the sandbox refuses to bind these sockets and
+> machines can't be found. ZigZag accepts no connections from the internet.
+
 Before submitting, test an Apple-signed build on a clean Mac. Open, save,
 overwrite, export and reopen files after restarting. Test a removable
 drive, Browse, recent files, fonts, the palette picker, stitch preview,

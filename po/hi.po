@@ -7,7 +7,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
-#: src/studio/commands.rs src/studio/theme_preview.rs
+#: src/studio/commands.rs src/studio/teach.rs src/studio/theme_preview.rs
 msgid "File"
 msgstr "फ़ाइल"
 
@@ -43,7 +43,7 @@ msgstr "इम्पोर्ट करें…"
 msgid "Import Reference Image…"
 msgstr "रेफ़रेंस इमेज इम्पोर्ट करें…"
 
-#: src/studio/commands.rs src/studio/library.rs src/studio/personalise.rs src/studio/share.rs src/studio/threads.rs src/studio/update.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/transfer.rs
+#: src/studio/commands.rs src/studio/library.rs src/studio/personalise.rs src/studio/share.rs src/studio/sizes.rs src/studio/threads.rs src/studio/update.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/transfer.rs
 msgid "Close"
 msgstr "बंद करें"
 
@@ -75,33 +75,29 @@ msgstr "एक्सपोर्ट करें"
 msgid "Your Machine…"
 msgstr "आपकी मशीन…"
 
-#: src/studio/commands.rs
+#: src/formats/mod.rs src/studio/commands.rs
 msgid "PES (Brother, Baby Lock: PE800, PE900, Skitch USB)"
 msgstr "PES (Brother, Baby Lock: PE800, PE900, Skitch USB)"
 
-#: src/studio/commands.rs
+#: src/formats/mod.rs src/studio/commands.rs
 msgid "DST (Tajima: most commercial machines)"
 msgstr "DST (Tajima: ज़्यादातर कमर्शियल मशीनें)"
 
-#: src/studio/commands.rs
+#: src/formats/mod.rs src/studio/commands.rs
 msgid "EXP (Melco, Bernina)"
 msgstr "EXP (Melco, Bernina)"
 
-#: src/studio/commands.rs
+#: src/formats/mod.rs src/studio/commands.rs
 msgid "JEF (Janome, Elna)"
 msgstr "JEF (Janome, Elna)"
 
-#: src/studio/commands.rs
+#: src/formats/mod.rs src/studio/commands.rs
 msgid "VP3 (Husqvarna Viking, Pfaff)"
 msgstr "VP3 (Husqvarna Viking, Pfaff)"
 
-#: src/studio/commands.rs
+#: src/formats/mod.rs src/studio/commands.rs
 msgid "PEC (Brother, stitches only)"
 msgstr "PEC (Brother, सिर्फ़ स्टिच)"
-
-#: src/studio/commands.rs
-msgid "PEN (Brother Skitch over Bluetooth)"
-msgstr "PEN (Brother Skitch, Bluetooth से)"
 
 #: src/studio/commands.rs
 msgid "Production Worksheet (HTML)…"
@@ -115,9 +111,13 @@ msgstr "परीक्षण क्षेत्र निर्यात कर
 msgid "Export All Formats…"
 msgstr "सभी फ़ॉर्मैट में एक्सपोर्ट करें…"
 
-#: src/studio/commands.rs
+#: src/studio/commands.rs src/studio/teach.rs
 msgid "Export Names…"
 msgstr "नाम एक्सपोर्ट करें…"
+
+#: src/studio/commands.rs
+msgid "Export Sizes…"
+msgstr "साइज़ एक्सपोर्ट करें…"
 
 #: src/studio/commands.rs src/studio/template_ui.rs
 msgid "Print"
@@ -299,6 +299,10 @@ msgstr "साटन की चौड़ाई तक पतला करें"
 msgid "Release Compound Path"
 msgstr "कंपाउंड पाथ अलग करें"
 
+#: src/studio/commands.rs src/studio/dock.rs
+msgid "Merge Run Segments"
+msgstr "रनिंग खंड मर्ज करें"
+
 #: src/studio/commands.rs
 msgid "Simplify…"
 msgstr "सरल करें…"
@@ -471,15 +475,15 @@ msgstr "स्टिच"
 msgid "Stitch Type"
 msgstr "स्टिच टाइप"
 
-#: src/studio/commands.rs src/studio/dock.rs src/studio/theme_preview.rs src/studio/thread_parts.rs src/studio/threads.rs src/studio/widgets.rs
+#: src/studio/commands.rs src/studio/convert_review.rs src/studio/dock.rs src/studio/theme_preview.rs src/studio/thread_parts.rs src/studio/threads.rs src/studio/widgets.rs
 msgid "Fill"
 msgstr "फ़िल"
 
-#: src/editor/tools/brush.rs src/editor/tools/pen.rs src/studio/commands.rs src/studio/dock.rs src/studio/theme_preview.rs src/studio/trace_ui/controls.rs src/studio/widgets.rs
+#: src/editor/tools/brush.rs src/editor/tools/pen.rs src/studio/commands.rs src/studio/convert_review.rs src/studio/dock.rs src/studio/theme_preview.rs src/studio/trace_ui/controls.rs src/studio/widgets.rs
 msgid "Satin"
 msgstr "साटन"
 
-#: src/editor/tools/brush.rs src/studio/commands.rs src/studio/dock.rs src/studio/lettering.rs src/studio/trace_ui/controls.rs src/studio/widgets.rs
+#: src/editor/tools/brush.rs src/studio/commands.rs src/studio/convert_review.rs src/studio/dock.rs src/studio/lettering.rs src/studio/trace_ui/controls.rs src/studio/widgets.rs
 msgid "Run"
 msgstr "रनिंग"
 
@@ -540,8 +544,8 @@ msgid "Break into Columns"
 msgstr "कॉलम में बाँटें"
 
 #: src/studio/commands.rs
-msgid "Add Appliqué Around…"
-msgstr "चारों ओर एप्लिक जोड़ें…"
+msgid "Add Appliqué Around"
+msgstr "चारों ओर एप्लिक जोड़ें"
 
 #: src/studio/commands.rs
 msgid "Break Apart Appliqué"
@@ -631,7 +635,7 @@ msgstr "पूरा दिखाएँ"
 msgid "Actual Size"
 msgstr "असली साइज़"
 
-#: src/limits.rs src/studio/chrome.rs src/studio/commands.rs src/studio/trace_ui/controls.rs
+#: src/limits.rs src/studio/chrome.rs src/studio/commands.rs src/studio/convert_review.rs src/studio/trace_ui/controls.rs
 msgid "Shapes"
 msgstr "शेप"
 
@@ -702,6 +706,10 @@ msgstr "नीडल पॉइंट"
 #: src/studio/commands.rs
 msgid "Jump Stitches"
 msgstr "जंप स्टिच"
+
+#: src/studio/commands.rs
+msgid "Sewing Area"
+msgstr "सिलाई एरिया"
 
 #: src/studio/commands.rs
 msgid "Density Map"
@@ -842,6 +850,10 @@ msgstr "सेटिंग…"
 #: src/studio/commands.rs src/studio/update.rs
 msgid "Quit ZigZag"
 msgstr "ZigZag बंद करें"
+
+#: src/formats/mod.rs
+msgid "PEN (Brother Skitch over Bluetooth)"
+msgstr "PEN (Brother Skitch, Bluetooth से)"
 
 #: src/machine/profile.rs
 msgid "Bluetooth (Brother Skitch)"
@@ -1582,8 +1594,8 @@ msgid "Design is {w} × {h} mm; the hoop sews {hoop_w} × {hoop_h} mm. Turned a 
 msgstr "डिज़ाइन {w} × {h} mm का है; हूप {hoop_w} × {hoop_h} mm तक सिलता है। एक चौथाई घुमाने पर यह फ़िट हो जाता है।"
 
 #: src/issue_text.rs
-msgid "Design fits the hoop but isn't centered in it."
-msgstr "डिज़ाइन फ़िट है, पर हूप के बीच में नहीं है।"
+msgid "Outside the hoop's sewing field where it sits: moved to the center, it fits."
+msgstr "अभी की जगह पर यह कढ़ाई क्षेत्र के बाहर है: बीच में ले जाने पर यह समा जाता है।"
 
 #: src/issue_text.rs
 msgid "Close to the hoop's edge: {room} mm away; leave {limit} mm for the presser foot: make it smaller, or use a bigger hoop."
@@ -1592,6 +1604,14 @@ msgstr "हूप के किनारे के पास: {room} mm दू�
 #: src/issue_text.rs
 msgid "Close to the hoop's edge: {room} mm away; leave {limit} mm for the presser foot: turn it a quarter turn, which leaves that."
 msgstr "हूप के किनारे के पास: {room} mm दूर; प्रेसर फ़ुट के लिए {limit} mm छोड़ें: इसे एक चौथाई घुमाएँ, उससे इतनी जगह बच जाती है।"
+
+#: src/issue_text.rs
+msgid "Part of the design is outside the hoop's sewing field: a round hoop, or one with rounded corners, leaves its corners unsewn."
+msgstr "डिज़ाइन का कुछ हिस्सा कढ़ाई क्षेत्र के बाहर है: गोल फ्रेम या गोल कोनों वाला फ्रेम उसके कोनों को बिना कढ़ाई छोड़ देता है।"
+
+#: src/issue_text.rs
+msgid "Part of the design is outside the hoop's sewing field: a round hoop, or one with rounded corners, leaves its corners unsewn. Turned a quarter turn, it fits."
+msgstr "डिज़ाइन का कुछ हिस्सा कढ़ाई क्षेत्र के बाहर है: गोल फ्रेम या गोल कोनों वाला फ्रेम उसके कोनों को बिना कढ़ाई छोड़ देता है। एक चौथाई घुमाने पर यह समा जाता है।"
 
 #: src/issue_text.rs
 msgid "Covered by objects on top; it won't be sewn."
@@ -2829,6 +2849,16 @@ msgstr "प्रूफ़ · {when} मंज़ूर हुआ"
 msgid "Proof · Changes asked for {when}"
 msgstr "प्रूफ़ · {when} बदलाव माँगे गए"
 
+#: src/editor/machines.rs
+msgctxt "hoop"
+msgid "round"
+msgstr "गोल"
+
+#: src/editor/machines.rs
+msgctxt "hoop"
+msgid "oval"
+msgstr "अंडाकार"
+
 #: src/editor/machines.rs src/studio/dock.rs src/studio/patterns.rs
 msgid "Custom"
 msgstr "कस्टम"
@@ -3737,6 +3767,10 @@ msgid "This object's stitches can't be edited one by one."
 msgstr "इस ऑब्जेक्ट के स्टिच एक-एक करके एडिट नहीं हो सकते।"
 
 #: src/editor/tools/stitch_edit.rs
+msgid "Editing the stitches of \"{name}\": its cover. Tick Underlay for its placement line. Esc when done."
+msgstr "\"{name}\" के स्टिच एडिट हो रहे हैं: इसका कवर। प्लेसमेंट लाइन के लिए अंडरले पर टिक करें। हो जाने पर Esc।"
+
+#: src/editor/tools/stitch_edit.rs
 msgid "Editing the stitches of \"{name}\": its satin cover. Tick Underlay for its placement line and tack-down. Esc when done."
 msgstr "\"{name}\" के स्टिच एडिट हो रहे हैं: इसका साटन कवर। प्लेसमेंट लाइन और टैक-डाउन के लिए अंडरले पर टिक करें। हो जाने पर Esc।"
 
@@ -3866,7 +3900,7 @@ msgstr[1] "{n} ऑब्जेक्ट के स्टिच के बदल�
 msgid "Version {version} · SVG to machine embroidery"
 msgstr "वर्शन {version} · SVG से मशीन एम्ब्रॉयडरी"
 
-#: src/studio/about.rs src/studio/distort.rs src/studio/fonts.rs src/studio/layout.rs src/studio/path_tools.rs src/studio/rotate.rs src/studio/rulers.rs src/studio/shapes.rs src/studio/shortcuts.rs src/studio/simplify.rs src/studio/support.rs src/studio/update.rs
+#: src/studio/about.rs src/studio/convert_review.rs src/studio/distort.rs src/studio/fonts.rs src/studio/layout.rs src/studio/path_tools.rs src/studio/rotate.rs src/studio/rulers.rs src/studio/shapes.rs src/studio/shortcuts.rs src/studio/simplify.rs src/studio/support.rs src/studio/update.rs
 msgid "OK"
 msgstr "ठीक है"
 
@@ -3902,7 +3936,7 @@ msgstr "खाता"
 msgid "Screen name"
 msgstr "स्क्रीन नेम"
 
-#: src/studio/account.rs src/studio/agent.rs src/studio/distort.rs src/studio/font_explorer.rs src/studio/layout.rs src/studio/lettering.rs src/studio/library.rs src/studio/path_tools.rs src/studio/patterns.rs src/studio/recolor_artwork.rs src/studio/rehearse/live.rs src/studio/rotate.rs src/studio/rulers.rs src/studio/shapes.rs src/studio/shortcuts.rs src/studio/simplify.rs src/studio/support.rs src/studio/swatches.rs src/studio/tabs.rs src/studio/teach.rs src/studio/template_ui.rs src/studio/test_region.rs src/studio/thread_match.rs src/studio/trace_ui.rs src/studio/update.rs src/studio/wlan.rs src/studio/wlan/connect.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/setup.rs src/studio/wlan/queue.rs
+#: src/studio/account.rs src/studio/agent.rs src/studio/distort.rs src/studio/font_explorer.rs src/studio/layout.rs src/studio/lettering.rs src/studio/library.rs src/studio/machine_export.rs src/studio/path_tools.rs src/studio/patterns.rs src/studio/recolor_artwork.rs src/studio/rehearse/live.rs src/studio/rotate.rs src/studio/rulers.rs src/studio/shapes.rs src/studio/shortcuts.rs src/studio/simplify.rs src/studio/support.rs src/studio/swatches.rs src/studio/tabs.rs src/studio/teach.rs src/studio/template_ui.rs src/studio/test_region.rs src/studio/thread_match.rs src/studio/trace_ui.rs src/studio/update.rs src/studio/wlan.rs src/studio/wlan/connect.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/setup.rs src/studio/wlan/queue.rs
 msgid "Cancel"
 msgstr "रद्द करें"
 
@@ -3989,6 +4023,80 @@ msgstr "क्या इस Mac से शेयर करते समय ब�
 #: src/studio/account.rs
 msgid "Delete Permanently"
 msgstr "हमेशा के लिए हटाएँ"
+
+#: src/studio/add_fonts.rs src/studio/fonts.rs
+msgid "Added the font “{name}”."
+msgstr "“{name}” फ़ॉन्ट जोड़ा गया।"
+
+#: src/studio/add_fonts.rs
+msgid "Added {n} font."
+msgid_plural "Added {n} fonts."
+msgstr[0] "{n} फ़ॉन्ट जोड़ा गया।"
+msgstr[1] "{n} फ़ॉन्ट जोड़े गए।"
+
+#: src/studio/add_fonts.rs
+msgid "Couldn't read {n} native BX font."
+msgid_plural "Couldn't read {n} native BX fonts."
+msgstr[0] "{n} नेटिव BX फ़ॉन्ट पढ़ा नहीं जा सका।"
+msgstr[1] "{n} नेटिव BX फ़ॉन्ट पढ़े नहीं जा सके।"
+
+#: src/studio/add_fonts.rs
+msgid "Type your text in Embrilliance, export it as a PES and open that here."
+msgstr "Embrilliance में टेक्स्ट टाइप करें, PES के रूप में एक्सपोर्ट करें और यहाँ खोलें।"
+
+#: src/studio/add_fonts.rs
+msgid "Couldn't read {n} file as a font: {files}."
+msgid_plural "Couldn't read {n} files as fonts: {files}."
+msgstr[0] "{n} फ़ाइल फ़ॉन्ट के रूप में पढ़ी नहीं जा सकी: {files}।"
+msgstr[1] "{n} फ़ाइलें फ़ॉन्ट के रूप में पढ़ी नहीं जा सकीं: {files}।"
+
+#: src/studio/add_fonts.rs
+msgid "Couldn't add {files}: {error}."
+msgstr "{files} नहीं जुड़ सकी: {error}।"
+
+#: src/studio/add_fonts.rs
+msgid "Left out {n} font with another's name: {files}."
+msgid_plural "Left out {n} fonts with another's name: {files}."
+msgstr[0] "दूसरे फ़ॉन्ट के नाम वाला {n} फ़ॉन्ट छोड़ दिया गया: {files}।"
+msgstr[1] "दूसरे फ़ॉन्ट के नाम वाले {n} फ़ॉन्ट छोड़ दिए गए: {files}।"
+
+#: src/studio/add_fonts.rs
+msgid "{n} font was in the font menu already."
+msgid_plural "{n} fonts were in the font menu already."
+msgstr[0] "{n} फ़ॉन्ट पहले से फ़ॉन्ट मेन्यू में था।"
+msgstr[1] "{n} फ़ॉन्ट पहले से फ़ॉन्ट मेन्यू में थे।"
+
+#: src/studio/add_fonts.rs
+msgid "No BX, TTF or OTF fonts in {folder}."
+msgstr "{folder} में कोई BX, TTF या OTF फ़ॉन्ट नहीं है।"
+
+#: src/studio/add_fonts.rs
+msgid "{files} and {n} more"
+msgstr "{files} और {n} अन्य"
+
+#: src/studio/add_fonts.rs src/studio/commands.rs
+msgid "Fonts"
+msgstr "फ़ॉन्ट"
+
+#: src/studio/add_fonts.rs
+msgid "BX fonts"
+msgstr "BX फ़ॉन्ट"
+
+#: src/studio/add_fonts.rs
+msgid "Couldn't add the fonts: {error}"
+msgstr "फ़ॉन्ट नहीं जुड़ सके: {error}"
+
+#: src/studio/add_fonts.rs src/studio/fonts.rs
+msgid "There's no folder to keep fonts in"
+msgstr "फ़ॉन्ट रखने के लिए कोई फ़ोल्डर नहीं है"
+
+#: src/studio/add_fonts.rs
+msgid "Adding fonts…"
+msgstr "फ़ॉन्ट जोड़े जा रहे हैं…"
+
+#: src/studio/add_fonts.rs src/studio/export_all.rs src/studio/sizes.rs
+msgid "it stopped before it was done"
+msgstr "यह पूरा होने से पहले रुक गया"
 
 #: src/studio/agent.rs
 msgid "in Terminal"
@@ -4882,6 +4990,18 @@ msgid "Not all of these lines are used yet. {reason}"
 msgstr "इनमें से सभी लाइनें अभी इस्तेमाल नहीं हुईं। {reason}"
 
 #: src/studio/applique_steps.rs
+msgid "Sewing {n} step together: every placement line, a stop, then each piece sewn down with a stop before the next. Lay each piece of fabric down at its stop."
+msgid_plural "Sewing {n} steps together: every placement line, a stop, then each piece sewn down with a stop before the next. Lay each piece of fabric down at its stop."
+msgstr[0] "{n} स्टेप साथ सिला जाता है: सभी प्लेसमेंट लाइनें, एक स्टॉप, फिर हर टुकड़े की सिलाई और अगले से पहले एक स्टॉप। हर कपड़ा उसके स्टॉप पर बिछाएँ।"
+msgstr[1] "{n} स्टेप साथ सिले जाते हैं: सभी प्लेसमेंट लाइनें, एक स्टॉप, फिर हर टुकड़े की सिलाई और अगले से पहले एक स्टॉप। हर कपड़ा उसके स्टॉप पर बिछाएँ।"
+
+#: src/studio/applique_steps.rs
+msgid "Sewing {n} step together: every placement line, a stop, then every cover. Each step's thread and settings are its own."
+msgid_plural "Sewing {n} steps together: every placement line, a stop, then every cover. Each step's thread and settings are its own."
+msgstr[0] "{n} स्टेप साथ सिला जाता है: सभी प्लेसमेंट लाइनें, एक स्टॉप, फिर सभी कवर। हर स्टेप का धागा और सेटिंग उसकी अपनी है।"
+msgstr[1] "{n} स्टेप साथ सिले जाते हैं: सभी प्लेसमेंट लाइनें, एक स्टॉप, फिर सभी कवर। हर स्टेप का धागा और सेटिंग उसकी अपनी है।"
+
+#: src/studio/applique_steps.rs
 msgid "Sewing {n} step together: every placement line, a stop, then each tack-down with a stop after it, then every cover. Lay each piece of fabric down at its stop."
 msgid_plural "Sewing {n} steps together: every placement line, a stop, then each tack-down with a stop after it, then every cover. Lay each piece of fabric down at its stop."
 msgstr[0] "{n} स्टेप साथ सिला जाता है: सभी प्लेसमेंट लाइनें, एक स्टॉप, फिर हर टैक-डाउन और उसके बाद स्टॉप, फिर सभी कवर। हर कपड़ा उसके स्टॉप पर बिछाएँ।"
@@ -4894,10 +5014,14 @@ msgstr[0] "{n} स्टेप साथ सिला जाता है: स�
 msgstr[1] "{n} स्टेप साथ सिले जाते हैं: सभी प्लेसमेंट लाइनें, एक स्टॉप, सभी टैक-डाउन, एक स्टॉप, फिर सभी कवर। हर स्टेप का धागा और सेटिंग उसकी अपनी है।"
 
 #: src/studio/applique_steps.rs
-msgid "Broke it into its placement line, tack-down and cover, sewn as before with a stop after the first two. Each step's thread and settings are its own."
-msgid_plural "Broke {n} appliqués into their placement lines, tack-downs and covers, sewn as before. Each step's thread and settings are its own."
-msgstr[0] "इसे प्लेसमेंट लाइन, टैक-डाउन और कवर में बाँटा गया; सिलाई पहले जैसी है, पहले दो के बाद स्टॉप के साथ। हर स्टेप का धागा और सेटिंग उसकी अपनी है।"
-msgstr[1] "{n} एप्लिक को उनकी प्लेसमेंट लाइन, टैक-डाउन और कवर में बाँटा गया; सिलाई पहले जैसी है। हर स्टेप का धागा और सेटिंग उसकी अपनी है।"
+msgid "Broke the appliqué into its steps, sewn as before."
+msgid_plural "Broke {n} appliqués into their steps, sewn as before."
+msgstr[0] "एप्लिक को उसके स्टेप में बाँटा गया; सिलाई पहले जैसी है।"
+msgstr[1] "{n} एप्लिक को उनके स्टेप में बाँटा गया; सिलाई पहले जैसी है।"
+
+#: src/studio/applique_steps.rs
+msgid "Each outline is sewn first, with a stop to cut the piece out."
+msgstr "हर आउटलाइन पहले सिली जाती है, फिर टुकड़ा काटने के लिए स्टॉप आता है।"
 
 #: src/studio/applique_steps.rs
 msgid "The text is outlines now: Type › Convert to Text makes it one text again."
@@ -5015,7 +5139,7 @@ msgstr "Explorer में दिखाएँ"
 msgid "Show in Folder"
 msgstr "फ़ोल्डर में दिखाएँ"
 
-#: src/studio/browse.rs src/studio/personalise.rs src/studio/test_region.rs
+#: src/studio/browse.rs src/studio/convert_review.rs src/studio/personalise.rs src/studio/sizes.rs src/studio/test_region.rs
 msgid "{n} stitch"
 msgid_plural "{n} stitches"
 msgstr[0] "{n} स्टिच"
@@ -5101,7 +5225,7 @@ msgstr "एक्सपोर्ट की गई फ़ाइल में इ�
 msgid "Check by the limits in a stitch limits file (.json): a shop's, or your own from another computer."
 msgstr "स्टिच लिमिट फ़ाइल (.json) की लिमिट से जाँचें: किसी दुकान की, या दूसरे कंप्यूटर से आपकी अपनी।"
 
-#: src/studio/check_limits.rs src/studio/settings.rs src/studio/test_region.rs
+#: src/studio/check_limits.rs src/studio/settings.rs src/studio/sizes.rs src/studio/test_region.rs
 msgid "Export…"
 msgstr "एक्सपोर्ट करें…"
 
@@ -5180,6 +5304,14 @@ msgstr "नीडल पॉइंट"
 #: src/studio/chrome.rs
 msgid "Jump stitches"
 msgstr "जंप स्टिच"
+
+#: src/studio/chrome.rs src/studio/sew.rs
+msgid "Sewing area"
+msgstr "सिलाई एरिया"
+
+#: src/studio/chrome.rs
+msgid "Where this hoop lets the machine sew, and inside it the room to leave for the presser foot."
+msgstr "इस हूप में मशीन जहाँ सिलाई कर सकती है, और उसके अंदर प्रेसर फ़ुट के लिए छोड़ी जाने वाली जगह।"
 
 #: src/studio/chrome.rs
 msgid "Density map"
@@ -5407,11 +5539,11 @@ msgstr "सभी ठीक करें"
 msgid "The agent is working"
 msgstr "एजेंट काम कर रहा है"
 
-#: src/studio/chrome.rs src/studio/dock.rs src/studio/issue_spot.rs
+#: src/studio/chrome.rs src/studio/convert_review.rs src/studio/dock.rs src/studio/issue_spot.rs
 msgid "Ask {agent}"
 msgstr "{agent} से पूछें"
 
-#: src/studio/chrome.rs
+#: src/studio/chrome.rs src/studio/convert_review.rs
 msgid "Ask {agent} to fix these in the design"
 msgstr "{agent} से डिज़ाइन में ये ठीक करवाएँ"
 
@@ -5500,10 +5632,6 @@ msgstr "SVG आर्टवर्क"
 msgid "Images to trace"
 msgstr "ट्रेस करने के लिए इमेज"
 
-#: src/studio/commands.rs src/studio/fonts.rs
-msgid "Fonts"
-msgstr "फ़ॉन्ट"
-
 #: src/studio/commands.rs
 msgid "{file} isn't there any more."
 msgstr "{file} अब वहाँ नहीं है।"
@@ -5532,6 +5660,138 @@ msgstr "कहीं धागा मोटा नहीं है: एक व�
 msgid "Yellow: over {thick} mm of thread a square millimetre, {yellow}% of the stitching. Red: over {piled}, where Issues says it piles up, {red}% (most {peak})."
 msgstr "पीला: एक वर्ग मिलीमीटर में {thick} mm से ज़्यादा धागा, सिलाई का {yellow}%। लाल: {piled} से ज़्यादा, जहाँ “समस्याएँ” पैनल धागा जमा होना बताता है, {red}% (सबसे ज़्यादा {peak})।"
 
+#: src/studio/convert_review.rs
+msgid "“{text}” in {font}"
+msgstr "{font} में “{text}”"
+
+#: src/studio/convert_review.rs src/studio/lettering.rs src/studio/personalise.rs
+msgid "Text"
+msgstr "टेक्स्ट"
+
+#: src/studio/convert_review.rs
+msgid "Each letter a shape of its own"
+msgstr "हर अक्षर एक अलग शेप"
+
+#: src/studio/convert_review.rs
+msgid "Rows of stitches"
+msgstr "स्टिच की कतारें"
+
+#: src/studio/convert_review.rs
+msgid "Stitches swing from side to side"
+msgstr "स्टिच एक ओर से दूसरी ओर जाते हैं"
+
+#: src/studio/convert_review.rs
+msgid "Original Stitches"
+msgstr "मूल स्टिच"
+
+#: src/studio/convert_review.rs
+msgid "Kept exactly as sewn"
+msgstr "ठीक वैसे ही रखे गए"
+
+#: src/studio/convert_review.rs
+msgid "A single line of stitches"
+msgstr "स्टिच की एक लाइन"
+
+#: src/studio/convert_review.rs
+msgid "Couldn't change that part: {error}"
+msgstr "वह हिस्सा बदला नहीं जा सका: {error}"
+
+#: src/studio/convert_review.rs src/studio/recolor_artwork.rs src/studio/review.rs src/studio/trace_ui.rs
+msgid "Original"
+msgstr "मूल"
+
+#: src/studio/convert_review.rs
+msgid "Editable"
+msgstr "एडिट योग्य"
+
+#: src/studio/convert_review.rs
+msgid "Make Editable"
+msgstr "एडिट योग्य बनाएँ"
+
+#: src/studio/convert_review.rs
+msgid "Your design is editable: {n} object. Save it to keep it that way."
+msgid_plural "Your design is editable: {n} objects. Save it to keep it that way."
+msgstr[0] "आपका डिज़ाइन एडिट योग्य है: {n} ऑब्जेक्ट। इसे ऐसा ही रखने के लिए सेव करें।"
+msgstr[1] "आपका डिज़ाइन एडिट योग्य है: {n} ऑब्जेक्ट। इसे ऐसा ही रखने के लिए सेव करें।"
+
+#: src/studio/convert_review.rs
+msgid "No clear shapes in this file"
+msgstr "इस फ़ाइल में कोई साफ़ शेप नहीं है"
+
+#: src/studio/convert_review.rs
+msgid "Its stitches are as they were, and still sew."
+msgstr "इसके स्टिच वैसे ही हैं और अब भी सिले जा सकते हैं।"
+
+#: src/studio/convert_review.rs
+msgid "This file has stitches only"
+msgstr "इस फ़ाइल में सिर्फ़ स्टिच हैं"
+
+#: src/studio/convert_review.rs
+msgid "Make it editable to change its shapes, sizes and stitch types."
+msgstr "शेप, साइज़ और स्टिच के प्रकार बदलने के लिए इसे एडिट योग्य बनाएँ।"
+
+#: src/studio/convert_review.rs src/studio/crash.rs
+msgid "Not Now"
+msgstr "अभी नहीं"
+
+#: src/studio/convert_review.rs
+msgid "{n}% match"
+msgstr "{n}% मेल"
+
+#: src/studio/convert_review.rs
+msgid "{n} part to check"
+msgid_plural "{n} parts to check"
+msgstr[0] "जाँचने के लिए {n} हिस्सा"
+msgstr[1] "जाँचने के लिए {n} हिस्से"
+
+#: src/studio/convert_review.rs
+msgid "Nothing left to check"
+msgstr "जाँचने को कुछ नहीं बचा"
+
+#: src/studio/convert_review.rs src/studio/font_explorer.rs src/studio/review.rs
+msgid "Side by Side"
+msgstr "साथ-साथ"
+
+#: src/studio/convert_review.rs
+msgid "Differences"
+msgstr "अंतर"
+
+#: src/studio/convert_review.rs src/studio/dock.rs src/studio/personalise.rs src/studio/review.rs src/studio/sew.rs src/studio/sizes.rs src/studio/wlan.rs
+msgid "Stop"
+msgstr "स्टॉप"
+
+#: src/studio/convert_review.rs src/studio/settings.rs src/studio/sew.rs src/studio/stitch_edit.rs src/studio/wlan/connect/firmware.rs
+msgid "Done"
+msgstr "हो गया"
+
+#: src/studio/convert_review.rs
+msgid "No clear shape here, so its stitches are as they were sewn."
+msgstr "यहाँ कोई साफ़ शेप नहीं है, इसलिए स्टिच वैसे ही रखे गए हैं।"
+
+#: src/studio/convert_review.rs
+msgid "Too wide or too winding to be all satin."
+msgstr "पूरा साटन होने के लिए बहुत चौड़ा या घुमावदार है।"
+
+#: src/studio/convert_review.rs
+msgid "This sews differently from the original."
+msgstr "यह मूल से अलग सिलता है।"
+
+#: src/studio/convert_review.rs
+msgid "Letters, read as text. Check the words and the font."
+msgstr "अक्षरों को टेक्स्ट के रूप में पढ़ा गया है। शब्द और फ़ॉन्ट जाँच लें।"
+
+#: src/studio/convert_review.rs
+msgid "These look like letters, but no font here matches them exactly."
+msgstr "ये अक्षर जैसे दिखते हैं, लेकिन यहाँ का कोई फ़ॉन्ट पूरी तरह मेल नहीं खाता।"
+
+#: src/studio/convert_review.rs
+msgid "Looks Right"
+msgstr "सही है"
+
+#: src/studio/convert_review.rs
+msgid "ZigZag’s guess"
+msgstr "ZigZag का अनुमान"
+
 #: src/studio/crash.rs
 msgid "Crash logs are kept in {folder}."
 msgstr "क्रैश लॉग {folder} में रखे जाते हैं।"
@@ -5551,10 +5811,6 @@ msgstr "क्या गड़बड़ हुई, इसका एक छोट
 #: src/studio/crash.rs
 msgid "Report on GitHub…"
 msgstr "GitHub पर रिपोर्ट करें…"
-
-#: src/studio/crash.rs
-msgid "Not Now"
-msgstr "अभी नहीं"
 
 #: src/studio/crash.rs src/studio/mcp_chip.rs src/studio/settings.rs
 msgid "Show Log"
@@ -6169,10 +6425,6 @@ msgstr "नाम बदलकर {name} किया गया।"
 msgid "Couldn't rename it: {error}."
 msgstr "नाम नहीं बदला जा सका: {error}।"
 
-#: src/studio/dock.rs src/studio/personalise.rs src/studio/review.rs src/studio/sew.rs src/studio/wlan.rs
-msgid "Stop"
-msgstr "स्टॉप"
-
 #: src/studio/dock.rs src/studio/widgets.rs
 msgid "Fewer Stitch Types"
 msgstr "कम स्टिच टाइप"
@@ -6487,24 +6739,6 @@ msgstr "पंक्तियों के बीच हर जगह समा�
 msgid "Each row is a smaller copy of the outline, closer together where the shape is narrow. A shape without one clear middle, like an H, gets even rows."
 msgstr "हर पंक्ति रूपरेखा की छोटी प्रति है, जो आकृति के सँकरे हिस्से में पास-पास होती है। H जैसी आकृति, जिसका कोई साफ़ केंद्र नहीं, समान पंक्तियाँ पाती है।"
 
-#: src/studio/dock.rs
-msgctxt "rows"
-msgid "Round"
-msgstr "गोल"
-
-#: src/studio/dock.rs
-msgctxt "rows"
-msgid "Sharp"
-msgstr "नुकीले"
-
-#: src/studio/dock.rs
-msgid "The rows go round inner corners in a curve, like at the top of a heart"
-msgstr "पंक्तियाँ भीतरी कोनों के चारों ओर मोड़ लेकर जाती हैं, जैसे दिल के ऊपर"
-
-#: src/studio/dock.rs
-msgid "The rows keep inner corners sharp. A spiral may divide there, a heart into two."
-msgstr "पंक्तियाँ भीतरी कोने नुकीले रखती हैं। सर्पिल वहाँ बँट सकता है, दिल दो में।"
-
 #: src/studio/dock.rs src/studio/rehearse.rs src/studio/sew.rs
 msgid "Start"
 msgstr "शुरू करें"
@@ -6545,6 +6779,28 @@ msgid "Each ring is tied off and cut, so nothing shows between them. Takes longe
 msgstr "हर छल्ला बाँधकर काटा जाता है, इसलिए बीच में कुछ नहीं दिखता। कढ़ाई में ज़्यादा समय लगता है।"
 
 #: src/studio/dock.rs
+msgid "Distance between the rows"
+msgstr "लाइनों के बीच की दूरी"
+
+#: src/studio/dock.rs
+msgctxt "rows"
+msgid "Round"
+msgstr "गोल"
+
+#: src/studio/dock.rs
+msgctxt "rows"
+msgid "Sharp"
+msgstr "नुकीले"
+
+#: src/studio/dock.rs
+msgid "The rows go round inner corners in a curve, like at the top of a heart"
+msgstr "पंक्तियाँ भीतरी कोनों के चारों ओर मोड़ लेकर जाती हैं, जैसे दिल के ऊपर"
+
+#: src/studio/dock.rs
+msgid "The rows keep inner corners sharp. A spiral may divide there, a heart into two."
+msgstr "पंक्तियाँ भीतरी कोने नुकीले रखती हैं। सर्पिल वहाँ बँट सकता है, दिल दो में।"
+
+#: src/studio/dock.rs
 msgid "Join at"
 msgstr "जोड़ की जगह"
 
@@ -6567,10 +6823,6 @@ msgstr "वृत्त आकृति के बीच के चारों 
 #: src/studio/dock.rs
 msgid "Drag the marker in the shape to where the circles should have their center"
 msgstr "आकृति में निशान को वहाँ खींचें जहाँ वृत्तों का केंद्र होना चाहिए"
-
-#: src/studio/dock.rs
-msgid "Distance between the rows"
-msgstr "लाइनों के बीच की दूरी"
 
 #: src/studio/dock.rs
 msgid "Distance between prongs"
@@ -6669,40 +6921,12 @@ msgid "Sew with the couching foot \"Y\" and the yarn threaded through it, at 350
 msgstr "काउचिंग फ़ुट \"Y\" से, उसमें सूत पिरोकर, 350 टांके प्रति मिनट पर सिलें। हर रेखा से पहले मशीन रुकती है।"
 
 #: src/studio/dock.rs
-msgid "Sews the outline on the appliqué fabric alone, then the machine stops to cut the piece out (Break Apart Appliqué)."
-msgstr "सिर्फ़ एप्लिक कपड़े पर आउटलाइन सिलता है, फिर टुकड़ा काटने के लिए मशीन रुकती है (एप्लिक के हिस्से अलग करें)।"
+msgid "Distance"
+msgstr "दूरी"
 
 #: src/studio/dock.rs
-msgid "Sews the placement line alone, then the machine stops (Break Apart Appliqué)."
-msgstr "सिर्फ़ प्लेसमेंट लाइन सिलता है, फिर मशीन रुकती है (एप्लिक के हिस्से अलग करें)।"
-
-#: src/studio/dock.rs
-msgid "Sews the tack-down alone, then the machine stops (Break Apart Appliqué)."
-msgstr "सिर्फ़ टैक-डाउन सिलता है, फिर मशीन रुकती है (एप्लिक के हिस्से अलग करें)।"
-
-#: src/studio/dock.rs
-msgid "Sews the cover alone (Break Apart Appliqué)."
-msgstr "सिर्फ़ कवर सिलता है (एप्लिक के हिस्से अलग करें)।"
-
-#: src/studio/dock.rs
-msgid "Steps"
-msgstr "स्टेप"
-
-#: src/studio/dock.rs
-msgid "Appliqué material"
-msgstr "एप्लिक कपड़ा"
-
-#: src/studio/dock.rs
-msgid "First sews the outline on the appliqué fabric, then stops: take the fabric out and cut the piece on that line, so it fits the placement line."
-msgstr "पहले एप्लिक कपड़े पर आउटलाइन सिलता है, फिर रुकता है: कपड़ा निकालें और उसी लाइन पर टुकड़ा काटें, ताकि वह प्लेसमेंट लाइन पर ठीक बैठे।"
-
-#: src/studio/dock.rs
-msgid "Placement line twice"
-msgstr "प्लेसमेंट लाइन दो बार"
-
-#: src/studio/dock.rs
-msgid "Sews the placement line there and back, so it's easier to see."
-msgstr "प्लेसमेंट लाइन को आगे-पीछे सिलता है, ताकि वह आसानी से दिखे।"
+msgid "How far the fabric reaches past the design"
+msgstr "कपड़ा डिज़ाइन से कितना बाहर तक जाता है"
 
 #: src/studio/dock.rs
 msgid "Cover stitch"
@@ -6721,14 +6945,6 @@ msgid "The stitch over the fabric's raw edge. Satin: a dense column. E stitch an
 msgstr "कपड़े के कच्चे किनारे पर की स्टिच। साटन: एक घना कॉलम। E स्टिच और V स्टिच: किनारे के साथ एक लाइन जिसके दाँत टुकड़े के अंदर जाते हैं, जो उसे खुद पकड़ते हैं, इसलिए टैक-डाउन नहीं होता।"
 
 #: src/studio/dock.rs
-msgid "Tack-down"
-msgstr "टैक-डाउन"
-
-#: src/studio/dock.rs
-msgid "What holds the piece down before you trim it, with a stop after it. Run is sewn a little inside the edge so it always catches the piece. Off: cut the piece to shape before you lay it down."
-msgstr "काटने से पहले टुकड़े को पकड़ने वाली सिलाई, जिसके बाद एक स्टॉप आता है। रनिंग किनारे से थोड़ा अंदर सिलती है ताकि टुकड़ा हमेशा पकड़ में आए। बंद: रखने से पहले टुकड़े को आकार में काट लें।"
-
-#: src/studio/dock.rs
 msgid "Reach"
 msgstr "पहुँच"
 
@@ -6739,10 +6955,6 @@ msgstr "दाँत टुकड़े के अंदर कितनी द�
 #: src/studio/dock.rs
 msgid "How far apart the prongs are along the edge"
 msgstr "किनारे के साथ दाँतों के बीच की दूरी"
-
-#: src/studio/dock.rs
-msgid "Cover"
-msgstr "कवर"
 
 #: src/studio/dock.rs
 msgid "Satin cover width"
@@ -6759,6 +6971,38 @@ msgstr "अंडरले"
 #: src/studio/dock.rs
 msgid "Under the cover"
 msgstr "कवर के नीचे"
+
+#: src/studio/dock.rs src/studio/widgets.rs
+msgid "Tack-down"
+msgstr "टैक-डाउन"
+
+#: src/studio/dock.rs
+msgid "What holds the piece down before you trim it, with a stop after it. Run is sewn a little inside the edge so it always catches the piece. Off: cut the piece to shape before you lay it down."
+msgstr "काटने से पहले टुकड़े को पकड़ने वाली सिलाई, जिसके बाद एक स्टॉप आता है। रनिंग किनारे से थोड़ा अंदर सिलती है ताकि टुकड़ा हमेशा पकड़ में आए। बंद: रखने से पहले टुकड़े को आकार में काट लें।"
+
+#: src/studio/dock.rs src/studio/widgets.rs
+msgid "Placement line"
+msgstr "प्लेसमेंट लाइन"
+
+#: src/studio/dock.rs
+msgid "Sew twice"
+msgstr "दो बार सिलें"
+
+#: src/studio/dock.rs
+msgid "Sews the placement line there and back, so it's easier to see."
+msgstr "प्लेसमेंट लाइन को आगे-पीछे सिलता है, ताकि वह आसानी से दिखे।"
+
+#: src/studio/dock.rs src/studio/widgets.rs
+msgid "Cutting guide"
+msgstr "काटने की लाइन"
+
+#: src/studio/dock.rs
+msgid "Sew on the appliqué fabric first"
+msgstr "पहले एप्लिक कपड़े पर सिलें"
+
+#: src/studio/dock.rs
+msgid "First sews the outline on the appliqué fabric, then stops: take the fabric out and cut the piece on that line, so it fits the placement line."
+msgstr "पहले एप्लिक कपड़े पर आउटलाइन सिलता है, फिर रुकता है: कपड़ा निकालें और उसी लाइन पर टुकड़ा काटें, ताकि वह प्लेसमेंट लाइन पर ठीक बैठे।"
 
 #: src/studio/dock.rs
 msgid "How close the wandering line comes to itself"
@@ -7395,10 +7639,6 @@ msgid "Exporting every format to {file}…"
 msgstr "सभी फ़ॉर्मैट {file} में एक्सपोर्ट हो रहे हैं…"
 
 #: src/studio/export_all.rs
-msgid "it stopped before it was done"
-msgstr "यह पूरा होने से पहले रुक गया"
-
-#: src/studio/export_all.rs
 msgid "Exported {n} file to {file}"
 msgid_plural "Exported {n} files to {file}"
 msgstr[0] "{n} फ़ाइल {file} में एक्सपोर्ट की गई"
@@ -7504,10 +7744,6 @@ msgstr "असंगत फ़ॉन्ट दिखाएँ"
 msgid "Font Explorer"
 msgstr "फ़ॉन्ट एक्सप्लोरर"
 
-#: src/studio/font_explorer.rs src/studio/review.rs
-msgid "Side by Side"
-msgstr "साथ-साथ"
-
 #: src/studio/font_explorer.rs
 msgid "Use Font"
 msgstr "फ़ॉन्ट इस्तेमाल करें"
@@ -7565,10 +7801,6 @@ msgid "Bold Italic"
 msgstr "बोल्ड इटैलिक"
 
 #: src/studio/fonts.rs
-msgid "There's no folder to keep fonts in"
-msgstr "फ़ॉन्ट रखने के लिए कोई फ़ोल्डर नहीं है"
-
-#: src/studio/fonts.rs
 msgid "That isn't a font file"
 msgstr "यह फ़ॉन्ट फ़ाइल नहीं है"
 
@@ -7593,16 +7825,8 @@ msgid "This design's lettering is set in {font}, which isn't installed here and 
 msgstr "इस डिज़ाइन की लेटरिंग {font} में है, जो यहाँ इंस्टॉल नहीं है और जिसे ZigZag डाउनलोड नहीं कर सकता। यह दूसरे फ़ॉन्ट में दिखती है और उसी में सिलेगी। असली रूप देखने के लिए {font} इंस्टॉल करके डिज़ाइन फिर से खोलें।"
 
 #: src/studio/fonts.rs
-msgid "BX fonts"
-msgstr "BX फ़ॉन्ट"
-
-#: src/studio/fonts.rs
 msgid "{file} is in the font menu already."
 msgstr "{file} फ़ॉन्ट मेन्यू में पहले से है।"
-
-#: src/studio/fonts.rs
-msgid "Added the font “{name}”."
-msgstr "“{name}” फ़ॉन्ट जोड़ा गया।"
 
 #: src/studio/fonts.rs
 msgid "Couldn't add the font {file}: {error}"
@@ -7720,7 +7944,7 @@ msgstr "समस्याएँ ठीक होते समय डिज़�
 msgid "drag or delete the picked points"
 msgstr "चुने हुए पॉइंट ड्रैग करें या हटाएँ"
 
-#: src/studio/issue_spot.rs src/studio/simplify.rs
+#: src/studio/issue_spot.rs src/studio/simplify.rs src/studio/wlan.rs
 msgid "{n} of {total}"
 msgstr "{total} में से {n}"
 
@@ -7735,6 +7959,34 @@ msgstr "अगला"
 #: src/studio/issue_spot.rs src/studio/threads.rs
 msgid "Close (Esc)"
 msgstr "बंद करें (Esc)"
+
+#: src/studio/layout.rs
+msgid "The selection doesn't have two editable Run segments. Select two or more Run segments in the same thread; unlock or show them, avoid outlines or text, and discard hand stitch edits."
+msgstr "चयन में दो संपादन योग्य रनिंग खंड नहीं हैं। एक ही धागे में दो या अधिक रनिंग खंड चुनें; उन्हें अनलॉक करें या दिखाएँ, आउटलाइन या टेक्स्ट से बचें और हाथ से किए टाँके बदलाव हटाएँ।"
+
+#: src/studio/layout.rs
+msgid "The selected Run segments don't share the same thread and drawing kind. Select segments in the same thread, all lines or all filled shapes."
+msgstr "चुने गए रनिंग खंडों का धागा और चित्रण प्रकार समान नहीं है। एक ही धागे में खंड चुनें, सभी रेखाएँ या सभी भरी हुई आकृतियाँ।"
+
+#: src/studio/layout.rs
+msgid "The selected Run segments aren't touching within 0.1 mm. Move or extend them until their edges touch, then try again."
+msgstr "चुने गए रनिंग खंड 0.1 mm के भीतर एक-दूसरे को नहीं छू रहे हैं। उन्हें तब तक हटाएँ या बढ़ाएँ जब तक उनके किनारे न छू जाएँ, फिर फिर से कोशिश करें।"
+
+#: src/studio/layout.rs
+msgid "A Stop is set between the selected Run segments, so the machine pauses there. Turn off that Stop, then try again."
+msgstr "चुने गए रनिंग खंडों के बीच स्टॉप लगा है, इसलिए मशीन वहाँ रुकती है। वह स्टॉप बंद करें, फिर दोबारा कोशिश करें।"
+
+#: src/studio/layout.rs
+msgid "Merging would put one of the selected Run segments under an object sewn between them. Place the segments next to each other in the sewing order, then try again."
+msgstr "मर्ज करने पर चुने गए रनिंग खंडों में से एक, उनके बीच सिले जाने वाले ऑब्जेक्ट के नीचे चला जाएगा। सिलाई के क्रम में खंडों को एक के बाद एक रखें, फिर दोबारा कोशिश करें।"
+
+#: src/studio/layout.rs
+msgid "One of the selected shapes lies inside another, and merging would remove its stitches. Leave it out of the selection, then try again."
+msgstr "चुनी गई आकृतियों में से एक दूसरी के अंदर है, और मर्ज करने पर उसके टाँके हट जाएँगे। उसे चयन से हटाएँ, फिर दोबारा कोशिश करें।"
+
+#: src/studio/layout.rs
+msgid "The segments couldn't be merged: {error}. Check that they are editable Run segments in the same thread, drawn alike and touching."
+msgstr "खंड मिलाए नहीं जा सके: {error}। जाँचें कि वे एक ही धागे में, एक जैसे बने और एक-दूसरे को छूते हुए संपादन योग्य रनिंग खंड हैं।"
 
 #: src/studio/layout.rs
 msgid "W"
@@ -7789,6 +8041,14 @@ msgstr[1] "{n} ऑब्जेक्ट में अलग किया गय�
 #: src/studio/layout.rs
 msgid "Couldn't release: {error}"
 msgstr "अलग नहीं हो सका: {error}"
+
+#: src/studio/layout.rs
+msgid "Merged {n} running-stitch segments into {m}."
+msgstr "{n} रनिंग खंडों को {m} में मर्ज किया गया।"
+
+#: src/studio/layout.rs
+msgid "Couldn't merge the run segments"
+msgstr "रनिंग खंड मिलाए नहीं जा सके"
 
 #: src/studio/layout.rs
 msgid "Narrowed {n} stroke to what satin sews: a stitch right across it now."
@@ -7941,28 +8201,16 @@ msgid "A new shape around each selected object (inside, if negative), sewn just 
 msgstr "हर चुने हुए ऑब्जेक्ट के चारों ओर नई शेप (नेगेटिव हो तो अंदर), जो उससे ठीक पहले सिलती है।"
 
 #: src/studio/layout.rs
-msgid "Add Appliqué Around"
-msgstr "चारों ओर एप्लिक जोड़ें"
+msgid "Appliqué added."
+msgstr "एप्लिक जोड़ा गया।"
 
 #: src/studio/layout.rs
-msgid "Distance"
-msgstr "दूरी"
+msgid "Couldn't add the appliqué: {error}"
+msgstr "एप्लिक नहीं जोड़ा जा सका: {error}"
 
 #: src/studio/layout.rs
-msgid "Distance around the design"
-msgstr "डिज़ाइन के चारों ओर की दूरी"
-
-#: src/studio/layout.rs
-msgid "A piece of appliqué fabric under the selected design, this far around it, sewn just before it. The design stays as it is."
-msgstr "चुने गए डिज़ाइन के नीचे एप्लिक कपड़े का एक टुकड़ा, उसके चारों ओर इतनी दूरी तक, जो उससे ठीक पहले सिला जाता है। डिज़ाइन जैसा है वैसा ही रहता है।"
-
-#: src/studio/layout.rs
-msgid "Added an appliqué {distance} around it, sewn first: set its steps in the Stitch panel."
-msgstr "चारों ओर {distance} का एप्लिक जोड़ा गया, सबसे पहले सिलेगा: इसके स्टेप स्टिच पैनल में सेट करें।"
-
-#: src/studio/layout.rs
-msgid "Couldn't add an appliqué around it: {error}"
-msgstr "चारों ओर एप्लिक नहीं जोड़ा जा सका: {error}"
+msgid "Couldn't change the distance: {error}"
+msgstr "दूरी नहीं बदली जा सकी: {error}"
 
 #: src/studio/layout.rs
 msgid "Proportions locked"
@@ -8024,10 +8272,6 @@ msgstr "चुनने पर zigzag.diy से डाउनलोड होत
 msgid "Its letters were digitized {size} tall: this far from that, their stitches stretch or crowd."
 msgstr "इसके अक्षर {size} ऊँचाई पर डिजिटाइज़ हुए थे: उससे इतना अलग साइज़ होने पर स्टिच खिंचते या घने हो जाते हैं।"
 
-#: src/studio/lettering.rs src/studio/personalise.rs
-msgid "Text"
-msgstr "टेक्स्ट"
-
 #: src/studio/lettering.rs
 msgid "Your text"
 msgstr "आपका टेक्स्ट"
@@ -8041,8 +8285,16 @@ msgid "Add Fonts"
 msgstr "फ़ॉन्ट जोड़ें"
 
 #: src/studio/lettering.rs
-msgid "Add a font file: BX, TTF or OTF"
-msgstr "फ़ॉन्ट फ़ाइल जोड़ें: BX, TTF या OTF"
+msgid "Add BX, TTF or OTF fonts: files, or a folder of them"
+msgstr "BX, TTF या OTF फ़ॉन्ट जोड़ें: फ़ाइलें या पूरा फ़ोल्डर"
+
+#: src/studio/lettering.rs
+msgid "Add Files…"
+msgstr "फ़ाइलें जोड़ें…"
+
+#: src/studio/lettering.rs
+msgid "Add Folder…"
+msgstr "फ़ोल्डर जोड़ें…"
 
 #: src/studio/lettering.rs src/studio/shapes.rs
 msgid "Height"
@@ -8564,6 +8816,22 @@ msgid "{doing} didn't work: {error}"
 msgstr "{doing} नहीं हो सका: {error}"
 
 #: src/studio/machine_export.rs
+msgid "It's {size}. {machine} sews up to {hoop}, so it may not open the file."
+msgstr "इसका साइज़ {size} है। {machine} {hoop} तक सिलती है, इसलिए हो सकता है कि वह फ़ाइल न खोले।"
+
+#: src/studio/machine_export.rs
+msgid "It's {size}. The hoop is {hoop}, so your machine may not open the file."
+msgstr "इसका साइज़ {size} है। हूप {hoop} का है, इसलिए हो सकता है कि आपकी मशीन फ़ाइल न खोले।"
+
+#: src/studio/machine_export.rs
+msgid "This design is too big for the hoop."
+msgstr "यह डिज़ाइन हूप के लिए बहुत बड़ा है।"
+
+#: src/studio/machine_export.rs
+msgid "Export Anyway"
+msgstr "फिर भी एक्सपोर्ट करें"
+
+#: src/studio/machine_export.rs
 msgid "{format} ({machine})…"
 msgstr "{format} ({machine})…"
 
@@ -8675,7 +8943,7 @@ msgstr "ZigZag को --no-mcp के साथ शुरू किया गय
 msgid "Agents can still work headless, on a document no one sees: zigzag-studio --mcp-stdio."
 msgstr "एजेंट फिर भी बिना विंडो के, न दिखने वाले डॉक्यूमेंट पर काम कर सकते हैं: zigzag-studio --mcp-stdio।"
 
-#: src/studio/mcp_chip.rs src/studio/rehearse/live.rs src/studio/wlan.rs
+#: src/studio/mcp_chip.rs src/studio/rehearse/live.rs src/studio/wlan.rs src/studio/wlan/connect.rs
 msgid "Address"
 msgstr "पता"
 
@@ -9103,7 +9371,7 @@ msgid_plural "{n} replaced"
 msgstr[0] "{n} बदली गई"
 msgstr[1] "{n} बदली गईं"
 
-#: src/studio/personalise.rs
+#: src/studio/personalise.rs src/studio/sizes.rs
 msgid "{n} couldn't be written"
 msgid_plural "{n} couldn't be written"
 msgstr[0] "{n} नहीं बन सकी"
@@ -9123,7 +9391,7 @@ msgstr "{size} चौड़ा: हूप ({hoop}) से ज़्यादा 
 msgid "{size} tall: taller than the hoop ({hoop})"
 msgstr "{size} ऊँचा: हूप ({hoop}) से ज़्यादा ऊँचा"
 
-#: src/studio/personalise.rs
+#: src/studio/personalise.rs src/studio/sizes.rs
 msgid "Letters {size} tall: under {least}, hard to read"
 msgstr "अक्षर {size} ऊँचे: {least} से कम, पढ़ने में मुश्किल"
 
@@ -9163,11 +9431,11 @@ msgid_plural "{n} names"
 msgstr[0] "{n} नाम"
 msgstr[1] "{n} नाम"
 
-#: src/studio/personalise.rs src/studio/test_region.rs
+#: src/studio/personalise.rs src/studio/sizes.rs src/studio/test_region.rs
 msgid "Format"
 msgstr "फ़ॉर्मैट"
 
-#: src/studio/personalise.rs
+#: src/studio/personalise.rs src/studio/sizes.rs
 msgid "Worksheet for each"
 msgstr "हर एक की वर्कशीट"
 
@@ -9179,7 +9447,7 @@ msgstr "हर फ़ाइल के साथ एक प्रोडक्श�
 msgid "The files go here, each named after its name"
 msgstr "फ़ाइलें यहाँ जाती हैं, हर एक अपने नाम से"
 
-#: src/studio/personalise.rs
+#: src/studio/personalise.rs src/studio/sizes.rs
 msgid "Exported {n} of {total}"
 msgstr "{total} में से {n} एक्सपोर्ट हुए"
 
@@ -9209,7 +9477,7 @@ msgstr "“{name}” के स्टिच नहीं बन सके: {erro
 msgid "Widest: {name}"
 msgstr "सबसे चौड़ा: {name}"
 
-#: src/studio/personalise.rs
+#: src/studio/personalise.rs src/studio/sizes.rs
 msgid "Not written: {error}"
 msgstr "नहीं बनी: {error}"
 
@@ -9222,10 +9490,6 @@ msgid "Exported {n} name to {folder}"
 msgid_plural "Exported {n} names to {folder}"
 msgstr[0] "{n} नाम {folder} में एक्सपोर्ट हुआ"
 msgstr[1] "{n} नाम {folder} में एक्सपोर्ट हुए"
-
-#: src/studio/recolor_artwork.rs src/studio/review.rs src/studio/trace_ui.rs
-msgid "Original"
-msgstr "मूल"
 
 #: src/studio/recolor_artwork.rs
 msgid "Red"
@@ -9813,10 +10077,6 @@ msgstr "मशीन का नाम"
 #: src/studio/settings.rs
 msgid "Rename {name}"
 msgstr "{name} का नाम बदलें"
-
-#: src/studio/settings.rs src/studio/sew.rs src/studio/stitch_edit.rs src/studio/wlan/connect/firmware.rs
-msgid "Done"
-msgstr "हो गया"
 
 #: src/studio/settings.rs
 msgid "Done Editing {part}"
@@ -10842,10 +11102,6 @@ msgid "Serial"
 msgstr "सीरियल"
 
 #: src/studio/sew.rs
-msgid "Sewing area"
-msgstr "सिलाई एरिया"
-
-#: src/studio/sew.rs
 msgid "Since service"
 msgstr "सर्विस के बाद से"
 
@@ -11343,6 +11599,38 @@ msgstr "{n} मिनट"
 msgid "{what}: {before} to {after}"
 msgstr "{what}: {before} से {after}"
 
+#: src/studio/sizes.rs
+msgid "Stopped: nothing was written"
+msgstr "बंद हुआ: कुछ नहीं लिखा गया"
+
+#: src/studio/sizes.rs
+msgid "Exported {n} size"
+msgid_plural "Exported {n} sizes"
+msgstr[0] "{n} साइज़ एक्सपोर्ट हुआ"
+msgstr[1] "{n} साइज़ एक्सपोर्ट हुए"
+
+#: src/studio/sizes.rs
+msgid "{n} object keeps its own stitches: they're stretched, not worked out again"
+msgid_plural "{n} objects keep their own stitches: they're stretched, not worked out again"
+msgstr[0] "{n} ऑब्जेक्ट अपने ही स्टिच रखता है: वे खींचे जाते हैं, फिर से नहीं बनते"
+msgstr[1] "{n} ऑब्जेक्ट अपने ही स्टिच रखते हैं: वे खींचे जाते हैं, फिर से नहीं बनते"
+
+#: src/studio/sizes.rs
+msgid "Export Sizes"
+msgstr "साइज़ एक्सपोर्ट करें"
+
+#: src/studio/sizes.rs
+msgid "The design made to fill each hoop you tick, all in one .zip. Its stitches are worked out again for each size, not stretched."
+msgstr "चुने गए हर हूप में पूरा आने वाला डिज़ाइन, सब एक .zip में। हर साइज़ के लिए स्टिच फिर से बनते हैं, खींचे नहीं जाते।"
+
+#: src/studio/sizes.rs
+msgid "All Formats"
+msgstr "सभी फ़ॉर्मैट"
+
+#: src/studio/sizes.rs
+msgid "{name} is already there: export again and choose it to replace it"
+msgstr "{name} पहले से है: बदलने के लिए फिर से एक्सपोर्ट करें और इसे चुनें"
+
 #: src/studio/slash.rs
 msgid "Whatever {agent} uses on its own"
 msgstr "{agent} खुद जो इस्तेमाल करे"
@@ -11442,12 +11730,20 @@ msgid "Stitch position"
 msgstr "स्टिच की पोज़िशन"
 
 #: src/studio/stitch_bar.rs
+msgid "Cut the piece out"
+msgstr "टुकड़ा काट लें"
+
+#: src/studio/stitch_bar.rs
 msgid "Place the fabric"
 msgstr "कपड़ा बिछाएँ"
 
 #: src/studio/stitch_bar.rs
 msgid "Trim the fabric"
 msgstr "कपड़ा काटें"
+
+#: src/studio/stitch_bar.rs
+msgid "Put the appliqué fabric in"
+msgstr "एप्लिक कपड़ा लगाएँ"
 
 #: src/studio/stitch_edit.rs
 msgid "Add Point Before"
@@ -12723,7 +13019,7 @@ msgstr "इस रिलीज़ में ऐसा डाउनलोड न�
 msgid "Couldn't copy the update into place ({error})."
 msgstr "अपडेट उसकी जगह कॉपी नहीं हो सका ({error})।"
 
-#: src/studio/update/windows.rs
+#: src/studio/update.rs src/studio/update/windows.rs
 msgid "ZigZag couldn't keep your unsaved changes. Save your documents and try again."
 msgstr "ZigZag आपके बिना सहेजे बदलाव सुरक्षित नहीं रख सका। अपने दस्तावेज़ सहेजें और फिर कोशिश करें।"
 
@@ -13196,6 +13492,10 @@ msgid "Multiple"
 msgstr "कई"
 
 #: src/studio/widgets.rs
+msgid "Cover"
+msgstr "कवर"
+
+#: src/studio/widgets.rs
 msgid "Rows of stitches covering an area wider than ~{width}."
 msgstr "~{width} से चौड़े हिस्से को भरती स्टिच की लाइनें।"
 
@@ -13376,8 +13676,44 @@ msgid "No files on the stick."
 msgstr "स्टिक पर कोई फ़ाइल नहीं है।"
 
 #: src/studio/wlan/connect/nearby.rs
-msgid "No stick on this network is showing a code. Connect this computer to the same Wi-Fi as the stick."
-msgstr "इस नेटवर्क पर कोई स्टिक कोड नहीं दिखा रही है। इस कंप्यूटर को उसी वाई-फ़ाई से जोड़ें जिससे स्टिक जुड़ी है।"
+msgid "ZigZag needs curl to reach the stick"
+msgstr "स्टिक तक पहुँचने के लिए ZigZag को curl चाहिए"
+
+#: src/studio/wlan/connect/nearby.rs
+msgid "Install curl, then try again."
+msgstr "curl इंस्टॉल करें और फिर कोशिश करें।"
+
+#: src/studio/wlan/connect/nearby.rs
+msgid "No stick answered at {address}"
+msgstr "{address} पर किसी स्टिक ने जवाब नहीं दिया"
+
+#: src/studio/wlan/connect/nearby.rs
+msgid "Check the address on the stick's screen."
+msgstr "उसकी स्क्रीन पर पता जाँचें।"
+
+#: src/studio/wlan/connect/nearby.rs
+msgid "Found a stick, but couldn't connect"
+msgstr "स्टिक मिली, लेकिन कनेक्ट नहीं हो सका"
+
+#: src/studio/wlan/connect/nearby.rs
+msgid "A VPN or firewall may be in the way."
+msgstr "शायद VPN या फ़ायरवॉल रोक रहा है।"
+
+#: src/studio/wlan/connect/nearby.rs
+msgid "No stick found yet"
+msgstr "अभी कोई स्टिक नहीं मिली"
+
+#: src/studio/wlan/connect/nearby.rs
+msgid "Is it on the same Wi-Fi? You can also enter the address on its screen."
+msgstr "क्या वह उसी वाई-फ़ाई पर है? आप उसकी स्क्रीन पर दिया पता भी डाल सकते हैं।"
+
+#: src/studio/wlan/connect/nearby.rs
+msgid "{name} needs a new code"
+msgstr "{name} को नया कोड चाहिए"
+
+#: src/studio/wlan/connect/nearby.rs
+msgid "Hold BOOT for two seconds, then enter the new digits."
+msgstr "BOOT को दो सेकंड दबाए रखें, फिर नए अंक डालें।"
 
 #: src/studio/wlan/connect/nearby.rs
 msgid "More than one stick is showing a code. Pair them one at a time."
@@ -13595,6 +13931,18 @@ msgstr "इस कोड से पेयर करने के लिए स�
 msgid "What is ZigZag Connect?"
 msgstr "ZigZag Connect क्या है?"
 
+#: src/studio/wlan.rs src/studio/wlan/connect.rs
+msgid "Local Network Permission"
+msgstr "स्थानीय नेटवर्क की अनुमति"
+
+#: src/studio/wlan.rs src/studio/wlan/connect.rs
+msgid "System Settings opens at Privacy & Security. Open Local Network there."
+msgstr "System Settings, गोपनीयता और सुरक्षा पर खुलता है। वहाँ स्थानीय नेटवर्क खोलें।"
+
+#: src/studio/wlan/connect.rs
+msgid "Manual Address"
+msgstr "पता खुद डालें"
+
 #: src/studio/wlan/connect.rs
 msgid "Pair a stick"
 msgstr "स्टिक पेयर करें"
@@ -13670,10 +14018,6 @@ msgstr "यह पहले से भेजा जा रहा है।"
 #: src/studio/wlan.rs
 msgid "Instructions"
 msgstr "निर्देश"
-
-#: src/studio/wlan.rs
-msgid "Local Network Permission"
-msgstr "स्थानीय नेटवर्क की अनुमति"
 
 #: src/studio/wlan.rs
 msgid "Pick the drive to send to first."
@@ -13808,14 +14152,6 @@ msgid "Send the design to this machine"
 msgstr "डिज़ाइन इस मशीन पर भेजें"
 
 #: src/studio/wlan.rs
-msgid "Connecting"
-msgstr "कनेक्ट हो रहा है"
-
-#: src/studio/wlan.rs
-msgid "Looking on this network · {k} of {of} addresses"
-msgstr "इस नेटवर्क पर ढूँढा जा रहा है · {of} में से {k} पते"
-
-#: src/studio/wlan.rs
 msgid "The machine to send to. Click to choose another"
 msgstr "इस मशीन पर भेजा जाएगा। दूसरी चुनने के लिए क्लिक करें"
 
@@ -13824,12 +14160,12 @@ msgid "0 of {n} found"
 msgstr "{n} में से 0 मिलीं"
 
 #: src/studio/wlan.rs
-msgid "Every address on this computer's network was asked whether it's a machine that takes designs. A network searched a moment ago answers at once."
-msgstr "इस कंप्यूटर के नेटवर्क के हर पते से पूछा गया कि क्या वह डिज़ाइन लेने वाली मशीन है। अभी-अभी खोजा गया नेटवर्क तुरंत जवाब देता है।"
+msgid "Looking on this network · {k} of {of} addresses"
+msgstr "इस नेटवर्क पर ढूँढा जा रहा है · {of} में से {k} पते"
 
 #: src/studio/wlan.rs
-msgid "Still looking…"
-msgstr "अभी ढूँढा जा रहा है…"
+msgid "Every address on this computer's network was asked whether it's a machine that takes designs. A network searched a moment ago answers at once."
+msgstr "इस कंप्यूटर के नेटवर्क के हर पते से पूछा गया कि क्या वह डिज़ाइन लेने वाली मशीन है। अभी-अभी खोजा गया नेटवर्क तुरंत जवाब देता है।"
 
 #: src/studio/wlan.rs
 msgid "e.g. 192.168.1.50"
@@ -13930,10 +14266,6 @@ msgid "Didn't send: {error}"
 msgstr "नहीं भेजा गया: {error}"
 
 #: src/studio/wlan.rs
-msgid "System Settings opens at Privacy & Security. Open Local Network there."
-msgstr "System Settings, गोपनीयता और सुरक्षा पर खुलता है। वहाँ स्थानीय नेटवर्क खोलें।"
-
-#: src/studio/wlan.rs
 msgid "Privacy & Security"
 msgstr "गोपनीयता और सुरक्षा"
 
@@ -13958,12 +14290,13 @@ msgid "Local Network: ZigZag's switch turned on"
 msgstr "स्थानीय नेटवर्क: ZigZag का स्विच चालू"
 
 #: src/studio/wlan.rs
-msgid "Look again for a machine"
-msgstr "मशीन फिर से ढूँढें"
+msgctxt "machine"
+msgid "Looking…"
+msgstr "ढूँढ रहा है…"
 
 #: src/studio/wlan.rs
-msgid "No machine to send to yet"
-msgstr "अभी भेजने के लिए कोई मशीन नहीं है"
+msgid "Look again for a machine"
+msgstr "मशीन फिर से ढूँढें"
 
 #: src/studio/wlan.rs
 msgid "Didn't answer. Is it on and awake?"
@@ -13984,6 +14317,10 @@ msgstr "मेमोरी नहीं पढ़ी गई"
 #: src/studio/wlan.rs
 msgid "{host} · firmware {firmware}"
 msgstr "{host} · फ़र्मवेयर {firmware}"
+
+#: src/studio/wlan.rs
+msgid "Still looking…"
+msgstr "अभी ढूँढा जा रहा है…"
 
 #: src/studio/wlan.rs
 msgid "USB cable · {size} free"

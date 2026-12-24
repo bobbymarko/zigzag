@@ -44,6 +44,24 @@ const MAX_LETTERS: usize = 10_000;
 const MAX_POINTS: usize = 1_000_000;
 const MAX_UNPACKED: usize = 256 << 20;
 
+/// Why the kind of BX font made of shapes isn't read (see [`is_native`]).
+#[derive(Debug)]
+struct Native(&'static str);
+
+impl std::fmt::Display for Native {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{} (a native BX font, made of shapes, can't be read)", self.0)
+    }
+}
+
+impl std::error::Error for Native {}
+
+/// Whether a BX font couldn't be read because it's a native one, made of
+/// shapes, not a damaged file.
+pub fn is_native(e: &anyhow::Error) -> bool {
+    e.downcast_ref::<Native>().is_some()
+}
+
 /// One letter: its stitches, where its baseline is and how wide it is.
 #[derive(Clone, Debug)]
 pub struct Glyph {
@@ -116,7 +134,7 @@ impl BxFont {
         let unpacked = unpack(data)?;
         let mut glyphs = read_letters(&unpacked)?;
         if glyphs.is_empty() {
-            bail!("no letters (a native BX font, made of shapes, can't be read)");
+            bail!(Native("no letters"));
         }
         let cap = cap_height(&glyphs);
         // (Nothing to measure a size by: not a font to type with.)
@@ -268,7 +286,7 @@ fn unpack(d: &[u8]) -> Result<Vec<u8>> {
         }
         return Ok(out);
     }
-    bail!("its letters aren't there (a native BX font, made of shapes, can't be read)")
+    bail!(Native("its letters aren't there"))
 }
 
 const JUMP: u32 = 2;
@@ -640,27 +658,7 @@ fn put(w: &mut Fonts, font: BxFont) -> Arc<BxFont> {
 
 /// The BX files in `dir` and the folders in it, sorted.
 pub fn font_files(dir: &std::path::Path) -> Vec<std::path::PathBuf> {
-    fn walk(dir: &std::path::Path, depth: usize, out: &mut Vec<std::path::PathBuf>) {
-        if depth > 16 {
-            return;
-        }
-        let Ok(rd) = std::fs::read_dir(dir) else {
-            return;
-        };
-        let mut entries: Vec<std::path::PathBuf> = rd.flatten().map(|e| e.path()).collect();
-        entries.sort();
-        for p in entries {
-            // (A linked folder isn't followed: it could lead back up.)
-            if p.is_dir() && !p.is_symlink() {
-                walk(&p, depth + 1, out);
-            } else if is_bx(&p) {
-                out.push(p);
-            }
-        }
-    }
-    let mut out = Vec::new();
-    walk(dir, 0, &mut out);
-    out
+    crate::svg::files_in(dir, &is_bx)
 }
 
 /// Whether a file is named as a BX font.
@@ -682,10 +680,21 @@ pub fn add_font(path: &std::path::Path) -> Result<Arc<BxFont>> {
 }
 
 /// Let lettering use the ones in these files that can be read (an app's
-/// kept fonts, at launch).
+/// kept fonts, at launch). They're read on several threads: a folder added
+/// whole can leave hundreds, and the window waits for them.
 pub fn use_fonts(files: &[std::path::PathBuf]) {
-    for f in files {
-        let _ = add_font(f);
+    let threads = std::thread::available_parallelism().map_or(1, |n| n.get().min(8));
+    let each = files.len().div_ceil(threads).max(1);
+    let read: Vec<BxFont> = std::thread::scope(|s| {
+        let parts: Vec<_> = files
+            .chunks(each)
+            .map(|part| s.spawn(move || part.iter().filter_map(|f| BxFont::open(f).ok()).collect::<Vec<_>>()))
+            .collect();
+        parts.into_iter().flat_map(|p| p.join().unwrap_or_default()).collect()
+    });
+    // (In the files' order: of two with one name, the last is used.)
+    for font in read {
+        insert_font(font);
     }
 }
 
@@ -827,10 +836,14 @@ pub fn lay_out(text: &usvg::Text) -> Option<Laid> {
     let mut laid = Laid::default();
     // (Where the last line left off, for a line that doesn't say.)
     let mut pen = P::new(0.0, 0.0);
-    let mut index = 0usize;
+    // How far along the words it is, a line's end counted (as `boxes` has
+    // it), and how far along `dx`, which has nothing for one.
+    let (mut index, mut drawn) = (0usize, 0usize);
     for chunk in text.chunks() {
         let Some(span) = chunk.spans().first() else {
-            index += chunk.text().chars().count() + 1;
+            let n = chunk.text().chars().count();
+            index += n + 1;
+            drawn += n;
             continue;
         };
         let size = span.font_size().get() as f64;
@@ -842,7 +855,7 @@ pub fn lay_out(text: &usvg::Text) -> Option<Laid> {
             .iter()
             .enumerate()
             .map(|(j, &c)| {
-                let kern = dx.get(index + j).copied().unwrap_or(0.0) as f64;
+                let kern = dx.get(drawn + j).copied().unwrap_or(0.0) as f64;
                 let w = match font.glyph(c) {
                     Some(g) => g.width() * k,
                     None if is_space(c) => SPACE * size,
@@ -914,6 +927,7 @@ pub fn lay_out(text: &usvg::Text) -> Option<Laid> {
         // (The next line, if it doesn't say where, starts after this one.)
         pen.x += s - shift;
         index += chars.len() + 1;
+        drawn += chars.len();
     }
     Some(laid)
 }
@@ -966,6 +980,40 @@ impl Along {
             dir,
             k,
         })
+    }
+}
+
+/// A font for tests, its letters bars of satin 3 mm wide: I, L, T, E, H
+/// and O, 20 mm tall.
+#[cfg(test)]
+pub(crate) fn test_font(name: &str) -> BxFont {
+    let (w, h, b) = (480, 800, 120);
+    let up = |x: i32| (0..=h / 16).map(|i| (x + if i % 2 == 0 { 0 } else { b }, i * 16)).collect::<Vec<_>>();
+    let along = |y: i32, to: i32| (0..=to / 16).map(|i| (i * 16, y + if i % 2 == 0 { 0 } else { b })).collect::<Vec<_>>();
+    let (left, right, foot, mid, head) = (up(0), up(w - b), along(0, w), along((h - b) / 2, w), along(h - b, w));
+    let letters = [
+        ('I', b, vec![left.clone()]),
+        ('L', w, vec![left.clone(), foot.clone()]),
+        ('T', w, vec![head.clone(), up((w - b) / 2)]),
+        ('E', w, vec![left.clone(), foot.clone(), mid.clone(), head.clone()]),
+        ('H', w, vec![left.clone(), mid, right.clone()]),
+        ('O', w, vec![left, foot, right, head]),
+    ];
+    let glyph = |wide: i32, runs: Vec<Vec<(i32, i32)>>| Glyph {
+        runs,
+        left: -40.0,
+        right: wide as f64 + 40.0,
+        baseline: 0.0,
+        top: h as f64,
+        bottom: 0.0,
+        outline: OnceLock::new(),
+    };
+    BxFont {
+        name: name.into(),
+        copyright: None,
+        usage: None,
+        glyphs: letters.into_iter().map(|(c, wide, runs)| (c, glyph(wide, runs))).collect(),
+        cap: h as f64,
     }
 }
 
@@ -1255,5 +1303,105 @@ mod tests {
             Some(before_count),
             "scaling saved BX lettering without the font installed must preserve its stitches"
         );
+    }
+
+    /// A font made up here, of a letter H and a letter I.
+    fn made_up(name: &str) -> String {
+        let glyph = |runs: Vec<Vec<(i32, i32)>>, right: f64| Glyph {
+            runs,
+            left: 0.0,
+            right,
+            baseline: 0.0,
+            top: 400.0,
+            bottom: 0.0,
+            outline: OnceLock::new(),
+        };
+        // (Zigzags, as a satin letter is sewn.)
+        let stem = |x: i32| (0..=40).map(|k| (x + if k % 2 == 0 { 0 } else { 60 }, k * 10)).collect::<Vec<_>>();
+        let bar = (0..=20).map(|k| (k * 10, if k % 2 == 0 { 170 } else { 230 })).collect::<Vec<_>>();
+        insert_font(BxFont {
+            name: name.into(),
+            copyright: None,
+            usage: None,
+            glyphs: BTreeMap::from([
+                ('H', glyph(vec![stem(0), bar, stem(200)], 260.0)),
+                ('I', glyph(vec![stem(0)], 60.0)),
+            ]),
+            cap: 400.0,
+        });
+        name.into()
+    }
+
+    #[test]
+    fn kerning_on_later_lines_moves_its_own_letter() {
+        use crate::document::{Align, Document, TextSpec};
+        let font = made_up("ZZTestBXKernLines");
+        for (text, from) in [("HH\nHHI", 3), ("HH\nI\nHHI", 5)] {
+            let set = |kern: Vec<(usize, f64)>| {
+                let mut d = Document::empty();
+                let spec = TextSpec {
+                    text: text.into(),
+                    font: font.clone(),
+                    size_mm: 20.0,
+                    align: Align::Left,
+                    kern,
+                    ..TextSpec::default()
+                };
+                let i = d.add_lettering(&spec, (0.0, 0.0)).unwrap();
+                let lefts = |d: &Document, i| {
+                    let boxes = d.glyph_boxes(i);
+                    boxes.iter().filter(|b| b.chars.start >= from).map(|b| b.left_mid().x).collect::<Vec<_>>()
+                };
+                let e = Document::from_svg(&d.to_svg().unwrap(), "t", None).unwrap();
+                (lefts(&d, i), lefts(&e, 0))
+            };
+            let (plain, _) = set(vec![]);
+            for at in [1, 2] {
+                let (kerned, reopened) = set(vec![(from + at, 5.0)]);
+                for got in [kerned, reopened] {
+                    let moved: Vec<f64> = plain.iter().zip(&got).map(|(a, b)| (b - got[0]) - (a - plain[0])).collect();
+                    assert_eq!(moved.len(), 3);
+                    for (k, m) in moved.iter().enumerate() {
+                        let want = if k >= at { 50.0 } else { 0.0 };
+                        assert!((m - want).abs() < 1.0, "{text:?} at {at}: {moved:?}");
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn set_as_satin_it_covers_its_outline_and_sews_the_same() {
+        use crate::document::{Document, TextSpec};
+        use crate::params::Kind;
+        let font = made_up("ZZTestBXSatinCover");
+        let ground = r##"<svg xmlns="http://www.w3.org/2000/svg" width="100mm" height="60mm" viewBox="0 0 100 60"><rect width="100" height="60" fill="#0a0"/></svg>"##;
+        let mut d = Document::from_svg(ground, "g", None).unwrap();
+        let spec = TextSpec { text: "HI".into(), font, size_mm: 20.0, ..TextSpec::default() };
+        let i = d.add_lettering(&spec, (0.0, 0.0)).unwrap();
+        d.shapes[i].params.kind = Some(Kind::Fill);
+        let filled = d.plan();
+        d.shapes[i].params.kind = Some(Kind::Satin);
+        let satin = d.plan();
+        assert_eq!(filled.stitch_count(), satin.stitch_count());
+        // No columns are looked for in it, which take long to find.
+        let s = &d.shapes[i];
+        assert!(s.is_stitched_area());
+        let crate::svg::Geometry::Fill { rings, .. } = &s.geometry else { panic!("an outline") };
+        assert_eq!(&crate::design::coverage(s).unwrap().0, rings);
+        let opt = d.plan_options();
+        assert!(!crate::checks::sews_as_satin(s, &opt));
+        // A border's stitches edited by hand still leave its middle open.
+        let mut border = s.clone();
+        border.params.border = Some(true);
+        assert!(border.params.is_border() && !border.is_stitched_area());
+        let with = crate::design::coverage(&border).unwrap();
+        border.stitches = None;
+        assert_eq!(with.0, crate::design::coverage(&border).unwrap().0);
+        // Without stitches of its own, it's a satin like any other.
+        let mut own = s.clone();
+        own.stitches = None;
+        assert!(!own.is_stitched_area());
+        assert_ne!(&crate::design::coverage(&own).unwrap().0, rings);
     }
 }

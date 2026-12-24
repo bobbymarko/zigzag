@@ -17,7 +17,7 @@ use zigzag::svg::{Geometry, Shape};
 use zigzag::{i18n::tr, tr, trn};
 
 pub use zigzag::editor::machines::{
-    HOOPS, MIGHTY_HOOP_BRAND, MIGHTY_HOOPS, SPM, mighty_hoop_menu_label, mighty_hoop_preset,
+    HOOPS, SPM, accessory_hoop,
     standard_hoop,
 };
 pub use zigzag::editor::objects::mean_satin_width;
@@ -82,6 +82,11 @@ pub struct Studio {
     /// Notes pinned for the agent, its turns' before and after, and the
     /// versions it tries (see `review`).
     pub(crate) review: crate::review::Review,
+    /// Making the stitch file in front editable (each tab has its own).
+    pub(crate) convert: crate::convert_review::ConvertReview,
+    /// The space between the docks, where what floats over the canvas for
+    /// that sits.
+    pub(crate) convert_area: Option<Rect>,
     /// Room taken from the bottom of the canvas for its HUD (none now).
     pub(crate) hud_lift: f32,
     /// Open the issues list (Window › Issues) next frame.
@@ -91,6 +96,8 @@ pub struct Studio {
     /// An MCP call whose edit is made, its answer waiting for the worker's
     /// plan (see `handle_mcp`).
     pub(crate) mcp_waiting: Option<WaitingCall>,
+    /// A Make Editable waiting for recognition, bound to its original tab.
+    pub(crate) mcp_reading: Option<(crate::mcp::Call, u32, u64)>,
     /// Teaching mode: the lesson being given, if one is (see `teach`).
     pub teach: crate::teach::Teach,
     /// When the menu bar's states were last brought up to date (egui time).
@@ -124,6 +131,8 @@ pub struct Studio {
     /// Fonts beyond the computer's: the catalogue, downloads, and the
     /// lettering waiting on them.
     pub(crate) font_store: crate::fonts::FontStore,
+    /// Many fonts being added at once (see `add_fonts`).
+    pub(crate) adding_fonts: Option<crate::add_fonts::Adding>,
     /// The thread charts the Threads panel names threads by.
     pub(crate) brand: crate::threads::Brand,
     pub(crate) dock: crate::dock::DockState,
@@ -163,6 +172,8 @@ pub struct Studio {
     pub(crate) file_dialog: Option<crate::file_dialog::Pending>,
     /// File › Export All Formats being written, off the UI thread.
     pub(crate) export_all_writing: Option<crate::export_all::Writing>,
+    /// An export of a design too big for the machine, till it's answered.
+    pub(crate) export_held: Option<crate::machine_export::Held>,
 
     pub(crate) title: String,
     pub mcp: Option<crate::mcp::Server>,
@@ -199,11 +210,13 @@ pub struct Studio {
     /// Sending over Wi-Fi to a machine on the network.
     pub wlan: crate::wlan::WlanSend,
     pub(crate) rehearsal: crate::rehearse::Rehearsal,
-    /// File › Export Names…, while it's open.
+    /// File › Export › Export Names…, while it's open.
     pub(crate) names_window: Option<crate::personalise::NamesWindow>,
+    pub(crate) sizes_window: Option<crate::sizes::SizesWindow>,
     pub(crate) test_region: Option<crate::test_region::TestRegion>,
-    /// The stitches as the machine is sewing them, tessellated.
-    pub(crate) sew_mesh: std::cell::RefCell<Option<canvas::StitchMesh>>,
+    /// The stitches still to sew (the player part way, a sew in progress),
+    /// tessellated faded.
+    pub(crate) faded_mesh: std::cell::RefCell<Option<canvas::StitchMesh>>,
     /// Stitches drawn up to a limit (the player, a sew in progress).
     pub(crate) limited_mesh: std::cell::RefCell<Option<canvas::StitchMesh>>,
     /// The Sew window's preview of what's sewn so far.
@@ -692,7 +705,7 @@ impl Studio {
                             release: Some(release),
                             why: why.into(),
                         },
-                        "update-relaunch" => Status::Relaunch,
+                        "update-relaunch" => Status::Relaunch(release.version),
                         "update-up-to-date" | "update-go-back" => Status::UpToDate,
                         "update-going-back" => Status::GoingBack(before),
                         "update-put-back" => Status::PutBack(v),
@@ -925,10 +938,13 @@ impl Studio {
             gradient_delete: false,
             agent: Default::default(),
             review: Default::default(),
+            convert: Default::default(),
+            convert_area: None,
             hud_lift: 0.0,
             open_issues: false,
             issues_menu_open: false,
             mcp_waiting: None,
+            mcp_reading: None,
             teach: Default::default(),
             menu_synced: f64::NEG_INFINITY,
             stitch_mesh: Default::default(),
@@ -940,6 +956,7 @@ impl Studio {
             snap_memo: None,
             lettering: Default::default(),
             font_store: crate::fonts::font_store(),
+            adding_fonts: None,
             brand: Default::default(),
             dock: Default::default(),
             dock_saved: Default::default(),
@@ -958,6 +975,7 @@ impl Studio {
             step_key: None,
             file_dialog: None,
             export_all_writing: None,
+            export_held: None,
             title: String::new(),
             mcp: None,
             mcp_ui: Default::default(),
@@ -974,8 +992,9 @@ impl Studio {
             wlan: Default::default(),
             rehearsal: Default::default(),
             names_window: None,
+            sizes_window: None,
             test_region: None,
-            sew_mesh: Default::default(),
+            faded_mesh: Default::default(),
             limited_mesh: Default::default(),
             preview_sewn_mesh: Default::default(),
             preview_mesh: Default::default(),
@@ -1138,11 +1157,13 @@ impl Studio {
         // opening it was a step of the lesson.)
         self.teach_replaced();
         self.forget_zoom_back();
+        self.convert = Default::default();
         self.images.cancel_import_for(self.session.rec);
         self.dock_ui.image_drag = None;
         self.dock_ui.layer_drag = None;
         self.layout.recolor_dialog = None;
         self.layout.convert_dialog = None;
+        self.layout.merge_error = None;
         self.hoop_custom = false;
         self.let_go_of_route();
         self.forget_planned_after();
@@ -1202,11 +1223,9 @@ impl Studio {
         }
         // (Measured as the file checker does: a VP3's 0.001 mm positions
         // 100.04 mm apart sew 100.0 mm apart, and fit the 100 mm hoop.)
-        if let Some(hoop) = self.ws.hoop_for_size(zigzag::formats::size_on_grid_mm(b)) {
-            self.ed.doc.settings.hoop = hoop;
-            self.ed.doc.settings.hoop_preset = None;
-            self.ed.stable.settings.hoop = hoop;
-            self.ed.stable.settings.hoop_preset = None;
+        if let Some(hoop) = self.ws.hoop_for_file(zigzag::formats::size_on_grid_mm(b), &self.ed.doc.shapes) {
+            self.ed.doc.settings.set_hoop(hoop, None);
+            self.ed.stable.settings.set_hoop(hoop, None);
         }
     }
 
@@ -1332,10 +1351,10 @@ impl Studio {
             // The player, or what's sewn so far: kept apart from the whole
             // design's meshes, which are drawn in the same frame.
             &self.limited_mesh
-        } else if slot == 0 {
-            &self.stitch_mesh
+        } else if opt.faded {
+            &self.faded_mesh
         } else {
-            &self.sew_mesh
+            &self.stitch_mesh
         };
         canvas::draw_design_cached(
             painter,
@@ -1395,6 +1414,7 @@ impl Studio {
         self.tell_ws();
         let r = self.ws.apply_history(&mut self.ed, h);
         if r {
+            self.convert_history();
             let before = match h {
                 History::Undo => self.ed.redo.last(),
                 History::Redo => self.ed.undo.last(),
@@ -1659,7 +1679,9 @@ impl Studio {
         };
     }
 
-    pub(crate) fn export_dialog(&mut self, ext: &'static str) {
+    /// The save panel for an export (`export_dialog` asks first about a
+    /// design that's too big).
+    pub(crate) fn export_panel(&mut self, ext: &'static str) {
         if ext == "all" {
             return self.export_all_dialog();
         }
@@ -1752,8 +1774,11 @@ impl Studio {
                         .then(|| p.stitch_style());
                     // (An open contour's rows are far too wide apart for any
                     // other stitch.)
-                    if kind != Kind::Skip && p.stitch_style() == Kind::Contour && p.contour_opens() {
-                        p.spacing = None;
+                    if kind != Kind::Skip && p.stitch_style() == Kind::Contour {
+                        if p.contour_opens() {
+                            p.spacing = None;
+                        }
+                        p.open = None;
                     }
                     p.kind = Some(kind);
                     if kind == Kind::Contour {
@@ -2398,6 +2423,24 @@ impl Studio {
                 continue;
             }
             if let Some(ctx) = ctx
+                && call.name == "make_editable"
+                && (!call.panel || self.agent_tab().is_some_and(|chat| {
+                    self.agent.follow.and_then(|rec| self.tab_of(rec)).unwrap_or(chat) == self.tabs.active
+                }))
+            {
+                match self.reading_for_tool(ctx) {
+                    Ok(true) => {
+                        self.mcp_reading = Some((call, self.session.rec, self.ed.doc.rev()));
+                        return false;
+                    }
+                    Ok(false) => {}
+                    Err(e) => {
+                        let _ = call.reply.send(crate::mcp::ToolResult::error(e));
+                        continue;
+                    }
+                }
+            }
+            if let Some(ctx) = ctx
                 && self.plans_later(&call)
             {
                 let before = self.problems();
@@ -2459,6 +2502,12 @@ impl Studio {
     /// The next call to answer: one a lesson's step held back, once the
     /// window is free again, before the ones that came after it.
     fn next_call(&mut self, in_lesson: bool) -> Option<crate::mcp::Call> {
+        if let Some((call, rec, rev)) = self.mcp_reading.take() {
+            if self.session.rec == rec && self.ed.doc.rev() == rev {
+                return Some(call);
+            }
+            let _ = call.reply.send(crate::mcp::ToolResult::error("The document changed while it was being read."));
+        }
         if !in_lesson && let Some(held) = self.teach.held.take() {
             return Some(held);
         }
@@ -2474,7 +2523,8 @@ impl Studio {
 
     /// Whether agents' calls are queued, from this computer or elsewhere.
     fn calls_pending(&self) -> bool {
-        self.mcp.as_ref().is_some_and(|s| s.has_pending())
+        self.mcp_reading.is_some()
+            || self.mcp.as_ref().is_some_and(|s| s.has_pending())
             || self.remote.as_ref().is_some_and(|r| r.has_pending())
     }
 
@@ -2579,6 +2629,7 @@ impl Studio {
             || self.ws.path_edit.drag.is_some()
             || self.ws.view_tools.curve.held.is_some()
             || self.ws.bracket.is_some()
+            || self.ws.around.is_some()
             || self.asking()
     }
 
@@ -2650,9 +2701,12 @@ impl Studio {
         for l in &r.links {
             crate::link::open(l);
         }
-        for f in &r.files {
+        let (fonts, designs): (Vec<PathBuf>, Vec<PathBuf>) =
+            r.files.iter().cloned().partition(|f| crate::fonts::is_addable(f));
+        for f in &designs {
             self.load(f);
         }
+        self.add_fonts(fonts);
         if !r.files.is_empty()
             && let Some(i) = r.select.filter(|&i| i < self.ed.doc.shapes.len())
         {
@@ -2762,7 +2816,7 @@ impl Studio {
         };
         let (fonts_dropped, files_dropped): (Vec<PathBuf>, Vec<PathBuf>) = dropped
             .into_iter()
-            .partition(|p| crate::fonts::is_addable(p));
+            .partition(|p| crate::fonts::is_addable(p) || p.is_dir());
         // Load any dropped design first so images dropped alongside it onto
         // the Agent panel attach to the newly opened tab.
         if let Some(p) = files_dropped
@@ -2776,9 +2830,7 @@ impl Studio {
                 self.load(&p);
             }
         }
-        for p in fonts_dropped {
-            self.add_font_file(&p);
-        }
+        self.add_fonts(fonts_dropped);
         if !images_to_attach.is_empty() {
             for p in images_to_attach {
                 if !self.attach_file(&p) {
@@ -2801,6 +2853,7 @@ impl Studio {
             self.apply_history(h);
         }
         self.tick_fonts(&ctx);
+        self.poll_adding_fonts();
         self.take_plan();
         crate::profile::mark("input");
         // (A file opened, or a tab come to the front, set up for another
@@ -2954,12 +3007,16 @@ impl Studio {
             .frame(egui::Frame::new().fill(pal.dock))
             .show(ui, |ui| self.doc_tabs(ui));
         egui::CentralPanel::no_frame().show(ui, |ui| {
+            self.convert_area = Some(ui.available_rect_before_wrap());
             if self.review.showing.is_some() {
                 self.review_canvas(ui);
             } else if self.teach.beside() {
                 self.teach_canvas(ui);
+            } else if self.convert_side() {
+                self.convert_side_canvas(ui);
             } else {
                 self.canvas(ui);
+                self.convert_canvas_marks(ui);
             }
         });
         for (x, ys, handle) in grabbers {
@@ -2976,9 +3033,10 @@ impl Studio {
         self.font_explorer_window(&ctx);
         self.note_editor(&ctx);
         self.annotation_bar(&ctx);
+        self.convert_tick(&ctx);
+        self.convert_overlays(&ctx);
         crate::profile::mark("typing_box");
         self.offset_window(&ctx);
-        self.applique_around_window(&ctx);
         self.corner_window(&ctx);
         self.simplify_window(&ctx);
         self.convert_window(&ctx);
@@ -2986,10 +3044,12 @@ impl Studio {
         self.distort_window(&ctx);
         self.design_window(&ctx);
         self.names_window(&ctx);
+        self.sizes_window(&ctx);
         self.test_region_window(&ctx);
         self.machine_window(&ctx);
         self.rehearsal_window(&ctx);
         self.cleanup_window(&ctx);
+        self.merge_error_window(&ctx);
         self.swatch_window(&ctx);
         self.share_window(&ctx);
         self.library_window(&ctx);
@@ -3003,6 +3063,7 @@ impl Studio {
         self.close_prompt(&ctx);
         self.outside_prompt(&ctx);
         self.quit_prompt(&ctx);
+        self.export_prompt(&ctx);
         self.settings_window(&ctx);
         self.keys_window(&ctx);
         if crate::platform::UPDATES {
@@ -3032,6 +3093,9 @@ impl Studio {
         let pointer_down = ctx.input(|i| i.pointer.any_down());
         let previewing = self.previewing();
         self.ed.join_burst = crate::theme::reset_joins(&ctx);
+        if !pointer_down {
+            self.keep_around();
+        }
         let (edited, differs_stable) = self.ws.finish_in_place(
             &mut self.ed,
             &mut self.snap_memo,
@@ -3080,6 +3144,7 @@ impl Studio {
             || self.asks_values()
             || self.test_region.is_some()
             || self.names_window.is_some()
+            || self.sizes_window.is_some()
             || self.lettering.explorer.is_some()
             || self.guide_window_open()
     }
@@ -3088,6 +3153,7 @@ impl Studio {
     pub(crate) fn asks_values(&self) -> bool {
         self.layout.offset_dialog.is_some()
             || self.layout.cleanup_dialog.is_some()
+            || self.layout.merge_error.is_some()
             || self.layout.swatch_dialog.is_some()
             || self.ws.shapes.dialog.is_some()
             || self.lettering.new.is_some()
@@ -3114,7 +3180,6 @@ impl Studio {
         // clears what's typed, then puts the palette's chooser back.)
         if ((self.picker.is_some() && !self.palettes.searching)
             || self.layout.offset_dialog.is_some()
-            || self.layout.applique_around_dialog.is_some()
             || self.previewing()
             || self.layout.cleanup_dialog.is_some()
             || self.ws.shapes.dialog.is_some()
@@ -3128,7 +3193,6 @@ impl Studio {
             }
             self.close_picker();
             self.layout.offset_dialog = None;
-            self.layout.applique_around_dialog = None;
             // Cancel any preview.
             self.cancel_previews();
             self.layout.cleanup_dialog = None;
@@ -3876,10 +3940,10 @@ impl Studio {
             &painter,
             rect,
             &self.ws.view,
-            hw,
-            hh,
+            self.ed.doc.settings.hoop(),
             &self.hoop_label_shown(),
             over,
+            self.prefs.show_sewing_area.then_some(self.prefs.limits.hoop_room),
             crate::cloth_view::Ground::of(&self.ed.doc.settings),
         );
         if self.ws.view_tools.grid {
@@ -3898,6 +3962,7 @@ impl Studio {
             // that block, once, and the frames between keystrokes reuse it.)
             moving: self.moving_blocks(),
             copy: self.ws.drag.as_ref().is_some_and(|d| d.copy),
+            faded: false,
         };
         // While the Skitch sews: the design as sent, faded, and what's
         // sewn so far over it.
@@ -3914,10 +3979,10 @@ impl Studio {
                 limit: usize::MAX,
                 moving: None,
                 hidden: None,
+                faded: true,
                 ..opts.clone()
             };
             self.paint_stitches(&painter, rect, d, &full, 1, generation);
-            crate::sew::fade_stitches(&painter, rect, &self.ws.view, sent.bounds, &full);
             let sewn_opts = DrawOptions {
                 limit: (*sewn).max(1),
                 moving: None,
@@ -3937,10 +4002,10 @@ impl Studio {
                 // missing, and what's sewn so far is drawn over it.
                 let full = DrawOptions {
                     limit: usize::MAX,
+                    faded: true,
                     ..opts.clone()
                 };
                 self.paint_stitches(&painter, rect, plan, &full, 0, generation);
-                crate::sew::fade_stitches(&painter, rect, &self.ws.view, self.design_bounds(), &full);
             }
             self.paint_stitches(&painter, rect, plan, &opts, 0, generation)
         };
@@ -4686,8 +4751,23 @@ pub(crate) fn share_changes_with(
             })+
         };
     }
+    // (An appliqué's width and spacing are a satin cover's, or how far an E
+    // or V stitch's prongs reach and how far apart they are: given another
+    // cover it starts over, as the one whose cover was changed does, and
+    // neither says anything to a cover of the other sort.)
+    let alike = p.kind != Some(Kind::Applique) || {
+        let covered =
+            now.applique_cover != was.applique_cover || set == Some(Setting::AppliqueCover);
+        if covered && p.applique_cover() != now.applique_cover() {
+            (p.width, p.spacing) = (None, None);
+        }
+        !covered && p.applique_cover().tacks() == now.applique_cover().tacks()
+    };
+    if alike {
+        share!(spacing: Spacing);
+    }
     share!(
-        angle: Angle, spacing: Spacing, len: Len, pull: Pull, underlay_inset: UnderlayInset,
+        angle: Angle, len: Len, pull: Pull, underlay_inset: UnderlayInset,
         underlay_spacing: UnderlaySpacing, underlay_len: UnderlayLen, underlay_angle: UnderlayAngle,
         repeats: Repeats,
         short_stitches: ShortStitches, split: Split, split_random: SplitRandom, lean: Lean, even: Even, rows: Rows, rings: Rings,
@@ -4735,7 +4815,10 @@ pub(crate) fn share_changes_with(
     }
     // (A filled satin's columns are as wide as the shape.)
     if !satin || !filled || p.is_border() {
-        share!(width: Width, satin_position: Position);
+        if alike {
+            share!(width: Width);
+        }
+        share!(satin_position: Position);
     }
     if can_brush {
         // (Another brush is held its own way to begin with, so its turn
@@ -6966,6 +7049,49 @@ pub(crate) mod tests {
         h.state_mut().set_document(doc);
         h.run_steps(4);
         h
+    }
+
+    /// Several appliqués selected and given one cover: how wide and how far
+    /// apart are a satin's or a line of prongs', and one's aren't the
+    /// other's.
+    #[test]
+    fn appliques_given_a_cover_dont_keep_the_last_ones_width_and_spacing() {
+        use zigzag::params::AppliqueCover;
+        let of = |said: &str| {
+            let svg = format!(r##"<svg xmlns="http://www.w3.org/2000/svg" width="40mm" height="40mm" viewBox="0 0 40 40"><rect id="a_applique{said}" x="5" y="5" width="20" height="20" fill="#c00000"/></svg>"##);
+            Document::from_svg(&svg, "t", None).unwrap().shapes.remove(0)
+        };
+        let set = |s: &Shape| (s.params.applique_cover(), s.params.width, s.params.spacing);
+        let cover = Some(Setting::AppliqueCover);
+        // Satin chosen for a satin one and an E stitch one.
+        let satin = of("").params;
+        let mut e = of("_cover=e_w=6_spacing=6");
+        share_changes_with(&mut e, &satin, &satin, cover, None);
+        assert_eq!(set(&e), (AppliqueCover::Satin, None, None));
+        // From the E stitch one's side: a satin keeps the width it has.
+        let was = of("_cover=e_w=6_spacing=6").params;
+        let mut wide = of("_w=5_spacing=0.5");
+        share_changes_with(&mut wide, &was, &satin, cover, None);
+        assert_eq!(set(&wide), (AppliqueCover::Satin, Some(5.0), Some(0.5)));
+        // V chosen for both: each starts at V's own.
+        let v = of("_cover=v").params;
+        for said in ["_w=5_spacing=0.5", "_cover=e_w=6_spacing=6"] {
+            let mut s = of(said);
+            share_changes_with(&mut s, &satin, &v, cover, None);
+            assert_eq!(set(&s), (AppliqueCover::V, None, None), "{said}");
+        }
+        // A satin's density says nothing to an E stitch; E's reach does to V.
+        let dense = of("_w=4_spacing=0.3").params;
+        let mut e = of("_cover=e_w=3_spacing=5");
+        share_changes_with(&mut e, &satin, &dense, None, None);
+        assert_eq!(set(&e), (AppliqueCover::E, Some(3.0), Some(5.0)));
+        let mut other = of("_w=5");
+        share_changes_with(&mut other, &satin, &dense, None, None);
+        assert_eq!(set(&other), (AppliqueCover::Satin, Some(4.0), Some(0.3)));
+        let (was, now) = (of("_cover=e").params, of("_cover=e_w=4_spacing=6").params);
+        let mut other = of("_cover=v");
+        share_changes_with(&mut other, &was, &now, None, None);
+        assert_eq!(set(&other), (AppliqueCover::V, Some(4.0), Some(6.0)));
     }
 
     /// Drag the Stitch panel's `label` slider part of the way along.

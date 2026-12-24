@@ -33,8 +33,8 @@ pub enum Marker {
     /// Where on the outline a contour's rings are joined
     /// (`Params::join_at`).
     Join,
-    /// What a contour's circles go round (`Params::middle`): shown wherever
-    /// it is, set or not.
+    /// What a contour's circles go round (`Params::middle`): shown once
+    /// it's set, so an object is still dragged by its middle otherwise.
     Middle,
 }
 
@@ -172,7 +172,7 @@ impl Workspace {
         let p = &s.params;
         let contour = p.kind == Some(crate::params::Kind::Contour) && matches!(s.geometry, crate::svg::Geometry::Fill { .. });
         let joined = contour && p.spiral != Some(true) && p.contour_rings() == RingJoin::Sewn;
-        let middle = (contour && p.contour_follow() == Follow::Circle)
+        let middle = (contour && p.contour_follow() == Follow::Circle && p.middle.is_some())
             .then(|| crate::design::contour_middle(s))
             .flatten()
             .map(|at| (Marker::Middle, self.view.to_screen(rect, at)));

@@ -10,7 +10,9 @@
 
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
 
+use zigzag::formats::bx::BxFont;
 use zigzag::svg::font_files;
 
 use zigzag::{i18n::tr, tr};
@@ -31,9 +33,7 @@ fn cache_dir() -> Option<PathBuf> {
 pub fn use_kept_fonts() {
     if let Some(d) = cache_dir() {
         zigzag::svg::use_fonts(font_files(&d));
-    }
-    if let Some(d) = bx_dir() {
-        zigzag::formats::bx::use_fonts(&zigzag::formats::bx::font_files(&d));
+        zigzag::formats::bx::use_fonts(&zigzag::formats::bx::font_files(&bx_dir(&d)));
     }
 }
 
@@ -48,119 +48,150 @@ pub fn is_addable(path: &Path) -> bool {
         .is_some_and(|e| ADDABLE.contains(&e.to_ascii_lowercase().as_str()))
 }
 
-/// Add an outline font (TTF, OTF, TTC): a copy kept with the downloaded
-/// ones (read at launch with them), and lettering can use it from now on.
-/// The families it adds (none if they were here already).
-pub fn add_outline_font(path: &Path) -> Result<Vec<String>, String> {
-    let dir = cache_dir()
-        .map(|d| d.join("added"))
-        .ok_or_else(|| tr("There's no folder to keep fonts in").to_string())?;
-    add_outline_font_in(&dir, path)
+/// Why a font file can't be added, in words, by which kind of why it is
+/// (many files' are counted: see `add_fonts`).
+#[derive(Debug)]
+pub(crate) enum Refused {
+    /// A BX font made of shapes (see [`zigzag::formats::bx::is_native`]).
+    Native(String),
+    /// Not a font, or a damaged one.
+    NotAFont(String),
+    /// It couldn't be read, or copied.
+    File(String),
 }
 
-/// [`add_outline_font`], kept in `dir`.
-fn add_outline_font_in(dir: &Path, path: &Path) -> Result<Vec<String>, String> {
-    let name = path.file_name().ok_or_else(|| tr("That isn't a font file").to_string())?;
-    let bytes = std::fs::read(path).map_err(|e| e.to_string())?;
+impl std::fmt::Display for Refused {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Refused::Native(why) | Refused::NotAFont(why) | Refused::File(why) => f.write_str(why),
+        }
+    }
+}
+
+impl From<std::io::Error> for Refused {
+    fn from(e: std::io::Error) -> Self {
+        Refused::File(e.to_string())
+    }
+}
+
+/// A face of an outline font: its family (as the font menu names it),
+/// weight, and whether it's italic.
+type Face = (String, u16, bool);
+
+/// The faces in a font file's `bytes`. None in a file that isn't a font.
+fn faces_of(bytes: Vec<u8>) -> Vec<Face> {
+    let mut db = usvg::fontdb::Database::new();
+    db.load_font_data(bytes);
+    db.faces()
+        .filter_map(|f| Some((f.families.first()?.0.clone(), f.weight.0, slanted(f))))
+        .collect()
+}
+
+fn slanted(f: &usvg::fontdb::FaceInfo) -> bool {
+    !matches!(f.style, usvg::fontdb::Style::Normal)
+}
+
+/// The faces lettering can use already (families in small letters).
+pub(crate) fn faces_here() -> HashSet<Face> {
+    zigzag::svg::fontdb()
+        .faces()
+        .flat_map(|f| f.families.iter().map(move |(fam, _)| (fam.to_lowercase(), f.weight.0, slanted(f))))
+        .collect()
+}
+
+/// An outline font's file, read and copied to where ZigZag keeps them:
+/// lettering can use it once it's registered ([`zigzag::svg::add_fonts`]).
+pub(crate) struct KeptOutline {
+    pub path: PathBuf,
+    /// The copy was made now (it wasn't there, or an older one was).
+    pub copied: bool,
+    /// The families in it, and those of them with a face (a new weight or
+    /// italic of one that's here counts) that wasn't here.
+    pub families: Vec<String>,
+    pub new: Vec<String>,
+}
+
+/// Read an outline font (TTF, OTF, TTC) and keep a copy in `dir`. `here`:
+/// [`faces_here`].
+pub(crate) fn keep_outline_font(dir: &Path, path: &Path, here: &HashSet<Face>) -> Result<KeptOutline, Refused> {
+    let stem = path.file_stem().ok_or_else(|| Refused::NotAFont(tr("That isn't a font file").to_string()))?;
+    let bytes = std::fs::read(path)?;
     // (Read before anything is written: a file that isn't a font mustn't
     // replace, then take away, a good one of the same name.)
-    let mut probe = usvg::fontdb::Database::new();
-    probe.load_font_data(bytes.clone());
-    if probe.faces().next().is_none() {
-        return Err(tr("ZigZag can't read it as a font").to_string());
+    let faces = faces_of(bytes.clone());
+    if faces.is_empty() {
+        return Err(Refused::NotAFont(tr("ZigZag can't read it as a font").to_string()));
     }
-    // (Its faces, as far as their names can be read: a new weight or italic
-    // of a family that's here already is added too, and said so.)
-    let faces = faces_of(&bytes);
-    let here: HashSet<(String, u16, bool)> = zigzag::svg::fontdb()
-        .faces()
-        .flat_map(|f| {
-            let (weight, italic) = (f.weight.0, !matches!(f.style, usvg::fontdb::Style::Normal));
-            f.families.iter().map(move |(fam, _)| (fam.to_lowercase(), weight, italic))
+    let (mut families, mut new) = (Vec::new(), Vec::new());
+    for (fam, weight, italic) in &faces {
+        push_name(&mut families, fam);
+        if !here.contains(&(fam.to_lowercase(), *weight, *italic)) {
+            push_name(&mut new, fam);
+        }
+    }
+    let ext = path.extension().map_or("ttf".into(), |e| e.to_string_lossy());
+    // (A face in common makes it another copy of the same font. A family
+    // isn't enough: folders called Regular and Bold can each have a
+    // font.ttf.)
+    let (kept, same) = kept_path(dir, &stem.to_string_lossy(), &ext, &bytes, &|old| {
+        faces_of(old).iter().any(|(f, w, i)| {
+            faces.iter().any(|(fam, weight, italic)| f.eq_ignore_ascii_case(fam) && (w, i) == (weight, italic))
         })
-        .collect();
-    let mut new_faces: Vec<String> = Vec::new();
-    for (fam, w, it) in &faces {
-        if !here.contains(&(fam.to_lowercase(), *w, *it)) && !new_faces.iter().any(|n| n.eq_ignore_ascii_case(fam)) {
-            new_faces.push(fam.clone());
-        }
+    });
+    if !same {
+        std::fs::create_dir_all(dir)?;
+        zigzag::safe_write::write(&kept, &bytes)?;
     }
-    std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
-    let kept = kept_path(dir, path, name, &faces);
-    let before: HashSet<String> = zigzag::document::font_families().into_iter().map(|f| f.to_lowercase()).collect();
-    let copied = std::fs::canonicalize(path).ok() != std::fs::canonicalize(&kept).ok();
-    if copied {
-        zigzag::safe_write::write(&kept, &bytes).map_err(|e| e.to_string())?;
-    }
-    if zigzag::svg::add_fonts(std::slice::from_ref(&kept)) == 0 {
-        // (Nothing in it a font: not kept.)
-        if copied {
-            let _ = std::fs::remove_file(&kept);
-        }
-        return Err(tr("ZigZag can't read it as a font").to_string());
-    }
-    let mut added: Vec<String> = zigzag::document::font_families()
-        .into_iter()
-        .filter(|f| !before.contains(&f.to_lowercase()))
-        .collect();
-    for fam in new_faces {
-        if !added.iter().any(|a| a.eq_ignore_ascii_case(&fam)) {
-            added.push(fam);
-        }
-    }
-    Ok(added)
+    Ok(KeptOutline { path: kept, copied: !same, families, new })
 }
 
-/// The faces in a font file's `bytes`: family, weight, italic.
-fn faces_of(bytes: &[u8]) -> Vec<(String, u16, bool)> {
-    let count = ttf_parser::fonts_in_collection(bytes).unwrap_or(1);
-    let mut faces = Vec::new();
-    for idx in 0..count {
-        if let Ok(face) = ttf_parser::Face::parse(bytes, idx) {
-            let named = |id: u16| face.names().into_iter().find(|n| n.name_id == id).and_then(|n| n.to_string());
-            if let Some(fam) = named(ttf_parser::name_id::TYPOGRAPHIC_FAMILY)
-                .or_else(|| named(ttf_parser::name_id::FAMILY))
-                .filter(|f| !f.is_empty())
-            {
-                faces.push((fam, face.weight().to_number(), face.is_italic() || face.is_oblique()));
-            }
-        }
+/// Add `name` to `names`, unless it's among them.
+pub(crate) fn push_name(names: &mut Vec<String>, name: &str) {
+    if !names.iter().any(|n| n.eq_ignore_ascii_case(name)) {
+        names.push(name.to_string());
     }
-    faces
 }
 
-/// Where an added font is kept in `dir`: under its own name, replacing a
-/// file of that name of the same family (a newer copy of it), or beside
-/// one of another family as NAME-2, NAME-3….
-fn kept_path(dir: &Path, path: &Path, name: &std::ffi::OsStr, faces: &[(String, u16, bool)]) -> PathBuf {
-    let ours = |f: &Path| {
-        let Ok(old) = std::fs::read(f) else { return true };
-        std::fs::canonicalize(path).ok() == std::fs::canonicalize(f).ok()
-            || faces_of(&old).iter().any(|(fam, ..)| faces.iter().any(|(new, ..)| new.eq_ignore_ascii_case(fam)))
+/// Where a font's copy is kept in `dir`: as STEM.EXT, in the place of an
+/// older copy of it (`ours` tells one from its bytes), or beside another
+/// font's as STEM-2, STEM-3…. And whether these very `bytes` are there.
+fn kept_path(dir: &Path, stem: &str, ext: &str, bytes: &[u8], ours: &dyn Fn(Vec<u8>) -> bool) -> (PathBuf, bool) {
+    let nth = |n: u32| match n {
+        1 => dir.join(format!("{stem}.{ext}")),
+        _ => dir.join(format!("{stem}-{n}.{ext}")),
     };
-    let kept = dir.join(name);
-    if !kept.exists() || ours(&kept) {
-        return kept;
+    for path in (1..1000).map(nth) {
+        // (One that isn't there, or can't be read, is written over.)
+        let Ok(old) = std::fs::read(&path) else {
+            return (path, false);
+        };
+        let same = old == bytes;
+        if same || ours(old) {
+            return (path, same);
+        }
     }
-    let stem = path.file_stem().and_then(|s| s.to_str()).unwrap_or("font");
-    let ext = path.extension().and_then(|s| s.to_str()).unwrap_or("ttf");
-    (2..1000u32)
-        .map(|n| dir.join(format!("{stem}-{n}.{ext}")))
-        .find(|c| !c.exists() || ours(c))
-        .unwrap_or(kept)
+    (nth(1), false)
 }
 
-/// Where the BX fonts added are kept (see [`add_bx_font`]).
-fn bx_dir() -> Option<PathBuf> {
-    Some(cache_dir()?.join("bx"))
+/// Add an outline font (TTF, OTF, TTC): a copy kept in `dir` (read at
+/// launch with the downloaded ones), and lettering can use it from now on.
+/// The families it adds (none if they were here already).
+fn add_outline_font(dir: &Path, path: &Path) -> Result<Vec<String>, Refused> {
+    let kept = keep_outline_font(dir, path, &faces_here())?;
+    if kept.copied || !kept.new.is_empty() {
+        zigzag::svg::add_fonts(std::slice::from_ref(&kept.path));
+    }
+    Ok(kept.new)
 }
 
-/// Add an Embrilliance BX font (see [`zigzag::formats::bx`]): read, a
-/// copy kept with ZigZag's fonts, and lettering can use it from now on
-/// (one of the same name is replaced). The font, or why it can't be.
-pub fn add_bx_font(path: &std::path::Path) -> Result<std::sync::Arc<zigzag::formats::bx::BxFont>, String> {
-    let dir = bx_dir().ok_or_else(|| tr("There's no folder to keep fonts in").to_string())?;
-    add_bx_font_in(&dir, path)
+/// The folders in ZigZag's fonts folder that added fonts are kept in:
+/// outline fonts, and BX ones.
+pub(crate) fn added_dir(fonts: &Path) -> PathBuf {
+    fonts.join("added")
+}
+
+pub(crate) fn bx_dir(fonts: &Path) -> PathBuf {
+    fonts.join("bx")
 }
 
 /// Sanitize a BX font's display name into a safe cross-platform filename stem.
@@ -212,19 +243,40 @@ fn safe_bx_stem(name: &str) -> String {
     }
 }
 
-/// [`add_bx_font`], kept in `dir`.
-fn add_bx_font_in(dir: &Path, path: &Path) -> Result<std::sync::Arc<zigzag::formats::bx::BxFont>, String> {
-    let font = zigzag::formats::bx::BxFont::open(path).map_err(|e| format!("{e:#}"))?;
-    std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
-    // (Named for the font: added again, it's replaced.)
-    let kept = dir.join(format!("{}.bx", safe_bx_stem(&font.name)));
-    if std::fs::canonicalize(path).ok() != std::fs::canonicalize(&kept).ok() {
-        let bytes = std::fs::read(path).map_err(|e| e.to_string())?;
-        zigzag::safe_write::write(&kept, &bytes).map_err(|e| e.to_string())?;
+/// Read an Embrilliance BX font (see [`zigzag::formats::bx`]): it and its
+/// file's bytes.
+pub(crate) fn read_bx_font(path: &Path) -> Result<(BxFont, Vec<u8>), Refused> {
+    let bytes = std::fs::read(path)?;
+    let stem = path.file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default();
+    match BxFont::parse(&bytes, &stem) {
+        Ok(font) => Ok((font, bytes)),
+        Err(e) if zigzag::formats::bx::is_native(&e) => Err(Refused::Native(format!("{e:#}"))),
+        Err(e) => Err(Refused::NotAFont(format!("{e:#}"))),
     }
-    Ok(zigzag::formats::bx::insert_font(font))
 }
 
+/// Keep a copy of a BX font, read from `bytes`, in `dir`. It's named for
+/// the font: added again, it's replaced.
+pub(crate) fn keep_bx_font(dir: &Path, font: &BxFont, bytes: &[u8]) -> Result<(), Refused> {
+    let stem = safe_bx_stem(&font.name);
+    // (Two names can make the same file's: Lace 1/2 and Lace 1:2.)
+    let (kept, same) = kept_path(dir, &stem, "bx", bytes, &|old| {
+        BxFont::parse(&old, &stem).map_or(true, |f| f.name.eq_ignore_ascii_case(&font.name))
+    });
+    if !same {
+        std::fs::create_dir_all(dir)?;
+        zigzag::safe_write::write(&kept, bytes)?;
+    }
+    Ok(())
+}
+
+/// Add a BX font: a copy kept in `dir`, and lettering can use it from now
+/// on (one of the same name is replaced).
+fn add_bx_font(dir: &Path, path: &Path) -> Result<Arc<BxFont>, Refused> {
+    let (font, bytes) = read_bx_font(path)?;
+    keep_bx_font(dir, &font, &bytes)?;
+    Ok(zigzag::formats::bx::insert_font(font))
+}
 
 /// Bytes at `url`, by curl (as the rest of the app reaches the network).
 fn curl_get(url: &str) -> Result<Vec<u8>, String> {
@@ -440,24 +492,16 @@ impl crate::app::Studio {
             && (self.font_store.busy() || !self.font_store.wanted.is_empty())
     }
 
-    /// Read the document in front again now that fonts it names are here,
-    /// and set again what was set in them while they weren't (see
-    /// [`FontStore::reset`]). Planned again on the next frame.
-    /// The font menu's Add Fonts button: a font file to add.
-    pub(crate) fn ask_add_font(&mut self) {
-        let req = crate::file_dialog::Request::open()
-            .filter(tr("Fonts"), &ADDABLE)
-            .filter(tr("BX fonts"), &["bx"]);
-        self.file_dialog(req, crate::file_dialog::Then::AddFont);
-    }
-
     /// Add a font file (Add Fonts, File › Open, a drop): kept, in the font
-    /// menu from now on, and lettering already set in it drawn in it.
+    /// menu from now on, and lettering already set in it drawn in it. The
+    /// text in hand is set in it. (Many at once: see `add_fonts`.)
     pub(crate) fn add_font_file(&mut self, path: &Path) {
-        let added = if zigzag::formats::bx::is_bx(path) {
-            add_bx_font(path).map(|f| vec![f.name.clone()])
-        } else {
-            add_outline_font(path)
+        let added = match &self.font_store.dir {
+            None => Err(Refused::File(tr("There's no folder to keep fonts in").to_string())),
+            Some(d) if zigzag::formats::bx::is_bx(path) => {
+                add_bx_font(&bx_dir(d), path).map(|f| vec![f.name.clone()])
+            }
+            Some(d) => add_outline_font(&added_dir(d), path),
         };
         match added {
             Ok(names) if names.is_empty() => {
@@ -465,10 +509,7 @@ impl crate::app::Studio {
             }
             Ok(names) => {
                 self.ws.status = tr!("Added the font “{name}”.", name = names.join(", "));
-                self.reload_document_fonts();
-                // Marked new in the menu, and the text in hand set in it.
-                self.lettering.added.extend(names.iter().cloned());
-                self.lettering.font_menu = None;
+                self.fonts_added(&names);
                 self.use_added_font(&names[0]);
             }
             Err(e) => {
@@ -477,6 +518,17 @@ impl crate::app::Studio {
         }
     }
 
+    /// Fonts were added: marked new in the menu, and lettering in them that
+    /// was drawn in a stand-in is drawn again.
+    pub(crate) fn fonts_added(&mut self, names: &[String]) {
+        self.reload_document_fonts();
+        self.lettering.added.extend(names.iter().cloned());
+        self.lettering.font_menu = None;
+    }
+
+    /// Read the document in front again now that fonts it names are here,
+    /// and set again what was set in them while they weren't (see
+    /// [`FontStore::reset`]). Planned again on the next frame.
     fn reload_document_fonts(&mut self) {
         let rec = self.session.rec;
         let here = self.fonts_here();
@@ -627,7 +679,7 @@ impl crate::app::Studio {
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
     use serde_json::Value;
     use std::collections::HashMap;
@@ -741,17 +793,17 @@ mod tests {
         std::fs::create_dir_all(&dir).unwrap();
         std::fs::write(&junk, b"not a font").unwrap();
         let kept = dir.join("kept");
-        assert!(add_outline_font_in(&kept, &junk).is_err());
+        assert!(add_outline_font(&kept, &junk).is_err());
         assert!(!kept.join("junk.ttf").exists());
-        assert!(add_bx_font_in(&kept, &junk).is_err());
+        assert!(add_bx_font(&kept, &junk).is_err());
         // A font: kept, and lettering can use it.
         let src = zigzag::svg::bundled_font_dir().unwrap();
         let ttf = font_files(&src).into_iter().next().unwrap();
-        assert!(add_outline_font_in(&kept, &ttf).is_ok());
+        assert!(add_outline_font(&kept, &ttf).is_ok());
         assert!(kept.join(ttf.file_name().unwrap()).is_file());
         // A BX font, where the free ones are (see `zigzag::formats::bx`).
         if let Some(samples) = std::env::var_os("ZIGZAG_BX_SAMPLES") {
-            let f = add_bx_font_in(&kept, &Path::new(&samples).join("Textured Font.bx")).unwrap();
+            let f = add_bx_font(&kept, &Path::new(&samples).join("Textured Font.bx")).unwrap();
             assert!(kept.join("Textured Font.bx").is_file());
             assert!(zigzag::formats::bx::names().contains(&f.name));
         }
@@ -760,7 +812,7 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
     }
 
-    fn scratch(name: &str) -> PathBuf {
+    pub(crate) fn scratch(name: &str) -> PathBuf {
         let d = std::env::temp_dir().join(format!("zigzag-fonts-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&d);
         d
@@ -805,7 +857,7 @@ mod tests {
 
     /// A font no computer has: Hershey Sans (bundled) under another
     /// name, the name changed in place in its name table.
-    fn renamed_font(to: &str) -> Vec<u8> {
+    pub(crate) fn renamed_font(to: &str) -> Vec<u8> {
         // (As long as the name it replaces, so nothing moves.)
         assert_eq!(to.len(), "Hershey Sans".len());
         let short = to.replace(' ', "");

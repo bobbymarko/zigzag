@@ -199,7 +199,7 @@ impl Caller {
 /// Whether an agent elsewhere with `scope` may use the tool `name`. An
 /// allowlist: a new tool stays for agents on this computer until it's
 /// added here. Never, whatever the scope: anything given a path on this
-/// computer (open_file, save, export, export_names, place_file,
+/// computer (open_file, save, export, export_names, export_sizes, place_file,
 /// trace_image, reference_shapes), the machine (send_to_machine,
 /// send_to_skitch, machine_status), the cards that wait for someone at
 /// the window (offer_choices, ask_teach_or_do), and teach and
@@ -217,6 +217,7 @@ pub fn remote_tool(scope: Scope, name: &str) -> bool {
             | "check_design"
             | "review_design"
             | "measure_stitching"
+            | "compare_original"
             | "list_fonts"
             | "list_machines"
             | "list_documents"
@@ -244,6 +245,8 @@ pub fn remote_tool(scope: Scope, name: &str) -> bool {
             | "group_colors"
             | "set_document"
             | "resolve_note"
+            | "make_editable"
+            | "set_part"
             | "start_variants"
             | "save_variant"
             | "show_comparison"
@@ -550,6 +553,37 @@ pub fn tool_specs() -> Value {
             "inputSchema": { "type": "object", "properties": { "path": { "type": "string", "description": "Absolute path." } }, "required": ["path"] }
         }),
         json!({
+            "name": "make_editable",
+            "description": "Read the stitch file in front (a .pes, .dst, … as it opened: stitches only) back as shapes with stitch settings, in place of its stitches, one undo step. What it returns is compare_original's: every part beside the file's own stitches. Then go over it: see compare_original.",
+            "inputSchema": { "type": "object", "properties": {} }
+        }),
+        json!({
+            "name": "compare_original",
+            "description": "While a design made editable from a stitch file is under review (from make_editable, or the person's Make Editable, until they press Done): how each part sews now beside the file's own stitches. With no arguments, every part, by number: its objects, what each is sewn as (satin, fill, run), the angle most stitches lie at, the median stitch length, how many satin columns; and how far apart the two are: different_pct (sewn in only one of them, or lying another way; under 20 is close), left_out_pct, turned_pct (of what both sew, lying more than 13 degrees another way), breaks_apart (places one breaks into satin columns and the other doesn't; 0 is right), added_cuts (times the thread is cut where the file sews on), bare_strips_mm (how long the gaps are between its columns). to_check marks the ones ZigZag wasn't sure of. text: a line of letters found: what it says, the font here most like it, alike_pct (how much of the letters' shapes is the same), its parts, and is_text_now: it's one editable text object, listed once by its first part, or still a shape a letter. With part or object, that one in full, with a picture of the original and one of it now, close up: for a satin, each column's spacing, where it starts and ends, and directions_mm, stitches across it that can be given to set_object's satin_directions_mm as they are. To make one match: set_part to read it another way; set_object for angle, spacing_mm, length_mm, satin_directions_mm, satin_breaks_mm, underlay and the rest; edit_path for its shape. Compare again after a change, and undo one that made it worse.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "part": { "type": "integer", "description": "One part, by its number." },
+                    "object": { "description": "Or by one of its objects: index or name.", "oneOf": [{ "type": "integer" }, { "type": "string" }] },
+                    "picture": { "type": "boolean", "description": "The two pictures: true with one part, false for all of them, unless set." }
+                }
+            },
+            "annotations": { "readOnlyHint": true }
+        }),
+        json!({
+            "name": "set_part",
+            "description": "Read one part of a design under review (see compare_original) another way, in place of the objects it is now (their changes go), or mark it as looked over. Returns how it compares.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "part": { "type": "integer", "description": "Which part, by its number in compare_original." },
+                    "object": { "description": "Or by one of its objects: index or name.", "oneOf": [{ "type": "integer" }, { "type": "string" }] },
+                    "read_as": { "type": "string", "enum": ["zigzag", "satin", "columns", "fill", "original", "text", "shapes"], "description": "zigzag: as Make Editable read it. satin: its outline sewn in satin, laid along the file's stitches (the simplest satin to edit). columns: a satin for each column the file sews, drawn as its two edges and rungs, which keeps the file's directions and breaks. fill: its outline filled in rows. original: the file's stitches, exactly as sewn. text and shapes, for a part compare_original gives text with: all its letters as one line of editable text in the font found, or a shape each." },
+                    "checked": { "type": "boolean", "description": "True: it's right, so the person needn't look it over (its mark turns green). False: it needs a look." }
+                }
+            }
+        }),
+        json!({
             "name": "list_documents",
             "description": "The documents open in the studio's tabs, in order: index, name, file, unsaved changes, and which one is in front (the one every other tool works on).",
             "inputSchema": { "type": "object", "properties": {} },
@@ -583,7 +617,7 @@ pub fn tool_specs() -> Value {
                     "machine": { "type": "string", "description": "The machine the design is for: an id or name from list_machines, or \"none\". The machine is the app's, not each document's: every open document and new one is set up for it, as when the user chooses one. Sets the hoop to the machine's default (a design already in one of its hoops stays there) unless hoop is given too, sets min_stitch_mm and lock to the machine's (the usual ones if it has none) unless given too, and makes the machine's file format the default for export." },
                     "min_stitch_mm": { "type": "number", "description": "No stitch shorter than this (0.1 to 1 mm; 0.3 is the usual), for machines that drop short stitches. Fill rows closer together than this are sewn in alternating passes and other short stitches merged, in the plan and in exported files. Choosing a machine sets it." },
                     "lock": { "type": ["object", "string"], "description": "The lock (tie-in and tie-off) stitches in exported files: style back (back and forth), triangle or none; each stitch's length (0.2 to 2 mm, never shorter than min_stitch_mm); how many (twos for back, threes for triangle). The usual is back, 0.4 mm, 4. A style alone may be given as text. Choosing a machine sets it.", "properties": { "style": { "type": "string", "enum": ["back", "triangle", "none"] }, "length_mm": { "type": "number" }, "count": { "type": "integer" } } },
-                    "hoop": { "type": "string", "description": format!("The hoop's sewing field, width by height in mm. Standard hoops: {}. Any other size is a custom hoop, e.g. 150x220 (each side 10 to 1000 mm).", hoops.join(", ")) },
+                    "hoop": { "type": "string", "description": format!("The hoop's sewing field, width by height in mm. Standard hoops: {}. Any other size is a custom hoop, e.g. 150x220 (each side 10 to 1000 mm). One that isn't a rectangle has its shape after its size, as list_machines gives it, e.g. 130x130 round.", hoops.join(", ")) },
                     "remove_overlaps": { "type": "boolean", "description": "Skip fill hidden under later objects." },
                     "hat_order": { "type": "boolean", "description": "Sew center-out and bottom-up (for caps)." },
                     "group_colors": { "type": "boolean", "description": "Sew each thread in as few blocks as what's on top of what allows (default true). False: objects are sewn exactly as listed, one thread change wherever the thread differs." },
@@ -810,7 +844,7 @@ pub fn tool_specs() -> Value {
         }),
         json!({
             "name": "export_names",
-            "description": "Personalised copies, as for an Etsy order with a name on each (File › Export Names…): set each name in turn in a text object of the design (its font, height and settings; centered across where the text is) and write one machine file per name into a folder, named after the name with only letters, numbers, - and _ (Brother machines don't list other names; Zoë → Zoe.pes, a name that comes twice once; one in another script gets a code of its own, 李 → name_3f9a2c.pes, so say whose file is whose). A file of that name already in the folder is replaced, and its row says replaced (replaces, in a dry_run given the folder). Each name is checked: the design wider or taller than the hoop, letters under 5 mm tall, characters the font hasn't got; these are warnings, and the file is written anyway. Give the names as a list, or as text (a name a line, or a CSV with a header: a personalisation column, Etsy's Variations with Personalization:…, or a Name column), or as the path of such a file. dry_run sets and checks every name without writing anything. The open design isn't changed.",
+            "description": "Personalised copies, as for an Etsy order with a name on each (File › Export › Export Names…): set each name in turn in a text object of the design (its font, height and settings; centered across where the text is) and write one machine file per name into a folder, named after the name with only letters, numbers, - and _ (Brother machines don't list other names; Zoë → Zoe.pes, a name that comes twice once; one in another script gets a code of its own, 李 → name_3f9a2c.pes, so say whose file is whose). A file of that name already in the folder is replaced, and its row says replaced (replaces, in a dry_run given the folder). Each name is checked: the design wider or taller than the hoop, letters under 5 mm tall, characters the font hasn't got; these are warnings, and the file is written anyway. Give the names as a list, or as text (a name a line, or a CSV with a header: a personalisation column, Etsy's Variations with Personalization:…, or a Name column), or as the path of such a file. dry_run sets and checks every name without writing anything. The open design isn't changed.",
             "inputSchema": { "type": "object", "properties": {
                 "names": { "type": "array", "items": { "type": "string" }, "description": "The names, one per file (a line break makes a name of two lines)." },
                 "text": { "type": "string", "description": "The names as text: one a line, or a CSV export." },
@@ -820,6 +854,17 @@ pub fn tool_specs() -> Value {
                 "object": { "oneOf": [{ "type": "integer" }, { "type": "string" }], "description": "The text object the names go in (name or index), when the design has more than one. Default: the selected one, else the first." },
                 "worksheet": { "type": "boolean", "description": "Also write a production worksheet (NAME.html) beside each file. Default false." },
                 "dry_run": { "type": "boolean", "description": "Only set and check each name: sizes and warnings, nothing written. Default false." }
+            } }
+        }),
+        json!({
+            "name": "export_sizes",
+            "description": "The design at several hoops' sizes, as a seller of embroidery files lists it (File › Export › Export Sizes…): for each hoop, the design scaled up or down to fill it (less 2 mm all round) and its stitches worked out again at that size, not stretched. All in one .zip, with a README listing each size and its file, named after the design and the hoop (Rose_130x180.pes). Each size comes back with its scale, what it measures and its warnings: letters under 5 mm tall, and objects that keep stitches of their own (from a machine file, or edited by hand), which are stretched. dry_run answers that alone, without writing anything. The open design isn't changed.",
+            "inputSchema": { "type": "object", "properties": {
+                "hoops": { "type": "array", "items": { "type": "string" }, "description": "Sewing fields, WIDTHxHEIGHT in mm (\"130x180\"). Default: 100x100, 130x180, 160x260 and 200x200." },
+                "path": { "type": "string", "description": "Absolute path of the .zip, or a file name alone (Rose.zip), which goes in the person's exports folder (see export). Required unless dry_run." },
+                "format": { "type": "string", "enum": ["pes", "dst", "exp", "jef", "vp3", "pec", "all"], "description": "Or all: every machine format, each size in a folder of its own. Default: the one the document's machine reads, else pes." },
+                "worksheet": { "type": "boolean", "description": "Also a production worksheet (HTML) for each size. Default false." },
+                "dry_run": { "type": "boolean", "description": "Only say what each size will be. Default false." }
             } }
         }),
         json!({
@@ -903,7 +948,7 @@ pub fn tool_specs() -> Value {
         }),
         json!({
             "name": "break_apart_applique",
-            "description": "Break appliqués into their steps, each an object of its own (Stitch › Appliqué › Break Apart Appliqué): the placement line, the tack-down (none with an E or V stitch cover, or applique_tack off) and the cover, sewn as before with the machine stopping after each but the last, so each step can have its own thread and place in the order. With `together` and more than one appliqué (or steps broken apart before), sew like steps of all of them one after another instead (Stitch › Appliqué › Sew Appliqué Steps Together): every placement line, one stop, every tack-down, one stop, every cover, so the hoop comes off twice for all of them. With `one_piece_at_a_time` as well, a stop after each tack-down instead of after the last (Sew Appliqué Steps Together › One Piece at a Time), for fabric laid down and tacked a piece at a time; sewing steps together again switches between the two. Lettering set to appliqué works too: it becomes outlines, with `together` a shape for each letter, each letter a piece of its own. Not for appliqués whose stitches were edited by hand.",
+            "description": "Break appliqués into their steps, each an object of its own (Stitch › Appliqué › Break Apart Appliqué): the outline on the appliqué fabric (only with applique_material), the placement line, the tack-down (none with an E or V stitch cover, or applique_tack off) and the cover, sewn as before with the machine stopping after each but the last, so each step can have its own thread and place in the order. With `together` and more than one appliqué (or steps broken apart before), sew like steps of all of them one after another instead (Stitch › Appliqué › Sew Appliqué Steps Together): any outlines with a stop after each, then every placement line, one stop, every tack-down, one stop, every cover, so the hoop comes off twice for all of them. With `one_piece_at_a_time` as well, a stop after each tack-down instead of after the last (Sew Appliqué Steps Together › One Piece at a Time), for fabric laid down and tacked a piece at a time, and after each cover but the last of the pieces that have no tack-down; sewing steps together again switches between the two. Lettering set to appliqué works too: it becomes outlines, with `together` a shape for each letter, each letter a piece of its own. Not for appliqués whose stitches were edited by hand.",
             "inputSchema": {
                 "type": "object",
                 "properties": {
@@ -916,7 +961,7 @@ pub fn tool_specs() -> Value {
         }),
         json!({
             "name": "add_applique_around",
-            "description": "Put an appliqué piece under a design (Stitch › Appliqué › Add Appliqué Around…, PE-Design's Applique Wizard output Add): one new appliqué object whose outline is the objects' together, grown by `distance_mm` with rounded corners and its holes filled, sewn just before the first of them. The objects stay as they are. Its steps are set like any appliqué's (applique_cover, applique_tack, applique_material, applique_place_twice with set_object).",
+            "description": "Put an appliqué piece under a design (Stitch › Appliqué › Add Appliqué Around, PE-Design's Applique Wizard output Add): one new appliqué object whose outline is the objects' together, grown by `distance_mm` with rounded corners and its holes filled, sewn just before the first of them. The objects stay as they are. With set_object, applique_distance_mm changes the distance afterwards, and its steps are set like any appliqué's (applique_cover, applique_tack, applique_material, applique_place_twice).",
             "inputSchema": {
                 "type": "object",
                 "properties": {
@@ -1135,7 +1180,7 @@ pub fn tool_specs() -> Value {
         }),
         json!({
             "name": "batch",
-            "description": "Run several tool calls in one go, in order. Atomic by default: if any step fails nothing changes, and the whole batch is one undo step. When a step fails, its error says why (and which earlier step removed or renamed an object it names) and gives the step as it was sent: fix that step, or leave it out, and send the batch again. A string argument \"$N.field\" (e.g. \"$0.added.0.name\") is replaced by that field of step N's JSON result; write \"$$\" for a literal \"$\". A step is {\"tool\": name, \"arguments\": {…}}. open_file, new_document, switch_document and undo can't run in an atomic batch, nor a batch in a batch. The stitches are planned once, at the end (and before any step that reads them: get_design, render_preview, check_design, export), so stitch counts in other steps' results are from before the batch.",
+            "description": "Run several tool calls in one go, in order. Atomic by default: if any step fails nothing changes, and the whole batch is one undo step. When a step fails, its error says why (and which earlier step removed or renamed an object it names) and gives the step as it was sent: fix that step, or leave it out, and send the batch again. A string argument \"$N.field\" (e.g. \"$0.added.0.name\") is replaced by that field of step N's JSON result; write \"$$\" for a literal \"$\". A step is {\"tool\": name, \"arguments\": {…}}. open_file, new_document, switch_document, make_editable and undo can't run in an atomic batch, nor a batch in a batch. The stitches are planned once, at the end (and before any step that reads them: get_design, render_preview, check_design, export), so stitch counts in other steps' results are from before the batch.",
             "inputSchema": {
                 "type": "object",
                 "properties": {
@@ -1175,7 +1220,7 @@ pub fn tool_specs() -> Value {
         }
         let destructive = matches!(
             name.as_str(),
-            "delete_object" | "open_file" | "export" | "export_names" | "save"
+            "delete_object" | "open_file" | "export" | "export_names" | "export_sizes" | "save"
         );
         if t.get("annotations").is_none() {
             t["annotations"] = if read_only {
@@ -1452,8 +1497,9 @@ impl Studio {
     fn tool_offer_choices(&mut self, args: &Value) -> Result<ToolResult, String> {
         /// Steps a choice can't have: what reaches outside this document
         /// or its history.
-        const NOT: [&str; 17] = [
+        const NOT: [&str; 19] = [
             "teach",
+            "make_editable",
             "ask_teach_or_do",
             "redo",
             "open_file",
@@ -1462,6 +1508,7 @@ impl Studio {
             "save",
             "export",
             "export_names",
+            "export_sizes",
             "send_to_skitch",
             "send_to_machine",
             "undo",
@@ -1988,7 +2035,7 @@ impl Studio {
     /// answered.
     pub fn run_tool(&mut self, name: &str, args: &Value) -> ToolResult {
         self.before_tools();
-        let r = zigzag::editor::tools::agent::run_tool(self, name, args);
+        let r = self.with_review_rollback(name, args, |s| zigzag::editor::tools::agent::run_tool(s, name, args));
         self.after_ws();
         r
     }
@@ -2034,7 +2081,7 @@ impl Studio {
     /// `zigzag::editor::tools::agent::run_tool_caught`).
     pub fn run_tool_caught(&mut self, name: &str, args: &Value) -> ToolResult {
         self.before_tools();
-        let r = zigzag::editor::tools::agent::run_tool_caught(self, name, args);
+        let r = self.with_review_rollback(name, args, |s| zigzag::editor::tools::agent::run_tool_caught(s, name, args));
         self.after_ws();
         r
     }
@@ -2050,6 +2097,10 @@ impl Studio {
     /// person's notes, variants and choices. None: not one of them (see
     /// `Workspace::document_tool` for the rest).
     fn window_tool_now(&mut self, name: &str, args: &Value) -> Option<Result<ToolResult, String>> {
+        // A preceding non-atomic batch step may have undone the conversion.
+        if matches!(name, "set_part" | "make_editable" | "compare_original") {
+            self.convert_history();
+        }
         Some(match name {
             "reference_shapes" => self.tool_reference_shapes(args),
             "make_picture" => self.tool_make_picture(args),
@@ -2164,6 +2215,9 @@ impl Studio {
             }
             "get_annotations" => self.tool_get_annotations(),
             "resolve_note" => self.tool_resolve_note(args),
+            "make_editable" => self.tool_make_editable(),
+            "compare_original" => self.tool_compare_original(args),
+            "set_part" => self.tool_set_part(args),
             "start_variants" => self.tool_start_variants(),
             "save_variant" => self.tool_save_variant(args),
             "show_comparison" => self.tool_show_comparison(args),
@@ -2335,6 +2389,7 @@ impl Studio {
                 }
             }
             "export_names" => self.tool_export_names(args),
+            "export_sizes" => self.tool_export_sizes(args),
             "send_to_skitch" => self.tool_send_to_skitch(),
             "send_to_machine" => self.tool_send_to_machine(args),
             "machine_status" => Ok(ToolResult::json(
@@ -2417,7 +2472,7 @@ mod tests {
     fn fix_issues_fixes_what_needs_no_judgement_in_one_undo_step() {
         let mut s = fixable();
         let said = |s: &Studio, what: &str| s.ed.issues.iter().any(|i| i.message.starts_with(what));
-        for what in ["Narrow for a fill", "Too small to fill", "Stitches too long: this satin", "Design fits the hoop but isn't centered"] {
+        for what in ["Narrow for a fill", "Too small to fill", "Stitches too long: this satin", "Outside the hoop's sewing field where it sits"] {
             assert!(said(&s, what), "{what}: {:?}", s.ed.issues);
         }
         assert!(s.ws.has_fixes(&s.ed));
@@ -2433,7 +2488,7 @@ mod tests {
         // In the hoop, and nothing left of what was fixed.
         let b = s.ed.design.bounds();
         assert!(b.min.x >= -500.0 && b.max.x <= 500.0 && b.min.y >= -500.0 && b.max.y <= 500.0, "{b:?}");
-        for what in ["Narrow for a fill", "Too small to fill", "Stitches too long: this satin", "Design fits the hoop but isn't centered"] {
+        for what in ["Narrow for a fill", "Too small to fill", "Stitches too long: this satin", "Outside the hoop's sewing field where it sits"] {
             assert!(!said(&s, what), "{what}: {:?}", s.ed.issues);
         }
         assert!(s.ws.status.starts_with("Fixed 4 issues"), "{}", s.ws.status);
@@ -5788,10 +5843,10 @@ mod tests {
         };
         let read = names(&remote_specs(&all, Scope::Read));
         let edit = names(&remote_specs(&all, Scope::Edit));
-        assert_eq!((read.len(), edit.len()), (15, 54), "{read:?} {edit:?}");
+        assert_eq!((read.len(), edit.len()), (16, 57), "{read:?} {edit:?}");
         assert!(read.iter().all(|n| edit.contains(n)));
         for n in [
-            "open_file", "save", "export", "export_names", "place_file", "trace_image",
+            "open_file", "save", "export", "export_names", "export_sizes", "place_file", "trace_image",
             "reference_shapes", "send_to_machine", "send_to_skitch", "machine_status",
             "offer_choices", "ask_teach_or_do", "teach", "make_picture",
         ] {
@@ -5923,6 +5978,7 @@ mod tests {
             ("clean_up", json!({ "dry_run": "true", "tiny_mm": 90 })),
             ("simplify_design", json!({ "dry_run": "true", "threads": 1 })),
             ("export_names", json!({ "dry_run": "true", "names": ["Al"], "folder": folder })),
+            ("export_sizes", json!({ "dry_run": "true", "path": folder.join("sizes.zip") })),
         ] {
             let r = s.run_tool(tool, &args);
             assert!(r.is_error && text(&r).contains("`dry_run` must be true or false"), "{tool}: {}", text(&r));
@@ -6623,6 +6679,72 @@ mod tests {
         let again = ok(s.run_tool("get_stitches", &json!({ "object": "leaf", "underlay": true })));
         assert_eq!(again["runs"][2]["after_stop"], true);
         assert_eq!(again["runs"][0]["points"].as_u64().unwrap() + 1, all["runs"][0]["points"].as_u64().unwrap());
+    }
+
+    #[test]
+    fn agents_lay_a_satins_stitches_and_break_it() {
+        const BAR: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" width="40mm" height="20mm" viewBox="0 0 400 200">
+            <rect id="bar" x="50" y="80" width="300" height="40" fill="#336699"/>
+            <path id="line" d="M50 180H350" fill="none" stroke="#993333" stroke-width="4"/></svg>"##;
+        let mut s = Studio::with_file(None, None);
+        ok(s.run_tool("add_svg", &json!({ "svg": BAR, "replace": true })));
+        let c = object(&mut s, "bar")["center_mm"].clone();
+        let (cx, cy) = (c[0].as_f64().unwrap(), c[1].as_f64().unwrap());
+        let across = |x: f64, lean: f64| json!([[cx + x - lean, cy - 2.5], [cx + x + lean, cy + 2.5]]);
+        // Not while it's a fill.
+        let lay = json!([across(-12.0, 1.0), across(0.0, 1.0), across(12.0, 1.0)]);
+        let r = s.run_tool("set_object", &json!({ "object": "bar", "kind": "fill", "satin_directions_mm": lay }));
+        assert!(r.is_error && text(&r).contains("isn't a filled shape sewn in satin"), "{}", text(&r));
+        let undo = s.ed.undo.len();
+        let o = ok(s.run_tool("set_object", &json!({ "object": "bar", "kind": "satin", "satin_directions_mm": lay })));
+        assert_eq!(o["settings"]["satin_directions_mm"].as_array().map(Vec::len), Some(3), "{o}");
+        assert_eq!(s.ed.undo.len(), undo + 1, "one step to undo");
+        // How far a stitch across the bar runs along it (0.1 mm).
+        let lean = |s: &mut Studio| {
+            s.plan_now();
+            let mut runs: Vec<f64> = s.ed.design.blocks[0]
+                .runs
+                .iter()
+                .flat_map(|r| r.pts.windows(2))
+                .filter(|w| (w[1].y - w[0].y).abs() > 30.0)
+                .map(|w| (w[1].x - w[0].x) * (w[1].y - w[0].y).signum())
+                .collect();
+            runs.sort_by(f64::total_cmp);
+            runs[runs.len() / 2]
+        };
+        let leans = lean(&mut s);
+        assert!(leans > 8.0, "{leans}");
+        // Broken in two, each half's stitches its own way.
+        let o = ok(s.run_tool(
+            "set_object",
+            &json!({ "object": "bar", "satin_breaks_mm": [across(0.0, 0.0)], "satin_directions_mm": [across(-8.0, 1.0), across(8.0, -1.0)] }),
+        ));
+        assert_eq!(o["settings"]["satin_breaks_mm"].as_array().map(Vec::len), Some(1), "{o}");
+        assert_eq!(object(&mut s, "bar")["settings"]["satin_directions_mm"], o["settings"]["satin_directions_mm"]);
+        // What isn't across it is refused, and changes nothing.
+        let was = s.ed.doc.to_svg().unwrap();
+        for (key, line) in [("satin_directions_mm", json!([[[90, 90], [95, 95]]])), ("satin_breaks_mm", json!([[[cx, cy], [cx + 1.0, cy]]]))] {
+            let r = s.run_tool("set_object", &json!({ "object": "bar", key: line }));
+            assert!(r.is_error, "{key}");
+        }
+        for wrong in [json!([[1, 2]]), json!([[[1, 2], [3]]]), json!("across")] {
+            let r = s.run_tool("set_object", &json!({ "object": "bar", "satin_directions_mm": wrong }));
+            assert!(r.is_error && text(&r).contains("satin_directions_mm"), "{}", text(&r));
+        }
+        assert_eq!(s.ed.doc.to_svg().unwrap(), was);
+        // Taken away, it's sewn as at first.
+        let o = ok(s.run_tool("set_object", &json!({ "object": "bar", "satin_breaks_mm": null, "satin_directions_mm": [] })));
+        assert!(o["settings"].get("satin_breaks_mm").is_none() && o["settings"].get("satin_directions_mm").is_none(), "{o}");
+        let leans = lean(&mut s);
+        assert!(leans.abs() < 5.0, "{leans}");
+        // Its pattern and its threads.
+        let o = ok(s.run_tool("set_object", &json!({ "object": "bar", "satin_style": "zigzag", "satin_threads": ["#ff0000", "#00ff00"] })));
+        assert_eq!(o["settings"]["satin_style"], "zigzag");
+        assert_eq!(o["settings"]["satin_threads"], json!(["#ff0000", "#00ff00"]));
+        let o = ok(s.run_tool("set_object", &json!({ "object": "bar", "satin_style": null, "satin_threads": null })));
+        assert!(o["settings"].get("satin_style").is_none() && o["settings"].get("satin_threads").is_none());
+        let r = s.run_tool("set_object", &json!({ "object": "bar", "satin_threads": ["#ff0000"] }));
+        assert!(r.is_error && text(&r).contains("satin_threads"));
     }
 
     #[test]

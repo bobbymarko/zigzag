@@ -20,8 +20,8 @@ is needed. Alpine/musl and ARM Linux are not supported by this download.
 File dialogs use XDG Desktop Portal and your desktop's portal backend
 (GNOME, KDE, or GTK), with Zenity for message dialogs and as a fallback.
 Bluetooth requires a working Bluetooth adapter, BlueZ, and system D-Bus.
-Update checks and downloads use curl, tar and sha256sum; opening the download
-page uses xdg-open.
+ZigZag Connect, your account and update checks use curl, and update downloads use
+curl, tar and sha256sum; opening the download page uses xdg-open.
 
 On Ubuntu, install the runtime dependencies if they are missing:
 

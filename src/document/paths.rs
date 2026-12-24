@@ -3,6 +3,7 @@
 //! its id, paint and transform. Circles, rects and other basic shapes become
 //! `<path>` elements the first time they're edited, as in Illustrator.
 
+use super::around::AROUND;
 use super::effects::EFFECT;
 use super::{Document, xml_escape};
 use crate::bezier::{self, Anchor, BezPath, LiveCorners, SubPath};
@@ -562,8 +563,9 @@ impl Document {
             };
             if n.tag_name().name() == "path" {
                 // Corners kept from before are for the path as it was, and
-                // so is an effect (`effects.rs`).
-                for a in n.attributes().filter(|a| a.name() == CORNERS || a.name() == RADIAL || a.name() == EFFECT) {
+                // so are an effect (`effects.rs`) and the distance from a
+                // design (`around.rs`).
+                for a in n.attributes().filter(|a| [CORNERS, RADIAL, EFFECT, AROUND].contains(&a.name())) {
                     let r = a.range();
                     let space = self.xml[..r.start].ends_with(|c: char| c.is_ascii_whitespace());
                     writes.push((r.start - usize::from(space)..r.end, String::new()));
@@ -1107,21 +1109,23 @@ impl Document {
         }
     }
 
-    /// Add a filled shape (design units) just behind the top-level element
-    /// holding object `behind` (or at the end), with the given look. Returns
-    /// its id; call `import` (or a caller that does) afterwards.
+    /// Add a filled shape (design units) just behind object `behind`, in
+    /// the group it's part of (or at the end), with the given look. Returns
+    /// its id; call `import` and [`Document::sew_before`] (or a caller that
+    /// does) afterwards.
     pub(super) fn insert_shape(
         &mut self,
         path: &BezPath,
         behind: Option<usize>,
         name: &str,
     ) -> Result<String> {
-        self.insert_shape_painted(path, behind, name, "fill=\"#000\" fill-rule=\"evenodd\"", 3)
+        let paint = "fill=\"#000\" fill-rule=\"evenodd\" stroke=\"none\"";
+        self.insert_shape_painted(path, behind, name, paint, 3)
     }
 
     /// [`Document::insert_shape`] with `paint` (the element's paint
-    /// attributes) in place of a fill, its path written with up to `places`
-    /// decimals (of a millimeter).
+    /// attributes: all of them, or it has its group's) in place of a fill,
+    /// its path written with up to `places` decimals (of a millimeter).
     pub(super) fn insert_shape_painted(
         &mut self,
         path: &BezPath,
@@ -1130,7 +1134,26 @@ impl Document {
         paint: &str,
         places: usize,
     ) -> Result<String> {
-        let m = self.mm_to_user()?;
+        let within = match behind {
+            Some(i) => self.group_around(&[i])?,
+            None => None,
+        };
+        self.insert_shape_in(path, behind, within.as_deref(), name, paint, places)
+    }
+
+    /// [`Document::insert_shape_painted`], just behind what holds object
+    /// `behind` in the group `within` (an element's id), or with `None` at
+    /// the top of the file.
+    pub(super) fn insert_shape_in(
+        &mut self,
+        path: &BezPath,
+        behind: Option<usize>,
+        within: Option<&str>,
+        name: &str,
+        paint: &str,
+        places: usize,
+    ) -> Result<String> {
+        let mut m = self.mm_to_user()?;
         let d = bezier::to_svg_d_to(&bezier::transform(path, [0.1, 0.0, 0.0, 0.1, 0.0, 0.0]), places);
         let (id, at) = {
             let doc = crate::svg::parse_xml(&self.xml).context("parsing document")?;
@@ -1154,10 +1177,20 @@ impl Document {
             let at = match behind_id {
                 Some(sid) => {
                     let n = behind_node.ok_or_else(|| anyhow!("element {sid} not found"))?;
+                    let group = n
+                        .ancestors()
+                        .skip(1)
+                        .find(|a| within.is_some() && a.attribute("id") == within);
+                    let holds = group.unwrap_or(doc.root_element());
+                    if let Some(g) = group {
+                        let back = affine_inv(Self::within_transform(g))
+                            .ok_or_else(|| anyhow!("that group has a degenerate transform"))?;
+                        m = affine_mul(back, m);
+                    }
                     let top = n
                         .ancestors()
                         .filter(|a| a.is_element())
-                        .find(|a| a.parent_element().is_some_and(|p| p == doc.root_element()))
+                        .find(|a| a.parent_element().is_some_and(|p| p == holds))
                         .unwrap_or(n);
                     Some(top.range().start)
                 }
@@ -1185,20 +1218,34 @@ impl Document {
         Ok(id)
     }
 
-    /// After `insert_shape`: re-read, then give the new shape `from`'s look.
+    /// After `insert_shape` and `import`: have the new shape sewn just
+    /// before object `before` (a uid). In a design put in another order
+    /// than its file's, a new element is sewn last, over everything, until
+    /// it's given a place. Returns the new shape's index; `sync` writes it.
+    pub(super) fn sew_before(&mut self, id: &str, before: usize) -> Result<usize> {
+        let made = self
+            .shapes
+            .iter()
+            .position(|s| s.id == id)
+            .ok_or_else(|| anyhow!("the result has no area"))?;
+        let s = self.shapes.remove(made);
+        let at = self.shapes.iter().position(|s| s.uid == before).unwrap_or(made);
+        self.shapes.insert(at, s);
+        Ok(at)
+    }
+
+    /// After `insert_shape`: re-read, then give the new shape its look and
+    /// its place in the sewing order, just before object `before` (a uid).
     fn finish_new(
         &mut self,
         id: &str,
+        before: usize,
         color: [u8; 3],
         params: crate::params::Params,
     ) -> Result<usize> {
         let map = self.uid_map(&HashMap::new());
         self.import(&map)?;
-        let i = self
-            .shapes
-            .iter()
-            .position(|s| s.id == id)
-            .ok_or_else(|| anyhow!("the result has no area"))?;
+        let i = self.sew_before(id, before)?;
         Self::give_look(&mut self.shapes[i], color, params);
         // Into the SVG at once: the next shape made reads every shape back
         // from it, and this one would come back black with no settings.
@@ -1208,6 +1255,23 @@ impl Document {
             .iter()
             .position(|s| s.uid == uid)
             .ok_or_else(|| anyhow!("the result has no area"))
+    }
+
+    /// After `insert_shape`: the new shape takes the place of object `old`
+    /// (a uid), which goes. Returns the new shape's uid.
+    fn stand_in(
+        &mut self,
+        id: &str,
+        old: usize,
+        color: [u8; 3],
+        params: crate::params::Params,
+    ) -> Result<usize> {
+        let n = self.finish_new(id, old, color, params)?;
+        let uid = self.shapes[n].uid;
+        if let Some(i) = self.shapes.iter().position(|s| s.uid == old) {
+            self.delete(i)?;
+        }
+        Ok(uid)
     }
 
     pub(super) fn name_of(&self, i: usize) -> String {
@@ -1344,62 +1408,17 @@ impl Document {
             }
             let (color, params, name) =
                 (self.shapes[i].color, self.fill_params(i), self.name_of(i));
+            // (Behind all of it: an outline's own shape too.)
+            let of = &self.shapes[i].id;
+            let before = self.shapes.iter().find(|s| s.id == *of).map_or(uid, |s| s.uid);
             let id = self.insert_shape(&path, Some(i), &format!("{name}_offset"))?;
-            let n = self.finish_new(&id, color, params)?;
+            let n = self.finish_new(&id, before, color, params)?;
             made.push(self.shapes[n].uid);
         }
         if made.is_empty() {
             bail!("nothing left after offsetting");
         }
         Ok(self.uid_indices(&made))
-    }
-
-    /// Stitch › Appliqué › Add Appliqué Around… (PE-Design's Applique
-    /// Wizard, output Add): one appliqué piece under all of `indices`,
-    /// their outline grown by `d` units with rounded corners and its
-    /// holes filled (a patch of fabric the design is sewn on), sewn just
-    /// before the first of them. The objects stay as they are. Returns
-    /// the new appliqué's index.
-    pub fn add_applique_around(&mut self, indices: &[usize], d: f64) -> Result<usize> {
-        if d <= 0.0 {
-            bail!("the distance must be more than 0");
-        }
-        let uids: Vec<usize> = indices
-            .iter()
-            .filter_map(|&i| self.shapes.get(i))
-            .map(|s| s.uid)
-            .collect();
-        self.sync()?;
-        let mut idx: Vec<usize> = uids
-            .iter()
-            .filter_map(|&u| self.shapes.iter().position(|s| s.uid == u))
-            .collect();
-        idx.sort_unstable();
-        idx.dedup();
-        let Some(&first) = idx.first() else {
-            bail!("select the design to put an appliqué around");
-        };
-        let parts: Vec<(Vec<Polyline>, FillRule)> = idx.iter().map(|&i| self.area(i)).collect();
-        let grown = boolean::offset_round(&boolean::union(&parts), FillRule::EvenOdd, d);
-        // (Each outline filled: no holes in the piece of fabric.)
-        let solid: Vec<(Vec<Polyline>, FillRule)> = grown
-            .into_iter()
-            .filter(|r| r.len() >= 3)
-            .map(|r| (vec![r], FillRule::NonZero))
-            .collect();
-        let rings = boolean::union(&solid);
-        let path = bezier::from_rings(&rings, RESULT_TOL);
-        if path.is_empty() {
-            bail!("nothing to put an appliqué around");
-        }
-        let color = self.shapes[first].color;
-        let name = self.name_of(first);
-        let params = crate::params::Params {
-            kind: Some(Kind::Applique),
-            ..Default::default()
-        };
-        let id = self.insert_shape(&path, Some(first), &format!("{name}_patch"))?;
-        self.finish_new(&id, color, params)
     }
 
     /// Follow Shape: each fill among `indices` is given a direction line
@@ -1628,7 +1647,7 @@ impl Document {
                     None => out.extend(part),
                 }
             }
-            let path = bezier::from_rings(&out, RESULT_TOL);
+            let path = bezier::from_flowing_rings(&out, RESULT_TOL);
             if narrowed && !path.is_empty() {
                 edits.push((i, path));
             }
@@ -1673,10 +1692,7 @@ impl Document {
             let (color, params, name) =
                 (self.shapes[i].color, self.fill_params(i), self.name_of(i));
             let id = self.insert_shape(&path, Some(i), &name)?;
-            let i = self.shapes.iter().position(|s| s.uid == uid).unwrap();
-            self.delete(i)?;
-            let n = self.finish_new(&id, color, params)?;
-            made.push(self.shapes[n].uid);
+            made.push(self.stand_in(&id, uid, color, params)?);
         }
         Ok(self.uid_indices(&made))
     }
@@ -1719,11 +1735,9 @@ impl Document {
             let mut params = self.shapes[i].params.clone();
             params.kind = Some(kind);
             let (color, name) = (self.shapes[i].color, self.name_of(i));
-            let id = self.insert_shape_painted(&path, Some(i), &name, "fill=\"#000\"", 3)?;
-            let i = self.shapes.iter().position(|s| s.uid == uid).unwrap();
-            self.delete(i)?;
-            let n = self.finish_new(&id, color, params)?;
-            made.push(self.shapes[n].uid);
+            let paint = "fill=\"#000\" fill-rule=\"nonzero\" stroke=\"none\"";
+            let id = self.insert_shape_painted(&path, Some(i), &name, paint, 3)?;
+            made.push(self.stand_in(&id, uid, color, params)?);
         }
         Ok(self.uid_indices(&made))
     }
@@ -2096,6 +2110,11 @@ impl Document {
                 s.params = params;
                 made.push(s.uid);
             }
+        }
+        // (Sewn where what they're made of was: in a design put in another
+        // order than its file's, new elements are read in last.)
+        if self.shapes.iter().any(|s| s.params.order.is_some()) {
+            self.shapes.sort_by_key(|s| s.params.order.unwrap_or(u32::MAX));
         }
         Ok((self.uid_indices(&made), groups))
     }
@@ -2859,6 +2878,90 @@ mod tests {
         let again = Document::from_svg(&d.to_svg().unwrap(), "t", None).unwrap();
         for c in &colors {
             assert_eq!(again.shapes.iter().filter(|s| s.color == *c).count(), 2);
+        }
+    }
+
+    /// A shape made from another is sewn where that one is (Offset Path's
+    /// just before it), and is in its group: in the file's own order, in
+    /// an order put in by hand, and in a group with a background of its
+    /// own, whose stroke isn't the new shape's.
+    #[test]
+    fn a_shape_made_from_another_keeps_its_place() {
+        const ART: &str = r##"<rect id="back_fill" x="5" y="5" width="70" height="70" fill="#eee" stroke="none"/><rect id="leaf_fill" x="20" y="20" width="20" height="16" fill="#336699" stroke="none"/><path id="vein_run" d="M20 50C30 40 40 60 50 50" fill="none" stroke="#aa0000" stroke-width="2"/><rect id="dot_fill" x="50" y="25" width="8" height="8" fill="#00aa00" stroke="none"/>"##;
+        let doc = |art: &str| {
+            let svg = format!(r#"<svg xmlns="http://www.w3.org/2000/svg" width="80mm" height="80mm" viewBox="0 0 80 80">{art}</svg>"#);
+            Document::from_svg(&svg, "t", None).unwrap()
+        };
+        let names = |d: &Document| -> Vec<String> {
+            d.shapes.iter().map(|s| svg::name_words(&s.label).join("_")).collect()
+        };
+        let mut by_hand = doc(ART);
+        by_hand.shapes.swap(1, 3);
+        by_hand.sync().unwrap();
+        let group = |attrs: &str| doc(&format!("<g {attrs}>{ART}</g>"));
+        let mut grouped_by_hand = group("id=\"layer1\"");
+        grouped_by_hand.shapes.swap(1, 3);
+        grouped_by_hand.sync().unwrap();
+        for d in [
+            doc(ART),
+            by_hand,
+            group("id=\"layer1\" transform=\"translate(5 3) scale(0.8)\""),
+            group("stroke=\"#ff0000\" stroke-width=\"3\" fill-rule=\"evenodd\""),
+            grouped_by_hand,
+        ] {
+            let was = names(&d);
+            let at = |n: &str| was.iter().position(|w| w == n).unwrap();
+            let check = |did: &str, d: &Document, made: &[usize], want: &[String]| {
+                assert_eq!(names(d), want, "{did}");
+                let again = Document::from_svg(&d.to_svg().unwrap(), "t", None).unwrap();
+                assert_eq!(names(&again), want, "{did}, saved");
+                for &i in made {
+                    assert_eq!(d.shapes[i].groups, d.shapes[0].groups, "{did}");
+                    assert!(matches!(d.shapes[i].geometry, Geometry::Fill { .. }), "{did}");
+                }
+            };
+            let mut to = d.clone();
+            let made = to.offset_path(&[at("leaf"), at("dot")], 20.0).unwrap();
+            let want: Vec<String> = was
+                .iter()
+                .flat_map(|n| {
+                    let new = ["leaf", "dot"].contains(&n.as_str()).then(|| format!("{n}_offset"));
+                    new.into_iter().chain([n.clone()])
+                })
+                .collect();
+            check("Offset Path", &to, &made, &want);
+            let grown = |n: &str| {
+                let of = |n: &str| {
+                    let i = names(&to).iter().position(|w| w == n).unwrap();
+                    svg::shapes_bounds(&to.shapes[i..=i])
+                };
+                of(n).min.x - of(&format!("{n}_offset")).min.x
+            };
+            assert!((grown("leaf") - 20.0).abs() < 0.2, "{}", grown("leaf"));
+            let mut to = d.clone();
+            let made = to.outline_stroke(&[at("vein")]).unwrap();
+            check("Outline Stroke", &to, &made, &was);
+            let mut to = d.clone();
+            let made = to.fill_lines(&[at("vein")], Kind::Fill).unwrap();
+            check("a line filled", &to, &made, &was);
+        }
+    }
+
+    /// The outline of a filled shape, made a shape, is over the fill as it
+    /// was; Offset Path of either goes behind them both.
+    #[test]
+    fn a_shape_made_from_an_outline_is_over_its_fill() {
+        let svg = r##"<svg xmlns="http://www.w3.org/2000/svg" width="50mm" height="50mm" viewBox="0 0 50 50"><rect id="leaf" x="10" y="10" width="20" height="16" fill="#336699" stroke="#aa0000" stroke-width="2"/></svg>"##;
+        let d = Document::from_svg(svg, "t", None).unwrap();
+        let line = d.shapes.iter().position(|s| s.part == Part::Stroke).unwrap();
+        assert_eq!((d.shapes.len(), line), (2, 1));
+        let mut to = d.clone();
+        let made = to.outline_stroke(&[line]).unwrap();
+        assert_eq!((made, to.shapes.len()), (vec![1], 2));
+        let again = Document::from_svg(&to.to_svg().unwrap(), "t", None).unwrap();
+        assert_eq!(again.shapes.iter().map(|s| s.color).collect::<Vec<_>>(), [[0x33, 0x66, 0x99], [0xaa, 0, 0]]);
+        for i in [0, line] {
+            assert_eq!(d.clone().offset_path(&[i], 20.0).unwrap(), [0]);
         }
     }
 

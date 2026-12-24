@@ -40,6 +40,21 @@ fn lesson_replay_grid() {
     assert_eq!(first, s.ws.view_tools.grid);
 }
 #[test]
+fn lesson_replay_snap_to_grid() {
+    let mut h = harness();
+    let snap = h.state().prefs.snap_to_grid;
+    teach(
+        &mut h,
+        json!({"steps":[{"say":"Toggle snapping","do":[{"menu":"View > Snap to Grid"}]}]}),
+    );
+    play(&mut h, 4000);
+    assert!(h.state().teach.finished(), "{:?}", h.state().teach.failure());
+    assert_ne!(snap, h.state().prefs.snap_to_grid);
+    h.state_mut().teach_replay();
+    play(&mut h, 4000);
+    assert_ne!(snap, h.state().prefs.snap_to_grid, "replayed from where it began");
+}
+#[test]
 fn lesson_remap() {
     let mut h = harness();
     h.state_mut().prefs.shortcuts.insert("SelectAll".into(), "".into());
@@ -105,7 +120,7 @@ fn lesson_hoop_back_and_screen() {
         .state()
         .hoop_menu()
         .into_iter()
-        .find(|(s, _, _)| *s != before)
+        .find(|(h, _, _)| h.size() != before)
         .unwrap();
     teach(
         &mut h,
@@ -115,7 +130,7 @@ fn lesson_hoop_back_and_screen() {
     let s = h.state_mut();
     let ctx = s.teach.ctx.clone().unwrap();
     let v = s.teach_screen(&ctx, &json!({"topic":"screen"}));
-    assert_eq!(s.ed.doc.settings.hoop, size);
+    assert_eq!(s.ed.doc.settings.hoop(), size);
     let items = v["on_screen"]["Document panel"].as_array().unwrap();
     assert!(
         items

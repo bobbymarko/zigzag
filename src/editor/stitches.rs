@@ -58,7 +58,14 @@ pub struct DrawOptions {
     /// An object whose stitches aren't drawn (text being typed with every
     /// letter deleted: its frame and caret show instead).
     pub hidden: Option<usize>,
+    /// Stitches still to sew: each drawn faded toward the fabric's color.
+    /// (The stitches, not a wash laid over them: that would hide the
+    /// fabric, the grid and the pictures around them as well.)
+    pub faded: bool,
 }
+
+/// How far stitches still to sew are faded toward the fabric's color.
+const FADE: f32 = 190.0 / 255.0;
 
 impl DrawOptions {
     /// Block `k` of `d` is only the hidden object's.
@@ -67,6 +74,18 @@ impl DrawOptions {
             Some(i) => d.block_shapes.get(k).is_some_and(|v| v.as_slice() == [i]),
             None => false,
         }
+    }
+
+    /// An opaque color of the stitches (or their jumps) as it's drawn:
+    /// `c`, or faded.
+    pub fn shown(&self, c: Color32) -> Color32 {
+        if self.faded { mix([c.r(), c.g(), c.b()], self.background, FADE) } else { c }
+    }
+
+    /// What the shaders fade each stitch's shaded color toward, and how far.
+    fn fade(&self) -> [f32; 4] {
+        let [r, g, b, _] = color32(self.background).to_normalized_gamma_f32();
+        [r, g, b, if self.faded { FADE } else { 0.0 }]
     }
 }
 
@@ -498,6 +517,9 @@ pub struct FrameDraw {
     pub fiber_detail: f32,
     /// Needle points' radius (points), in the Lines view when zoomed in.
     pub point_r: Option<f32>,
+    /// The color the stitches are faded toward, once shaded, and how far
+    /// (0: not at all).
+    pub fade: [f32; 4],
 }
 
 /// Fiber relief fades in only once a strand is resolved. Broad lighting
@@ -768,7 +790,7 @@ impl StitchFrames {
         let mut kept = Vec::new();
         let mut last: Option<Pos2> = None;
         let mut jumps: Vec<Shape> = Vec::new();
-        let jump_stroke = Stroke::new(1.0, Color32::from_gray(140));
+        let jump_stroke = Stroke::new(1.0, opt.shown(Color32::from_gray(140)));
 
         for (k, blk) in d.blocks.iter().enumerate() {
             if remaining == 0 {
@@ -872,6 +894,7 @@ impl StitchFrames {
             realistic,
             fiber_detail,
             point_r,
+            fade: opt.fade(),
         };
         let mut overlay = Overlay::default();
         overlay.extend(jumps);
@@ -900,6 +923,34 @@ mod material_tests {
         assert!(info.visible(&view, rect, rect, m, 3.0), "thread fringe still visible");
         let m = [0., 1., -1., 0., 0., 95.];
         assert!(info.visible(&view, rect, rect, m, 3.0), "rotated block in view");
+    }
+
+    #[test]
+    fn stitches_still_to_sew_are_faded_by_the_draw_itself() {
+        use crate::design::{Block, Run};
+        let run = |x: f64| Run { pts: vec![P::new(x, 0.), P::new(x + 20., 0.)], trim_before: true };
+        let d = Design {
+            blocks: vec![Block { color: [200, 30, 30], runs: vec![run(-60.), run(40.)] }],
+            ..Design::default()
+        };
+        let rect = Rect::from_min_size(Pos2::ZERO, epaint::vec2(400., 400.));
+        let view = View { center: P::new(0., 0.), scale: 10.0 };
+        let look = StitchLook { frame: 1, pixels_per_point: 1.0, detail: 1.0, clip: rect, realistic: false };
+        let plan = |faded| {
+            let opt = DrawOptions {
+                show_jumps: true, limit: usize::MAX, thread_mm: 0.4, view: StitchView::Thread,
+                background: [0, 0, 255], moving: None, copy: false, hidden: None, faded,
+            };
+            let plan = StitchFrames::default().plan(rect, &view, &d, &opt, 0, 1, &look);
+            (plan.draw.fade, plan.draw.cmds[0].color, opt.shown(Color32::from_rgb(255, 0, 0)))
+        };
+        let (whole, faded) = (plan(false), plan(true));
+        assert_eq!(whole.0[3], 0.0);
+        assert_eq!(faded.0, [0.0, 0.0, 1.0, FADE]);
+        // (The shaders shade the thread's own color, then fade that.)
+        assert_eq!(whole.1, faded.1);
+        assert_eq!(whole.2, Color32::from_rgb(255, 0, 0));
+        assert_eq!(faded.2, Color32::from_rgb(65, 0, 190));
     }
 
     #[test]
@@ -975,6 +1026,7 @@ mod material_tests {
             realistic: false,
             fiber_detail: 0.25,
             point_r: None,
+            fade: [0.0; 4],
         };
         assert_eq!(draw.detail_or_shade(), 1.0);
         assert_eq!(draw.lighting_or_aa(0.4), 0.4);

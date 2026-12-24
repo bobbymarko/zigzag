@@ -14,6 +14,7 @@ use crate::svg::{self, Geometry, PX_TO_UNITS, Part, Shape};
 use anyhow::{Context, Result, anyhow, bail};
 
 mod applique;
+mod around;
 mod bucket;
 mod build;
 mod carry;
@@ -25,21 +26,26 @@ mod effects;
 mod glyphs;
 mod groups;
 pub mod lettering;
+mod merge;
 mod pathfinder;
 mod paths;
 pub mod patterns;
 mod guides;
 pub use guides::Guide;
 pub mod personalise;
+pub mod sizes;
 pub mod references;
 mod satin_guides;
 mod simplify;
+mod stitch_trace;
 mod stitches;
 mod traces;
 pub use traces::SavedTrace;
 mod uses;
+pub use stitch_trace::{Apart, CELL as TRACE_CELL, Doubt, Needle, Picture, Reading, SeenText, SewnAs, SewnText, StitchReader, StitchTrace, TextReader, TextReaders, TracedRun, TracedText, differing_cells};
 pub use stitches::NoStitchEdit;
 pub use applique::Sewn;
+pub use around::{Around, grown};
 pub use build::Face;
 pub use bucket::enclosed;
 pub use cleanup::{CleanUp, CleanUpReport};
@@ -48,6 +54,7 @@ pub use edit::Fragment;
 pub use effects::{Across, EffectTarget, effect_bounds};
 pub use glyphs::{Carets, GlyphBox};
 pub use lettering::{Align, Case, TextSpec, default_font, font_families, has_type_tokens};
+pub use merge::MergeProblem;
 pub use pathfinder::Pathfinder;
 pub use paths::{RadialShape, RowShape};
 pub use simplify::{SimplifyDesign, SimplifyReport, Unite};
@@ -108,6 +115,10 @@ pub struct Settings {
     /// id), kept as a label so custom hoops of the same size aren't
     /// mislabeled.
     pub hoop_preset: Option<String>,
+    /// The hoop's shape, where it's been chosen; what a hoop of this size
+    /// and machine usually is, where not (see [`Settings::hoop`]). Set with
+    /// the size, by [`Settings::set_hoop`].
+    pub hoop_shape: Option<crate::hoop::HoopShape>,
     /// Sew across gaps between objects up to this long (mm) with running
     /// stitches instead of cutting the thread (0: always cut).
     pub connect_mm: f64,
@@ -249,6 +260,7 @@ impl Default for Settings {
             group_colors: true,
             hoop: DEFAULT_HOOP,
             hoop_preset: None,
+            hoop_shape: None,
             connect_mm: 0.0,
             blend_mm: 0.0,
             over_sewn: false,
@@ -268,6 +280,46 @@ impl Default for Settings {
 }
 
 impl Settings {
+    /// The document's hoop: its sewing field and that field's shape.
+    pub fn hoop(&self) -> crate::hoop::Hoop {
+        let shape = self.hoop_shape.unwrap_or_else(|| self.usual_shape());
+        crate::hoop::Hoop::new(self.hoop.0, self.hoop.1, shape)
+    }
+
+    /// Put the design in `hoop`: another maker's, by its id, with `preset`.
+    pub fn set_hoop(&mut self, hoop: crate::hoop::Hoop, preset: Option<&str>) {
+        self.hoop = hoop.size();
+        self.hoop_preset = preset.map(str::to_string);
+        self.set_hoop_shape(hoop.shape);
+    }
+
+    /// The hoop's shape, kept only where it isn't the one a hoop of this
+    /// size would have anyway: two designs in the same hoop are the same.
+    pub fn set_hoop_shape(&mut self, shape: crate::hoop::HoopShape) {
+        self.hoop_shape = Some(shape).filter(|&x| x != self.usual_shape());
+    }
+
+    /// In no machine: the hoop stays, shape and all.
+    pub fn leave_machine(&mut self) {
+        let shape = self.hoop().shape;
+        self.machine = None;
+        self.set_hoop_shape(shape);
+    }
+
+    /// The shape of a hoop the file says only the size of (all of them
+    /// until 0.1.28): its maker's, or the built-in machine's of that size,
+    /// else a plain rectangle.
+    fn usual_shape(&self) -> crate::hoop::HoopShape {
+        use crate::machine::{accessory, profile};
+        let preset = || accessory::find(self.hoop_preset.as_deref()?)?.1.of_size(self.hoop);
+        let machine = || {
+            let id = self.machine.as_deref()?;
+            let m = profile::builtin_hoops().iter().find(|m| m.id == id)?;
+            m.hoops.iter().copied().find(|h| profile::same_hoop(h.size(), self.hoop))
+        };
+        preset().or_else(machine).map_or(crate::hoop::HoopShape::Rect, |h| h.shape)
+    }
+
     fn parse(v: &str) -> Settings {
         let mut s = Settings::default();
         for tok in v.split_whitespace() {
@@ -286,6 +338,7 @@ impl Settings {
                 "hoop_preset" if crate::machine::profile::is_id(v) => {
                     s.hoop_preset = Some(v.into());
                 }
+                "hoop_shape" => s.hoop_shape = crate::hoop::HoopShape::parse(v),
                 "connect" => s.connect_mm = v.parse().unwrap_or(0.0),
                 "blend" => s.blend_mm = v.parse::<f64>().unwrap_or(0.0).clamp(0.0, BLEND_MM_MOST),
                 "oversewn" => s.over_sewn = v == "1",
@@ -341,6 +394,10 @@ impl Settings {
             .filter(|p| crate::machine::profile::is_id(p))
         {
             s.push_str(&format!(" hoop_preset={p}"));
+        }
+        // (Only where the size, preset and machine don't say it already.)
+        if let Some(shape) = self.hoop_shape.filter(|&x| x != self.usual_shape()) {
+            s.push_str(&format!(" hoop_shape={}", shape.id()));
         }
         if !self.group_colors {
             s.push_str(" group=0");
@@ -411,6 +468,11 @@ impl Settings {
     /// but the swatch library, guides, hoop preset label and which issues
     /// are ignored.
     pub fn same_for_plan(&self, o: &Settings) -> bool {
+        // A preset is only a label when it doesn't change the sewing
+        // field. Undo and redo use this comparison to refresh the checks.
+        if self.hoop_preset != o.hoop_preset && self.hoop() != o.hoop() {
+            return false;
+        }
         if self.ignored == o.ignored
             && self.guides == o.guides
             && self.patterns == o.patterns
@@ -651,6 +713,8 @@ impl Document {
         // `carry` and `uses`.)
         let xml = carry::entities_written_out(&xml).unwrap_or(xml);
         let xml = uses::written_out(&xml).unwrap_or(xml);
+        let xml = lettering::families_quoted(&xml).unwrap_or(xml);
+        let xml = lettering::kerning_in_place(&xml).unwrap_or(xml);
         let (xml, _) = prepare_ids(&xml, &mut 0)?;
         let settings = root_settings(&xml);
         // (What's added from here on is numbered after what's in the file.)
@@ -739,6 +803,12 @@ impl Document {
     /// Geometry revision, unaffected by native reference edits or serialization.
     pub fn plan_rev(&self) -> u64 {
         self.plan_rev
+    }
+
+    /// Object references kept by a tab (in particular, conversion review)
+    /// can outlive an Undo. Never reissue an id from the abandoned history.
+    pub fn reserve_uids_from(&mut self, other: &Self) {
+        self.next_uid = self.next_uid.max(other.next_uid);
     }
 
     /// (Re)build `shapes` from `xml`, keeping uids for elements we already had.
@@ -2044,6 +2114,16 @@ pub(super) fn stroke_style_write(
     n: roxmltree::Node,
     decl: &str,
 ) -> Option<(std::ops::Range<usize>, String)> {
+    own_style_write(n, "stroke", decl)
+}
+
+/// The same for whichever properties begin with `prefix`: `decl` in place of
+/// any element `n` has.
+pub(super) fn own_style_write(
+    n: roxmltree::Node,
+    prefix: &str,
+    decl: &str,
+) -> Option<(std::ops::Range<usize>, String)> {
     if !STROKED.contains(&n.tag_name().name()) {
         return None;
     }
@@ -2058,7 +2138,7 @@ pub(super) fn stroke_style_write(
                 .map(str::trim)
                 .filter(|d| {
                     let name = d.split(':').next().unwrap_or("").trim();
-                    !d.is_empty() && !name.to_ascii_lowercase().starts_with("stroke")
+                    !d.is_empty() && !name.to_ascii_lowercase().starts_with(prefix)
                 })
                 .collect();
             decls.push(decl);
@@ -3987,6 +4067,43 @@ mod tests {
         }
         assert_eq!(parse_hoop("130 × 180"), Some((130.0, 180.0)));
         assert_eq!(parse_hoop("130"), None);
+    }
+
+    #[test]
+    fn the_hoops_shape_is_saved_where_its_size_doesnt_say_it() {
+        use crate::hoop::{Hoop, HoopShape};
+        let again = |s: &Settings| Settings::parse(&s.format());
+        // Kept by 0.1.27: the shape is the hoop's own, and nothing more is
+        // written for it.
+        for (old, shape) in [
+            ("hoop=115x115 hoop_preset=mighty-115x115", HoopShape::Rounded { radius: 17.0 }),
+            ("hoop=145x145 hoop_preset=mighty-145x145", HoopShape::Rect),
+            ("hoop=90x90 machine=bernina-e-16", HoopShape::Round),
+            ("hoop=90x90", HoopShape::Rect),
+            ("hoop=100x100 machine=brother-pr1055x", HoopShape::Rect),
+            ("hoop=130x130 hoop_shape=star", HoopShape::Rect),
+        ] {
+            let s = Settings::parse(old);
+            assert_eq!(s.hoop().shape, shape, "{old}");
+            assert!(!s.format().contains("hoop_shape"), "{old}");
+            assert_eq!(again(&s), s, "{old}");
+        }
+        // Two 100 mm hoops on one machine: which it's in is kept.
+        let mut s = Settings::parse("hoop=130x180 machine=brother-pr1055x");
+        let round = Hoop::new(100.0, 100.0, HoopShape::Round);
+        s.set_hoop(round, None);
+        assert!(s.format().contains("hoop=100x100") && s.format().contains("hoop_shape=round"));
+        assert_eq!((again(&s).hoop(), &again(&s)), (round, &s));
+        s.set_hoop(Hoop::rect(100.0, 100.0), None);
+        assert!(!s.format().contains("hoop_shape"));
+        // And a square typed in where the machine's is round, or its round
+        // one when it's in no machine any more.
+        let mut s = Settings::parse("hoop=90x90 machine=bernina-e-16");
+        s.leave_machine();
+        assert_eq!(again(&s).hoop().shape, HoopShape::Round);
+        s.machine = Some("bernina-e-16".into());
+        s.set_hoop(Hoop::rect(90.0, 90.0), None);
+        assert_eq!(again(&s).hoop().shape, HoopShape::Rect);
     }
 
     #[test]

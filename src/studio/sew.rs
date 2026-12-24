@@ -838,6 +838,7 @@ impl Studio {
             moving: None,
             copy: false,
             hidden: None,
+            faded: false,
         };
         canvas::draw_design_cached(
             &painter,
@@ -1236,15 +1237,23 @@ impl Studio {
                 size = crate::units::fmt_size(w, h)
             ));
         }
-        let (w, h) = self.hoop_dims();
-        let hoop = (w * 10.0, h * 10.0);
-        if b.width() > hoop.0 || b.height() > hoop.1 {
+        // (The hoop's real shape: round or rounded corners cut the corners
+        // of the sewing field off. Checked against the stitches, not the
+        // bounding box's empty corners.)
+        let hoop = self.ed.doc.settings.hoop();
+        let pts = self.ed.design.reach_in(&hoop);
+        // Centering can push an asymmetric design out of a curved field.
+        // Only require the centered placement when it will actually be used.
+        let outside_hoop = hoop.room_over(&pts) < -zigzag::hoop::SLACK;
+        if (self.machine.centered || outside_hoop) && !hoop.holds(&pts, 0.0, false) {
             return Some(tr("Too big for the hoop.").into());
         }
         let outside = |(w, h): (f64, f64)| {
             b.min.x < -w / 2.0 || b.max.x > w / 2.0 || b.min.y < -h / 2.0 || b.max.y > h / 2.0
         };
-        if !self.machine.centered && (outside(hoop) || machine.is_some_and(outside)) {
+        if !self.machine.centered
+            && (outside_hoop || machine.is_some_and(outside))
+        {
             return Some(tr("Part of it is outside the hoop: move it in, or choose Centered.").into());
         }
         None
@@ -2284,33 +2293,6 @@ fn open_bluetooth_settings() {
     }
 }
 
-/// Fade the whole design before drawing the stitches sewn so far over it.
-pub(crate) fn fade_stitches(
-    painter: &egui::Painter,
-    canvas: Rect,
-    view: &View,
-    bounds: zigzag::geom::Bounds,
-    opt: &DrawOptions,
-) {
-    if bounds.is_empty() {
-        return;
-    }
-    // Bounds stop at the needle points. Include the thread on either
-    // side and its antialiased edge, even at maximum zoom.
-    let margin = if opt.view == canvas::StitchView::Lines {
-        6.0
-    } else {
-        (opt.thread_mm * view.scale * 0.5 + 2.0 / painter.pixels_per_point()).max(6.0)
-    };
-    let r = Rect::from_two_pos(view.to_screen(canvas, bounds.min), view.to_screen(canvas, bounds.max));
-    let cloth = opt.background;
-    painter.rect_filled(
-        r.expand(margin),
-        0.0,
-        Color32::from_rgba_unmultiplied(cloth[0], cloth[1], cloth[2], 190),
-    );
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -2727,6 +2709,25 @@ mod tests {
         h.state().machine.shared.lock().unwrap().link = Link::NotFound;
         h.run_steps(2);
         assert!(h.query_by_label("No Skitch found").is_some());
+    }
+
+    #[test]
+    fn a_triangle_can_fit_as_placed_but_not_centered() {
+        use zigzag::hoop::{Hoop, HoopShape};
+        let mut s = Studio::with_file(None, None);
+        let svg = r#"<svg xmlns="http://www.w3.org/2000/svg" width="100mm" height="100mm" viewBox="-50 -50 100 100" data-zigzag-hoop-origin="0 0">
+            <path id="triangle_manual" d="M0 45L-39 -22.5L39 -22.5Z" fill="none" stroke="red"/></svg>"#;
+        s.ed.doc = zigzag::document::Document::from_svg(svg, "triangle", None).unwrap();
+        s.ed.doc.settings.set_hoop(Hoop::new(100., 100., HoopShape::Round), None);
+        s.replan();
+        let hoop = s.ed.doc.settings.hoop();
+        let pts = s.ed.design.reach_in(&hoop);
+        assert!(hoop.room_over(&pts) > 4.9 && !hoop.holds(&pts, 0.0, false));
+        let machine = s.machine.snapshot();
+        s.machine.centered = false;
+        assert_eq!(s.send_problem(&machine), None);
+        s.machine.centered = true;
+        assert_eq!(s.send_problem(&machine).as_deref(), Some("Too big for the hoop."));
     }
 
     #[test]

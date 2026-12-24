@@ -49,6 +49,7 @@ struct Program {
     u_px: Option<glow::UniformLocation>,
     u_shade: Option<glow::UniformLocation>,
     u_color: Option<glow::UniformLocation>,
+    u_fade: Option<glow::UniformLocation>,
     u_material: Option<glow::UniformLocation>,
 }
 
@@ -90,6 +91,7 @@ void main() {
 
 const SEG_FRAG: &str = r#"
 uniform vec4 u_color;
+uniform vec4 u_fade;
 uniform float u_aa;
 uniform float u_px;
 uniform float u_half;
@@ -119,6 +121,8 @@ void main() {
     float along = v_s / safe_len;
     hi *= smoothstep(0.15 - u_px / safe_len, 0.15, along) * (1.0 - smoothstep(0.85, 0.85 + u_px / safe_len, along));
     c = mix(c, mix(u_color.rgb, vec3(1.0), 0.45), hi * u_shade * (1.0 - edge));
+    // Stitches still to sew: faded toward the fabric's color.
+    c = mix(c, u_fade.rgb, u_fade.a);
     f_color = vec4(c * a, a);
 }
 "#;
@@ -170,6 +174,7 @@ void main() {
 
 const REAL_FRAG: &str = r#"
 uniform vec4 u_color;
+uniform vec4 u_fade;
 uniform float u_px;
 uniform float u_half;
 uniform float u_shade;
@@ -232,6 +237,8 @@ void main() {
     vec3 luster = min(dye*1.45+vec3(0.035+0.16*dark*dark*dark*dark),vec3(1.0));
     vec3 c = mix(dye,mix(dye*light,luster,sheen)*end_light,lod);
     float a = alpha*cap*u_color.a;
+    // Stitches still to sew: faded toward the fabric's color.
+    c = mix(c, u_fade.rgb, u_fade.a);
     f_color = vec4(c*a,a);
 }
 "#;
@@ -254,13 +261,14 @@ void main() {
 
 const PT_FRAG: &str = r#"
 uniform vec4 u_color;
+uniform vec4 u_fade;
 uniform float u_aa;
 in vec2 v_uv;
 out vec4 f_color;
 void main() {
     float d = length(v_uv);
     float a = (1.0 - smoothstep(1.0 - u_aa, 1.0, d)) * u_color.a;
-    f_color = vec4(u_color.rgb * a, a);
+    f_color = vec4(mix(u_color.rgb, u_fade.rgb, u_fade.a) * a, a);
 }
 "#;
 
@@ -333,6 +341,7 @@ unsafe fn compile(gl: &glow::Context, vert: &str, frag: &str) -> Result<Program,
             u_px: u("u_px"),
             u_shade: u("u_shade"),
             u_color: u("u_color"),
+            u_fade: u("u_fade"),
             u_material: u("u_material"),
         })
     }
@@ -536,6 +545,7 @@ impl GlState {
             gl.uniform_1_f32(p.u_aa.as_ref(), draw.lighting_or_aa(aa));
             gl.uniform_1_f32(p.u_px.as_ref(), px);
             gl.uniform_1_f32(p.u_shade.as_ref(), draw.detail_or_shade());
+            gl.uniform_4_f32_slice(p.u_fade.as_ref(), &draw.fade);
             gl.enable_vertex_attrib_array(p.attr);
             gl.enable_vertex_attrib_array(p.attr_b);
             gl.vertex_attrib_divisor(p.attr, 1);
@@ -594,6 +604,7 @@ impl GlState {
                 gl.uniform_2_f32(p.u_size.as_ref(), draw.size[0], draw.size[1]);
                 gl.uniform_1_f32(p.u_half.as_ref(), r);
                 gl.uniform_1_f32(p.u_aa.as_ref(), (px / r).clamp(0.05, 1.0));
+                gl.uniform_4_f32_slice(p.u_fade.as_ref(), &draw.fade);
                 gl.enable_vertex_attrib_array(p.attr);
                 gl.vertex_attrib_divisor(p.attr, 1);
                 for c in &draw.cmds {

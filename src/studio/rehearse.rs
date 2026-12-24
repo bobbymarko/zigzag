@@ -311,10 +311,8 @@ impl Studio {
             return Some(format!(
                 "{} · {}",
                 tr("Choose a hoop for this machine."),
-                p.hoops
-                    .iter()
-                    .copied()
-                    .map(hoop_name)
+                p.all_hoops()
+                    .map(crate::machines::shaped_hoop_name)
                     .collect::<Vec<_>>()
                     .join(", ")
             ));

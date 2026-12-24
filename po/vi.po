@@ -7,7 +7,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: src/studio/commands.rs src/studio/theme_preview.rs
+#: src/studio/commands.rs src/studio/teach.rs src/studio/theme_preview.rs
 msgid "File"
 msgstr "File"
 
@@ -43,7 +43,7 @@ msgstr "Nhập…"
 msgid "Import Reference Image…"
 msgstr "Nhập ảnh tham chiếu…"
 
-#: src/studio/commands.rs src/studio/library.rs src/studio/personalise.rs src/studio/share.rs src/studio/threads.rs src/studio/update.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/transfer.rs
+#: src/studio/commands.rs src/studio/library.rs src/studio/personalise.rs src/studio/share.rs src/studio/sizes.rs src/studio/threads.rs src/studio/update.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/transfer.rs
 msgid "Close"
 msgstr "Đóng"
 
@@ -75,33 +75,29 @@ msgstr "Xuất"
 msgid "Your Machine…"
 msgstr "Máy của bạn…"
 
-#: src/studio/commands.rs
+#: src/formats/mod.rs src/studio/commands.rs
 msgid "PES (Brother, Baby Lock: PE800, PE900, Skitch USB)"
 msgstr "PES (Brother, Baby Lock: PE800, PE900, Skitch USB)"
 
-#: src/studio/commands.rs
+#: src/formats/mod.rs src/studio/commands.rs
 msgid "DST (Tajima: most commercial machines)"
 msgstr "DST (Tajima: hầu hết máy công nghiệp)"
 
-#: src/studio/commands.rs
+#: src/formats/mod.rs src/studio/commands.rs
 msgid "EXP (Melco, Bernina)"
 msgstr "EXP (Melco, Bernina)"
 
-#: src/studio/commands.rs
+#: src/formats/mod.rs src/studio/commands.rs
 msgid "JEF (Janome, Elna)"
 msgstr "JEF (Janome, Elna)"
 
-#: src/studio/commands.rs
+#: src/formats/mod.rs src/studio/commands.rs
 msgid "VP3 (Husqvarna Viking, Pfaff)"
 msgstr "VP3 (Husqvarna Viking, Pfaff)"
 
-#: src/studio/commands.rs
+#: src/formats/mod.rs src/studio/commands.rs
 msgid "PEC (Brother, stitches only)"
 msgstr "PEC (Brother, chỉ có mũi)"
-
-#: src/studio/commands.rs
-msgid "PEN (Brother Skitch over Bluetooth)"
-msgstr "PEN (Brother Skitch qua Bluetooth)"
 
 #: src/studio/commands.rs
 msgid "Production Worksheet (HTML)…"
@@ -115,9 +111,13 @@ msgstr "Xuất vùng may thử…"
 msgid "Export All Formats…"
 msgstr "Xuất mọi định dạng…"
 
-#: src/studio/commands.rs
+#: src/studio/commands.rs src/studio/teach.rs
 msgid "Export Names…"
 msgstr "Xuất theo tên…"
+
+#: src/studio/commands.rs
+msgid "Export Sizes…"
+msgstr "Xuất theo cỡ…"
 
 #: src/studio/commands.rs src/studio/template_ui.rs
 msgid "Print"
@@ -299,6 +299,10 @@ msgstr "Thu hẹp về cỡ satin"
 msgid "Release Compound Path"
 msgstr "Tách đường ghép"
 
+#: src/studio/commands.rs src/studio/dock.rs
+msgid "Merge Run Segments"
+msgstr "Gộp các đoạn mũi chạy"
+
 #: src/studio/commands.rs
 msgid "Simplify…"
 msgstr "Đơn giản hóa…"
@@ -471,15 +475,15 @@ msgstr "Mũi"
 msgid "Stitch Type"
 msgstr "Kiểu mũi"
 
-#: src/studio/commands.rs src/studio/dock.rs src/studio/theme_preview.rs src/studio/thread_parts.rs src/studio/threads.rs src/studio/widgets.rs
+#: src/studio/commands.rs src/studio/convert_review.rs src/studio/dock.rs src/studio/theme_preview.rs src/studio/thread_parts.rs src/studio/threads.rs src/studio/widgets.rs
 msgid "Fill"
 msgstr "Tatami"
 
-#: src/editor/tools/brush.rs src/editor/tools/pen.rs src/studio/commands.rs src/studio/dock.rs src/studio/theme_preview.rs src/studio/trace_ui/controls.rs src/studio/widgets.rs
+#: src/editor/tools/brush.rs src/editor/tools/pen.rs src/studio/commands.rs src/studio/convert_review.rs src/studio/dock.rs src/studio/theme_preview.rs src/studio/trace_ui/controls.rs src/studio/widgets.rs
 msgid "Satin"
 msgstr "Satin"
 
-#: src/editor/tools/brush.rs src/studio/commands.rs src/studio/dock.rs src/studio/lettering.rs src/studio/trace_ui/controls.rs src/studio/widgets.rs
+#: src/editor/tools/brush.rs src/studio/commands.rs src/studio/convert_review.rs src/studio/dock.rs src/studio/lettering.rs src/studio/trace_ui/controls.rs src/studio/widgets.rs
 msgid "Run"
 msgstr "Mũi chạy"
 
@@ -540,8 +544,8 @@ msgid "Break into Columns"
 msgstr "Tách thành cột"
 
 #: src/studio/commands.rs
-msgid "Add Appliqué Around…"
-msgstr "Thêm đắp vải xung quanh…"
+msgid "Add Appliqué Around"
+msgstr "Thêm đắp vải xung quanh"
 
 #: src/studio/commands.rs
 msgid "Break Apart Appliqué"
@@ -631,7 +635,7 @@ msgstr "Vừa cửa sổ"
 msgid "Actual Size"
 msgstr "Cỡ thật"
 
-#: src/limits.rs src/studio/chrome.rs src/studio/commands.rs src/studio/trace_ui/controls.rs
+#: src/limits.rs src/studio/chrome.rs src/studio/commands.rs src/studio/convert_review.rs src/studio/trace_ui/controls.rs
 msgid "Shapes"
 msgstr "Hình"
 
@@ -702,6 +706,10 @@ msgstr "Điểm kim"
 #: src/studio/commands.rs
 msgid "Jump Stitches"
 msgstr "Mũi nhảy"
+
+#: src/studio/commands.rs
+msgid "Sewing Area"
+msgstr "Vùng thêu"
 
 #: src/studio/commands.rs
 msgid "Density Map"
@@ -842,6 +850,10 @@ msgstr "Cài đặt…"
 #: src/studio/commands.rs src/studio/update.rs
 msgid "Quit ZigZag"
 msgstr "Thoát ZigZag"
+
+#: src/formats/mod.rs
+msgid "PEN (Brother Skitch over Bluetooth)"
+msgstr "PEN (Brother Skitch qua Bluetooth)"
 
 #: src/machine/profile.rs
 msgid "Bluetooth (Brother Skitch)"
@@ -1575,8 +1587,8 @@ msgid "Design is {w} × {h} mm; the hoop sews {hoop_w} × {hoop_h} mm. Turned a 
 msgstr "Mẫu có cỡ {w} × {h} mm; khung thêu được {hoop_w} × {hoop_h} mm. Xoay một phần tư vòng thì vừa."
 
 #: src/issue_text.rs
-msgid "Design fits the hoop but isn't centered in it."
-msgstr "Mẫu vừa khung nhưng chưa nằm giữa khung."
+msgid "Outside the hoop's sewing field where it sits: moved to the center, it fits."
+msgstr "Nằm ngoài vùng thêu ở vị trí hiện tại: đưa vào giữa thì vừa."
 
 #: src/issue_text.rs
 msgid "Close to the hoop's edge: {room} mm away; leave {limit} mm for the presser foot: make it smaller, or use a bigger hoop."
@@ -1585,6 +1597,14 @@ msgstr "Sát mép khung: chỉ cách {room} mm; cần chừa {limit} mm cho châ
 #: src/issue_text.rs
 msgid "Close to the hoop's edge: {room} mm away; leave {limit} mm for the presser foot: turn it a quarter turn, which leaves that."
 msgstr "Sát mép khung: chỉ cách {room} mm; cần chừa {limit} mm cho chân vịt: xoay mẫu một phần tư vòng là đủ chỗ."
+
+#: src/issue_text.rs
+msgid "Part of the design is outside the hoop's sewing field: a round hoop, or one with rounded corners, leaves its corners unsewn."
+msgstr "Một phần thiết kế nằm ngoài vùng thêu: khung tròn hoặc khung có góc bo tròn sẽ để các góc của nó không được thêu."
+
+#: src/issue_text.rs
+msgid "Part of the design is outside the hoop's sewing field: a round hoop, or one with rounded corners, leaves its corners unsewn. Turned a quarter turn, it fits."
+msgstr "Một phần thiết kế nằm ngoài vùng thêu: khung tròn hoặc khung có góc bo tròn sẽ để các góc của nó không được thêu. Xoay một phần tư vòng thì vừa."
 
 #: src/issue_text.rs
 msgid "Covered by objects on top; it won't be sewn."
@@ -2814,6 +2834,16 @@ msgstr "Duyệt mẫu · Đã duyệt {when}"
 msgid "Proof · Changes asked for {when}"
 msgstr "Duyệt mẫu · Khách yêu cầu sửa {when}"
 
+#: src/editor/machines.rs
+msgctxt "hoop"
+msgid "round"
+msgstr "tròn"
+
+#: src/editor/machines.rs
+msgctxt "hoop"
+msgid "oval"
+msgstr "bầu dục"
+
 #: src/editor/machines.rs src/studio/dock.rs src/studio/patterns.rs
 msgid "Custom"
 msgstr "Tùy chỉnh"
@@ -3691,6 +3721,10 @@ msgid "This object's stitches can't be edited one by one."
 msgstr "Không sửa từng mũi của đối tượng này được."
 
 #: src/editor/tools/stitch_edit.rs
+msgid "Editing the stitches of \"{name}\": its cover. Tick Underlay for its placement line. Esc when done."
+msgstr "Đang sửa mũi của \"{name}\": phần viền phủ. Đánh dấu Mũi lót để sửa đường định vị. Xong thì nhấn Esc."
+
+#: src/editor/tools/stitch_edit.rs
 msgid "Editing the stitches of \"{name}\": its satin cover. Tick Underlay for its placement line and tack-down. Esc when done."
 msgstr "Đang sửa mũi của \"{name}\": phần viền phủ satin. Đánh dấu Mũi lót để sửa đường định vị và đường chặn vải. Xong thì nhấn Esc."
 
@@ -3817,7 +3851,7 @@ msgstr[0] "Phần sửa mũi của {n} đối tượng đã mất: mũi được
 msgid "Version {version} · SVG to machine embroidery"
 msgstr "Phiên bản {version} · Từ SVG đến thêu vi tính"
 
-#: src/studio/about.rs src/studio/distort.rs src/studio/fonts.rs src/studio/layout.rs src/studio/path_tools.rs src/studio/rotate.rs src/studio/rulers.rs src/studio/shapes.rs src/studio/shortcuts.rs src/studio/simplify.rs src/studio/support.rs src/studio/update.rs
+#: src/studio/about.rs src/studio/convert_review.rs src/studio/distort.rs src/studio/fonts.rs src/studio/layout.rs src/studio/path_tools.rs src/studio/rotate.rs src/studio/rulers.rs src/studio/shapes.rs src/studio/shortcuts.rs src/studio/simplify.rs src/studio/support.rs src/studio/update.rs
 msgid "OK"
 msgstr "OK"
 
@@ -3853,7 +3887,7 @@ msgstr "Tài khoản"
 msgid "Screen name"
 msgstr "Tên hiển thị"
 
-#: src/studio/account.rs src/studio/agent.rs src/studio/distort.rs src/studio/font_explorer.rs src/studio/layout.rs src/studio/lettering.rs src/studio/library.rs src/studio/path_tools.rs src/studio/patterns.rs src/studio/recolor_artwork.rs src/studio/rehearse/live.rs src/studio/rotate.rs src/studio/rulers.rs src/studio/shapes.rs src/studio/shortcuts.rs src/studio/simplify.rs src/studio/support.rs src/studio/swatches.rs src/studio/tabs.rs src/studio/teach.rs src/studio/template_ui.rs src/studio/test_region.rs src/studio/thread_match.rs src/studio/trace_ui.rs src/studio/update.rs src/studio/wlan.rs src/studio/wlan/connect.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/setup.rs src/studio/wlan/queue.rs
+#: src/studio/account.rs src/studio/agent.rs src/studio/distort.rs src/studio/font_explorer.rs src/studio/layout.rs src/studio/lettering.rs src/studio/library.rs src/studio/machine_export.rs src/studio/path_tools.rs src/studio/patterns.rs src/studio/recolor_artwork.rs src/studio/rehearse/live.rs src/studio/rotate.rs src/studio/rulers.rs src/studio/shapes.rs src/studio/shortcuts.rs src/studio/simplify.rs src/studio/support.rs src/studio/swatches.rs src/studio/tabs.rs src/studio/teach.rs src/studio/template_ui.rs src/studio/test_region.rs src/studio/thread_match.rs src/studio/trace_ui.rs src/studio/update.rs src/studio/wlan.rs src/studio/wlan/connect.rs src/studio/wlan/connect/files.rs src/studio/wlan/connect/firmware.rs src/studio/wlan/connect/setup.rs src/studio/wlan/queue.rs
 msgid "Cancel"
 msgstr "Hủy"
 
@@ -3940,6 +3974,75 @@ msgstr "Xóa vĩnh viễn tài khoản khách được tạo khi bạn chia sẻ
 #: src/studio/account.rs
 msgid "Delete Permanently"
 msgstr "Xóa vĩnh viễn"
+
+#: src/studio/add_fonts.rs src/studio/fonts.rs
+msgid "Added the font “{name}”."
+msgstr "Đã thêm phông “{name}”."
+
+#: src/studio/add_fonts.rs
+msgid "Added {n} font."
+msgid_plural "Added {n} fonts."
+msgstr[0] "Đã thêm {n} phông."
+
+#: src/studio/add_fonts.rs
+msgid "Couldn't read {n} native BX font."
+msgid_plural "Couldn't read {n} native BX fonts."
+msgstr[0] "Không đọc được {n} phông BX gốc."
+
+#: src/studio/add_fonts.rs
+msgid "Type your text in Embrilliance, export it as a PES and open that here."
+msgstr "Hãy gõ chữ trong Embrilliance, xuất thành PES rồi mở ở đây."
+
+#: src/studio/add_fonts.rs
+msgid "Couldn't read {n} file as a font: {files}."
+msgid_plural "Couldn't read {n} files as fonts: {files}."
+msgstr[0] "Không đọc được {n} file dưới dạng phông: {files}."
+
+#: src/studio/add_fonts.rs
+msgid "Couldn't add {files}: {error}."
+msgstr "Không thêm được {files}: {error}."
+
+#: src/studio/add_fonts.rs
+msgid "Left out {n} font with another's name: {files}."
+msgid_plural "Left out {n} fonts with another's name: {files}."
+msgstr[0] "Đã bỏ qua {n} phông trùng tên với phông khác: {files}."
+
+#: src/studio/add_fonts.rs
+msgid "{n} font was in the font menu already."
+msgid_plural "{n} fonts were in the font menu already."
+msgstr[0] "{n} phông đã có sẵn trong menu phông."
+
+#: src/studio/add_fonts.rs
+msgid "No BX, TTF or OTF fonts in {folder}."
+msgstr "Không có phông BX, TTF hoặc OTF trong {folder}."
+
+#: src/studio/add_fonts.rs
+msgid "{files} and {n} more"
+msgstr "{files} và {n} mục nữa"
+
+#: src/studio/add_fonts.rs src/studio/commands.rs
+msgid "Fonts"
+msgstr "Phông chữ"
+
+#: src/studio/add_fonts.rs
+msgid "BX fonts"
+msgstr "Phông BX"
+
+#: src/studio/add_fonts.rs
+msgid "Couldn't add the fonts: {error}"
+msgstr "Không thêm được phông: {error}"
+
+#: src/studio/add_fonts.rs src/studio/fonts.rs
+msgid "There's no folder to keep fonts in"
+msgstr "Không có thư mục để lưu phông chữ"
+
+#: src/studio/add_fonts.rs
+msgid "Adding fonts…"
+msgstr "Đang thêm phông…"
+
+#: src/studio/add_fonts.rs src/studio/export_all.rs src/studio/sizes.rs
+msgid "it stopped before it was done"
+msgstr "đã dừng trước khi xong"
 
 #: src/studio/agent.rs
 msgid "in Terminal"
@@ -4824,6 +4927,16 @@ msgid "Not all of these lines are used yet. {reason}"
 msgstr "Chưa dùng hết các đường hướng này. {reason}"
 
 #: src/studio/applique_steps.rs
+msgid "Sewing {n} step together: every placement line, a stop, then each piece sewn down with a stop before the next. Lay each piece of fabric down at its stop."
+msgid_plural "Sewing {n} steps together: every placement line, a stop, then each piece sewn down with a stop before the next. Lay each piece of fabric down at its stop."
+msgstr[0] "Đang thêu gộp {n} bước: mọi đường định vị, một điểm dừng, rồi may từng miếng với một điểm dừng trước miếng tiếp theo. Đặt từng miếng vải xuống ở điểm dừng của nó."
+
+#: src/studio/applique_steps.rs
+msgid "Sewing {n} step together: every placement line, a stop, then every cover. Each step's thread and settings are its own."
+msgid_plural "Sewing {n} steps together: every placement line, a stop, then every cover. Each step's thread and settings are its own."
+msgstr[0] "Đang thêu gộp {n} bước: mọi đường định vị, một điểm dừng, rồi mọi viền phủ. Mỗi bước có chỉ và cài đặt riêng."
+
+#: src/studio/applique_steps.rs
 msgid "Sewing {n} step together: every placement line, a stop, then each tack-down with a stop after it, then every cover. Lay each piece of fabric down at its stop."
 msgid_plural "Sewing {n} steps together: every placement line, a stop, then each tack-down with a stop after it, then every cover. Lay each piece of fabric down at its stop."
 msgstr[0] "Đang thêu gộp {n} bước: mọi đường định vị, một điểm dừng, rồi từng đường chặn vải với một điểm dừng sau mỗi đường, rồi mọi viền phủ. Đặt từng miếng vải xuống ở điểm dừng của nó."
@@ -4834,9 +4947,13 @@ msgid_plural "Sewing {n} steps together: every placement line, a stop, every tac
 msgstr[0] "Đang thêu gộp {n} bước: mọi đường định vị, một điểm dừng, mọi đường chặn vải, một điểm dừng, rồi mọi viền phủ. Mỗi bước có chỉ và cài đặt riêng."
 
 #: src/studio/applique_steps.rs
-msgid "Broke it into its placement line, tack-down and cover, sewn as before with a stop after the first two. Each step's thread and settings are its own."
-msgid_plural "Broke {n} appliqués into their placement lines, tack-downs and covers, sewn as before. Each step's thread and settings are its own."
-msgstr[0] "Đã tách {n} đối tượng đắp vải thành đường định vị, đường chặn vải và viền phủ, vẫn thêu như trước và dừng sau hai bước đầu. Mỗi bước có chỉ và cài đặt riêng."
+msgid "Broke the appliqué into its steps, sewn as before."
+msgid_plural "Broke {n} appliqués into their steps, sewn as before."
+msgstr[0] "Đã tách {n} đối tượng đắp vải thành các bước, vẫn thêu như trước."
+
+#: src/studio/applique_steps.rs
+msgid "Each outline is sewn first, with a stop to cut the piece out."
+msgstr "Mỗi đường viền được thêu trước, rồi dừng để cắt rời miếng vải."
 
 #: src/studio/applique_steps.rs
 msgid "The text is outlines now: Type › Convert to Text makes it one text again."
@@ -4952,7 +5069,7 @@ msgstr "Hiện trong Explorer"
 msgid "Show in Folder"
 msgstr "Hiện trong thư mục"
 
-#: src/studio/browse.rs src/studio/personalise.rs src/studio/test_region.rs
+#: src/studio/browse.rs src/studio/convert_review.rs src/studio/personalise.rs src/studio/sizes.rs src/studio/test_region.rs
 msgid "{n} stitch"
 msgid_plural "{n} stitches"
 msgstr[0] "{n} mũi"
@@ -5035,7 +5152,7 @@ msgstr "Tên của bộ giới hạn này trong file được xuất ra: ví d�
 msgid "Check by the limits in a stitch limits file (.json): a shop's, or your own from another computer."
 msgstr "Kiểm tra theo giới hạn trong một file giới hạn mũi (.json): của một xưởng, hoặc của chính bạn từ máy tính khác."
 
-#: src/studio/check_limits.rs src/studio/settings.rs src/studio/test_region.rs
+#: src/studio/check_limits.rs src/studio/settings.rs src/studio/sizes.rs src/studio/test_region.rs
 msgid "Export…"
 msgstr "Xuất…"
 
@@ -5114,6 +5231,14 @@ msgstr "Điểm kim"
 #: src/studio/chrome.rs
 msgid "Jump stitches"
 msgstr "Mũi nhảy"
+
+#: src/studio/chrome.rs src/studio/sew.rs
+msgid "Sewing area"
+msgstr "Vùng thêu"
+
+#: src/studio/chrome.rs
+msgid "Where this hoop lets the machine sew, and inside it the room to leave for the presser foot."
+msgstr "Vùng máy thêu được với khung này, và bên trong là khoảng cần chừa cho chân vịt."
 
 #: src/studio/chrome.rs
 msgid "Density map"
@@ -5339,11 +5464,11 @@ msgstr "Sửa tất cả"
 msgid "The agent is working"
 msgstr "Trợ lý đang làm"
 
-#: src/studio/chrome.rs src/studio/dock.rs src/studio/issue_spot.rs
+#: src/studio/chrome.rs src/studio/convert_review.rs src/studio/dock.rs src/studio/issue_spot.rs
 msgid "Ask {agent}"
 msgstr "Hỏi {agent}"
 
-#: src/studio/chrome.rs
+#: src/studio/chrome.rs src/studio/convert_review.rs
 msgid "Ask {agent} to fix these in the design"
 msgstr "Nhờ {agent} sửa các lỗi này trong mẫu"
 
@@ -5432,10 +5557,6 @@ msgstr "Hình SVG"
 msgid "Images to trace"
 msgstr "Ảnh để dò nét"
 
-#: src/studio/commands.rs src/studio/fonts.rs
-msgid "Fonts"
-msgstr "Phông chữ"
-
 #: src/studio/commands.rs
 msgid "{file} isn't there any more."
 msgstr "{file} không còn ở đó."
@@ -5464,6 +5585,136 @@ msgstr "Không chỗ nào dày: cao nhất {peak} mm chỉ trên một milimét 
 msgid "Yellow: over {thick} mm of thread a square millimetre, {yellow}% of the stitching. Red: over {piled}, where Issues says it piles up, {red}% (most {peak})."
 msgstr "Vàng: trên {thick} mm chỉ mỗi milimét vuông, {yellow}% phần thêu. Đỏ: trên {piled}, mức mà bảng Lỗi báo là cộm, {red}% (cao nhất {peak})."
 
+#: src/studio/convert_review.rs
+msgid "“{text}” in {font}"
+msgstr "“{text}” bằng phông {font}"
+
+#: src/studio/convert_review.rs src/studio/lettering.rs src/studio/personalise.rs
+msgid "Text"
+msgstr "Chữ"
+
+#: src/studio/convert_review.rs
+msgid "Each letter a shape of its own"
+msgstr "Mỗi chữ cái là một hình riêng"
+
+#: src/studio/convert_review.rs
+msgid "Rows of stitches"
+msgstr "Các hàng mũi"
+
+#: src/studio/convert_review.rs
+msgid "Stitches swing from side to side"
+msgstr "Mũi chỉ đi từ bên này sang bên kia"
+
+#: src/studio/convert_review.rs
+msgid "Original Stitches"
+msgstr "Mũi gốc"
+
+#: src/studio/convert_review.rs
+msgid "Kept exactly as sewn"
+msgstr "Giữ đúng như đã thêu"
+
+#: src/studio/convert_review.rs
+msgid "A single line of stitches"
+msgstr "Một đường mũi đơn"
+
+#: src/studio/convert_review.rs
+msgid "Couldn't change that part: {error}"
+msgstr "Không đổi được phần đó: {error}"
+
+#: src/studio/convert_review.rs src/studio/recolor_artwork.rs src/studio/review.rs src/studio/trace_ui.rs
+msgid "Original"
+msgstr "Gốc"
+
+#: src/studio/convert_review.rs
+msgid "Editable"
+msgstr "Sửa được"
+
+#: src/studio/convert_review.rs
+msgid "Make Editable"
+msgstr "Cho phép sửa"
+
+#: src/studio/convert_review.rs
+msgid "Your design is editable: {n} object. Save it to keep it that way."
+msgid_plural "Your design is editable: {n} objects. Save it to keep it that way."
+msgstr[0] "Mẫu của bạn đã sửa được: {n} đối tượng. Hãy lưu để giữ như vậy."
+
+#: src/studio/convert_review.rs
+msgid "No clear shapes in this file"
+msgstr "Tệp này không có hình rõ ràng"
+
+#: src/studio/convert_review.rs
+msgid "Its stitches are as they were, and still sew."
+msgstr "Các mũi vẫn như cũ và vẫn thêu được."
+
+#: src/studio/convert_review.rs
+msgid "This file has stitches only"
+msgstr "Tệp này chỉ có mũi thêu"
+
+#: src/studio/convert_review.rs
+msgid "Make it editable to change its shapes, sizes and stitch types."
+msgstr "Cho phép sửa để đổi hình, kích thước và loại mũi."
+
+#: src/studio/convert_review.rs src/studio/crash.rs
+msgid "Not Now"
+msgstr "Để sau"
+
+#: src/studio/convert_review.rs
+msgid "{n}% match"
+msgstr "Khớp {n}%"
+
+#: src/studio/convert_review.rs
+msgid "{n} part to check"
+msgid_plural "{n} parts to check"
+msgstr[0] "{n} phần cần xem"
+
+#: src/studio/convert_review.rs
+msgid "Nothing left to check"
+msgstr "Không còn gì cần xem"
+
+#: src/studio/convert_review.rs src/studio/font_explorer.rs src/studio/review.rs
+msgid "Side by Side"
+msgstr "Cạnh nhau"
+
+#: src/studio/convert_review.rs
+msgid "Differences"
+msgstr "Khác biệt"
+
+#: src/studio/convert_review.rs src/studio/dock.rs src/studio/personalise.rs src/studio/review.rs src/studio/sew.rs src/studio/sizes.rs src/studio/wlan.rs
+msgid "Stop"
+msgstr "Dừng"
+
+#: src/studio/convert_review.rs src/studio/settings.rs src/studio/sew.rs src/studio/stitch_edit.rs src/studio/wlan/connect/firmware.rs
+msgid "Done"
+msgstr "Xong"
+
+#: src/studio/convert_review.rs
+msgid "No clear shape here, so its stitches are as they were sewn."
+msgstr "Ở đây không có hình rõ ràng nên các mũi được giữ như đã thêu."
+
+#: src/studio/convert_review.rs
+msgid "Too wide or too winding to be all satin."
+msgstr "Quá rộng hoặc quá quanh co để toàn bộ là satin."
+
+#: src/studio/convert_review.rs
+msgid "This sews differently from the original."
+msgstr "Phần này thêu khác với bản gốc."
+
+#: src/studio/convert_review.rs
+msgid "Letters, read as text. Check the words and the font."
+msgstr "Chữ cái được đọc thành văn bản. Hãy kiểm tra từ và phông."
+
+#: src/studio/convert_review.rs
+msgid "These look like letters, but no font here matches them exactly."
+msgstr "Trông giống chữ cái, nhưng không phông nào ở đây khớp hoàn toàn."
+
+#: src/studio/convert_review.rs
+msgid "Looks Right"
+msgstr "Đúng rồi"
+
+#: src/studio/convert_review.rs
+msgid "ZigZag’s guess"
+msgstr "ZigZag đoán"
+
 #: src/studio/crash.rs
 msgid "Crash logs are kept in {folder}."
 msgstr "Nhật ký sự cố được lưu trong {folder}."
@@ -5483,10 +5734,6 @@ msgstr "ZigZag đã giữ một nhật ký ngắn về sự cố. Báo lại s�
 #: src/studio/crash.rs
 msgid "Report on GitHub…"
 msgstr "Báo trên GitHub…"
-
-#: src/studio/crash.rs
-msgid "Not Now"
-msgstr "Để sau"
 
 #: src/studio/crash.rs src/studio/mcp_chip.rs src/studio/settings.rs
 msgid "Show Log"
@@ -6093,10 +6340,6 @@ msgstr "Đã đổi tên thành {name}."
 msgid "Couldn't rename it: {error}."
 msgstr "Không đổi tên được: {error}."
 
-#: src/studio/dock.rs src/studio/personalise.rs src/studio/review.rs src/studio/sew.rs src/studio/wlan.rs
-msgid "Stop"
-msgstr "Dừng"
-
 #: src/studio/dock.rs src/studio/widgets.rs
 msgid "Fewer Stitch Types"
 msgstr "Ít kiểu mũi hơn"
@@ -6406,24 +6649,6 @@ msgstr "Các hàng cách đều nhau ở mọi nơi"
 msgid "Each row is a smaller copy of the outline, closer together where the shape is narrow. A shape without one clear middle, like an H, gets even rows."
 msgstr "Mỗi hàng là bản thu nhỏ của đường viền, sát nhau hơn ở chỗ hình hẹp. Hình không có tâm rõ ràng, như chữ H, sẽ có các hàng đều."
 
-#: src/studio/dock.rs
-msgctxt "rows"
-msgid "Round"
-msgstr "Tròn"
-
-#: src/studio/dock.rs
-msgctxt "rows"
-msgid "Sharp"
-msgstr "Nhọn"
-
-#: src/studio/dock.rs
-msgid "The rows go round inner corners in a curve, like at the top of a heart"
-msgstr "Các hàng lượn cong quanh góc trong, như ở đỉnh hình trái tim"
-
-#: src/studio/dock.rs
-msgid "The rows keep inner corners sharp. A spiral may divide there, a heart into two."
-msgstr "Các hàng giữ góc trong nhọn. Đường xoắn ốc có thể tách ra ở đó, trái tim thành hai."
-
 #: src/studio/dock.rs src/studio/rehearse.rs src/studio/sew.rs
 msgid "Start"
 msgstr "Bắt đầu"
@@ -6464,6 +6689,28 @@ msgid "Each ring is tied off and cut, so nothing shows between them. Takes longe
 msgstr "Mỗi vòng được khóa mũi và cắt chỉ nên không có gì lộ ra ở giữa. Thêu lâu hơn."
 
 #: src/studio/dock.rs
+msgid "Distance between the rows"
+msgstr "Khoảng cách giữa các hàng"
+
+#: src/studio/dock.rs
+msgctxt "rows"
+msgid "Round"
+msgstr "Tròn"
+
+#: src/studio/dock.rs
+msgctxt "rows"
+msgid "Sharp"
+msgstr "Nhọn"
+
+#: src/studio/dock.rs
+msgid "The rows go round inner corners in a curve, like at the top of a heart"
+msgstr "Các hàng lượn cong quanh góc trong, như ở đỉnh hình trái tim"
+
+#: src/studio/dock.rs
+msgid "The rows keep inner corners sharp. A spiral may divide there, a heart into two."
+msgstr "Các hàng giữ góc trong nhọn. Đường xoắn ốc có thể tách ra ở đó, trái tim thành hai."
+
+#: src/studio/dock.rs
 msgid "Join at"
 msgstr "Nối tại"
 
@@ -6486,10 +6733,6 @@ msgstr "Các vòng tròn đi quanh giữa hình"
 #: src/studio/dock.rs
 msgid "Drag the marker in the shape to where the circles should have their center"
 msgstr "Kéo điểm đánh dấu trong hình đến nơi đặt tâm các vòng tròn"
-
-#: src/studio/dock.rs
-msgid "Distance between the rows"
-msgstr "Khoảng cách giữa các hàng"
 
 #: src/studio/dock.rs
 msgid "Distance between prongs"
@@ -6588,40 +6831,12 @@ msgid "Sew with the couching foot \"Y\" and the yarn threaded through it, at 350
 msgstr "May bằng chân vịt đính sợi \"Y\", sợi len luồn qua chân vịt, ở tốc độ 350 mũi một phút. Máy dừng trước mỗi đường."
 
 #: src/studio/dock.rs
-msgid "Sews the outline on the appliqué fabric alone, then the machine stops to cut the piece out (Break Apart Appliqué)."
-msgstr "Chỉ thêu đường viền trên vải đắp, rồi máy dừng để bạn cắt miếng vải (Tách lớp đắp vải)."
+msgid "Distance"
+msgstr "Khoảng cách"
 
 #: src/studio/dock.rs
-msgid "Sews the placement line alone, then the machine stops (Break Apart Appliqué)."
-msgstr "Chỉ thêu đường định vị, rồi máy dừng (Tách lớp đắp vải)."
-
-#: src/studio/dock.rs
-msgid "Sews the tack-down alone, then the machine stops (Break Apart Appliqué)."
-msgstr "Chỉ thêu đường chặn vải, rồi máy dừng (Tách lớp đắp vải)."
-
-#: src/studio/dock.rs
-msgid "Sews the cover alone (Break Apart Appliqué)."
-msgstr "Chỉ thêu viền phủ (Tách lớp đắp vải)."
-
-#: src/studio/dock.rs
-msgid "Steps"
-msgstr "Các bước"
-
-#: src/studio/dock.rs
-msgid "Appliqué material"
-msgstr "Vải đắp"
-
-#: src/studio/dock.rs
-msgid "First sews the outline on the appliqué fabric, then stops: take the fabric out and cut the piece on that line, so it fits the placement line."
-msgstr "Trước tiên thêu đường viền trên vải đắp rồi dừng: lấy vải ra và cắt miếng vải theo đường đó để nó khớp với đường định vị."
-
-#: src/studio/dock.rs
-msgid "Placement line twice"
-msgstr "Đường định vị hai lần"
-
-#: src/studio/dock.rs
-msgid "Sews the placement line there and back, so it's easier to see."
-msgstr "Thêu đường định vị đi rồi về để dễ thấy hơn."
+msgid "How far the fabric reaches past the design"
+msgstr "Vải nhô ra ngoài mẫu bao xa"
 
 #: src/studio/dock.rs
 msgid "Cover stitch"
@@ -6640,14 +6855,6 @@ msgid "The stitch over the fabric's raw edge. Satin: a dense column. E stitch an
 msgstr "Mũi thêu phủ mép vải thô. Satin: một cột dày. Mũi E và mũi V: một đường dọc mép với các răng đâm vào miếng vải, tự giữ miếng vải nên không cần đường chặn vải."
 
 #: src/studio/dock.rs
-msgid "Tack-down"
-msgstr "Đường chặn vải"
-
-#: src/studio/dock.rs
-msgid "What holds the piece down before you trim it, with a stop after it. Run is sewn a little inside the edge so it always catches the piece. Off: cut the piece to shape before you lay it down."
-msgstr "Đường giữ miếng vải trước khi bạn cắt tỉa, có một điểm dừng sau đó. Mũi chạy được thêu hơi vào trong mép để luôn bắt được miếng vải. Tắt: cắt miếng vải đúng hình trước khi đặt xuống."
-
-#: src/studio/dock.rs
 msgid "Reach"
 msgstr "Độ vươn"
 
@@ -6658,10 +6865,6 @@ msgstr "Răng vươn vào miếng vải bao xa"
 #: src/studio/dock.rs
 msgid "How far apart the prongs are along the edge"
 msgstr "Khoảng cách giữa các răng dọc theo mép"
-
-#: src/studio/dock.rs
-msgid "Cover"
-msgstr "Viền phủ"
 
 #: src/studio/dock.rs
 msgid "Satin cover width"
@@ -6678,6 +6881,38 @@ msgstr "Mũi lót"
 #: src/studio/dock.rs
 msgid "Under the cover"
 msgstr "Dưới viền phủ"
+
+#: src/studio/dock.rs src/studio/widgets.rs
+msgid "Tack-down"
+msgstr "Đường chặn vải"
+
+#: src/studio/dock.rs
+msgid "What holds the piece down before you trim it, with a stop after it. Run is sewn a little inside the edge so it always catches the piece. Off: cut the piece to shape before you lay it down."
+msgstr "Đường giữ miếng vải trước khi bạn cắt tỉa, có một điểm dừng sau đó. Mũi chạy được thêu hơi vào trong mép để luôn bắt được miếng vải. Tắt: cắt miếng vải đúng hình trước khi đặt xuống."
+
+#: src/studio/dock.rs src/studio/widgets.rs
+msgid "Placement line"
+msgstr "Đường định vị"
+
+#: src/studio/dock.rs
+msgid "Sew twice"
+msgstr "Thêu hai lần"
+
+#: src/studio/dock.rs
+msgid "Sews the placement line there and back, so it's easier to see."
+msgstr "Thêu đường định vị đi rồi về để dễ thấy hơn."
+
+#: src/studio/dock.rs src/studio/widgets.rs
+msgid "Cutting guide"
+msgstr "Đường cắt"
+
+#: src/studio/dock.rs
+msgid "Sew on the appliqué fabric first"
+msgstr "Thêu trên vải đắp trước"
+
+#: src/studio/dock.rs
+msgid "First sews the outline on the appliqué fabric, then stops: take the fabric out and cut the piece on that line, so it fits the placement line."
+msgstr "Trước tiên thêu đường viền trên vải đắp rồi dừng: lấy vải ra và cắt miếng vải theo đường đó để nó khớp với đường định vị."
 
 #: src/studio/dock.rs
 msgid "How close the wandering line comes to itself"
@@ -7311,10 +7546,6 @@ msgid "Exporting every format to {file}…"
 msgstr "Đang xuất mọi định dạng ra {file}…"
 
 #: src/studio/export_all.rs
-msgid "it stopped before it was done"
-msgstr "đã dừng trước khi xong"
-
-#: src/studio/export_all.rs
 msgid "Exported {n} file to {file}"
 msgid_plural "Exported {n} files to {file}"
 msgstr[0] "Đã xuất {n} file ra {file}"
@@ -7419,10 +7650,6 @@ msgstr "Hiện phông chữ không tương thích"
 msgid "Font Explorer"
 msgstr "Duyệt phông chữ"
 
-#: src/studio/font_explorer.rs src/studio/review.rs
-msgid "Side by Side"
-msgstr "Cạnh nhau"
-
 #: src/studio/font_explorer.rs
 msgid "Use Font"
 msgstr "Dùng phông chữ"
@@ -7480,10 +7707,6 @@ msgid "Bold Italic"
 msgstr "Đậm nghiêng"
 
 #: src/studio/fonts.rs
-msgid "There's no folder to keep fonts in"
-msgstr "Không có thư mục để lưu phông chữ"
-
-#: src/studio/fonts.rs
 msgid "That isn't a font file"
 msgstr "Đó không phải file phông chữ"
 
@@ -7508,16 +7731,8 @@ msgid "This design's lettering is set in {font}, which isn't installed here and 
 msgstr "Chữ trong mẫu này dùng {font}, phông chưa cài ở đây và ZigZag không tải về được. Chữ đang hiện, và sẽ thêu, bằng phông thay thế. Cài {font} rồi mở lại mẫu để thấy đúng như lúc làm."
 
 #: src/studio/fonts.rs
-msgid "BX fonts"
-msgstr "Phông BX"
-
-#: src/studio/fonts.rs
 msgid "{file} is in the font menu already."
 msgstr "{file} đã có trong menu phông."
-
-#: src/studio/fonts.rs
-msgid "Added the font “{name}”."
-msgstr "Đã thêm phông “{name}”."
 
 #: src/studio/fonts.rs
 msgid "Couldn't add the font {file}: {error}"
@@ -7635,7 +7850,7 @@ msgstr "Mẫu bị thay đổi trong lúc đang sửa lỗi nên các cách sử
 msgid "drag or delete the picked points"
 msgstr "kéo hoặc xóa các điểm đang chọn"
 
-#: src/studio/issue_spot.rs src/studio/simplify.rs
+#: src/studio/issue_spot.rs src/studio/simplify.rs src/studio/wlan.rs
 msgid "{n} of {total}"
 msgstr "{n} / {total}"
 
@@ -7650,6 +7865,34 @@ msgstr "Sau"
 #: src/studio/issue_spot.rs src/studio/threads.rs
 msgid "Close (Esc)"
 msgstr "Đóng (Esc)"
+
+#: src/studio/layout.rs
+msgid "The selection doesn't have two editable Run segments. Select two or more Run segments in the same thread; unlock or show them, avoid outlines or text, and discard hand stitch edits."
+msgstr "Vùng chọn không có hai đoạn Mũi chạy có thể chỉnh sửa. Hãy chọn từ hai đoạn Mũi chạy trở lên cùng một chỉ; mở khóa hoặc hiện chúng, tránh đường viền hoặc chữ và bỏ các chỉnh sửa mũi may thủ công."
+
+#: src/studio/layout.rs
+msgid "The selected Run segments don't share the same thread and drawing kind. Select segments in the same thread, all lines or all filled shapes."
+msgstr "Các đoạn Mũi chạy đã chọn không cùng một chỉ và cùng kiểu vẽ. Hãy chọn các đoạn cùng chỉ, tất cả là đường nét hoặc tất cả là hình tô đầy."
+
+#: src/studio/layout.rs
+msgid "The selected Run segments aren't touching within 0.1 mm. Move or extend them until their edges touch, then try again."
+msgstr "Các đoạn Mũi chạy đã chọn không chạm nhau trong phạm vi 0,1 mm. Hãy di chuyển hoặc kéo dài chúng cho đến khi mép chạm nhau rồi thử lại."
+
+#: src/studio/layout.rs
+msgid "A Stop is set between the selected Run segments, so the machine pauses there. Turn off that Stop, then try again."
+msgstr "Có một điểm Dừng giữa các đoạn Mũi chạy đã chọn nên máy sẽ tạm dừng ở đó. Hãy tắt điểm Dừng này rồi thử lại."
+
+#: src/studio/layout.rs
+msgid "Merging would put one of the selected Run segments under an object sewn between them. Place the segments next to each other in the sewing order, then try again."
+msgstr "Nếu gộp, một trong các đoạn Mũi chạy đã chọn sẽ nằm dưới một đối tượng được thêu xen giữa chúng. Hãy đặt các đoạn liền nhau trong thứ tự thêu rồi thử lại."
+
+#: src/studio/layout.rs
+msgid "One of the selected shapes lies inside another, and merging would remove its stitches. Leave it out of the selection, then try again."
+msgstr "Một trong các hình đã chọn nằm bên trong hình khác, và việc gộp sẽ xóa các mũi của nó. Hãy bỏ hình đó khỏi vùng chọn rồi thử lại."
+
+#: src/studio/layout.rs
+msgid "The segments couldn't be merged: {error}. Check that they are editable Run segments in the same thread, drawn alike and touching."
+msgstr "Không thể gộp các đoạn: {error}. Hãy kiểm tra xem chúng có phải là đoạn Mũi chạy có thể chỉnh sửa, cùng chỉ, được vẽ giống nhau và chạm nhau không."
 
 #: src/studio/layout.rs
 msgid "W"
@@ -7703,6 +7946,14 @@ msgstr[0] "Đã tách thành {n} đối tượng, nằm trong một nhóm. Mỗi
 #: src/studio/layout.rs
 msgid "Couldn't release: {error}"
 msgstr "Không tách được: {error}"
+
+#: src/studio/layout.rs
+msgid "Merged {n} running-stitch segments into {m}."
+msgstr "Đã gộp {n} đoạn mũi chạy thành {m}."
+
+#: src/studio/layout.rs
+msgid "Couldn't merge the run segments"
+msgstr "Không thể gộp các đoạn mũi chạy"
 
 #: src/studio/layout.rs
 msgid "Narrowed {n} stroke to what satin sews: a stitch right across it now."
@@ -7844,28 +8095,16 @@ msgid "A new shape around each selected object (inside, if negative), sewn just 
 msgstr "Một hình mới quanh mỗi đối tượng đang chọn (nằm trong nếu số âm), thêu ngay trước đối tượng đó."
 
 #: src/studio/layout.rs
-msgid "Add Appliqué Around"
-msgstr "Thêm đắp vải xung quanh"
+msgid "Appliqué added."
+msgstr "Đã thêm vải đắp."
 
 #: src/studio/layout.rs
-msgid "Distance"
-msgstr "Khoảng cách"
+msgid "Couldn't add the appliqué: {error}"
+msgstr "Không thêm được vải đắp: {error}"
 
 #: src/studio/layout.rs
-msgid "Distance around the design"
-msgstr "Khoảng cách quanh mẫu thêu"
-
-#: src/studio/layout.rs
-msgid "A piece of appliqué fabric under the selected design, this far around it, sewn just before it. The design stays as it is."
-msgstr "Một miếng vải đắp dưới mẫu thêu đã chọn, rộng ra xung quanh chừng này, được thêu ngay trước nó. Mẫu thêu giữ nguyên."
-
-#: src/studio/layout.rs
-msgid "Added an appliqué {distance} around it, sewn first: set its steps in the Stitch panel."
-msgstr "Đã thêm đắp vải rộng {distance} xung quanh, thêu trước: chỉnh các bước trong bảng Mũi thêu."
-
-#: src/studio/layout.rs
-msgid "Couldn't add an appliqué around it: {error}"
-msgstr "Không thể thêm đắp vải xung quanh: {error}"
+msgid "Couldn't change the distance: {error}"
+msgstr "Không đổi được khoảng cách: {error}"
 
 #: src/studio/layout.rs
 msgid "Proportions locked"
@@ -7927,10 +8166,6 @@ msgstr "Tải từ zigzag.diy khi được chọn"
 msgid "Its letters were digitized {size} tall: this far from that, their stitches stretch or crowd."
 msgstr "Chữ được đánh mẫu ở cỡ cao {size}: lệch cỡ này nhiều thì mũi bị giãn hoặc dồn."
 
-#: src/studio/lettering.rs src/studio/personalise.rs
-msgid "Text"
-msgstr "Chữ"
-
 #: src/studio/lettering.rs
 msgid "Your text"
 msgstr "Chữ của bạn"
@@ -7944,8 +8179,16 @@ msgid "Add Fonts"
 msgstr "Thêm phông"
 
 #: src/studio/lettering.rs
-msgid "Add a font file: BX, TTF or OTF"
-msgstr "Thêm file phông: BX, TTF hoặc OTF"
+msgid "Add BX, TTF or OTF fonts: files, or a folder of them"
+msgstr "Thêm phông BX, TTF hoặc OTF: các file hoặc một thư mục"
+
+#: src/studio/lettering.rs
+msgid "Add Files…"
+msgstr "Thêm file…"
+
+#: src/studio/lettering.rs
+msgid "Add Folder…"
+msgstr "Thêm thư mục…"
 
 #: src/studio/lettering.rs src/studio/shapes.rs
 msgid "Height"
@@ -8465,6 +8708,22 @@ msgid "{doing} didn't work: {error}"
 msgstr "{doing} không thành công: {error}"
 
 #: src/studio/machine_export.rs
+msgid "It's {size}. {machine} sews up to {hoop}, so it may not open the file."
+msgstr "Mẫu có cỡ {size}. {machine} thêu tối đa {hoop}, nên có thể không mở được tệp."
+
+#: src/studio/machine_export.rs
+msgid "It's {size}. The hoop is {hoop}, so your machine may not open the file."
+msgstr "Mẫu có cỡ {size}. Khung có cỡ {hoop}, nên máy của bạn có thể không mở được tệp."
+
+#: src/studio/machine_export.rs
+msgid "This design is too big for the hoop."
+msgstr "Mẫu này quá lớn so với khung."
+
+#: src/studio/machine_export.rs
+msgid "Export Anyway"
+msgstr "Vẫn xuất"
+
+#: src/studio/machine_export.rs
 msgid "{format} ({machine})…"
 msgstr "{format} ({machine})…"
 
@@ -8576,7 +8835,7 @@ msgstr "Studio được khởi động với --no-mcp. Khởi động lại khô
 msgid "Agents can still work headless, on a document no one sees: zigzag-studio --mcp-stdio."
 msgstr "Trợ lý vẫn làm ngầm được, trên một tài liệu không hiện ra: zigzag-studio --mcp-stdio."
 
-#: src/studio/mcp_chip.rs src/studio/rehearse/live.rs src/studio/wlan.rs
+#: src/studio/mcp_chip.rs src/studio/rehearse/live.rs src/studio/wlan.rs src/studio/wlan/connect.rs
 msgid "Address"
 msgstr "Địa chỉ"
 
@@ -8995,7 +9254,7 @@ msgid "{n} replaced"
 msgid_plural "{n} replaced"
 msgstr[0] "đã thay {n} file"
 
-#: src/studio/personalise.rs
+#: src/studio/personalise.rs src/studio/sizes.rs
 msgid "{n} couldn't be written"
 msgid_plural "{n} couldn't be written"
 msgstr[0] "{n} không ghi được"
@@ -9013,7 +9272,7 @@ msgstr "Rộng {size}: rộng hơn khung ({hoop})"
 msgid "{size} tall: taller than the hoop ({hoop})"
 msgstr "Cao {size}: cao hơn khung ({hoop})"
 
-#: src/studio/personalise.rs
+#: src/studio/personalise.rs src/studio/sizes.rs
 msgid "Letters {size} tall: under {least}, hard to read"
 msgstr "Chữ cao {size}: dưới {least}, khó đọc"
 
@@ -9051,11 +9310,11 @@ msgid "{n} name"
 msgid_plural "{n} names"
 msgstr[0] "{n} tên"
 
-#: src/studio/personalise.rs src/studio/test_region.rs
+#: src/studio/personalise.rs src/studio/sizes.rs src/studio/test_region.rs
 msgid "Format"
 msgstr "Định dạng"
 
-#: src/studio/personalise.rs
+#: src/studio/personalise.rs src/studio/sizes.rs
 msgid "Worksheet for each"
 msgstr "Phiếu thêu cho từng tên"
 
@@ -9067,7 +9326,7 @@ msgstr "Một phiếu thêu (HTML) bên cạnh mỗi file, lấy tên làm tiêu
 msgid "The files go here, each named after its name"
 msgstr "Các file được lưu vào đây, mỗi file mang tên của nó"
 
-#: src/studio/personalise.rs
+#: src/studio/personalise.rs src/studio/sizes.rs
 msgid "Exported {n} of {total}"
 msgstr "Đã xuất {n} trong {total}"
 
@@ -9096,7 +9355,7 @@ msgstr "Không tạo được mũi cho “{name}”: {error}"
 msgid "Widest: {name}"
 msgstr "Dài nhất: {name}"
 
-#: src/studio/personalise.rs
+#: src/studio/personalise.rs src/studio/sizes.rs
 msgid "Not written: {error}"
 msgstr "Chưa ghi: {error}"
 
@@ -9108,10 +9367,6 @@ msgstr "thay một file"
 msgid "Exported {n} name to {folder}"
 msgid_plural "Exported {n} names to {folder}"
 msgstr[0] "Đã xuất {n} tên vào {folder}"
-
-#: src/studio/recolor_artwork.rs src/studio/review.rs src/studio/trace_ui.rs
-msgid "Original"
-msgstr "Gốc"
 
 #: src/studio/recolor_artwork.rs
 msgid "Red"
@@ -9690,10 +9945,6 @@ msgstr "Tên máy"
 #: src/studio/settings.rs
 msgid "Rename {name}"
 msgstr "Đổi tên {name}"
-
-#: src/studio/settings.rs src/studio/sew.rs src/studio/stitch_edit.rs src/studio/wlan/connect/firmware.rs
-msgid "Done"
-msgstr "Xong"
 
 #: src/studio/settings.rs
 msgid "Done Editing {part}"
@@ -10716,10 +10967,6 @@ msgid "Serial"
 msgstr "Số sê-ri"
 
 #: src/studio/sew.rs
-msgid "Sewing area"
-msgstr "Vùng thêu"
-
-#: src/studio/sew.rs
 msgid "Since service"
 msgstr "Từ lần bảo dưỡng"
 
@@ -11214,6 +11461,36 @@ msgstr "{n} phút"
 msgid "{what}: {before} to {after}"
 msgstr "{what}: {before} thành {after}"
 
+#: src/studio/sizes.rs
+msgid "Stopped: nothing was written"
+msgstr "Đã dừng: chưa ghi gì"
+
+#: src/studio/sizes.rs
+msgid "Exported {n} size"
+msgid_plural "Exported {n} sizes"
+msgstr[0] "Đã xuất {n} cỡ"
+
+#: src/studio/sizes.rs
+msgid "{n} object keeps its own stitches: they're stretched, not worked out again"
+msgid_plural "{n} objects keep their own stitches: they're stretched, not worked out again"
+msgstr[0] "{n} đối tượng giữ mũi riêng: chúng bị kéo giãn, không được tính lại"
+
+#: src/studio/sizes.rs
+msgid "Export Sizes"
+msgstr "Xuất theo cỡ"
+
+#: src/studio/sizes.rs
+msgid "The design made to fill each hoop you tick, all in one .zip. Its stitches are worked out again for each size, not stretched."
+msgstr "Mẫu được chỉnh vừa từng khung bạn chọn, tất cả trong một file .zip. Mũi được tính lại cho từng cỡ, không bị kéo giãn."
+
+#: src/studio/sizes.rs
+msgid "All Formats"
+msgstr "Mọi định dạng"
+
+#: src/studio/sizes.rs
+msgid "{name} is already there: export again and choose it to replace it"
+msgstr "{name} đã có sẵn: xuất lại và chọn file đó để thay thế"
+
 #: src/studio/slash.rs
 msgid "Whatever {agent} uses on its own"
 msgstr "Mức mà {agent} tự dùng"
@@ -11312,12 +11589,20 @@ msgid "Stitch position"
 msgstr "Vị trí mũi"
 
 #: src/studio/stitch_bar.rs
+msgid "Cut the piece out"
+msgstr "Cắt rời miếng vải"
+
+#: src/studio/stitch_bar.rs
 msgid "Place the fabric"
 msgstr "Đặt vải"
 
 #: src/studio/stitch_bar.rs
 msgid "Trim the fabric"
 msgstr "Cắt vải"
+
+#: src/studio/stitch_bar.rs
+msgid "Put the appliqué fabric in"
+msgstr "Đặt vải đắp vào khung"
 
 #: src/studio/stitch_edit.rs
 msgid "Add Point Before"
@@ -12582,7 +12867,7 @@ msgstr "Bản này không có file tải về mà ZigZag tự cài được."
 msgid "Couldn't copy the update into place ({error})."
 msgstr "Không sao chép được bản cập nhật vào chỗ ({error})."
 
-#: src/studio/update/windows.rs
+#: src/studio/update.rs src/studio/update/windows.rs
 msgid "ZigZag couldn't keep your unsaved changes. Save your documents and try again."
 msgstr "ZigZag không thể giữ lại các thay đổi chưa lưu. Hãy lưu tài liệu rồi thử lại."
 
@@ -13055,6 +13340,10 @@ msgid "Multiple"
 msgstr "Nhiều kiểu"
 
 #: src/studio/widgets.rs
+msgid "Cover"
+msgstr "Viền phủ"
+
+#: src/studio/widgets.rs
 msgid "Rows of stitches covering an area wider than ~{width}."
 msgstr "Các hàng mũi phủ kín vùng rộng hơn ~{width}."
 
@@ -13235,8 +13524,44 @@ msgid "No files on the stick."
 msgstr "Không có tệp trên USB."
 
 #: src/studio/wlan/connect/nearby.rs
-msgid "No stick on this network is showing a code. Connect this computer to the same Wi-Fi as the stick."
-msgstr "Không có USB nào trên mạng này đang hiển thị mã. Hãy kết nối máy tính này với cùng mạng Wi-Fi với USB."
+msgid "ZigZag needs curl to reach the stick"
+msgstr "ZigZag cần curl để kết nối với USB"
+
+#: src/studio/wlan/connect/nearby.rs
+msgid "Install curl, then try again."
+msgstr "Hãy cài đặt curl rồi thử lại."
+
+#: src/studio/wlan/connect/nearby.rs
+msgid "No stick answered at {address}"
+msgstr "Không có USB nào trả lời tại {address}"
+
+#: src/studio/wlan/connect/nearby.rs
+msgid "Check the address on the stick's screen."
+msgstr "Kiểm tra địa chỉ trên màn hình USB."
+
+#: src/studio/wlan/connect/nearby.rs
+msgid "Found a stick, but couldn't connect"
+msgstr "Đã tìm thấy USB nhưng không thể kết nối"
+
+#: src/studio/wlan/connect/nearby.rs
+msgid "A VPN or firewall may be in the way."
+msgstr "Có thể do VPN hoặc tường lửa."
+
+#: src/studio/wlan/connect/nearby.rs
+msgid "No stick found yet"
+msgstr "Chưa tìm thấy USB"
+
+#: src/studio/wlan/connect/nearby.rs
+msgid "Is it on the same Wi-Fi? You can also enter the address on its screen."
+msgstr "USB có dùng cùng mạng Wi-Fi không? Bạn cũng có thể nhập địa chỉ trên màn hình USB."
+
+#: src/studio/wlan/connect/nearby.rs
+msgid "{name} needs a new code"
+msgstr "{name} cần mã mới"
+
+#: src/studio/wlan/connect/nearby.rs
+msgid "Hold BOOT for two seconds, then enter the new digits."
+msgstr "Giữ BOOT trong hai giây, rồi nhập các chữ số mới."
 
 #: src/studio/wlan/connect/nearby.rs
 msgid "More than one stick is showing a code. Pair them one at a time."
@@ -13454,6 +13779,18 @@ msgstr "Đăng nhập để ghép nối bằng mã này, hoặc dùng tám chữ
 msgid "What is ZigZag Connect?"
 msgstr "ZigZag Connect là gì?"
 
+#: src/studio/wlan.rs src/studio/wlan/connect.rs
+msgid "Local Network Permission"
+msgstr "Quyền mạng cục bộ"
+
+#: src/studio/wlan.rs src/studio/wlan/connect.rs
+msgid "System Settings opens at Privacy & Security. Open Local Network there."
+msgstr "Cài đặt hệ thống mở ở mục Quyền riêng tư & Bảo mật. Mở Mạng cục bộ ở đó."
+
+#: src/studio/wlan/connect.rs
+msgid "Manual Address"
+msgstr "Địa chỉ thủ công"
+
 #: src/studio/wlan/connect.rs
 msgid "Pair a stick"
 msgstr "Ghép nối USB"
@@ -13529,10 +13866,6 @@ msgstr "Đang gửi rồi."
 #: src/studio/wlan.rs
 msgid "Instructions"
 msgstr "Hướng dẫn"
-
-#: src/studio/wlan.rs
-msgid "Local Network Permission"
-msgstr "Quyền mạng cục bộ"
 
 #: src/studio/wlan.rs
 msgid "Pick the drive to send to first."
@@ -13667,14 +14000,6 @@ msgid "Send the design to this machine"
 msgstr "Gửi mẫu đến máy này"
 
 #: src/studio/wlan.rs
-msgid "Connecting"
-msgstr "Đang kết nối"
-
-#: src/studio/wlan.rs
-msgid "Looking on this network · {k} of {of} addresses"
-msgstr "Đang tìm trên mạng này · {k} trong {of} địa chỉ"
-
-#: src/studio/wlan.rs
 msgid "The machine to send to. Click to choose another"
 msgstr "Máy sẽ gửi đến. Nhấp để chọn máy khác"
 
@@ -13683,12 +14008,12 @@ msgid "0 of {n} found"
 msgstr "Tìm thấy 0 trong {n}"
 
 #: src/studio/wlan.rs
-msgid "Every address on this computer's network was asked whether it's a machine that takes designs. A network searched a moment ago answers at once."
-msgstr "Đã hỏi mọi địa chỉ trên mạng của máy tính này xem có phải máy nhận mẫu không. Mạng vừa tìm xong sẽ trả lời ngay."
+msgid "Looking on this network · {k} of {of} addresses"
+msgstr "Đang tìm trên mạng này · {k} trong {of} địa chỉ"
 
 #: src/studio/wlan.rs
-msgid "Still looking…"
-msgstr "Vẫn đang tìm…"
+msgid "Every address on this computer's network was asked whether it's a machine that takes designs. A network searched a moment ago answers at once."
+msgstr "Đã hỏi mọi địa chỉ trên mạng của máy tính này xem có phải máy nhận mẫu không. Mạng vừa tìm xong sẽ trả lời ngay."
 
 #: src/studio/wlan.rs
 msgid "e.g. 192.168.1.50"
@@ -13788,10 +14113,6 @@ msgid "Didn't send: {error}"
 msgstr "Chưa gửi được: {error}"
 
 #: src/studio/wlan.rs
-msgid "System Settings opens at Privacy & Security. Open Local Network there."
-msgstr "Cài đặt hệ thống mở ở mục Quyền riêng tư & Bảo mật. Mở Mạng cục bộ ở đó."
-
-#: src/studio/wlan.rs
 msgid "Privacy & Security"
 msgstr "Quyền riêng tư & Bảo mật"
 
@@ -13816,12 +14137,13 @@ msgid "Local Network: ZigZag's switch turned on"
 msgstr "Mạng cục bộ: công tắc của ZigZag đã bật"
 
 #: src/studio/wlan.rs
-msgid "Look again for a machine"
-msgstr "Tìm lại máy"
+msgctxt "machine"
+msgid "Looking…"
+msgstr "Đang tìm…"
 
 #: src/studio/wlan.rs
-msgid "No machine to send to yet"
-msgstr "Chưa có máy để gửi đến"
+msgid "Look again for a machine"
+msgstr "Tìm lại máy"
 
 #: src/studio/wlan.rs
 msgid "Didn't answer. Is it on and awake?"
@@ -13842,6 +14164,10 @@ msgstr "chưa đọc được bộ nhớ"
 #: src/studio/wlan.rs
 msgid "{host} · firmware {firmware}"
 msgstr "{host} · firmware {firmware}"
+
+#: src/studio/wlan.rs
+msgid "Still looking…"
+msgstr "Vẫn đang tìm…"
 
 #: src/studio/wlan.rs
 msgid "USB cable · {size} free"

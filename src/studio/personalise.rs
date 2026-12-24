@@ -1,4 +1,4 @@
-//! File › Export Names…: one machine file for each name on a list, the
+//! File › Export › Export Names…: one machine file for each name on a list, the
 //! design's text set to each in turn (see `zigzag::document::personalise`
 //! for how a name is set, checked and written).
 //!
@@ -28,19 +28,15 @@ use zigzag::{i18n::tr, tr, trn};
 /// seconds.
 const SETTLE_S: f64 = 0.3;
 
-/// Formats offered: the machine files (not PEN, which is the Skitch's
-/// stream, sent rather than kept).
+/// Formats offered: those Export does.
 pub(crate) fn formats() -> impl Iterator<Item = &'static str> {
-    zigzag::formats::MACHINE_FORMATS
-        .iter()
-        .map(|(ext, _)| *ext)
-        .filter(|e| *e != "pen")
+    zigzag::formats::export_formats().map(|(ext, _)| ext)
 }
 
 /// Work out on a worker, and how to hear of it.
-struct Job<T> {
-    rx: Receiver<T>,
-    stop: Arc<AtomicBool>,
+pub(crate) struct Job<T> {
+    pub(crate) rx: Receiver<T>,
+    pub(crate) stop: Arc<AtomicBool>,
 }
 
 impl<T> Drop for Job<T> {
@@ -51,7 +47,7 @@ impl<T> Drop for Job<T> {
 
 /// Run `work` on a thread of its own; what it sends comes back to `rx`,
 /// and the window is woken for it.
-fn spawn<T: Send + 'static>(
+pub(crate) fn spawn<T: Send + 'static>(
     ctx: &egui::Context,
     work: impl FnOnce(&(dyn Fn(T) + Sync), &AtomicBool) + Send + 'static,
 ) -> Job<T> {
@@ -59,7 +55,7 @@ fn spawn<T: Send + 'static>(
     let stop = Arc::new(AtomicBool::new(false));
     let (ctx, halt) = (ctx.clone(), stop.clone());
     std::thread::Builder::new()
-        .name("export-names".into())
+        .name("export".into())
         .spawn(move || {
             {
                 let send = |t: T| {
@@ -439,7 +435,7 @@ fn warning_text(w: &personalise::Warning) -> String {
 }
 
 impl Studio {
-    /// Open File › Export Names…: for a design with a text in it (the one
+    /// Open File › Export › Export Names…: for a design with a text in it (the one
     /// selected, if one is, else the first).
     pub fn open_names_window(&mut self) {
         let texts = self.ed.doc.text_objects();

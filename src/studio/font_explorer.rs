@@ -1322,6 +1322,7 @@ fn draw_plan(
         moving: None,
         copy: false,
         hidden: None,
+        faded: false,
     };
     studio.paint_stitches_in(
         painter,

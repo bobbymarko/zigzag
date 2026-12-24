@@ -1,0 +1,76 @@
+{
+  "brands": [
+    {
+      "brand": "Mighty Hoop",
+      "source": "Sewing fields as HoopMaster publishes them; on Melco machines, Melco's own hoop definitions (read by Steven Horner). Corner radii from HoopMaster's frame maps, less the rim (Steven Horner); a hoop with no measured corner is a plain rectangle here.",
+      "hoops": [
+        {"id": "mighty-83x83", "name": "4.25″", "hoop": "83x83 r19", "melco": "79x79 r19"},
+        {"id": "mighty-91x91", "name": "4.375″ round", "hoop": "91x91 round", "melco": "85.72x85.72 round"},
+        {"id": "mighty-82x132", "name": "4×6″", "hoop": "82x132 r18.5"},
+        {"id": "mighty-205x56", "name": "9×3″", "hoop": "205x56", "melco": "47.4x197.4"},
+        {"id": "mighty-115x115", "name": "5.5″", "hoop": "115x115 r17", "melco": "111x111 r17"},
+        {"id": "mighty-285x63", "name": "12×3.25″", "hoop": "285x63 r18.5", "melco": "58.2x280.2 r18.5"},
+        {"id": "mighty-205x88", "name": "9×4.25″", "hoop": "205x88"},
+        {"id": "mighty-145x145", "name": "6.5″", "hoop": "145x145", "melco": "140.6x140.6"},
+        {"id": "mighty-205x113", "name": "9×5″", "hoop": "205x113", "melco": "109.47x201.68"},
+        {"id": "mighty-107x243", "name": "5×10″", "hoop": "107x243 r20.5"},
+        {"id": "mighty-138x189", "name": "6.25×8.25″", "hoop": "138x189"},
+        {"id": "mighty-205x132", "name": "9×6″", "hoop": "205x132 r19.5"},
+        {"id": "mighty-165x165", "name": "7.25″", "hoop": "165x165 r18.5", "melco": "160.53x160.53 r18.5"},
+        {"id": "mighty-88x310", "name": "4.25×13″", "hoop": "88x310 r19.5", "melco": "85.09x306.83 r19.5"},
+        {"id": "mighty-88x386", "name": "4.25×16″", "hoop": "88x386", "melco": "85x392"},
+        {"id": "mighty-193x213", "name": "8×9″", "hoop": "193x213", "melco": "207x187.5"},
+        {"id": "mighty-170x259", "name": "7.5×11″", "hoop": "170x259"},
+        {"id": "mighty-225x225", "name": "10×10″", "hoop": "225x225 r19", "melco": "223.52x223.52 r19"},
+        {"id": "mighty-174x305", "name": "8×13″", "hoop": "174x305 r18.5"},
+        {"id": "mighty-305x174", "name": "13×8″", "hoop": "305x174 r18.5", "melco": "300.99x171.45 r18.5"},
+        {"id": "mighty-254x305", "name": "11×13″", "hoop": "254x305 r19.5"},
+        {"id": "mighty-291x268", "name": "12×11″", "hoop": "291x268 r19.5"},
+        {"id": "mighty-235x387", "name": "10×16″", "hoop": "235x387"},
+        {"id": "mighty-421x256", "name": "17×11″", "hoop": "421x256"},
+        {"id": "mighty-234x463", "name": "10×19″", "hoop": "234x463 r21"},
+        {"id": "mighty-298x380", "name": "12.5×15.75″", "hoop": "298x380 r57"},
+        {"id": "mighty-380x298", "name": "15.75×12.5″", "hoop": "380x298 r57", "melco": "378.46x294.64 r57"},
+        {"id": "mighty-305x381", "name": "13×16″", "hoop": "305x381 r20.5", "melco": "380.8x302.8 r20.5"},
+        {"id": "mighty-356x382", "name": "14×16″", "hoop": "356x382", "melco": "377.4x353.4"},
+        {"id": "mighty-418x401", "name": "17×16″", "hoop": "418x401 r93.5", "melco": "393.8x413.8 r93.5"}
+      ]
+    },
+    {
+      "brand": "SewTalent",
+      "source": "Hooping Station's table of SewTalent hoops (July 2025): approximate sewing fields, which vary by machine. No corner shapes published.",
+      "hoops": [
+        {"id": "sewtalent-se0404", "name": "SE0404", "hoop": "80x80"},
+        {"id": "sewtalent-se0803", "name": "SE0803", "hoop": "175x50"},
+        {"id": "sewtalent-se0505", "name": "SE0505", "hoop": "110x110"},
+        {"id": "sewtalent-se0606", "name": "SE0606", "hoop": "145x145"},
+        {"id": "sewtalent-se0905", "name": "SE0905", "hoop": "200x110"},
+        {"id": "sewtalent-se0608", "name": "SE0608", "hoop": "130x180"},
+        {"id": "sewtalent-se0413", "name": "SE0413", "hoop": "80x300"},
+        {"id": "sewtalent-se1304", "name": "SE1304", "hoop": "300x80"},
+        {"id": "sewtalent-se7272", "name": "SE7272", "hoop": "155x155"},
+        {"id": "sewtalent-se0809", "name": "SE0809", "hoop": "195x210"},
+        {"id": "sewtalent-se1010", "name": "SE1010", "hoop": "220x220"},
+        {"id": "sewtalent-se0813", "name": "SE0813", "hoop": "175x295"},
+        {"id": "sewtalent-se1113", "name": "SE1113", "hoop": "245x295"},
+        {"id": "sewtalent-se1212", "name": "SE1212", "hoop": "285x275"},
+        {"id": "sewtalent-se1316", "name": "SE1316", "hoop": "295x375"},
+        {"id": "sewtalent-se1716", "name": "SE1716", "hoop": "410x370"}
+      ]
+    },
+    {
+      "brand": "Magnetic Maggie PR",
+      "source": "Echidna Sewing's page (Brother PR machines, arm A): the greatest embroidery field of each. No corner shapes published.",
+      "hoops": [
+        {"id": "maggie-pr-95x95", "name": "95 × 95", "hoop": "75x75"},
+        {"id": "maggie-pr-195x70", "name": "195 × 70", "hoop": "165x40"},
+        {"id": "maggie-pr-130x130", "name": "130 × 130", "hoop": "100x100"},
+        {"id": "maggie-pr-165x165", "name": "165 × 165", "hoop": "135x135"},
+        {"id": "maggie-pr-100x325", "name": "100 × 325", "hoop": "70x295"},
+        {"id": "maggie-pr-155x205", "name": "155 × 205", "hoop": "125x175"},
+        {"id": "maggie-pr-180x180", "name": "180 × 180", "hoop": "150x150"},
+        {"id": "maggie-pr-320x200", "name": "320 × 200", "hoop": "290x170"}
+      ]
+    }
+  ]
+}

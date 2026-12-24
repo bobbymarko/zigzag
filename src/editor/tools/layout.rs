@@ -160,6 +160,24 @@ pub struct DragMods {
 
 
 
+/// How far artwork reaches (mm), as the few points that decide which hoop it
+/// fits: the corners of its outlines' hull, with a line's width about them.
+pub fn reach(shapes: &[crate::svg::Shape]) -> Vec<(f64, f64)> {
+    let mut pts = Vec::new();
+    for s in shapes {
+        let r = crate::design::line_reach(s) / 10.0;
+        s.geometry.points().for_each(|p| {
+            let (x, y) = (p.x / 10.0, p.y / 10.0);
+            if r <= 0.0 {
+                pts.push((x, y));
+            } else {
+                pts.extend((0..16).map(|i| std::f64::consts::TAU * i as f64 / 16.0).map(|t| (x + r * t.cos(), y + r * t.sin())));
+            }
+        });
+    }
+    crate::hoop::hull(pts)
+}
+
 impl Workspace {
     pub fn selection_bounds(&self, ed: &Editor) -> Bounds {
         if !ed.images.is_empty() {

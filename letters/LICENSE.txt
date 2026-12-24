@@ -1,0 +1,118 @@
+STITCHLETTER MODEL LICENSE
+Version 1.0
+
+Copyright (c) 2026 FUN RUN, LLC
+
+In short: use StitchLetter in ZigZag for anything you like, including paid
+work. What you make is yours. Forks can keep the model in their source code,
+but not in an app they publish, and it can't go in another product. This
+summary isn't part of the license. The numbered sections are.
+
+
+1. What this covers
+
+"The Model" is StitchLetter, the trained file that reads lettering from
+embroidery stitches, and any copy or changed version of it in any format.
+
+"ZigZag" is the apps, websites and services published under the ZigZag name by
+us or with our permission, and later versions of them under any name.
+
+"We" and "us" are the copyright owner above. "You" are the person or
+organization using the Model.
+
+ZigZag's source code, including the code that runs the Model, is under the
+Apache License 2.0. The Model is kept in the same project, but it isn't part
+of the work offered under that license. This license takes away none of your
+rights in the code.
+
+Using or copying the Model means you agree to these terms.
+
+
+2. What you may do
+
+Free of charge, anywhere in the world, you may:
+
+  a. use the Model as part of ZigZag for any purpose, including paid work;
+
+  b. install, back up and pass on complete, unchanged copies of ZigZag with
+     the Model inside, as long as you don't sell them and this license stays
+     with them;
+
+  c. build ZigZag from its source code, with or without changes of your own,
+     and use the Model in that build yourself, as long as you don't pass the
+     build on with the Model inside;
+
+  d. copy, fork and share ZigZag's source code, with or without changes, with
+     the Model in it, as long as the Model is unchanged and this license stays
+     with it;
+
+  e. test and study the Model, and publish what you find.
+
+Anyone who gets a copy from you as 2b or 2d allows has the same rights,
+directly from us.
+
+
+3. What you make is yours
+
+We claim no rights in the designs, text, stitch files or anything else you
+make with ZigZag and the Model. You are responsible for having permission to
+use the files you open.
+
+
+4. What needs our written permission
+
+Without it, you may not:
+
+  a. use the Model in any app, website, service or other product except
+     ZigZag, including one published from a fork of ZigZag;
+
+  b. share or sell the Model, on its own or in anything else, except as
+     section 2 allows;
+
+  c. change, convert or further train the Model, apart from what ZigZag does
+     to run it;
+
+  d. use the Model, or what it reads, to train another model that reads
+     lettering from stitches;
+
+  e. remove this license or our copyright notice from a copy of the Model.
+
+To ask, use Contact Support in ZigZag or open an issue at
+https://github.com/simpsoka/zigzag/issues
+
+
+5. Fonts and designs it learned from
+
+The Model was trained on fonts and designs that have licenses of their own.
+This license gives you no rights in them.
+
+
+6. If you break these terms
+
+Your rights under this license end. The first time, you get them back if you
+put it right within 30 days of finding out. When they end, stop using the
+Model and delete your copies of it. What you made before stays yours, and so
+do your rights in ZigZag's source code.
+
+As long as you follow these terms, we won't take this license back for a copy
+you already have. A later version of the Model may have a different license.
+
+
+7. No warranty, and no liability
+
+The Model can misread letters, miss them, or see letters where there are none.
+Check a design before you sew it, sell it or replace the original.
+
+THE MODEL IS PROVIDED "AS IS", WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING ANY WARRANTY OF TITLE, NON-INFRINGEMENT,
+MERCHANTABILITY OR FITNESS FOR A PARTICULAR PURPOSE. AS FAR AS THE LAW ALLOWS,
+WE ARE NOT LIABLE FOR ANY LOSS OR DAMAGE THAT COMES FROM THE MODEL OR THIS
+LICENSE, UNDER ANY KIND OF LEGAL CLAIM.
+
+
+8. Everything else
+
+This license gives you no rights in the ZigZag or StitchLetter names or logos.
+It doesn't limit rights the law gives you that a license can't take away. If
+part of it can't be enforced, the rest still applies. Sections 3, 7 and 8 go
+on applying after your rights end. California law governs it.

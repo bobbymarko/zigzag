@@ -1,6 +1,9 @@
 zigzag
 Licensed under the Apache License, Version 2.0.
 
+StitchLetter, the model in letters/stitchletter.onnx, isn't under that
+license. It has its own, in letters/LICENSE.txt.
+
 This product includes code ported from the following projects.
 
 Respira (https://github.com/jhbruhn/respira)

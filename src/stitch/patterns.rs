@@ -126,6 +126,8 @@ impl Rng {
 /// Meander: one wandering line that visits every `spacing`-sized cell of
 /// the shape (a random walk with backtracking, so it's a single path),
 /// its corners rounded, stitched every `len`. Light and quilting-like.
+/// (The line comes back along itself to where it began, so it can be begun
+/// anywhere.)
 pub fn meander(
     rings: &[Polyline],
     rule: FillRule,
@@ -259,6 +261,34 @@ pub fn between_rails(
 /// need a stitch down the side of every cell, which by hand is behind the
 /// cloth and by machine is in plain sight.)
 pub fn cross_stitch(rings: &[Polyline], rule: FillRule, cell: f64) -> Vec<Polyline> {
+    cross_runs(rings, rule, cell)
+        .into_iter()
+        .map(|(r, ca, cb)| {
+            let y0 = r as f64 * cell;
+            let y1 = y0 + cell;
+            let mut row: Polyline = Vec::new();
+            // A corner of the grid: at column line `c`, on the row's top or
+            // bottom line, `flip` for the opposite one.
+            let corner = |c: i64, flip: bool| {
+                let low = ((c - ca) % 2 == 0) != flip;
+                P::new(c as f64 * cell, if low { y1 } else { y0 })
+            };
+            // Out: one diagonal of each cell, up and down in turn, so each
+            // begins where the last ended and nothing joins them.
+            row.extend((ca..=cb + 1).map(|c| corner(c, false)));
+            // Across to the other corner by the last cell's middle: over
+            // the arm just sewn and under the one about to be.
+            row.push(P::new((cb as f64 + 0.5) * cell, y0 + cell * 0.5));
+            // Back: the other diagonals.
+            row.extend((ca..=cb + 1).rev().map(|c| corner(c, true)));
+            row
+        })
+        .collect()
+}
+
+/// Cross-stitch's cells, on a global grid so neighbouring shapes line up:
+/// each run of them side by side, as its row and its first and last column.
+fn cross_runs(rings: &[Polyline], rule: FillRule, cell: f64) -> Vec<(i64, i64, i64)> {
     if !cell.is_finite() || cell <= 0.0 {
         return Vec::new();
     }
@@ -266,7 +296,6 @@ pub fn cross_stitch(rings: &[Polyline], rule: FillRule, cell: f64) -> Vec<Polyli
     if !lo.x.is_finite() || !lo.y.is_finite() || !hi.x.is_finite() || !hi.y.is_finite() {
         return Vec::new();
     }
-    // Cells on a global grid, so neighbouring shapes line up.
     let c0 = (lo.x / cell).floor();
     let c1 = (hi.x / cell).ceil();
     let r0 = (lo.y / cell).floor();
@@ -283,7 +312,6 @@ pub fn cross_stitch(rings: &[Polyline], rule: FillRule, cell: f64) -> Vec<Polyli
     let mut out = Vec::new();
     for r in r0..r1 {
         let y0 = r as f64 * cell;
-        let y1 = y0 + cell;
         let cells: Vec<i64> = (c0..c1)
             .filter(|&c| {
                 let x = c as f64 * cell;
@@ -297,25 +325,72 @@ pub fn cross_stitch(rings: &[Polyline], rule: FillRule, cell: f64) -> Vec<Polyli
             while j + 1 < cells.len() && cells[j + 1] == cells[j] + 1 {
                 j += 1;
             }
-            let (ca, cb) = (cells[i], cells[j]);
-            let mut row: Polyline = Vec::new();
-            // A corner of the grid: at column line `c`, on the row's top or
-            // bottom line, `flip` for the opposite one.
-            let corner = |c: i64, flip: bool| {
-                let low = ((c - ca) % 2 == 0) != flip;
-                P::new(c as f64 * cell, if low { y1 } else { y0 })
-            };
-            // Out: one diagonal of each cell, up and down in turn, so each
-            // begins where the last ended and nothing joins them.
-            row.extend((ca..=cb + 1).map(|c| corner(c, false)));
-            // Across to the other corner by the last cell's middle: over
-            // the arm just sewn and under the one about to be.
-            row.push(P::new((cb as f64 + 0.5) * cell, y0 + cell * 0.5));
-            // Back: the other diagonals.
-            row.extend((ca..=cb + 1).rev().map(|c| corner(c, true)));
-            out.push(row);
+            out.push((r, cells[i], cells[j]));
             i = j + 1;
         }
+    }
+    out
+}
+
+/// [`cross_stitch`] as closed lines that can be begun anywhere, and come
+/// back to there: its rows, each gone round from the first corner it's
+/// come to by, with the rows that share a corner gone round from that on
+/// the way. Only arms are sewn, and only half of a row's end ones twice,
+/// where it turns, as [`cross_stitch`]'s do at one end.
+pub fn cross_loops(rings: &[Polyline], rule: FillRule, cell: f64) -> Vec<Polyline> {
+    use std::collections::HashMap;
+    /// A corner of the grid: its column line and its row line.
+    type Corner = (i64, i64);
+    let runs = cross_runs(rings, rule, cell);
+    // A row's way round, from its corner `from`: out, across at the end,
+    // back, and across again.
+    let round = |k: usize, from: Corner| {
+        let (r, ca, cb) = runs[k];
+        let corner = |c: i64, flip: bool| {
+            let row = if ((c - ca) % 2 == 0) != flip { r + 1 } else { r };
+            (P::new(c as f64 * cell, row as f64 * cell), Some((c, row)))
+        };
+        let middle = |c: i64| (P::new((c as f64 + 0.5) * cell, (r as f64 + 0.5) * cell), None);
+        let mut line: Vec<(P, Option<Corner>)> = (ca..=cb + 1).map(|c| corner(c, false)).collect();
+        line.push(middle(cb));
+        line.extend((ca..=cb + 1).rev().map(|c| corner(c, true)));
+        line.push(middle(ca));
+        let i = line.iter().position(|p| p.1 == Some(from)).unwrap_or(0);
+        line.rotate_left(i);
+        line.push(line[0]);
+        line.into_iter()
+    };
+    let mut runs_at: HashMap<Corner, Vec<usize>> = HashMap::new();
+    for (k, &(r, ca, cb)) in runs.iter().enumerate() {
+        for c in ca..=cb + 1 {
+            runs_at.entry((c, r)).or_default().push(k);
+            runs_at.entry((c, r + 1)).or_default().push(k);
+        }
+    }
+    let mut done = vec![false; runs.len()];
+    let mut out = Vec::new();
+    for first in 0..runs.len() {
+        if std::mem::replace(&mut done[first], true) {
+            continue;
+        }
+        let (r, ca, _) = runs[first];
+        let mut stack = vec![round(first, (ca, r + 1))];
+        let mut line: Polyline = Vec::new();
+        while let Some(way) = stack.last_mut() {
+            let Some((p, corner)) = way.next() else {
+                stack.pop();
+                continue;
+            };
+            if line.last().is_none_or(|q| q.dist(p) > 1e-9) {
+                line.push(p);
+            }
+            for (at, &k) in corner.iter().flat_map(|c| runs_at[c].iter().map(move |k| (*c, k))) {
+                if !std::mem::replace(&mut done[k], true) {
+                    stack.push(round(k, at));
+                }
+            }
+        }
+        out.push(line);
     }
     out
 }
@@ -538,6 +613,44 @@ mod tests {
         assert_eq!(run.last(), Some(&P::new(100., 80.)));
         assert!(run.contains(&P::new(0., 40.)));
         assert!(run.windows(2).all(|p| p[0].dist(p[1]) <= 20.01));
+    }
+
+    /// Gone round as closed lines, its arms are the same ones, and nothing
+    /// else is sewn; rows that touch are all one line.
+    #[test]
+    fn cross_loops_sew_the_same_arms() {
+        let sq = |x: f64, y: f64, w: f64, h: f64| vec![P::new(x, y), P::new(x + w, y), P::new(x + w, y + h), P::new(x, y + h)];
+        let h = [(0.0, 0.0), (90.0, 0.0), (90.0, 140.0), (210.0, 140.0), (210.0, 0.0), (300.0, 0.0), (300.0, 400.0), (210.0, 400.0), (210.0, 240.0), (90.0, 240.0), (90.0, 400.0), (0.0, 400.0)]
+            .map(|(x, y)| P::new(x, y))
+            .to_vec();
+        for (rings, lines) in [
+            (vec![sq(0.0, 0.0, 400.0, 400.0)], 1),
+            (vec![sq(0.0, 0.0, 25.0, 25.0)], 1),
+            (vec![sq(0.0, 0.0, 200.0, 300.0), sq(300.0, 0.0, 100.0, 300.0)], 2),
+            (vec![sq(0.0, 0.0, 400.0, 400.0), sq(100.0, 100.0, 200.0, 200.0)], 1),
+            (vec![h], 1),
+        ] {
+            // Half an arm: from a corner to the middle of a cell.
+            let halves = |lines: &[Polyline]| -> std::collections::BTreeSet<[i64; 4]> {
+                let mut out = std::collections::BTreeSet::new();
+                for w in lines.iter().flat_map(|l| l.windows(2)) {
+                    let (dx, dy) = ((w[1].x - w[0].x).abs(), (w[1].y - w[0].y).abs());
+                    assert!((dx - dy).abs() < 1e-6 && dx < 25.1, "{w:?} isn't an arm");
+                    let mid = w[0].lerp(w[1], 0.5);
+                    let ends = if dx > 13.0 { vec![(w[0], mid), (w[1], mid)] } else { vec![(w[0], w[1])] };
+                    for (a, b) in ends {
+                        let mut ab = [a, b].map(|p| [(p.x * 2.0).round() as i64, (p.y * 2.0).round() as i64]);
+                        ab.sort();
+                        out.insert([ab[0][0], ab[0][1], ab[1][0], ab[1][1]]);
+                    }
+                }
+                out
+            };
+            let round = cross_loops(&rings, FillRule::EvenOdd, 25.0);
+            assert_eq!(halves(&round), halves(&cross_stitch(&rings, FillRule::EvenOdd, 25.0)));
+            assert_eq!(round.len(), lines);
+            assert!(round.iter().all(|l| l.first() == l.last()));
+        }
     }
 
     #[test]

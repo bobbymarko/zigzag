@@ -3,7 +3,7 @@
 //! The studio's OpenGL renderer (`gpu/opengl.rs`) draws the same, shader
 //! for shader.
 //!
-//! Per draw, the uniforms the GL renderer sets one by one are a 64-byte
+//! Per draw, the uniforms the GL renderer sets one by one are an 80-byte
 //! slot in a uniform buffer, picked with a dynamic offset; the quad's
 //! corner comes from the vertex index.
 
@@ -24,6 +24,7 @@ struct U {
     aa: f32,
     px: f32,
     shade: f32,
+    fade: vec4<f32>,
 };
 @group(0) @binding(0) var<uniform> u: U;
 
@@ -50,9 +51,10 @@ fn linear(c: vec3<f32>) -> vec3<f32> {
 }
 
 fn out_color(c: vec3<f32>, a: f32) -> vec4<f32> {
-    var rgb = c;
+    // Stitches still to sew: faded toward the fabric's color.
+    var rgb = mix(c, u.fade.rgb, u.fade.a);
     if LINEAR {
-        rgb = linear(c);
+        rgb = linear(rgb);
     }
     return vec4<f32>(rgb * a, a);
 }
@@ -229,7 +231,7 @@ fn real_fs(i: RealOut) -> @location(0) vec4<f32> {
 "#;
 
 /// One draw's uniforms, as the shader's `U`.
-const SLOT: u64 = 64;
+const SLOT: u64 = 80;
 
 /// The stitches drawn on a wgpu device: pipelines, the thread material,
 /// the blocks' buffers ([`Store`]) and per-frame uniforms.
@@ -682,6 +684,7 @@ impl StitchRenderer {
                 data[o + 13] = aa;
                 data[o + 14] = px;
                 data[o + 15] = d.detail_or_shade();
+                data[o + 16..o + 20].copy_from_slice(&d.fade);
             };
             for (k, c) in d.cmds.iter().enumerate() {
                 put(k, c, d.half, thread_aa);
@@ -717,7 +720,7 @@ mod tests {
     fn shader_guards_zero_length_and_premultiplies_in_linear_space() {
         assert!(!SHADER.contains("/ i.len"));
         assert!(SHADER.contains("let safe_len = max(i.len, 1e-3);"));
-        assert!(SHADER.contains("rgb = linear(c);"));
+        assert!(SHADER.contains("rgb = linear(rgb);"));
         assert!(SHADER.contains("return vec4<f32>(rgb * a, a);"));
         assert!(SHADER.contains("d / max(len, 1e-5)"));
         assert!(REAL_SHADER.contains("select(0.0,1.0,i.len>=1e-5)"));

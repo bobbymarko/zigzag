@@ -551,6 +551,31 @@ mod tests {
         );
     }
 
+    /// Every way to export is in File › Export: the several files at once
+    /// (all formats, names, sizes) end it, and none is in File itself.
+    #[test]
+    fn file_export_holds_every_export() {
+        use crate::commands::{Entry, menus};
+        let file = menus().into_iter().find(|(t, _)| *t == "File").unwrap().1;
+        let several = [Action::Export("all"), Action::ExportNames, Action::ExportSizes];
+        let export = file
+            .iter()
+            .find_map(|e| match e {
+                Entry::Sub("Export", v) => Some(v),
+                _ => None,
+            })
+            .expect("File › Export");
+        let last: Vec<_> = export[export.len() - several.len()..]
+            .iter()
+            .map(|e| match e {
+                Entry::Item(a, ..) => *a,
+                _ => panic!("a line among them"),
+            })
+            .collect();
+        assert_eq!(last, several);
+        assert!(!file.iter().any(|e| matches!(e, Entry::Item(a, ..) if several.contains(a))));
+    }
+
     /// The design changing while the window's open (here a whole other
     /// one, as an agent or another tab could) is what the sheet shows.
     #[test]

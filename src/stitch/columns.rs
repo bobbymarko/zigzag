@@ -1809,7 +1809,7 @@ pub fn overlapping(comp: &[Polyline]) -> Option<Vec<Rails>> {
 /// look better for it: [`split_stems`] leaves that to the caller, to judge
 /// as they're sewn.)
 pub fn split(comp: &[Polyline]) -> Option<Vec<Rails>> {
-    let (cut, stems) = split_stems(comp);
+    let (cut, stems) = split_stems(comp, true);
     stems.or(cut)
 }
 
@@ -1818,8 +1818,14 @@ pub fn split(comp: &[Polyline]) -> Option<Vec<Rails>> {
 /// judge finished as they'll be sewn (see [`sewn_no_worse`]): the columns'
 /// own lean, which is all [`stemmed`] has to go by, can say it's better
 /// where the stitches lean more (an r's arm carried into its stem).
-pub fn split_stems(comp: &[Polyline]) -> (Option<Vec<Rails>>, Option<Vec<Rails>>) {
-    let shared = Shared::default();
+///
+/// `turning`: whether a shape that can't be cut as it lies may be read
+/// turned (see [`super::skeleton::turned_columns`]). That's for one that
+/// would be sewn as a fill otherwise: columns only just found that way are
+/// no match for a single one that goes round its curves, even one whose
+/// stitches lean.
+pub fn split_stems(comp: &[Polyline], turning: bool) -> (Option<Vec<Rails>>, Option<Vec<Rails>>) {
+    let shared = Shared { turning, ..Shared::default() };
     let mut seen = Seen::default();
     let plain = split_with(comp, &shared, &mut seen);
     // (Only a shape with a piece that could end flat has another way to
@@ -2307,6 +2313,10 @@ struct Shared {
     ring: std::cell::OnceCell<bool>,
     /// The columns of its skeleton's strokes.
     skeleton: std::cell::OnceCell<Option<(Vec<Rails>, bool)>>,
+    /// The same, read with the shape turned.
+    turned: std::cell::OnceCell<Option<Vec<Rails>>>,
+    /// Whether it may be read turned at all (see [`split_stems`]).
+    turning: bool,
 }
 
 /// [`split`], with columns allowed to end flat or not (`seen.flats`).
@@ -2401,7 +2411,14 @@ fn split_with(comp: &[Polyline], shared: &Shared, seen: &mut Seen) -> Option<Vec
                 Some(was) if off(&columns) > off(&was) + 1 => Some(was),
                 _ => Some(columns),
             },
-            None => cornered.or_else(|| cut(true)),
+            // (And before giving up, its skeleton read with the shape
+            // turned.)
+            None => cornered
+                .or_else(|| cut(true))
+                .or_else(|| {
+                    let read = || super::skeleton::turned_columns(comp);
+                    shared.turning.then(|| shared.turned.get_or_init(read).clone())?
+                }),
         }
     })()
 }
@@ -3232,6 +3249,75 @@ mod tests {
                 "no end at the terminal {t:?}"
             );
         }
+    }
+
+    /// A letter is cut into columns whichever way up it is. Thinned as it
+    /// lay on the pixels alone, this r was three columns at some angles and
+    /// a fill at others. (Yellowtail comes with ZigZag.)
+    #[test]
+    fn a_letter_turned_is_still_columns() {
+        let svg = "<svg xmlns='http://www.w3.org/2000/svg' width='90mm' height='90mm' viewBox='0 0 90 90'>\
+            <text x='30' y='57' font-family='Yellowtail' font-size='32'>r</text></svg>";
+        let doc = crate::document::Document::from_svg(svg, "r", None).unwrap();
+        let crate::svg::Geometry::Fill { rings, rule } = &doc.shapes[0].geometry else {
+            panic!("a filled letter");
+        };
+        let comp = satin::components(rings, *rule).remove(0);
+        for deg in (0..360).step_by(15) {
+            let (sin, cos) = f64::from(deg).to_radians().sin_cos();
+            let turned: Vec<Polyline> = comp
+                .iter()
+                .map(|ring| {
+                    ring.iter()
+                        .map(|&p| p - comp[0][0])
+                        .map(|p| P::new(p.x * cos - p.y * sin, p.x * sin + p.y * cos))
+                        .collect()
+                })
+                .collect();
+            let columns = split(&turned).unwrap_or_else(|| panic!("a fill at {deg} degrees"));
+            let off: usize = columns.iter().map(|r| astray(&turned, r)).sum();
+            assert!(off <= 2, "{off} stitches off the letter at {deg} degrees");
+            let bare = bare_sewn(&turned, &columns);
+            assert!(bare <= 5, "{bare} cells of the letter bare at {deg} degrees");
+            // Between them they're the letter: none of it left out or
+            // sewn twice.
+            let sewn: f64 = columns
+                .iter()
+                .map(|r| area(&r.a.iter().chain(r.b.iter().rev()).copied().collect::<Vec<_>>()).abs())
+                .sum();
+            let whole: f64 = turned.iter().map(|r| area(r)).sum::<f64>().abs();
+            assert!((sewn / whole - 1.0).abs() < 0.1, "{sewn} of {whole} at {deg} degrees");
+        }
+    }
+
+    /// Reading a shape turned is slow, and for letters: nothing with more
+    /// holes than one has, or as many points as a tracing's outline. Nor is
+    /// anything read that way that's a column as it is.
+    #[test]
+    fn only_what_could_be_a_letter_is_read_turned() {
+        let plate = |holes: usize, points: usize| -> Vec<Polyline> {
+            let round = |c: P, r: f64, n: usize| -> Polyline {
+                (0..n)
+                    .map(|k| std::f64::consts::TAU * k as f64 / n as f64)
+                    .map(|a| c + P::new(a.cos(), a.sin()) * r)
+                    .collect()
+            };
+            let mut comp = vec![round(P::new(0.0, 0.0), 100.0, points)];
+            comp.extend((0..holes).map(|k| round(P::new(k as f64 * 40.0 - 50.0, 0.0), 12.0, 24)));
+            comp
+        };
+        let read = |comp: &[Polyline]| {
+            let began = std::time::Instant::now();
+            let found = super::super::skeleton::turned_columns(comp);
+            (found.is_some(), began.elapsed())
+        };
+        for comp in [plate(3, 60), plate(12, 60), plate(0, 5000)] {
+            let (found, took) = read(&comp);
+            assert!(!found && took.as_millis() < 20, "{} rings: {took:?}", comp.len());
+        }
+        let shared = Shared::default();
+        let _ = split_with(&plate(1, 60), &shared, &mut Seen::default());
+        assert!(shared.turned.get().is_none(), "read turned unasked");
     }
 
     #[test]

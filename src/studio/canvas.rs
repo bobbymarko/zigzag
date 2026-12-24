@@ -216,7 +216,7 @@ pub fn draw_design_cached(
     let style_key = {
         let mut h = std::collections::hash_map::DefaultHasher::new();
         (view.scale.to_bits(), ppp.to_bits(), opt.thread_mm.to_bits()).hash(&mut h);
-        (opt.background, opt.view == StitchView::Lines).hash(&mut h);
+        (opt.background, opt.view == StitchView::Lines, opt.faded).hash(&mut h);
         h.finish()
     };
     let origin = view.to_screen(rect, P::default());
@@ -239,7 +239,7 @@ pub fn draw_design_cached(
         .map(Some)
         .collect();
     let mut last: Option<Pos2> = None;
-    let jump_stroke = Stroke::new(1.0, Color32::from_gray(140));
+    let jump_stroke = Stroke::new(1.0, opt.shown(Color32::from_gray(140)));
     let one = |k: usize| -> Vec<bool> {
         let mut v = vec![false; d.blocks.len()];
         v[k] = true;
@@ -501,7 +501,7 @@ fn design_shapes(
     let mut remaining = opt.limit;
     let mut skip_first = skip_first_needle;
     let mut last: Option<Pos2> = None;
-    let jump_stroke = Stroke::new(1.0, Color32::from_gray(140));
+    let jump_stroke = Stroke::new(1.0, opt.shown(Color32::from_gray(140)));
     let clip = clip.map(|c| c.expand(w * 2.0));
     let seen = |p: Pos2| clip.is_none_or(|c| c.contains(p));
     for (k, blk) in d.blocks.iter().enumerate() {
@@ -522,13 +522,14 @@ fn design_shapes(
             .moving
             .as_ref()
             .and_then(|(on, m)| on.get(k).copied().unwrap_or(false).then_some(*m));
-        let base = color32(blk.color);
         let shade = [
             mix(blk.color, [0, 0, 0], 0.5),
-            base,
+            color32(blk.color),
             mix(blk.color, [255, 255, 255], 0.45),
-        ];
-        let line = contrasting(blk.color, opt.background);
+        ]
+        .map(|c| opt.shown(c));
+        let base = shade[1];
+        let line = opt.shown(contrasting(blk.color, opt.background));
         for run in &blk.runs {
             if remaining == 0 {
                 return last;
@@ -602,20 +603,26 @@ pub fn draw_outline(painter: &egui::Painter, rect: Rect, view: &View, shape: &Sh
 #[allow(unused_imports)]
 pub use zigzag::editor::hit::{dist_to_polyline, hit_test, hit_test_where, is_two_rails, outline_hit_where};
 
-/// The hoop: a sheet of fabric in the hoop's shape, lifted off the desk with
-/// a soft shadow, a faint center mark and a small size label.
+/// The hoop: a sheet of fabric as big as its sewing field, lifted off the
+/// desk with a soft shadow, a faint center mark and a small size label.
+/// `area` (View › Sewing Area) also draws where the machine can sew, in the
+/// hoop's own shape, and `area` mm inside it, where the presser foot stays
+/// clear of the frame. A design outside it (`over`) turns the edge red: the
+/// sheet's, or in a hoop of another shape that shape's, shown for it.
 #[allow(clippy::too_many_arguments)]
 pub fn draw_hoop(
     painter: &egui::Painter,
     rect: Rect,
     view: &View,
-    w_mm: f64,
-    h_mm: f64,
+    hoop: zigzag::hoop::Hoop,
     label: &str,
     over: bool,
+    area: Option<f64>,
     cloth: crate::cloth_view::Ground,
 ) {
     let p = crate::theme::pal(painter.ctx());
+    let (w_mm, h_mm) = hoop.size();
+    let shaped = hoop.shape != zigzag::hoop::HoopShape::Rect;
     let a = view.to_screen(rect, P::new(-w_mm * 5.0, -h_mm * 5.0));
     let b = view.to_screen(rect, P::new(w_mm * 5.0, h_mm * 5.0));
     let r = Rect::from_two_pos(a, b);
@@ -628,7 +635,7 @@ pub fn draw_hoop(
     };
     painter.add(shadow.as_shape(r, radius));
     crate::cloth_view::fill(painter, r, radius, rect, view, cloth);
-    let edge = if over {
+    let edge = if over && !shaped {
         p.error
     } else {
         Color32::from_black_alpha(if p.dark { 90 } else { 45 })
@@ -636,7 +643,7 @@ pub fn draw_hoop(
     painter.rect_stroke(
         r,
         radius,
-        Stroke::new(if over { 2.0 } else { 1.0 }, edge),
+        Stroke::new(if over && !shaped { 2.0 } else { 1.0 }, edge),
         egui::StrokeKind::Outside,
     );
     // Center mark, like the hoop's template sheet.
@@ -649,6 +656,20 @@ pub fn draw_hoop(
     } else {
         Color32::from_black_alpha(40)
     };
+    let line = |h: zigzag::hoop::Hoop| -> Vec<Pos2> {
+        let mut pts: Vec<Pos2> =
+            h.outline(24).into_iter().map(|(x, y)| view.to_screen(rect, P::new(x * 10.0, y * 10.0))).collect();
+        pts.extend(pts.first().copied());
+        pts
+    };
+    let ink = |alpha: u8| if luma < 120.0 { Color32::from_white_alpha(alpha) } else { Color32::from_black_alpha(alpha) };
+    if area.is_some() || (over && shaped) {
+        let stroke = if over { Stroke::new(2.0, p.error) } else { Stroke::new(1.5, ink(150)) };
+        painter.add(egui::Shape::line(line(hoop), stroke));
+    }
+    if let Some(safe) = area.filter(|&mm| mm > 0.0).and_then(|mm| hoop.inset(mm)) {
+        painter.extend(egui::Shape::dashed_line(&line(safe), Stroke::new(1.0, ink(100)), 5.0, 4.0));
+    }
     let s = Stroke::new(1.0, mark);
     painter.line_segment([c - Vec2::new(8.0, 0.0), c + Vec2::new(8.0, 0.0)], s);
     painter.line_segment([c - Vec2::new(0.0, 8.0), c + Vec2::new(0.0, 8.0)], s);
@@ -660,7 +681,6 @@ pub fn draw_hoop(
         if over { p.error } else { p.secondary },
     );
 }
-
 
 #[cfg(test)]
 mod perf_bench {
@@ -814,6 +834,7 @@ mod tests {
                 moving: None,
                 copy: false,
                 hidden: None,
+                faded: false,
             };
             let view = View {
                 center: P::new(400.0, 100.0),
@@ -877,6 +898,7 @@ mod tests {
                     moving: moving.clone(),
                     copy,
                     hidden: None,
+                    faded: false,
                 };
                 let view = View {
                     center: P::new(400.0, 100.0),

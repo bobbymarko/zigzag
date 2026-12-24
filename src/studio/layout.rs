@@ -45,7 +45,7 @@ pub(crate) fn native_svg() -> Option<String> {
 }
 
 /// Room left on each side when fitting artwork to the hoop (mm).
-pub const HOOP_MARGIN_MM: f64 = 2.0;
+pub const HOOP_MARGIN_MM: f64 = zigzag::document::sizes::MARGIN_MM;
 
 #[derive(Clone, PartialEq)]
 struct Nudge {
@@ -90,9 +90,6 @@ pub struct LayoutState {
     pub group_status: Option<String>,
     /// The Offset Path window, when open: the distance (mm).
     pub offset_dialog: Option<f64>,
-    /// Stitch › Appliqué › Add Appliqué Around…'s window, open: the
-    /// distance, mm.
-    pub applique_around_dialog: Option<f64>,
     /// The Round Corners window, when open.
     pub corner_dialog: Option<CornerDialog>,
     /// The Convert Threads window, when open.
@@ -107,6 +104,9 @@ pub struct LayoutState {
     pub design_dialog: Option<crate::simplify::DesignDialog>,
     /// The Clean Up window, when open.
     pub cleanup_dialog: Option<crate::path_tools::CleanUpDialog>,
+    /// The Merge Run Segments error window, when open: why it couldn't
+    /// merge and what to do about it.
+    pub merge_error: Option<MergeErrorDialog>,
     /// The Test Swatches window, when open.
     pub swatch_dialog: Option<crate::swatches::SwatchDialog>,
     /// Edit › Copy Stitch Settings.
@@ -119,6 +119,52 @@ pub struct LayoutState {
     /// The Transform panel's reference point: (-1, 0, 1) per axis, as in
     /// Illustrator's 9-square locator. X/Y show this point; W/H scale about it.
     pub reference: (i8, i8),
+}
+
+/// The Merge Run Segments error window: why it failed and how to fix it.
+#[derive(Clone, Debug, PartialEq)]
+pub struct MergeErrorDialog {
+    pub message: String,
+}
+
+impl MergeErrorDialog {
+    /// The message for why the selected segments can't be merged.
+    fn from_problem(problem: zigzag::document::MergeProblem) -> Self {
+        use zigzag::document::MergeProblem as P;
+        let message: &str = match problem {
+            P::InvalidSelection => tr!(
+                "The selection doesn't have two editable Run segments. Select two or more Run segments in the same thread; unlock or show them, avoid outlines or text, and discard hand stitch edits."
+            ),
+            P::Mismatch => tr!(
+                "The selected Run segments don't share the same thread and drawing kind. Select segments in the same thread, all lines or all filled shapes."
+            ),
+            P::NotTouching => tr!(
+                "The selected Run segments aren't touching within 0.1 mm. Move or extend them until their edges touch, then try again."
+            ),
+            P::Stop => tr!(
+                "A Stop is set between the selected Run segments, so the machine pauses there. Turn off that Stop, then try again."
+            ),
+            P::SewnBetween => tr!(
+                "Merging would put one of the selected Run segments under an object sewn between them. Place the segments next to each other in the sewing order, then try again."
+            ),
+            P::Inside => tr!(
+                "One of the selected shapes lies inside another, and merging would remove its stitches. Leave it out of the selection, then try again."
+            ),
+        };
+        MergeErrorDialog {
+            message: message.into(),
+        }
+    }
+
+    /// The message for a merge that failed for another reason.
+    fn from_error(error: &anyhow::Error) -> Self {
+        MergeErrorDialog {
+            message: tr!(
+                "The segments couldn't be merged: {error}. Check that they are editable Run segments in the same thread, drawn alike and touching.",
+                error = format!("{error:#}")
+            ),
+        }
+    }
 }
 
 /// The Round Corners window: radius (mm), kind, and the document before
@@ -522,8 +568,20 @@ impl Studio {
             }
         }
         let (hw, hh) = self.hoop_dims();
-        let room = |mm: f64| (mm - 2.0 * HOOP_MARGIN_MM) * 10.0;
-        let s = (room(hw) / b.width().max(1e-9)).min(room(hh) / b.height().max(1e-9));
+        let hoop = self.ed.doc.settings.hoop();
+        // (In a rectangle, the box; in another shape, what's really drawn,
+        // which can go where its box's corners can't.)
+        let mm = |p: P| (p.x / 10.0, p.y / 10.0);
+        let mut reach = zigzag::hoop::corners(mm(b.min), mm(b.max)).to_vec();
+        if hoop.shape != zigzag::hoop::HoopShape::Rect && !b.is_empty() {
+            let shapes: Vec<_> = idx.iter().map(|&i| self.ed.doc.shapes[i].clone()).collect();
+            let art = self.art_bounds(&idx);
+            // (Pictures reach to their corners.)
+            if art.min == b.min && art.max == b.max {
+                reach = zigzag::editor::tools::layout::reach(&shapes);
+            }
+        }
+        let s = hoop.fit_scale(&reach, HOOP_MARGIN_MM).unwrap_or(f64::NAN);
         let done = |me: &mut Studio| {
             if !had_sel {
                 me.set_selection(&[]);
@@ -719,6 +777,63 @@ impl Studio {
                 );
             }
             Err(e) => self.ws.status = tr!("Couldn't release: {error}", error = format!("{e:#}")),
+        }
+    }
+
+    /// Object › Path › Merge Run Segments: touching running-stitch pieces in
+    /// one thread become one object, keeping the smallest custom settings.
+    pub fn merge_runs_selected(&mut self) {
+        let idx = self.subjects();
+        let before = self.ed.doc.shapes.len();
+        let mut made = Vec::new();
+        match self.structural(|d| {
+            made = d.merge_runs(&idx)?;
+            Ok(())
+        }) {
+            Ok(()) => {
+                let merged = before.saturating_sub(self.ed.doc.shapes.len()) + made.len();
+                self.set_selection(&made);
+                self.ws.status = tr!(
+                    "Merged {n} running-stitch segments into {m}.",
+                    n = merged,
+                    m = made.len()
+                );
+            }
+            Err(e) => {
+                let dialog = match self.ed.doc.merge_problem(&idx) {
+                    Some(problem) => MergeErrorDialog::from_problem(problem),
+                    None => MergeErrorDialog::from_error(&e),
+                };
+                self.layout.merge_error = Some(dialog);
+                self.ws.status = tr!("Couldn't merge the run segments").into();
+            }
+        }
+    }
+
+    /// The Merge Run Segments error window, with only OK / Enter / Escape
+    /// to close it.
+    pub fn merge_error_window(&mut self, ctx: &egui::Context) {
+        let Some(err) = self.layout.merge_error.take() else {
+            return;
+        };
+        let mut close = false;
+        use crate::dialog;
+        dialog::show(
+            ctx,
+            egui::Id::unique("merge-run-error"),
+            dialog::Place::Center,
+            |ui| {
+                dialog::heading(ui, tr("Couldn't merge the run segments"));
+                dialog::body(ui, &err.message);
+                dialog::buttons(ui, |ui| {
+                    close = dialog::primary(ui, tr("OK"), true).clicked()
+                        || dialog::enter(ui)
+                        || ui.input(|i| i.key_pressed(Key::Escape));
+                });
+            },
+        );
+        if !close {
+            self.layout.merge_error = Some(err);
         }
     }
 
@@ -1181,75 +1296,55 @@ impl Studio {
         }
     }
 
-    /// The Add Appliqué Around window: how far out the piece goes.
-    pub fn applique_around_window(&mut self, ctx: &egui::Context) {
-        let Some(mut mm) = self.layout.applique_around_dialog else {
-            return;
-        };
-        let mut open = true;
-        let (mut ok, mut cancel) = (false, false);
-        let window = egui::Window::new(tr("Add Appliqué Around"))
-            .id(egui::Id::unique("applique-around"))
-            .title_frame(crate::theme::title_frame(ctx))
-            .open(&mut open)
-            .resizable(false)
-            .collapsible(false);
-        crate::dialog::opens(window, ctx, egui::Align2::CENTER_TOP, Vec2::new(0.0, 90.0))
-            .show(ctx, |ui| {
-                ui.horizontal(|ui| {
-                    ui.label(tr("Distance"));
-                    let r = ui.add(crate::units::drag_mm(&mut mm, 0.5..=30.0, 0.1));
-                    r.widget_info(|| {
-                        egui::WidgetInfo::labeled(egui::Role::SpinButton, true, tr("Distance around the design"))
-                    });
-                });
-                crate::theme::caption(
-                    ui,
-                    tr("A piece of appliqué fabric under the selected design, this far around it, sewn just before it. The design stays as it is."),
-                );
-                ui.add_space(crate::theme::space::S);
-                ui.allocate_ui_with_layout(
-                    egui::vec2(ui.available_width(), 24.0),
-                    egui::Layout::right_to_left(egui::Align::Center),
-                    |ui| {
-                        let accent = crate::theme::pal_ui(ui).accent;
-                        ok = ui
-                            .add(egui::Button::new(egui::RichText::new(tr("OK")).color(egui::Color32::WHITE)).fill(accent))
-                            .clicked()
-                            || ui.input(|i| i.key_pressed(Key::Enter));
-                        cancel = ui.button(tr("Cancel")).clicked() || ui.input(|i| i.key_pressed(Key::Escape));
-                    },
-                );
-            });
-        self.layout.applique_around_dialog = Some(mm);
-        if ok {
-            self.layout.applique_around_dialog = None;
-            self.add_applique_around_selected(mm);
-        } else if cancel || !open {
-            self.layout.applique_around_dialog = None;
-        }
-    }
-
-    /// Stitch › Appliqué › Add Appliqué Around…: one undo step; the new
-    /// piece is selected.
-    pub fn add_applique_around_selected(&mut self, mm: f64) {
+    /// Stitch › Appliqué › Add Appliqué Around: one undo step; the new
+    /// piece is selected, its distance the first thing in the Stitch panel.
+    pub fn add_applique_around_selected(&mut self) {
         let idx = self.subjects();
         let mut new = 0;
         match self.structural(|d| {
-            new = d.add_applique_around(&idx, mm * 10.0)?;
+            new = d.add_applique_around(&idx, zigzag::editor::tools::around::USUAL_MM * 10.0)?;
             Ok(())
         }) {
             Ok(()) => {
                 self.set_selection(&[new]);
-                self.ws.status = tr!(
-                    "Added an appliqué {distance} around it, sewn first: set its steps in the Stitch panel.",
-                    distance = crate::units::fmt_mm(mm)
-                );
+                self.ws.status = tr("Appliqué added.").to_string();
             }
             Err(e) => {
-                self.ws.status = tr!("Couldn't add an appliqué around it: {error}", error = format!("{e:#}"))
+                self.ws.status = tr!("Couldn't add the appliqué: {error}", error = format!("{e:#}"))
             }
         }
+    }
+
+    /// The distance of an appliqué from its design, let go in the Stitch
+    /// panel: written, as one undo step.
+    pub(crate) fn keep_around(&mut self) {
+        let Some((uids, by)) = self.ws.take_around(&mut self.ed) else {
+            return;
+        };
+        let indices: Vec<usize> = (0..self.ed.doc.shapes.len())
+            .filter(|&i| uids.contains(&self.ed.doc.shapes[i].uid))
+            .collect();
+        let selected: Vec<usize> =
+            self.sel_indices().iter().map(|&i| self.ed.doc.shapes[i].uid).collect();
+        // (Double-clicked back to its default: one step with the click that
+        // moved it.)
+        let joins = self.ed.join_burst && self.ed.last_burst == Some(self.ed.undo.len());
+        let first = joins.then(|| self.ed.undo.pop()).flatten();
+        let done = self.structural(|d| d.set_around(&indices, by).map(|_| ()));
+        match (first, &done) {
+            (Some(first), Ok(())) => {
+                if let Some(step) = self.ed.undo.last_mut() {
+                    *step = first;
+                }
+            }
+            (Some(first), Err(_)) => self.ed.undo.push(first),
+            (None, _) => {}
+        }
+        match done {
+            Ok(()) => self.ed.last_burst = Some(self.ed.undo.len()),
+            Err(e) => self.ws.status = tr!("Couldn't change the distance: {error}", error = format!("{e:#}")),
+        }
+        self.restore_selection(&selected);
     }
 
     /// Repeat the last transform on the selection (Illustrator's Transform
@@ -3097,6 +3192,41 @@ mod tests {
             "selection survives the edit"
         );
         assert_eq!(h.state().ed.undo.len(), 1);
+    }
+
+    #[test]
+    fn merge_error_dialog_shows_the_cause_the_solution_and_closes_on_ok() {
+        let mut h = Harness::builder()
+            .with_size(Vec2::new(1200.0, 900.0))
+            .build_ui_state(
+                |ui, s: &mut Studio| s.frame(ui),
+                Studio::with_file(None, None),
+            );
+        h.run_steps(2);
+        let svg = r##"<svg xmlns="http://www.w3.org/2000/svg" width="60mm" height="30mm" viewBox="0 0 60 30">
+            <path id="a" d="M10 10 L20 10" fill="none" stroke="#cc0000" stroke-width="0.3"/>
+            <path id="b" d="M30 10 L40 10" fill="none" stroke="#cc0000" stroke-width="0.3"/>
+        </svg>"##;
+        h.state_mut()
+            .set_document(Document::from_svg(svg, "runs", None).unwrap());
+        h.state_mut().set_selection(&[0, 1]);
+        h.run_steps(1);
+        h.state_mut().run_action(crate::commands::Action::MergeRuns);
+        h.run_steps(3);
+        assert!(
+            h.query_all_by_label("Couldn't merge the run segments")
+                .count()
+                >= 2
+        );
+        assert!(
+            h.query_by_label_contains("aren't touching within 0.1 mm")
+                .is_some()
+        );
+        assert!(h.query_by_label_contains("Move or extend").is_some());
+        h.get_by_label("OK").click();
+        h.run_steps(2);
+        assert!(h.state().layout.merge_error.is_none());
+        assert_eq!(h.state().ed.doc.shapes.len(), 2);
     }
 }
 

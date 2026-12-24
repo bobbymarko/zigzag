@@ -419,6 +419,35 @@ pub fn draw_kind_icon(p: &egui::Painter, r: Rect, k: Kind, c: Color32) {
     crate::paint_overlay(p, o);
 }
 
+/// A step of an appliqué broken apart, as its row in Layers and Sequence
+/// has it.
+pub fn draw_step_icon(p: &egui::Painter, r: Rect, step: zigzag::params::AppliqueStep, c: Color32) {
+    let mut o = zigzag::editor::overlay::Overlay::default();
+    zigzag::editor::icon::draw_step(&mut o, r, step, c, p.pixels_per_point());
+    crate::paint_overlay(p, o);
+}
+
+/// What a step of an appliqué is called, said on its picture.
+pub fn step_label(step: zigzag::params::AppliqueStep) -> &'static str {
+    use zigzag::params::AppliqueStep;
+    match step {
+        AppliqueStep::Material => tr("Cutting guide"),
+        AppliqueStep::Placement => tr("Placement line"),
+        AppliqueStep::TackDown => tr("Tack-down"),
+        AppliqueStep::Cover => tr("Cover"),
+    }
+}
+
+/// What the row of an object called `name` says in Layers and Sequence: a
+/// step of an appliqué by what it is ("leaf placement" is "Placement
+/// line"), unless it's been given a name of its own.
+pub fn step_row_name(name: &str, step: Option<zigzag::params::AppliqueStep>) -> &str {
+    match step {
+        Some(s) if name.strip_suffix(s.word()).is_some_and(|n| n.ends_with(' ')) => step_label(s),
+        _ => name,
+    }
+}
+
 /// What each stitch type is for, in a sentence.
 pub fn kind_blurb(k: Kind) -> String {
     match k {

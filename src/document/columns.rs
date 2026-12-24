@@ -424,11 +424,15 @@ impl Document {
 fn rails_path(r: &Rails) -> BezPath {
     let mut path = vec![rail(&r.a), rail(&r.b)];
     let pairs = satin::pairs(r, RUNG_EVERY);
-    for (a, b) in pairs.iter().skip(1).take(pairs.len().saturating_sub(2)) {
-        let over = (*b - *a) * RUNG_OVER;
-        path.push(open(&[*a - over, *b + over]));
-    }
+    let inner = pairs.iter().skip(1).take(pairs.len().saturating_sub(2));
+    path.extend(inner.map(|&(a, b)| rung(a, b)));
     path
+}
+
+/// A rung from `a` on one rail to `b` on the other.
+pub(super) fn rung(a: P, b: P) -> SubPath {
+    let over = (b - a) * RUNG_OVER;
+    open(&[a - over, b + over])
 }
 
 /// A rail as few points as follow it (curves fitted as path operations'
@@ -439,7 +443,7 @@ fn rail(pts: &[P]) -> SubPath {
         .unwrap_or_else(|| open(pts))
 }
 
-fn open(pts: &[P]) -> SubPath {
+pub(super) fn open(pts: &[P]) -> SubPath {
     SubPath {
         anchors: pts.iter().map(|&p| Anchor::corner(p)).collect(),
         closed: false,

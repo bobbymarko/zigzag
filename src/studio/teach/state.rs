@@ -65,11 +65,11 @@ impl Studio {
     pub(super) fn lesson_controls(&self) -> Value {
         let v = &self.ws.view_tools;
         serde_json::json!({
-            "grid": v.grid, "needle_points": v.points, "density_map": v.density,
+            "grid": v.grid, "snap_to_grid": self.prefs.snap_to_grid, "needle_points": v.points, "density_map": v.density,
             "sewing_order": v.order_labels, "smart_guides": self.prefs.smart_guides,
             "pen_smart_guides": self.prefs.pen_smart_guides,
             "pen_grid": self.prefs.pen_grid,
-            "jump_stitches": self.prefs.show_jumps, "edit_direction": self.prefs.edit_direction,
+            "jump_stitches": self.prefs.show_jumps, "sewing_area": self.prefs.show_sewing_area, "edit_direction": self.prefs.edit_direction,
             "edit_connections": self.prefs.edit_connections,
             "display": match v.stitch_view {
                 StitchView::Thread => "Thread", StitchView::Lines => "Lines", StitchView::Shapes => "Shapes",
@@ -86,6 +86,7 @@ impl Studio {
         let v = &mut self.ws.view_tools;
         for (key, value) in [
             ("grid", &mut v.grid),
+            ("snap_to_grid", &mut self.prefs.snap_to_grid),
             ("needle_points", &mut v.points),
             ("density_map", &mut v.density),
             ("sewing_order", &mut v.order_labels),
@@ -93,6 +94,7 @@ impl Studio {
             ("pen_smart_guides", &mut self.prefs.pen_smart_guides),
             ("pen_grid", &mut self.prefs.pen_grid),
             ("jump_stitches", &mut self.prefs.show_jumps),
+            ("sewing_area", &mut self.prefs.show_sewing_area),
             ("edit_direction", &mut self.prefs.edit_direction),
             ("edit_connections", &mut self.prefs.edit_connections),
         ] {

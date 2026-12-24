@@ -878,6 +878,15 @@ impl SatinGuides {
         self.divides(beads).then_some(beads)
     }
 
+    /// Where a line drawn over the shape would divide it: from edge to edge,
+    /// along the longest stretch of it that's inside.
+    pub fn break_along(&self, l: [P; 2]) -> Option<[Bead; 2]> {
+        let rings: Vec<Polyline> = crate::svg::flatten_bez(&self.outline).into_iter().map(|(r, _)| r).collect();
+        let [a, b] = longest_over(&rings, l)?;
+        let beads = [self.nearest(a)?.0, self.nearest(b)?.0];
+        self.divides(beads).then_some(beads)
+    }
+
     /// Match a click to a stitch across this part of the column, including
     /// a click near an edge. Keep the existing lines and their orientations.
     pub(crate) fn with_direction_at(
@@ -978,7 +987,6 @@ impl SatinGuides {
 
     /// Only an interactive division edit supplies missing directions. Loading,
     /// checking and sewing an existing file must never invent authorial guides.
-    #[cfg(feature = "editor")]
     pub fn complete_divisions(&mut self, rails: &[Rails]) -> Result<(), GuideError> {
         let mut extra = Vec::new();
         self.resolve(Some((rails, &mut extra)), None)?;

@@ -128,7 +128,7 @@ impl Vp3Thread {
         [self.numeric[2], self.numeric[3], self.numeric[4]]
     }
 
-    pub(super) fn bytes(&self) -> &[u8] {
+    pub(crate) fn bytes(&self) -> &[u8] {
         &self.numeric
     }
 }

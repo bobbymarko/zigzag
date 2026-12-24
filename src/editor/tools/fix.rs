@@ -227,9 +227,8 @@ impl Workspace {
                 )),
                 (Fix::ShrinkToFit, None) if !all.is_empty() => {
                     let b = ed.design.bounds();
-                    let (w, h) = doc.settings.hoop;
-                    let room = 2.0 * ed.limits.hoop_room;
-                    let k = ((w - room) / (b.width() / 10.0)).min((h - room) / (b.height() / 10.0)) * 0.99;
+                    let hoop = doc.settings.hoop();
+                    let k = hoop.fit_scale(&ed.design.reach_in(&hoop), ed.limits.hoop_room).unwrap_or(1.0) * 0.99;
                     (!b.is_empty() && k.is_finite() && k > 0.05 && k < 1.0).then(|| {
                         (
                             format!("The design made {:.0}% smaller, to fit the hoop with room at its edge", (1.0 - k) * 100.0),
@@ -288,10 +287,10 @@ impl Workspace {
                     "The design turned a quarter turn to fit the hoop".to_string(),
                     json!({ "tool": "transform_objects", "arguments": { "objects": all, "rotate_deg": 90.0 } }),
                 )),
-                (Fix::BiggerHoop, None) => self.bigger_hoop(ed).map(|(w, h)| {
+                (Fix::BiggerHoop, None) => self.bigger_hoop(ed).map(|h| {
                     (
-                        format!("The hoop changed to the machine's {w:.0} × {h:.0} mm, which the design fits"),
-                        json!({ "tool": "set_document", "arguments": { "hoop": crate::document::format_hoop((w, h)) } }),
+                        format!("The hoop changed to the machine's {:.0} × {:.0} mm, which the design fits", h.w, h.h),
+                        json!({ "tool": "set_document", "arguments": { "hoop": crate::machine::profile::hoop_id(h) } }),
                     )
                 }),
                 _ => None,
@@ -307,24 +306,21 @@ impl Workspace {
     /// The smallest hoop of the document's machine bigger than the one it's
     /// in that the design fits, with room to spare at the edge as Issues
     /// asks: as it is, or turned (turned in the next round).
-    fn bigger_hoop(&self, ed: &Editor) -> Option<(f64, f64)> {
+    fn bigger_hoop(&self, ed: &Editor) -> Option<crate::hoop::Hoop> {
         let id = ed.doc.settings.machine.as_deref()?;
         let p = self.machines.find(id)?;
-        let b = ed.design.bounds();
-        if b.is_empty() {
+        let here = ed.doc.settings.hoop();
+        let area = |h: &crate::hoop::Hoop| h.w * h.h;
+        if ed.design.bounds().is_empty() {
             return None;
         }
-        let room = 2.0 * ed.limits.hoop_room;
-        let (bw, bh) = (b.width() / 10.0 + room, b.height() / 10.0 + room);
-        let (cw, ch) = ed.doc.settings.hoop;
-        let mut hoops: Vec<(f64, f64)> = p
-            .hoops
-            .iter()
-            .copied()
-            .filter(|&(w, h)| w * h > cw * ch && ((w >= bw && h >= bh) || (h >= bw && w >= bh)))
-            .collect();
-        hoops.sort_by(|a, b| (a.0 * a.1).total_cmp(&(b.0 * b.1)));
-        hoops.first().copied()
+        // (A rectangle as big as the round hoop it's in is bigger, too.)
+        let bigger = |h: &crate::hoop::Hoop| {
+            area(h) > area(&here) || (area(h) == area(&here) && h.shape == crate::hoop::HoopShape::Rect && h.shape != here.shape)
+        };
+        p.own_hoops()
+            .filter(|h| bigger(h) && h.holds(&ed.design.reach_in(h), ed.limits.hoop_room, true))
+            .min_by(|a, b| area(a).total_cmp(&area(b)))
     }
 
     /// Fix what can be fixed with no judgement, as one undo step: see the

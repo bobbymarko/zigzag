@@ -63,6 +63,13 @@ def verify(app, signed):
             "Unexpected privacy manifest")
     subprocess.run(["lipo", exe, "-verify_arch", "arm64", "x86_64"], check=True)
     subprocess.run(["codesign", "--verify", "--strict", "--deep", app], check=True)
+    # App Review turns away a binary that so much as names one of these. nm -u
+    # lists what each half links to: CGS… and SLS… are the window server's
+    # private calls (winit's blur was one: see vendor/README.md).
+    linked = subprocess.check_output(["nm", "-u", "-arch", "all", exe], text=True)
+    private = sorted(set(re.findall(r"^\s*_((?:CGS|SLS)[A-Z]\w*)", linked, re.M)))
+    require("_objc_msgSend" in linked, "Couldn't read what the app links to")
+    require(not private, f"Private macOS calls: {', '.join(private)}")
     expected = plist(MAC / "store.entitlements")
     require(expected.get("com.apple.security.app-sandbox") is True, "Missing App Sandbox")
     if signed:

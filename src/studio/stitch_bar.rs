@@ -652,11 +652,15 @@ impl Studio {
         if from != to {
             Tip::Change(from, to)
         } else {
-            Tip::Do(match self.applique_step(before, after) {
-                Some(1) => tr("Place the fabric").to_string(),
-                Some(_) => tr("Trim the fabric").to_string(),
-                None => tr("Pause").to_string(),
-            })
+            use zigzag::params::AppliqueStep;
+            let said = match self.applique_step(before) {
+                Some(AppliqueStep::Material) => tr("Cut the piece out"),
+                Some(AppliqueStep::Placement) => tr("Place the fabric"),
+                Some(AppliqueStep::TackDown) => tr("Trim the fabric"),
+                _ if self.ed.design.sewn_apart(after) => tr("Put the appliqué fabric in"),
+                _ => tr("Pause"),
+            };
+            Tip::Do(said.to_string())
         }
     }
 
@@ -745,22 +749,21 @@ impl Studio {
             });
     }
 
-    /// Which of an appliqué's stops the break between blocks `before` and
-    /// `after` (the same thread) is: 1 after its placement line, 2 after
-    /// its tack-down. None for another stop (an object's own Stop).
-    fn applique_step(&self, before: usize, after: usize) -> Option<usize> {
+    /// The step of an appliqué block `k` ends with, the appliqué whole or
+    /// broken apart. (Not the plan's `applique_steps`, which leaves out a
+    /// placement line sewn on from an object before it.)
+    fn applique_step(&self, k: usize) -> Option<zigzag::params::AppliqueStep> {
         use zigzag::params::Kind;
         let shapes = &self.ed.design.block_shapes;
-        let next = shapes.get(after)?;
-        let i = shapes.get(before)?.iter().copied().find(|&i| {
-            next.contains(&i)
-                && self
-                    .ed.doc
-                    .shapes
-                    .get(i)
-                    .is_some_and(|s| s.params.kind == Some(Kind::Applique))
-        })?;
-        Some(shapes[..=before].iter().filter(|v| v.contains(&i)).count())
+        let i = *shapes.get(k)?.last()?;
+        let p = &self.ed.doc.shapes.get(i)?.params;
+        if p.kind != Some(Kind::Applique) {
+            return None;
+        }
+        p.step.or_else(|| {
+            let nth = shapes[..=k].iter().filter(|v| v.contains(&i)).count();
+            p.applique_steps().get(nth - 1).copied()
+        })
     }
 }
 
@@ -1474,26 +1477,57 @@ mod tests {
     }
 
     #[test]
-    fn the_fade_covers_the_thread_beyond_the_needle_points_at_full_zoom() {
-        use eframe::egui::{Color32, Rect, Shape};
+    fn stitches_still_to_sew_fade_and_nothing_under_them_does() {
+        use eframe::egui::{Color32, Shape};
         let mut h = studio();
         let s = h.state_mut();
         s.set_stitch_view(crate::canvas::StitchView::Thread);
-        s.ws.view.scale = 120.0;
-        s.prefs.preview_thread_mm = 0.4;
-        s.player = Some(0);
+        s.ed.doc.settings.cloth_look = Some(zigzag::cloth::Cloth::Denim);
+        s.ws.view_tools.grid = true;
         h.run_steps(2);
-        let s = h.state();
-        let [r, g, b] = s.ed.doc.settings.cloth;
-        let wash = Color32::from_rgba_unmultiplied(r, g, b, 190);
-        let bounds = s.design_bounds();
-        let screen = |p| s.ws.view.to_screen(s.ws.canvas_rect, p);
-        let needles = Rect::from_two_pos(screen(bounds.min), screen(bounds.max));
-        let radius = s.ws.view.scale * s.prefs.preview_thread_mm as f32 / 2.0;
-        assert!(radius > 6.0);
-        assert!(h.output().shapes.iter().any(|s| matches!(&s.shape,
-            Shape::Rect(r) if r.fill == wash && r.rect.contains_rect(needles.expand(radius))
-        )));
+        // What's drawn before the first stitches (the fabric, the grid) and
+        // over them that's as big as the design, and the stitches' colors.
+        let drawn = |h: &Harness<'_, Studio>| {
+            let (s, shapes) = (h.state(), &h.output().shapes);
+            let screen = |p| s.ws.view.to_screen(s.ws.canvas_rect, p);
+            let middle = screen(s.design_bounds().center());
+            let covers = shapes
+                .iter()
+                .filter(|c| matches!(&c.shape, Shape::Rect(r)
+                    if r.rect.contains(middle) && r.fill.a() > 0 && r.rect.width() > 60.0))
+                .count();
+            let meshes: Vec<_> = shapes
+                .iter()
+                .filter_map(|c| match &c.shape {
+                    Shape::Mesh(m) if c.clip_rect.contains(middle) && m.vertices.len() > 500 => Some(m.clone()),
+                    _ => None,
+                })
+                .collect();
+            (covers, meshes)
+        };
+        let (covers, whole) = drawn(&h);
+        h.state_mut().player = Some(1);
+        h.run_steps(2);
+        let (covers_part, faded) = drawn(&h);
+        assert_eq!(covers_part, covers, "nothing is laid over the fabric");
+        // The same stitches in the same places, each color most of the way
+        // to the fabric's.
+        assert!(!whole.is_empty());
+        let [r, g, b] = h.state().ed.doc.settings.cloth;
+        for (w, f) in whole.iter().zip(&faded) {
+            assert_eq!(w.vertices.len(), f.vertices.len());
+            for (w, f) in w.vertices.iter().zip(&f.vertices).filter(|(w, _)| w.color.a() == 255) {
+                assert_eq!(w.pos, f.pos);
+                let to = |c: u8, on: u8| (c as f32 + (on as f32 - c as f32) * 190.0 / 255.0).round() as u8;
+                assert_eq!(f.color, Color32::from_rgb(to(w.color.r(), r), to(w.color.g(), g), to(w.color.b(), b)));
+            }
+        }
+        // Stopped: as they were.
+        h.state_mut().stop_play();
+        h.run_steps(2);
+        let (_, again) = drawn(&h);
+        assert_eq!(again.len(), whole.len());
+        assert!(again.iter().zip(&whole).all(|(a, w)| a.vertices == w.vertices));
     }
 
     #[test]
@@ -1607,6 +1641,44 @@ mod tests {
         assert_eq!(tips[1], Tip::Do("Trim the fabric".into()));
         assert_eq!(tips[2], Tip::Change([0xcc, 0x22, 0x22], [0x22, 0x44, 0xcc]));
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn the_breaks_of_an_applique_with_an_outline_say_its_steps() {
+        use super::Tip;
+        let tips = |inner: &str, apart: bool| -> Vec<Tip> {
+            let svg = format!(
+                r##"<svg xmlns="http://www.w3.org/2000/svg" width="80mm" height="40mm" viewBox="0 0 80 40">{inner}</svg>"##
+            );
+            let mut s = Studio::with_file(None, None);
+            s.set_document(zigzag::document::Document::from_svg(&svg, "t", None).unwrap());
+            if apart {
+                let i = s.ed.names.iter().position(|n| n == "patch").unwrap();
+                s.set_selection(&[i]);
+                s.break_apart_applique_selected(zigzag::document::Sewn::Apart);
+            }
+            s.replan();
+            let blocks = s.stop_blocks();
+            (1..blocks.len()).map(|j| s.break_tip(&blocks, j)).collect()
+        };
+        let says = |of: &[&str]| -> Vec<Tip> { of.iter().map(|t| Tip::Do(t.to_string())).collect() };
+        let patch = |said: &str| {
+            format!(r##"<rect id="patch_applique{said}" x="5" y="5" width="20" height="20" fill="#cc2222"/>"##)
+        };
+        let dot = r##"<rect id="dot_fill" x="50" y="5" width="15" height="15" fill="#cc2222"/>"##;
+        for apart in [false, true] {
+            let (cut, place, trim) = ("Cut the piece out", "Place the fabric", "Trim the fabric");
+            assert_eq!(tips(&patch("_material=1"), apart), says(&[cut, place, trim]), "{apart}");
+            assert_eq!(tips(&patch("_material=1_cover=e"), apart), says(&[cut, place]), "{apart}");
+            assert_eq!(tips(&patch(""), apart), says(&[place, trim]), "{apart}");
+            // Something in the same thread before it.
+            assert_eq!(
+                tips(&format!("{dot}{}", patch("_material=1")), apart),
+                says(&["Put the appliqué fabric in", cut, place, trim]),
+                "{apart}"
+            );
+            assert_eq!(tips(&format!("{dot}{}", patch("")), false), says(&[place, trim]));
+        }
     }
 
     #[test]

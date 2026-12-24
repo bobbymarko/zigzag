@@ -130,6 +130,14 @@ if ! grep -q "<!-- Cargo.lock: $lock -->" THIRD-PARTY-NOTICES.md 2>/dev/null; th
     fi
 fi
 
+# A copy for other people can't have a draft of StitchLetter's license in it:
+# better found out before the build than after.
+share=()
+if (( store || dmg || sign || notarize )); then
+    share=(--share)
+    bash packaging/letters.sh --share
+fi
+
 # (connect-direct is left out of the Store build below: see Cargo.toml.)
 FEATURES="${FEATURES:-gui,ble,connect-direct}"
 BINS="zigzag-studio zigzag zigzag-mcp"
@@ -210,6 +218,8 @@ cp LICENSE NOTICE THIRD-PARTY-NOTICES.md "$APP/Contents/Resources/"
 # The lettering fonts that come with the app (src/svg.rs finds them here).
 mkdir -p "$APP/Contents/Resources/fonts"
 cp fonts/fonts.json fonts/*.ttf "$APP/Contents/Resources/fonts/"
+# The model that reads letters in stitch files, if it's here.
+bash packaging/letters.sh ${share[@]+"${share[@]}"} "$APP/Contents/Resources"
 printf 'APPL????' > "$APP/Contents/PkgInfo"
 
 if [[ $store == 1 ]]; then

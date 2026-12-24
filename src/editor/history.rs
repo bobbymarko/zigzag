@@ -166,6 +166,7 @@ impl Editor {
         };
         let Some(doc) = from.pop() else { return false };
         let before = std::mem::replace(&mut self.doc, doc);
+        self.doc.reserve_uids_from(&before);
         // Save As changes which file the tab owns, across its whole history.
         if self.doc.path != before.path {
             self.doc.path.clone_from(&before.path);
@@ -423,7 +424,7 @@ impl Editor {
                 &self.doc.shapes,
                 &design,
                 &self.plan_options(),
-                Some(self.doc.settings.hoop),
+                Some(self.doc.settings.hoop()),
                 self.doc.settings.cloth,
             );
             (design, issues)
@@ -474,7 +475,7 @@ impl Editor {
             name: self.doc.name.clone(),
             shapes: self.doc.shapes.clone(),
             opt: self.plan_options(),
-            hoop: self.doc.settings.hoop,
+            hoop: self.doc.settings.hoop(),
             cloth: self.doc.settings.cloth,
         };
         if !self.planner.send(job, wake) {
@@ -560,6 +561,29 @@ mod tests {
         let mut e = Editor::new(Document::from_svg(svg, "t", None).unwrap());
         e.planner.timed = false;
         e
+    }
+
+    #[test]
+    fn undoing_a_preset_of_the_same_size_updates_the_sewing_field() {
+        use crate::hoop::{Hoop, HoopShape};
+        let svg = r#"<svg xmlns="http://www.w3.org/2000/svg" width="100mm" height="100mm" viewBox="0 0 100 100"><rect x="10" y="10" width="80" height="80"/></svg>"#;
+        let mut ed = Editor::new(Document::from_svg(svg, "square", None).unwrap());
+        ed.doc.settings.set_hoop(Hoop::rect(91., 91.), None);
+        ed.plan().unwrap();
+        let outside = |ed: &Editor| ed.issues.iter().any(|i| i.shape.is_none() && i.level == checks::Level::Error);
+        assert!(!outside(&ed));
+        ed.edit(|d| {
+            d.settings.set_hoop(Hoop::new(91., 91., HoopShape::Round), Some("mighty-91x91"));
+            Ok(())
+        }).unwrap();
+        assert!(ed.dirty);
+        ed.plan().unwrap();
+        assert!(outside(&ed));
+        for (action, expected) in [(History::Undo, false), (History::Redo, true)] {
+            assert!(ed.step(action) && ed.dirty);
+            ed.plan().unwrap();
+            assert_eq!(outside(&ed), expected);
+        }
     }
 
     /// However quick the last plan was, a slow one is never waited for here.

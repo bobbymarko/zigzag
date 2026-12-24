@@ -777,7 +777,11 @@ impl Studio {
         // have changed since the version was kept.)
         let _ = self.structural(|d| {
             let (path, name) = (d.path.take(), std::mem::take(&mut d.name));
-            *d = doc;
+            let before = std::mem::replace(d, doc);
+            // (Nor are the objects added since to have their ids given out
+            // again: what remembers one by its id, as Make Editable's parts
+            // do, would take another for it.)
+            d.reserve_uids_from(&before);
             d.path = path;
             d.name = name;
             Ok(())
@@ -1923,9 +1927,8 @@ impl Studio {
         generation: u64,
     ) {
         let p = painter.with_clip_rect(body.intersect(painter.clip_rect()));
-        let (hw, hh) = self.hoop_dims();
         let cloth = self.ed.doc.settings.cloth;
-        canvas::draw_hoop(&p, body, view, hw, hh, "", false, crate::cloth_view::Ground::of(&self.ed.doc.settings));
+        canvas::draw_hoop(&p, body, view, self.ed.doc.settings.hoop(), "", false, None, crate::cloth_view::Ground::of(&self.ed.doc.settings));
         let opts = DrawOptions {
             show_jumps: self.prefs.show_jumps,
             limit: usize::MAX,
@@ -1935,6 +1938,7 @@ impl Studio {
             hidden: None,
             moving: None,
             copy: false,
+            faded: false,
         };
         self.paint_stitches_in(&p, body, view, d, &opts, slot, generation);
     }

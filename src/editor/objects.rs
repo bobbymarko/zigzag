@@ -590,7 +590,11 @@ pub fn kind_name(k: Kind) -> &'static str {
 }
 
 /// Average satin column width (mm) for a shape, for the automatic underlay choice.
+/// (The usual one where its stitches are given: it has no columns to measure.)
 pub fn mean_satin_width(s: &Shape) -> f64 {
+    if s.is_stitched_area() {
+        return crate::design::default_satin_width(s);
+    }
     let ws: Vec<f64> = crate::design::satin_rails(s)
         .iter()
         .filter_map(|r| r.as_ref().ok())

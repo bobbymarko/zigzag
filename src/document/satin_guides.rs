@@ -102,6 +102,47 @@ impl Document {
         }
     }
 
+    /// Lay satin `index`'s stitches along `directions`, and break it into
+    /// columns at `breaks` (each a line over the shape, in design units), in
+    /// place of the ones it has. None: those are kept. A part between breaks
+    /// with no direction of its own is given one, along the stitches there.
+    pub fn lay_satin(
+        &mut self,
+        index: usize,
+        directions: Option<&[[crate::geom::P; 2]]>,
+        breaks: Option<&[[crate::geom::P; 2]]>,
+    ) -> Result<()> {
+        use crate::stitch::satin_guides::Bead;
+        let mut g = self.satin_guide_outline(index)?;
+        if let Some(own) = self.shapes[index].guides() {
+            g.angle_lines.clone_from(&own.angle_lines);
+            g.slice_lines.clone_from(&own.slice_lines);
+        }
+        if let Some(lines) = directions {
+            g.angle_lines.clear();
+            for (k, &l) in lines.iter().enumerate() {
+                if !g.over_shape(l) {
+                    bail!("direction {} isn't over the shape", k + 1);
+                }
+                g.add(false, l.map(Bead::free));
+            }
+        }
+        if let Some(lines) = breaks {
+            g.slice_lines.clear();
+            for (k, &l) in lines.iter().enumerate() {
+                let Some(beads) = g.break_along(l) else {
+                    bail!("break {} doesn't cross the shape from edge to edge", k + 1);
+                };
+                g.add(true, beads);
+            }
+            if !g.slice_lines.is_empty() {
+                let rails: Vec<_> = crate::design::satin_rails(&self.shapes[index]).into_iter().flatten().collect();
+                g.complete_divisions(&rails).map_err(|why| anyhow!(why.message))?;
+            }
+        }
+        self.set_satin_guides(index, g)
+    }
+
     pub fn set_satin_guides(&mut self, index: usize, mut guides: SatinGuides) -> Result<()> {
         self.require_editable_paths([index])?;
         let outline = self.edit_path(index)?;
@@ -728,7 +769,7 @@ mod tests {
                 d.shapes[0].params.end = end;
                 let plan = d.plan();
                 assert!(plan.notes.is_empty(), "{:?}", plan.notes);
-                assert_eq!(plan.trim_count(), 0);
+                assert_eq!(plan.trim_count(), 0, "{start:?} {end:?}: {:?}", plan.satin_columns);
                 let pts: Vec<P> = plan.blocks.iter().flat_map(|b| &b.runs).flat_map(|r| r.pts.iter().copied()).collect();
                 let at = |t: f64| P::new(0.0, if t == top { -50.0 } else { 50.0 });
                 if let Some(t) = start {

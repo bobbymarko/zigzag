@@ -228,6 +228,10 @@ trademarks (section 6). If you publish a fork, give it its own identity:
 - **Identifiers:** change the bundle identifier, file associations and
   anything else that would let your build install over, or be mistaken for,
   ZigZag on someone's computer.
+- **StitchLetter:** the model in `letters/` that reads the words in stitch
+  files has [its own license](letters/LICENSE.txt), not Apache 2.0. You can
+  keep it in your fork's source, but leave it out of an app you publish:
+  delete the folder and ZigZag builds without it.
 
 Builds made from source already leave zigzag.diy and ZigZag's update
 check alone (see [Build](docs/development.md#build)).

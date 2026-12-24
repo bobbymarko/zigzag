@@ -61,7 +61,7 @@ pub(super) fn workflows() -> Vec<Value> {
         }),
         json!({
             "workflow":"Layered appliqué, placement, tack-down and satin cover",
-            "how":"Set closed shapes to Appliqué and check Cover and Position. Break Apart Appliqué makes separately editable steps. For several pieces use Stitch › Appliqué › Sew Appliqué Steps Together. All Fabric at Once groups like steps. One Piece at a Time adds a stop after each tack-down. Text works too, each letter a piece; Type › Convert to Text makes it one text again.",
+            "how":"Set closed shapes to Appliqué and check Cover and Position. Break Apart Appliqué makes separately editable steps. For several pieces use Stitch › Appliqué › Sew Appliqué Steps Together. All Fabric at Once groups like steps. One Piece at a Time adds a stop after each tack-down, or after each cover but the last for pieces with none. Text works too, each letter a piece; Type › Convert to Text makes it one text again.",
             "verify":"Inspect Sequence for placement, tack-down, cover and stops in the intended order. Explain where fabric is placed or trimmed. Leave machine operation to the learner."
         }),
         json!({

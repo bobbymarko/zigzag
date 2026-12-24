@@ -186,6 +186,9 @@ mod tests {
         }
         // Labels kept in tables, which are also keys or what agents are
         // told, and so are translated where they're shown (`tr(label)`).
+        for (_, label) in zigzag::formats::MACHINE_FORMATS {
+            add(None, label, None, "src/formats/mod.rs");
+        }
         for (_, label) in zigzag::machine::profile::LINKS {
             add(None, label, None, "src/machine/profile.rs");
         }
@@ -1278,6 +1281,12 @@ mod fits {
                 s.prefs.advanced = true;
                 s.select_index(Some(0));
             }),
+            ("an appliqué selected (Stitch)", |s| {
+                let svg = r##"<svg xmlns="http://www.w3.org/2000/svg" width="60mm" height="30mm" viewBox="0 0 60 30"><rect id="leaf_applique" width="20" height="20" fill="#336699"/></svg>"##;
+                s.set_document(zigzag::document::Document::from_svg(svg, "applique", None).unwrap());
+                s.prefs.advanced = true;
+                s.select_index(Some(0));
+            }),
             ("Issues", |s| {
                 design(s, "badge.svg");
                 s.open_issues = true;
@@ -1290,6 +1299,12 @@ mod fits {
                 design(s, "badge.svg");
                 s.open_share();
             }),
+            ("Export a design that's too big", |s| {
+                let svg = r##"<svg xmlns="http://www.w3.org/2000/svg" width="120mm" height="60mm" viewBox="0 0 120 60"><rect width="120" height="60" fill="#0a55a3"/></svg>"##;
+                s.set_document(zigzag::document::Document::from_svg(svg, "Rose", None).unwrap());
+                s.choose_machine(Some("brother-4x4"));
+                s.export_dialog("pes");
+            }),
             ("Contact Support", |s| s.open_support()),
             ("About", |s| s.about = true),
             ("Simplify Design", |s| {
@@ -1297,6 +1312,15 @@ mod fits {
                 s.open_design_dialog();
             }),
             ("Clean Up", |s| s.open_cleanup_dialog()),
+            ("Merge Run Segments error", |s| {
+                let svg = r##"<svg xmlns="http://www.w3.org/2000/svg" width="60mm" height="30mm" viewBox="0 0 60 30">
+                    <path id="a" d="M10 10 L20 10" fill="none" stroke="#cc0000" stroke-width="0.3"/>
+                    <path id="b" d="M30 10 L40 10" fill="none" stroke="#cc0000" stroke-width="0.3"/>
+                </svg>"##;
+                s.set_document(zigzag::document::Document::from_svg(svg, "merge", None).unwrap());
+                s.set_selection(&[0, 1]);
+                s.run_action(crate::commands::Action::MergeRuns);
+            }),
             ("Rotate", |s| {
                 selected(s);
                 s.open_rotate_dialog(None);
