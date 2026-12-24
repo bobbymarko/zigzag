@@ -3726,6 +3726,49 @@ fn narrow_lines(part: Vec<Polyline>, least: f64) -> Vec<(Polyline, bool)> {
         .collect()
 }
 
+/// Closed lines, for stitching that goes once round each and finishes where
+/// it began: the one nearest `at` begun there, the others as they are. At
+/// a point of the line's own if there's one within `keep` of it: a corner
+/// that near would be too close to the line's end to be sewn as one.
+fn begun_at(rings: &[&Polyline], at: P, keep: f64) -> Vec<Polyline> {
+    let mut out: Vec<Polyline> = rings.iter().map(|r| r.to_vec()).collect();
+    let round = |r: &Polyline| -> Polyline {
+        let mut round = r.clone();
+        if round.first() != round.last() {
+            round.extend(r.first().copied());
+        }
+        round
+    };
+    let Some((i, along)) = rings
+        .iter()
+        .map(|r| nearest_along(&round(r), at))
+        .enumerate()
+        .min_by(|a, b| a.1.0.total_cmp(&b.1.0))
+        .map(|(i, (_, along))| (i, along))
+    else {
+        return out;
+    };
+    let mut ring = round(&out[i]);
+    // (The side it's on, from its point `k`: `t` of the way along.)
+    let (mut k, mut left) = (0, along);
+    while k + 2 < ring.len() && left > ring[k].dist(ring[k + 1]) {
+        left -= ring[k].dist(ring[k + 1]);
+        k += 1;
+    }
+    let long = ring[k].dist(ring[k + 1]);
+    ring.pop();
+    let n = ring.len();
+    if left.min(long - left) <= keep {
+        ring.rotate_left(if left <= long - left { k } else { (k + 1) % n });
+    } else {
+        let begin = ring[k].lerp(ring[(k + 1) % n], left / long);
+        ring.rotate_left((k + 1) % n);
+        ring.insert(0, begin);
+    }
+    out[i] = ring;
+    out
+}
+
 /// Appliqué: placement line, stop, tack-down, stop, cover; or placement
 /// line, stop, cover, where there's no tack-down.
 fn applique_runs(
@@ -3752,9 +3795,20 @@ fn applique_runs(
             .map(|r| Piece::ring(running(r, true, mm(2.5), 1)))
             .collect()
     });
+    // With an end point, the tack-down and the cover go round the ring it's
+    // on from there and back to it. (Each is begun afresh after a stop, so
+    // it can begin anywhere. Begun at the outline's first point, it would
+    // go on from there to the end point straight across the piece.)
+    let end = p.end.and_then(|t| outline_at(&shape.geometry, t));
+    let begun = |keep: f64| -> Vec<Polyline> {
+        match end {
+            Some(e) => begun_at(&closed, e, keep),
+            None => closed.iter().map(|r| r.to_vec()).collect(),
+        }
+    };
     // A line of prongs on each ring's edge, pointing into the piece.
     let prongs = |v: bool, spacing: f64, width: f64| -> Vec<Piece> {
-        closed
+        begun(mm(spacing) / 2.0)
             .iter()
             .map(|r| {
                 let side = prongs_inward(rings, rule, r);
@@ -3785,7 +3839,7 @@ fn applique_runs(
                 even: false,
                 rows: None,
             };
-            closed
+            begun(1.0)
                 .iter()
                 .map(|r| {
                     Piece::fixed(satin::column(
@@ -3843,11 +3897,13 @@ fn applique_runs(
             // placement line and the tack-down stay on it, where the fabric is
             // cut, and the cover's underlay goes with the cover.)
             let at = p.applique_position_pct() / 100.0;
-            closed
+            let begun = begun(1.0);
+            let begun: Vec<&Polyline> = begun.iter().collect();
+            begun
                 .iter()
                 .map(|r| {
                     Piece::fixed(satin::column(
-                        &satin::rails_from_centerline_at(r, true, w, ring_position(&closed, r, at)),
+                        &satin::rails_from_centerline_at(r, true, w, ring_position(&begun, r, at)),
                         &cover_params,
                     ))
                 })
@@ -13610,6 +13666,68 @@ mod tests {
         }
         // (Going to the nearest column each time: 3, 3, 2, 0, 2 and 0.)
         assert!(cuts.iter().sum::<usize>() <= 2, "{cuts:?} cuts, {} with no end point", whole.trim_count());
+    }
+
+    /// An appliqué's cover goes once round its edge from its end point and
+    /// back to it: never round from the outline's first point, and then
+    /// straight across the piece of fabric to the end point.
+    #[test]
+    fn an_applique_finishes_at_its_end_point_round_its_edge() {
+        use crate::params::{AppliqueCover, AppliqueStep};
+        let ring = |r: f64, turns: bool| -> Polyline {
+            let mut ring: Polyline = (0..72)
+                .map(|k| {
+                    let a = std::f64::consts::TAU * k as f64 / 72.0;
+                    P::new(250.0 + r * a.cos(), 250.0 + r * a.sin())
+                })
+                .collect();
+            if turns {
+                ring.reverse();
+            }
+            ring
+        };
+        let shapes = [
+            ("a square", vec![rect(0.0, 0.0, 400.0, 400.0)]),
+            ("a ring", vec![ring(250.0, false), ring(100.0, true)]),
+        ];
+        let covers = [None, Some(AppliqueCover::E), Some(AppliqueCover::V)];
+        let steps = [None, Some(AppliqueStep::TackDown), Some(AppliqueStep::Cover)];
+        for (what, rings) in &shapes {
+            let on_edge = |p: P| rings.iter().map(|r| dist_to_ring(r, p)).fold(f64::INFINITY, f64::min);
+            for (cover, step) in covers.iter().flat_map(|&c| steps.iter().map(move |&s| (c, s))) {
+                let mut sh = shape(Geometry::Fill { rings: rings.clone(), rule: FillRule::EvenOdd }, Kind::Applique, [0; 3]);
+                (sh.params.applique_cover, sh.params.step) = (cover, step);
+                // (Its runs, the thread cut between them: a ring's two edges.)
+                let last_layer = |sh: &Shape| -> (Vec<Polyline>, usize) {
+                    let d = plan("p", &[sh.clone()], &PlanOptions::default());
+                    (d.blocks.last().unwrap().runs.iter().map(|r| r.pts.clone()).collect(), d.trim_count())
+                };
+                let count = |runs: &[Polyline]| runs.iter().map(Vec::len).sum::<usize>();
+                // (E and V stitches hold the piece down themselves.)
+                if step == Some(AppliqueStep::TackDown) && sh.params.applique_tack().is_none() {
+                    continue;
+                }
+                let (whole, cuts) = last_layer(&sh);
+                // (At its corners, just past one, and partway along.)
+                for t in [0.0, 0.1, 0.25, 0.253, 0.4, 0.62, 0.9] {
+                    for start in [None, Some(0.8)] {
+                        let mut sh = sh.clone();
+                        (sh.params.start, sh.params.end) = (start, Some(t));
+                        let end = end_point(&sh).unwrap();
+                        let (runs, now) = last_layer(&sh);
+                        let case = format!("{what}, {cover:?} {step:?}, {start:?} to {t}");
+                        let last = *runs.last().unwrap().last().unwrap();
+                        assert!(last.dist(end) < 20.0, "{case}: ends at {last:?}, not {end:?}");
+                        // (No further from the edge than the cover reaches.)
+                        let reach = runs.iter().flat_map(|r| r.windows(2)).map(|w| on_edge(w[0].lerp(w[1], 0.5))).fold(0.0, f64::max);
+                        assert!(reach < 40.0, "{case}: {reach:.0} off the edge");
+                        let (sewn, of) = (count(&runs), count(&whole));
+                        assert!(sewn.abs_diff(of) <= 8, "{case}: {sewn} stitches, {of} with no end point");
+                        assert!(now <= cuts, "{case}: {now} cuts, {cuts} with no end point");
+                    }
+                }
+            }
+        }
     }
 
     /// The piece kept back to end on stays kept back while the others are

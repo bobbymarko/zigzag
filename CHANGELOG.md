@@ -150,7 +150,11 @@
   what you've selected, reaching 3 mm past it all round, and sews it just
   before the design. **Distance**, in the Stitch panel, moves its edge out
   or in, whenever you like.
-- Appliqués in designs you already have sew as before.
+- An appliqué with an **End** point has its edge sewn round from there and
+  back to it. Before, the edge was sewn round from the outline's first
+  point, then a line of stitches went straight across the fabric to the end
+  point.
+- Other appliqués in designs you already have sew as before.
 - **Sew Appliqué Steps Together › One Piece at a Time** stops for each piece
   of fabric, whichever cover it has.
 - The Sequence no longer says **stop** where the machine goes straight on
