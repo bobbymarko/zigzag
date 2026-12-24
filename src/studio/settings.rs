@@ -244,6 +244,12 @@ pub struct Prefs {
     /// Snap to other objects and the hoop while dragging (View › Smart
     /// Guides, ⌘U): kept the same way.
     pub smart_guides: bool,
+    /// Smart Guides for the Pen and Curvature tools (Settings › General):
+    /// kept the same way.
+    pub pen_smart_guides: bool,
+    /// Snap to the grid for the Pen and Curvature tools (Settings ›
+    /// General): kept the same way.
+    pub pen_grid: bool,
     /// Whether the pointer takes hold of the connections the thread is
     /// carried between objects by (View › Editable Connections) and of a
     /// selected fill's direction line or arrow (View › Editable Stitch
@@ -321,6 +327,8 @@ impl Default for Prefs {
             show_sewing_area: false,
             snap_to_grid: true,
             smart_guides: true,
+            pen_smart_guides: true,
+            pen_grid: true,
             edit_connections: true,
             edit_direction: true,
             view: KeptView::default(),
@@ -542,6 +550,12 @@ impl Prefs {
         if let Some(on) = v["smart_guides"].as_bool() {
             p.smart_guides = on;
         }
+        if let Some(on) = v["pen_smart_guides"].as_bool() {
+            p.pen_smart_guides = on;
+        }
+        if let Some(on) = v["pen_grid"].as_bool() {
+            p.pen_grid = on;
+        }
         if let Some(on) = v["edit_connections"].as_bool() {
             p.edit_connections = on;
         }
@@ -734,6 +748,8 @@ impl Prefs {
         v["snap_to_grid"] = self.snap_to_grid.into();
         v["show_sewing_area"] = self.show_sewing_area.into();
         v["font_preview_share"] = self.font_preview_share.into();
+        v["pen_smart_guides"] = self.pen_smart_guides.into();
+        v["pen_grid"] = self.pen_grid.into();
         v["view"] = self.view.to_json();
         if let Some(dir) = path.parent() {
             let _ = std::fs::create_dir_all(dir);
@@ -2294,6 +2310,21 @@ impl Studio {
             tr("More, at the bottom of a panel, has the rest. The Compact layout always keeps its less used settings there."),
         );
 
+        group(ui, tr("Pen and Curvature"), false);
+        row(ui, tr("Smart Guides"), |ui, _| {
+            ui.checkbox(
+                &mut prefs.pen_smart_guides,
+                tr("Snap to guides and other objects"),
+            );
+        });
+        row(ui, tr("Grid"), |ui, _| {
+            ui.checkbox(&mut prefs.pen_grid, tr("Snap to the grid"));
+        });
+        note(
+            ui,
+            tr("These settings apply to the Pen and Curvature tools only; other tools keep their snapping."),
+        );
+
         if !THEMES {
             group(ui, tr("Appearance"), false);
             row(ui, tr("Theme"), |ui, _| {
@@ -3478,6 +3509,58 @@ mod tests {
     }
 
     #[test]
+    fn pen_and_curvature_snapping_toggles_are_in_general_settings() {
+        use egui::accesskit::Toggled;
+        use egui_kittest::kittest::{NodeT, Queryable};
+        let dir = std::env::temp_dir().join(format!("zigzag-pen-snap-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let file = dir.join("settings.json");
+        std::fs::write(&file, r#"{"pen_smart_guides":true,"pen_grid":true}"#).unwrap();
+        let mut s = crate::app::Studio::with_file(None, None);
+        s.prefs = Prefs::load_from(Some(file.clone()));
+        s.open_settings(Section::General);
+        let mut h = egui_kittest::Harness::builder()
+            .with_size(egui::vec2(1360.0, 860.0))
+            .build_ui_state(
+                |ui, s: &mut crate::app::Studio| s.frame(ui),
+                s,
+            );
+        h.run_steps(5);
+        h.get_by_label("Snap to guides and other objects").scroll_to_me();
+        h.run_steps(20);
+        assert_eq!(
+            h.get_by_label("Snap to guides and other objects").accesskit_node().toggled(),
+            Some(Toggled::True)
+        );
+        assert_eq!(
+            h.get_by_label("Snap to the grid").accesskit_node().toggled(),
+            Some(Toggled::True)
+        );
+        h.get_by_label("Snap to guides and other objects").click();
+        h.run_steps(4);
+        assert!(!h.state().prefs.pen_smart_guides && h.state().prefs.pen_grid);
+        assert_eq!(
+            h.get_by_label("Snap to guides and other objects").accesskit_node().toggled(),
+            Some(Toggled::False)
+        );
+        assert_eq!(
+            h.get_by_label("Snap to the grid").accesskit_node().toggled(),
+            Some(Toggled::True)
+        );
+        let kept = Prefs::load_from(Some(file.clone()));
+        assert!(!kept.pen_smart_guides && kept.pen_grid);
+
+        h.get_by_label("Snap to the grid").scroll_to_me();
+        h.run_steps(20);
+        h.get_by_label("Snap to the grid").click();
+        h.run_steps(4);
+        assert!(!h.state().prefs.pen_smart_guides && !h.state().prefs.pen_grid);
+        let kept = Prefs::load_from(Some(file.clone()));
+        assert!(!kept.pen_smart_guides && !kept.pen_grid);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
     fn settings_are_remembered_and_odd_ones_ignored() {
         let file =
             std::env::temp_dir().join(format!("zigzag-settings-{}.json", std::process::id()));
@@ -3522,6 +3605,10 @@ mod tests {
         p.snap_to_grid = false;
         assert!(p.smart_guides, "smart guides on unless they're turned off");
         p.smart_guides = false;
+        assert!(p.pen_smart_guides, "pen smart guides on unless they're turned off");
+        p.pen_smart_guides = false;
+        assert!(p.pen_grid, "pen grid snapping on unless it's turned off");
+        p.pen_grid = false;
         assert!(p.edit_connections && p.edit_direction, "editable unless they're turned off");
         p.edit_connections = false;
         p.edit_direction = false;
@@ -3569,6 +3656,7 @@ mod tests {
         assert_eq!(odd.ui_size, 100, "a size that isn't offered");
         assert!(odd.gpu);
         assert!(odd.realistic_thread);
+        assert!(odd.pen_smart_guides && odd.pen_grid, "pen snapping on unless turned off");
         assert_eq!(odd.preview_thread_mm, PREVIEW_THREAD_DEFAULT_MM);
         assert_eq!(odd.renderer, RendererChoice::Automatic, "a renderer that isn't offered");
         assert_eq!(odd.agent_port, crate::mcp::DEFAULT_PORT);

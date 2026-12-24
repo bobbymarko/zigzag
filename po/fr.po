@@ -667,7 +667,7 @@ msgstr "Grille"
 msgid "Snap to Grid"
 msgstr "Aligner sur la grille"
 
-#: src/studio/commands.rs
+#: src/studio/commands.rs src/studio/settings.rs
 msgid "Smart Guides"
 msgstr "Repères commentés"
 
@@ -3477,6 +3477,10 @@ msgid_plural "Drag to round these {n} corners."
 msgstr[0] "Faites glisser pour arrondir {n} angle."
 msgstr[1] "Faites glisser pour arrondir ces {n} angles."
 
+#: src/editor/tools/path_edit.rs src/editor/tools/pen.rs
+msgid "Converted the point."
+msgstr "Point converti."
+
 #: src/editor/tools/path_edit.rs
 msgid "Already a corner: drag from it to pull out handles."
 msgstr "C’est déjà un angle : faites glisser depuis lui pour sortir des poignées."
@@ -3522,10 +3526,6 @@ msgid "Deleted {n} point."
 msgid_plural "Deleted {n} points."
 msgstr[0] "{n} point supprimé."
 msgstr[1] "{n} points supprimés."
-
-#: src/editor/tools/path_edit.rs src/editor/tools/pen.rs
-msgid "Converted the point."
-msgstr "Point converti."
 
 #: src/editor/tools/path_text.rs
 msgid "Click a path, or a shape's edge, to put text along it."
@@ -10351,6 +10351,22 @@ msgstr "Désactivé, les panneaux Point et Document affichent les quelques régl
 #: src/studio/settings.rs
 msgid "More, at the bottom of a panel, has the rest. The Compact layout always keeps its less used settings there."
 msgstr "« Plus », en bas d’un panneau, contient les autres. Dans la disposition compacte, les réglages les moins utilisés y sont toujours."
+
+#: src/studio/settings.rs
+msgid "Pen and Curvature"
+msgstr "Stylo et courbure"
+
+#: src/studio/settings.rs
+msgid "Snap to guides and other objects"
+msgstr "Aligner sur les repères et d'autres objets"
+
+#: src/studio/settings.rs
+msgid "Snap to the grid"
+msgstr "Aligner sur la grille"
+
+#: src/studio/settings.rs
+msgid "These settings apply to the Pen and Curvature tools only; other tools keep their snapping."
+msgstr "Ces réglages s'appliquent au stylo et à la courbure uniquement ; les autres outils gardent leur magnétisme."
 
 #: src/studio/settings.rs
 msgid "Theme"

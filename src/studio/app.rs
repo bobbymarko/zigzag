@@ -3872,6 +3872,7 @@ impl Studio {
         if space_down
             && self.ws.space_pan.is_none()
             && self.ws.drag.is_none()
+            && self.ws.marquee.is_none()
             && self.ws.path_edit.drag.is_none()
             && self.ws.view_tools.pen_press.is_none()
         {
@@ -4072,7 +4073,7 @@ impl Studio {
         {
             self.tell_ws();
             let mut overlay = zigzag::editor::overlay::Overlay::default();
-            self.ws.draw_point_editing(&mut self.ed, &mut overlay, rect);
+            self.ws.draw_point_editing(&mut self.ed, &input, &mut overlay, rect);
             canvas::paint_overlay(&painter, overlay);
         }
         if matches!(self.ws.tool, Tool::AddAnchor | Tool::DeleteAnchor) {

@@ -15,6 +15,8 @@ impl Studio {
             grid: (self.ws.view_tools.grid && self.prefs.snap_to_grid)
                 .then(|| crate::view_tools::grid_steps(&self.ws.view).0),
             smart: self.prefs.smart_guides,
+            pen_smart: self.prefs.pen_smart_guides,
+            pen_grid: self.prefs.pen_grid,
             exact: self.teach.acting(),
             free: !self.teach.acting() && self.free_held,
         }

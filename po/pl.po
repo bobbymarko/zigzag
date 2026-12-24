@@ -667,7 +667,7 @@ msgstr "Siatka"
 msgid "Snap to Grid"
 msgstr "Przyciągaj do siatki"
 
-#: src/studio/commands.rs
+#: src/studio/commands.rs src/studio/settings.rs
 msgid "Smart Guides"
 msgstr "Inteligentne linie"
 
@@ -3511,6 +3511,10 @@ msgstr[0] "Przeciągnij, aby zaokrąglić ten {n} narożnik."
 msgstr[1] "Przeciągnij, aby zaokrąglić te {n} narożniki."
 msgstr[2] "Przeciągnij, aby zaokrąglić tych {n} narożników."
 
+#: src/editor/tools/path_edit.rs src/editor/tools/pen.rs
+msgid "Converted the point."
+msgstr "Zamieniono punkt."
+
 #: src/editor/tools/path_edit.rs
 msgid "Already a corner: drag from it to pull out handles."
 msgstr "To już narożnik: przeciągnij z niego, aby wyciągnąć uchwyty."
@@ -3557,10 +3561,6 @@ msgid_plural "Deleted {n} points."
 msgstr[0] "Usunięto {n} punkt."
 msgstr[1] "Usunięto {n} punkty."
 msgstr[2] "Usunięto {n} punktów."
-
-#: src/editor/tools/path_edit.rs src/editor/tools/pen.rs
-msgid "Converted the point."
-msgstr "Zamieniono punkt."
 
 #: src/editor/tools/path_text.rs
 msgid "Click a path, or a shape's edge, to put text along it."
@@ -10484,6 +10484,22 @@ msgstr "Wyłączone: panele Ścieg i Dokument pokazują tylko kilka ustawień po
 #: src/studio/settings.rs
 msgid "More, at the bottom of a panel, has the rest. The Compact layout always keeps its less used settings there."
 msgstr "Pozostałe są pod przyciskiem „Więcej” na dole panelu. W układzie kompaktowym rzadziej używane ustawienia są tam zawsze."
+
+#: src/studio/settings.rs
+msgid "Pen and Curvature"
+msgstr "Pióro i krzywizna"
+
+#: src/studio/settings.rs
+msgid "Snap to guides and other objects"
+msgstr "Przyciągaj do linii i innych obiektów"
+
+#: src/studio/settings.rs
+msgid "Snap to the grid"
+msgstr "Przyciągaj do siatki"
+
+#: src/studio/settings.rs
+msgid "These settings apply to the Pen and Curvature tools only; other tools keep their snapping."
+msgstr "Te ustawienia dotyczą tylko pióra i krzywizny; inne narzędzia nadal przyciągają."
 
 #: src/studio/settings.rs
 msgid "Theme"

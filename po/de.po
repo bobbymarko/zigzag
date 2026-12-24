@@ -665,7 +665,7 @@ msgstr "Raster"
 msgid "Snap to Grid"
 msgstr "Am Raster ausrichten"
 
-#: src/studio/commands.rs
+#: src/studio/commands.rs src/studio/settings.rs
 msgid "Smart Guides"
 msgstr "Smarte Hilfslinien"
 
@@ -3475,6 +3475,10 @@ msgid_plural "Drag to round these {n} corners."
 msgstr[0] "Ziehen rundet diese {n} Ecke ab."
 msgstr[1] "Ziehen rundet diese {n} Ecken ab."
 
+#: src/editor/tools/path_edit.rs src/editor/tools/pen.rs
+msgid "Converted the point."
+msgstr "Punkt umgewandelt."
+
 #: src/editor/tools/path_edit.rs
 msgid "Already a corner: drag from it to pull out handles."
 msgstr "Schon eine Ecke: Zieh davon weg, um Griffe herauszuziehen."
@@ -3520,10 +3524,6 @@ msgid "Deleted {n} point."
 msgid_plural "Deleted {n} points."
 msgstr[0] "{n} Punkt gelöscht."
 msgstr[1] "{n} Punkte gelöscht."
-
-#: src/editor/tools/path_edit.rs src/editor/tools/pen.rs
-msgid "Converted the point."
-msgstr "Punkt umgewandelt."
 
 #: src/editor/tools/path_text.rs
 msgid "Click a path, or a shape's edge, to put text along it."
@@ -10349,6 +10349,22 @@ msgstr "Deaktiviert werden unter „Stich“ und „Dokument“ nur Einstellunge
 #: src/studio/settings.rs
 msgid "More, at the bottom of a panel, has the rest. The Compact layout always keeps its less used settings there."
 msgstr "„Mehr“ unten in einem Bedienfeld zeigt die übrigen. In der kompakten Anordnung liegen selten genutzte Einstellungen immer dort."
+
+#: src/studio/settings.rs
+msgid "Pen and Curvature"
+msgstr "Stift und Kurvatur"
+
+#: src/studio/settings.rs
+msgid "Snap to guides and other objects"
+msgstr "An Hilfslinien und anderen Objekten einrasten"
+
+#: src/studio/settings.rs
+msgid "Snap to the grid"
+msgstr "Am Raster einrasten"
+
+#: src/studio/settings.rs
+msgid "These settings apply to the Pen and Curvature tools only; other tools keep their snapping."
+msgstr "Diese Einstellungen gelten nur für Stift und Kurvatur; andere Werkzeuge rasten weiter ein."
 
 #: src/studio/settings.rs
 msgid "Theme"

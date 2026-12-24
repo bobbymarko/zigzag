@@ -667,7 +667,7 @@ msgstr "グリッド"
 msgid "Snap to Grid"
 msgstr "グリッドにスナップ"
 
-#: src/studio/commands.rs
+#: src/studio/commands.rs src/studio/settings.rs
 msgid "Smart Guides"
 msgstr "スマートガイド"
 
@@ -3443,6 +3443,10 @@ msgid "Drag to round this {n} corner."
 msgid_plural "Drag to round these {n} corners."
 msgstr[0] "ドラッグでこの {n} 個の角を丸めます。"
 
+#: src/editor/tools/path_edit.rs src/editor/tools/pen.rs
+msgid "Converted the point."
+msgstr "ポイントを切り換えました。"
+
 #: src/editor/tools/path_edit.rs
 msgid "Already a corner: drag from it to pull out handles."
 msgstr "すでにコーナーです：ドラッグしてハンドルを引き出します。"
@@ -3487,10 +3491,6 @@ msgstr "選択するポイントを減らしてください。開いたパスに
 msgid "Deleted {n} point."
 msgid_plural "Deleted {n} points."
 msgstr[0] "{n} 個のポイントを削除しました。"
-
-#: src/editor/tools/path_edit.rs src/editor/tools/pen.rs
-msgid "Converted the point."
-msgstr "ポイントを切り換えました。"
 
 #: src/editor/tools/path_text.rs
 msgid "Click a path, or a shape's edge, to put text along it."
@@ -10218,6 +10218,22 @@ msgstr "オフにすると、ステッチパネルと書類パネルには多く
 #: src/studio/settings.rs
 msgid "More, at the bottom of a panel, has the rest. The Compact layout always keeps its less used settings there."
 msgstr "残りの設定は、パネル下部の「もっと見る」にあります。コンパクトレイアウトでは、あまり使わない設定は常にそこにあります。"
+
+#: src/studio/settings.rs
+msgid "Pen and Curvature"
+msgstr "ペンと曲率"
+
+#: src/studio/settings.rs
+msgid "Snap to guides and other objects"
+msgstr "ガイドや他のオブジェクトにスナップ"
+
+#: src/studio/settings.rs
+msgid "Snap to the grid"
+msgstr "グリッドにスナップ"
+
+#: src/studio/settings.rs
+msgid "These settings apply to the Pen and Curvature tools only; other tools keep their snapping."
+msgstr "これらの設定はペンと曲率ツールにのみ適用されます。他のツールのスナップは変わりません。"
 
 #: src/studio/settings.rs
 msgid "Theme"

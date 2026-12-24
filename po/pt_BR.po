@@ -667,7 +667,7 @@ msgstr "Grade"
 msgid "Snap to Grid"
 msgstr "Encaixar na grade"
 
-#: src/studio/commands.rs
+#: src/studio/commands.rs src/studio/settings.rs
 msgid "Smart Guides"
 msgstr "Guias inteligentes"
 
@@ -3477,6 +3477,10 @@ msgid_plural "Drag to round these {n} corners."
 msgstr[0] "Arraste para arredondar este {n} canto."
 msgstr[1] "Arraste para arredondar estes {n} cantos."
 
+#: src/editor/tools/path_edit.rs src/editor/tools/pen.rs
+msgid "Converted the point."
+msgstr "Ponto convertido."
+
 #: src/editor/tools/path_edit.rs
 msgid "Already a corner: drag from it to pull out handles."
 msgstr "Já é um canto: arraste a partir dele para puxar alças."
@@ -3522,10 +3526,6 @@ msgid "Deleted {n} point."
 msgid_plural "Deleted {n} points."
 msgstr[0] "{n} ponto apagado."
 msgstr[1] "{n} pontos apagados."
-
-#: src/editor/tools/path_edit.rs src/editor/tools/pen.rs
-msgid "Converted the point."
-msgstr "Ponto convertido."
 
 #: src/editor/tools/path_text.rs
 msgid "Click a path, or a shape's edge, to put text along it."
@@ -10351,6 +10351,22 @@ msgstr "Desativado, os painéis Ponto e Documento mostram os poucos ajustes de q
 #: src/studio/settings.rs
 msgid "More, at the bottom of a panel, has the rest. The Compact layout always keeps its less used settings there."
 msgstr "“Mais”, na parte de baixo de um painel, traz o restante. Na disposição compacta, os ajustes menos usados ficam sempre ali."
+
+#: src/studio/settings.rs
+msgid "Pen and Curvature"
+msgstr "Caneta e curvatura"
+
+#: src/studio/settings.rs
+msgid "Snap to guides and other objects"
+msgstr "Alinhar às guias e a outros objetos"
+
+#: src/studio/settings.rs
+msgid "Snap to the grid"
+msgstr "Alinhar à grade"
+
+#: src/studio/settings.rs
+msgid "These settings apply to the Pen and Curvature tools only; other tools keep their snapping."
+msgstr "Estas configurações valem apenas para a caneta e a curvatura; as outras ferramentas mantêm o alinhamento."
 
 #: src/studio/settings.rs
 msgid "Theme"

@@ -667,7 +667,7 @@ msgstr "Izgara"
 msgid "Snap to Grid"
 msgstr "Izgaraya hizala"
 
-#: src/studio/commands.rs
+#: src/studio/commands.rs src/studio/settings.rs
 msgid "Smart Guides"
 msgstr "Akıllı Kılavuzlar"
 
@@ -3477,6 +3477,10 @@ msgid_plural "Drag to round these {n} corners."
 msgstr[0] "Bu {n} köşeyi yuvarlamak için sürükleyin."
 msgstr[1] "Bu {n} köşeyi yuvarlamak için sürükleyin."
 
+#: src/editor/tools/path_edit.rs src/editor/tools/pen.rs
+msgid "Converted the point."
+msgstr "Nokta dönüştürüldü."
+
 #: src/editor/tools/path_edit.rs
 msgid "Already a corner: drag from it to pull out handles."
 msgstr "Zaten köşe: tutamaç çıkarmak için ondan sürükleyin."
@@ -3522,10 +3526,6 @@ msgid "Deleted {n} point."
 msgid_plural "Deleted {n} points."
 msgstr[0] "{n} nokta silindi."
 msgstr[1] "{n} nokta silindi."
-
-#: src/editor/tools/path_edit.rs src/editor/tools/pen.rs
-msgid "Converted the point."
-msgstr "Nokta dönüştürüldü."
 
 #: src/editor/tools/path_text.rs
 msgid "Click a path, or a shape's edge, to put text along it."
@@ -10351,6 +10351,22 @@ msgstr "Kapalıyken Dikiş ve Belge panelleri çoğu tasarımın gerektirdiği b
 #: src/studio/settings.rs
 msgid "More, at the bottom of a panel, has the rest. The Compact layout always keeps its less used settings there."
 msgstr "Diğerleri, panelin altındaki “Daha fazla” düğmesindedir. Sıkışık yerleşimde az kullanılan ayarlar her zaman oradadır."
+
+#: src/studio/settings.rs
+msgid "Pen and Curvature"
+msgstr "Kalem ve eğri"
+
+#: src/studio/settings.rs
+msgid "Snap to guides and other objects"
+msgstr "Kılavuzlara ve diğer nesnelere hizala"
+
+#: src/studio/settings.rs
+msgid "Snap to the grid"
+msgstr "Izgaraya hizala"
+
+#: src/studio/settings.rs
+msgid "These settings apply to the Pen and Curvature tools only; other tools keep their snapping."
+msgstr "Bu ayarlar yalnızca kalem ve eğri için geçerlidir; diğer araçlar yaslamaya devam eder."
 
 #: src/studio/settings.rs
 msgid "Theme"

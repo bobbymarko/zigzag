@@ -490,14 +490,31 @@ impl Targets {
 /// points go exactly where they're put (a lesson's teacher drawing point
 /// by point: a pull to something nearby would put its shape off the
 /// picture it's drawn over).
-#[derive(Clone, Copy, Debug, Default, PartialEq)]
+#[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Guides {
     pub grid: Option<f64>,
     pub smart: bool,
+    /// Smart guides on for the Pen and Curvature tools.
+    pub pen_smart: bool,
+    /// Grid snapping on for the Pen and Curvature tools.
+    pub pen_grid: bool,
     pub exact: bool,
     /// The key that frees a dragged point is held: it goes where the
     /// pointer is, caught by nothing.
     pub free: bool,
+}
+
+impl Default for Guides {
+    fn default() -> Self {
+        Guides {
+            grid: None,
+            smart: false,
+            pen_smart: true,
+            pen_grid: true,
+            exact: false,
+            free: false,
+        }
+    }
 }
 
 /// Project onto nearby ruler guides. Prefer a crossing within reach;
@@ -565,7 +582,9 @@ impl Workspace {
     }
 
     /// Snap a drawn or dragged point: to the grid when it's showing, else to
-    /// smart guides (when on). The guides are drawn by `draw_snap`.
+    /// smart guides (when on). The guides are drawn by `draw_snap`. Settings
+    /// › General › Pen and Curvature can turn each of the two off for those
+    /// two tools.
     pub fn snap_point(&self, p: P, from: Option<P>, constrain: bool, extra: &[P]) -> P {
         let guides = self.guides();
         if guides.exact && matches!(self.tool, Tool::Curvature | Tool::Pen) {
@@ -574,7 +593,13 @@ impl Workspace {
                 _ => p,
             };
         }
-        if guides.smart && !self.view_tools.hide_guides && !self.snap.ruler_guides.is_empty() {
+        let plain = match (constrain, from) {
+            (true, Some(a)) => bezier::constrain_45(a, p),
+            _ => p,
+        };
+        let pen = matches!(self.tool, Tool::Curvature | Tool::Pen);
+        let smart = guides.smart && (!pen || guides.pen_smart);
+        if smart && !self.view_tools.hide_guides && !self.snap.ruler_guides.is_empty() {
             let ray = from.filter(|_| constrain).map(|a| {
                 let v = bezier::constrain_45(a, p) - a;
                 crate::document::Guide { origin: a, angle: v.y.atan2(v.x).to_degrees() }
@@ -586,18 +611,14 @@ impl Workspace {
                 return q;
             }
         }
-        if guides.grid.is_some() {
+        if guides.grid.is_some() && (!pen || guides.pen_grid) {
             let q = self.snap_to_grid(p);
             return match (constrain, from) {
                 (true, Some(a)) => bezier::constrain_45(a, q),
                 _ => q,
             };
         }
-        let plain = match (constrain, from) {
-            (true, Some(a)) => bezier::constrain_45(a, p),
-            _ => p,
-        };
-        if !guides.smart {
+        if !smart {
             return plain;
         }
         let Some(t) = &self.snap.targets else {

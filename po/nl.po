@@ -667,7 +667,7 @@ msgstr "Raster"
 msgid "Snap to Grid"
 msgstr "Uitlijnen op raster"
 
-#: src/studio/commands.rs
+#: src/studio/commands.rs src/studio/settings.rs
 msgid "Smart Guides"
 msgstr "Slimme hulplijnen"
 
@@ -3477,6 +3477,10 @@ msgid_plural "Drag to round these {n} corners."
 msgstr[0] "Sleep om deze {n} hoek af te ronden."
 msgstr[1] "Sleep om deze {n} hoeken af te ronden."
 
+#: src/editor/tools/path_edit.rs src/editor/tools/pen.rs
+msgid "Converted the point."
+msgstr "Punt omgezet."
+
 #: src/editor/tools/path_edit.rs
 msgid "Already a corner: drag from it to pull out handles."
 msgstr "Al een hoek: sleep ervandaan om grepen uit te trekken."
@@ -3522,10 +3526,6 @@ msgid "Deleted {n} point."
 msgid_plural "Deleted {n} points."
 msgstr[0] "{n} punt verwijderd."
 msgstr[1] "{n} punten verwijderd."
-
-#: src/editor/tools/path_edit.rs src/editor/tools/pen.rs
-msgid "Converted the point."
-msgstr "Punt omgezet."
 
 #: src/editor/tools/path_text.rs
 msgid "Click a path, or a shape's edge, to put text along it."
@@ -10351,6 +10351,22 @@ msgstr "Uit: de panelen Steek en Document tonen de paar instellingen die de mees
 #: src/studio/settings.rs
 msgid "More, at the bottom of a panel, has the rest. The Compact layout always keeps its less used settings there."
 msgstr "‘Meer’, onder aan een paneel, bevat de rest. In de compacte indeling staan minder gebruikte instellingen daar altijd."
+
+#: src/studio/settings.rs
+msgid "Pen and Curvature"
+msgstr "Pen en kromming"
+
+#: src/studio/settings.rs
+msgid "Snap to guides and other objects"
+msgstr "Aan hulplijnen en andere objecten koppelen"
+
+#: src/studio/settings.rs
+msgid "Snap to the grid"
+msgstr "Aan het raster koppelen"
+
+#: src/studio/settings.rs
+msgid "These settings apply to the Pen and Curvature tools only; other tools keep their snapping."
+msgstr "Deze instellingen gelden alleen voor de pen en kromming; andere gereedschappen blijven uitlijnen."
 
 #: src/studio/settings.rs
 msgid "Theme"

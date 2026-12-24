@@ -664,7 +664,7 @@ msgstr ""
 msgid "Snap to Grid"
 msgstr ""
 
-#: src/studio/commands.rs
+#: src/studio/commands.rs src/studio/settings.rs
 msgid "Smart Guides"
 msgstr ""
 
@@ -3474,6 +3474,10 @@ msgid_plural "Drag to round these {n} corners."
 msgstr[0] ""
 msgstr[1] ""
 
+#: src/editor/tools/path_edit.rs src/editor/tools/pen.rs
+msgid "Converted the point."
+msgstr ""
+
 #: src/editor/tools/path_edit.rs
 msgid "Already a corner: drag from it to pull out handles."
 msgstr ""
@@ -3519,10 +3523,6 @@ msgid "Deleted {n} point."
 msgid_plural "Deleted {n} points."
 msgstr[0] ""
 msgstr[1] ""
-
-#: src/editor/tools/path_edit.rs src/editor/tools/pen.rs
-msgid "Converted the point."
-msgstr ""
 
 #: src/editor/tools/path_text.rs
 msgid "Click a path, or a shape's edge, to put text along it."
@@ -10346,6 +10346,22 @@ msgstr ""
 
 #: src/studio/settings.rs
 msgid "More, at the bottom of a panel, has the rest. The Compact layout always keeps its less used settings there."
+msgstr ""
+
+#: src/studio/settings.rs
+msgid "Pen and Curvature"
+msgstr ""
+
+#: src/studio/settings.rs
+msgid "Snap to guides and other objects"
+msgstr ""
+
+#: src/studio/settings.rs
+msgid "Snap to the grid"
+msgstr ""
+
+#: src/studio/settings.rs
+msgid "These settings apply to the Pen and Curvature tools only; other tools keep their snapping."
 msgstr ""
 
 #: src/studio/settings.rs

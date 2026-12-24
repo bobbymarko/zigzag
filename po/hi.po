@@ -667,7 +667,7 @@ msgstr "ग्रिड"
 msgid "Snap to Grid"
 msgstr "ग्रिड पर स्नैप करें"
 
-#: src/studio/commands.rs
+#: src/studio/commands.rs src/studio/settings.rs
 msgid "Smart Guides"
 msgstr "स्मार्ट गाइड"
 
@@ -3477,6 +3477,10 @@ msgid_plural "Drag to round these {n} corners."
 msgstr[0] "यह {n} कोना गोल करने के लिए ड्रैग करें।"
 msgstr[1] "ये {n} कोने गोल करने के लिए ड्रैग करें।"
 
+#: src/editor/tools/path_edit.rs src/editor/tools/pen.rs
+msgid "Converted the point."
+msgstr "पॉइंट बदला गया।"
+
 #: src/editor/tools/path_edit.rs
 msgid "Already a corner: drag from it to pull out handles."
 msgstr "यह पहले से कोना है: हैंडल निकालने के लिए इससे ड्रैग करें।"
@@ -3522,10 +3526,6 @@ msgid "Deleted {n} point."
 msgid_plural "Deleted {n} points."
 msgstr[0] "{n} पॉइंट हटाया गया।"
 msgstr[1] "{n} पॉइंट हटाए गए।"
-
-#: src/editor/tools/path_edit.rs src/editor/tools/pen.rs
-msgid "Converted the point."
-msgstr "पॉइंट बदला गया।"
 
 #: src/editor/tools/path_text.rs
 msgid "Click a path, or a shape's edge, to put text along it."
@@ -10351,6 +10351,22 @@ msgstr "बंद होने पर स्टिच और डॉक्यू�
 #: src/studio/settings.rs
 msgid "More, at the bottom of a panel, has the rest. The Compact layout always keeps its less used settings there."
 msgstr "बाकी सब पैनल के नीचे “और” में है। कॉम्पैक्ट लेआउट कम इस्तेमाल होने वाली सेटिंग हमेशा वहीं रखता है।"
+
+#: src/studio/settings.rs
+msgid "Pen and Curvature"
+msgstr "पेन और कर्वेचर"
+
+#: src/studio/settings.rs
+msgid "Snap to guides and other objects"
+msgstr "गाइड और अन्य वस्तुओं पर स्नैप करें"
+
+#: src/studio/settings.rs
+msgid "Snap to the grid"
+msgstr "ग्रिड पर स्नैप करें"
+
+#: src/studio/settings.rs
+msgid "These settings apply to the Pen and Curvature tools only; other tools keep their snapping."
+msgstr "ये सेटिंग्स केवल पेन और कर्वेचर पर लागू होती हैं; अन्य टूल की स्नैपिंग पहले जैसी रहती है।"
 
 #: src/studio/settings.rs
 msgid "Theme"
