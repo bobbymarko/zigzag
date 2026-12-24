@@ -10140,7 +10140,13 @@ fn sewn_toward(piece: &Piece, turned: bool, to: P, min_stitch: f64) -> Option<(P
     // (Along the middle of its rows: of the pieces a long stitch is split
     // into, the middles would go from side to side.)
     let rows: Polyline = ends.iter().map(|&k| pts[k]).collect();
-    let way = along_middle(&rows, at, rows.len() - 2, min_stitch);
+    let middle = along_middle(&rows, at, rows.len() - 2, min_stitch);
+    // (To the middle and from it, half the column's width each, in stitches
+    // no longer than those along it.)
+    let (from, far) = (pts[ends[at]], pts[pts.len() - 1]);
+    let mut way: Polyline = middle.first().map_or(Vec::new(), |&m| between(from, m).collect());
+    way.extend(&middle);
+    way.extend(middle.last().into_iter().flat_map(|&m| between(m, far)));
     let mut whole = Piece::fixed(pts.clone());
     whole.column = Some((c, t != turned));
     whole.under = (under, 0);
@@ -10148,19 +10154,38 @@ fn sewn_toward(piece: &Piece, turned: bool, to: P, min_stitch: f64) -> Option<(P
     Some(turned_back(&whole, ends[at], way, min_stitch))
 }
 
+/// The points a straight way from `a` to `b` is split at, neither of them
+/// among them, for no stitch along it to be longer than [`SPLIT_RUN`].
+fn between(a: P, b: P) -> impl Iterator<Item = P> {
+    let n = (a.dist(b) / SPLIT_RUN - 1e-6).ceil().max(1.0) as usize;
+    (1..n).map(move |k| a.lerp(b, k as f64 / n as f64))
+}
+
+/// How far off a column a point may be and still be on it, for the thread
+/// to go in under its stitches from there (see [`lead_down`]).
+const ON_COLUMN: f64 = 5.0;
+
 /// The thread from `from`, a point partway along a column, down its middle
 /// to `to`, where it's sewn from: under the column, which is still to be
-/// sewn. `None` where `from` is beside that end.
+/// sewn. `None` where `from` is beside that end, or isn't on this column (a
+/// start point on another one of the same satin, bare cloth between them).
 fn lead_down(rails: &Rails, from: P, to: P, min_stitch: f64) -> Option<Polyline> {
-    let middle: Polyline = satin::pairs(rails, 5.0).into_iter().map(|(a, b)| a.lerp(b, 0.5)).collect();
-    let nearest = |p: P| (0..middle.len()).min_by(|&a, &b| middle[a].dist(p).total_cmp(&middle[b].dist(p)));
-    let (i, j) = (nearest(from)?, nearest(to)?);
+    let across = satin::pairs(rails, 5.0);
+    let off = |&(a, b): &(P, P)| dist_to_segment(from, a, b);
+    let i = (0..across.len()).min_by(|&a, &b| off(&across[a]).total_cmp(&off(&across[b])))?;
+    if off(&across[i]) > ON_COLUMN {
+        return None;
+    }
+    let middle: Polyline = across.iter().map(|(a, b)| a.lerp(*b, 0.5)).collect();
+    let j = (0..middle.len()).min_by(|&a, &b| middle[a].dist(to).total_cmp(&middle[b].dist(to)))?;
     let mut way: Polyline = if i <= j { middle[i..=j].to_vec() } else { middle[j..=i].iter().rev().copied().collect() };
     if crate::geom::polyline_length(&way) < THROUGH_PART {
         return None;
     }
     way[0] = from;
     let mut way = crate::geom::stitch_along(&way, SPLIT_RUN, 2.0);
+    let last = way[way.len() - 1];
+    way.extend(between(last, to));
     short_of(&mut way, to, min_stitch);
     Some(way)
 }
@@ -14079,6 +14104,56 @@ mod tests {
                         .unwrap();
                     assert!(moved <= 2, "{case}: {moved} top stitches aren't where they were");
                     assert!(pts.len() < wholes[0].len() + 60, "{case}: {} stitches", pts.len());
+                }
+            }
+        }
+    }
+
+    /// A wide satin's end point partway along it: the thread goes from its
+    /// edge to its middle, and from the middle to its far end, in stitches as
+    /// short as the rest. One of half its width would catch and pull.
+    #[test]
+    fn the_way_along_a_wide_satin_has_no_long_stitches() {
+        let longest = |sh: &Shape| {
+            let d = plan("p", &[sh.clone()], &PlanOptions::default());
+            layered(&d).windows(2).map(|w| w[0].0.dist(w[1].0)).fold(0.0, f64::max)
+        };
+        for width in [120.0, 240.0] {
+            for underlay in [true, false] {
+                let mut sh = shape(fill(rect(0.0, 0.0, width, 800.0)), Kind::Satin, [0; 3]);
+                sh.params.underlay = Some(underlay);
+                let whole = longest(&sh).max(SPLIT_RUN);
+                for (start, end) in [(None, Some(0.3)), (Some(0.3), None), (Some(0.3), Some(0.7)), (Some(0.9), Some(0.2))] {
+                    let mut sh = sh.clone();
+                    (sh.params.start, sh.params.end) = (start, end);
+                    let now = longest(&sh);
+                    assert!(now <= whole + 1.0, "{width} wide, underlay {underlay}, {start:?} to {end:?}: {now}, {whole} without");
+                }
+            }
+        }
+    }
+
+    /// Two bars in one satin, the start point on one of them and the other
+    /// sewn first: the thread is cut between them, not led across the cloth.
+    #[test]
+    fn a_start_point_on_another_column_leads_nowhere() {
+        let bars = [rect(0.0, 0.0, 40.0, 400.0), rect(300.0, 170.0, 30.0, 60.0)];
+        let near = [rect(0.0, 0.0, 40.0, 400.0), rect(100.0, 170.0, 40.0, 60.0)];
+        for rings in [&bars, &near] {
+            let sh = shape(Geometry::Fill { rings: rings.to_vec(), rule: FillRule::NonZero }, Kind::Satin, [0; 3]);
+            for k in 0..20 {
+                for end in [None, Some(0.7)] {
+                    let mut sh = sh.clone();
+                    sh.params.start = Some(k as f64 / 20.0);
+                    sh.params.end = end;
+                    let d = plan("p", &[sh], &PlanOptions::default());
+                    // (The gap's own middle, a millimetre and more from both.)
+                    let bare = |p: P| {
+                        p.x > 50.0 && p.x < rings[1][0].x.min(rings[1][2].x) - 10.0
+                    };
+                    let sewn = d.blocks.iter().flat_map(|b| &b.runs).flat_map(|r| r.pts.windows(2));
+                    let across: Vec<_> = sewn.filter(|w| (0..=8).any(|t| bare(w[0].lerp(w[1], t as f64 / 8.0)))).collect();
+                    assert!(across.is_empty(), "{rings:?} from {k}/20 to {end:?}: {across:?}");
                 }
             }
         }
