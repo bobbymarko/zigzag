@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.28 — unreleased
+## 0.1.28 — 2026-12-24
 
 Happy holidays, and thank you to everyone who contributed to this release:
 Maarten Thomassen, Pedro Henrique, Steven Horner and wesleydanieell.
