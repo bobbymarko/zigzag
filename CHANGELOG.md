@@ -272,6 +272,11 @@
 - **Outline Stroke**, **Create Outlines**, **Release Compound Path** and a
   line changed to a fill keep their place in the same way.
 
+### Offset Path and Pathfinder
+
+- Straight sides stay straight on shapes whose corners all turn alike, such
+  as a hexagon or an octagon. They bulged outward.
+
 ## 0.1.27 — 2026-12-21
 
 ### Gradients

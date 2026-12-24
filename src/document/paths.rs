@@ -1647,7 +1647,7 @@ impl Document {
                     None => out.extend(part),
                 }
             }
-            let path = bezier::from_rings(&out, RESULT_TOL);
+            let path = bezier::from_flowing_rings(&out, RESULT_TOL);
             if narrowed && !path.is_empty() {
                 edits.push((i, path));
             }

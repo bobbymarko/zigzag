@@ -556,6 +556,17 @@ pub fn join(drawn: &[Anchor], target: &SubPath, at_start: bool) -> SubPath {
 /// the rest is fitted with as few cubics as keep within `tol` of the ring.
 /// With `tol` 0 the rings are kept exactly, as corner points.
 pub fn from_rings(rings: &[Vec<P>], tol: f64) -> BezPath {
+    fitted(rings, tol, fit_ring)
+}
+
+/// The same, a side that runs on into a curve drawn as part of the curve.
+/// For a stroke's edges, where points thin out along one that hardly bends:
+/// kept straight there, it's a stroke that swells and narrows.
+pub fn from_flowing_rings(rings: &[Vec<P>], tol: f64) -> BezPath {
+    fitted(rings, tol, |r, tol| fit_outline(r, true, tol, 40.0))
+}
+
+fn fitted(rings: &[Vec<P>], tol: f64, fit: impl Fn(&[P], f64) -> Option<SubPath>) -> BezPath {
     rings
         .iter()
         .filter(|r| r.len() >= 3)
@@ -566,11 +577,83 @@ pub fn from_rings(rings: &[Vec<P>], tol: f64) -> BezPath {
                     closed: true,
                 });
             }
-            fit_outline(r, true, tol, 40.0)
+            fit(r, tol)
         })
         .filter(|sp| sp.anchors.len() >= 2)
         .collect()
 }
+
+/// How far (design units) a side between two turns may stand off the curve
+/// through them, for the two to be points along a curve. More, and it's a
+/// straight side: flattening leaves far less.
+const SIDE_STANDS_OFF: f64 = 1.0;
+
+/// `ring` as a smooth path, its straight sides kept straight (see
+/// [`fit_outline`] for the rest).
+///
+/// A curve is only held to the points it's fitted to. A hexagon turns as
+/// evenly from point to point as a flattened circle, with six points to say
+/// it isn't one: its sides came out bulging, by nearly as much again as an
+/// appliqué's distance.
+fn fit_ring(ring: &[P], tol: f64) -> Option<SubPath> {
+    let mut ring = ring.to_vec();
+    ring.dedup_by(|a, b| a.dist(*b) <= 1e-9);
+    while ring.len() > 1 && ring[0].dist(ring[ring.len() - 1]) <= 1e-9 {
+        ring.pop();
+    }
+    let n = ring.len();
+    if n < 3 {
+        return None;
+    }
+    let turn = |i: usize| -> f64 {
+        let (a, p, b) = (ring[(i + n - 1) % n], ring[i], ring[(i + 1) % n]);
+        match (unit(p - a), unit(b - p)) {
+            (Some(u), Some(w)) => u.dot(w).clamp(-1.0, 1.0).acos(),
+            _ => 0.0,
+        }
+    };
+    let turns: Vec<f64> = (0..n).map(turn).collect();
+    // (An arc that turns this much from one end of a side to the other
+    // rises from it by an eighth of that times its length.)
+    let long = |i: usize| ring[i % n].dist(ring[(i + 1) % n]);
+    let straight = |i: usize| {
+        // Ends at a corner, or where an arc's steps begin: a large arc's
+        // own are all as long, and none turns as far as a corner.
+        let ends = |turn: f64, next: usize| turn > STEP_TURNS || long(i) > 3.0 * long(next);
+        let (from, to) = (turns[i], turns[(i + 1) % n]);
+        ends(from, i + n - 1) && ends(to, i + 1) && long(i) * from.max(to) / 8.0 > SIDE_STANDS_OFF
+    };
+    let sides: Vec<usize> = (0..n).filter(|&i| straight(i)).collect();
+    let Some(&first) = sides.first() else {
+        return fit_outline(&ring, true, tol, 40.0);
+    };
+    let along = |i: usize| (ring[(i + 1) % n] - ring[i % n]).norm();
+    let mut cubics: Vec<[P; 4]> = Vec::new();
+    for (k, &side) in sides.iter().enumerate() {
+        let (a, b) = (ring[side], ring[(side + 1) % n]);
+        cubics.push([a, a, b, b]);
+        // What's between this side and the next, leaving the one and coming
+        // to the other the way they go where that's all but how it lies.
+        let next = sides.get(k + 1).copied().unwrap_or(first + n);
+        let run: Vec<P> = (side + 1..=next).map(|i| ring[i % n]).collect();
+        let goes_on = |way: P, i: usize| Some(way).filter(|w| w.dot(along(i)) > SIDE_GOES_ON);
+        let ends = [goes_on(along(side), side + 1), goes_on(along(next), next + n - 1)];
+        if let Some(curve) = fit_outline_from(&run, false, tol, 40.0, ends) {
+            cubics.extend(curve.segments().into_iter().map(|(a, b)| curve.cubic(a, b)));
+        }
+    }
+    let sp = anchors_from_cubics(&cubics, true);
+    (sp.anchors.len() >= 2).then_some(sp)
+}
+
+/// The most (radians, 26 degrees) one step of a large arc turns from the
+/// last: see [`crate::boolean::offset_round`].
+const STEP_TURNS: f64 = 0.45;
+
+/// How near a curve's direction where it meets a straight side is the side's
+/// own (a cosine: 16 degrees, more than half a step of an arc), for the one
+/// to run smoothly into the other.
+const SIDE_GOES_ON: f64 = 0.96;
 
 /// Fewer points, smooth curves (Illustrator's Simplify): each subpath is
 /// refitted within `tol`, keeping the corners sharper than 30°, and never
@@ -1779,6 +1862,12 @@ fn anchors_from_cubics(cubics: &[[P; 4]], closed: bool) -> SubPath {
 /// that stands out from its neighbours', or any over 75°); between them, as
 /// few cubics as keep within `tol`; straight runs become lines.
 pub fn fit_outline(pts: &[P], closed: bool, tol: f64, corner_deg: f64) -> Option<SubPath> {
+    fit_outline_from(pts, closed, tol, corner_deg, [None; 2])
+}
+
+/// The same, where an open one is known to set off and arrive the ways
+/// `ends` go.
+fn fit_outline_from(pts: &[P], closed: bool, tol: f64, corner_deg: f64, ends: [Option<P>; 2]) -> Option<SubPath> {
     let mut v: Vec<P> = Vec::with_capacity(pts.len());
     for &p in pts {
         if v.last().is_none_or(|q: &P| q.dist(p) > 1e-9) {
@@ -1885,7 +1974,8 @@ pub fn fit_outline(pts: &[P], closed: bool, tol: f64, corner_deg: f64) -> Option
         cuts.push(n - 1);
         cuts.dedup();
         for w in cuts.windows(2) {
-            fit_run(&v[w[0]..=w[1]], None, None, &mut cubics);
+            let ways = [ends[0].filter(|_| w[0] == 0), ends[1].filter(|_| w[1] == n - 1)];
+            fit_run(&v[w[0]..=w[1]], ways[0], ways[1], &mut cubics);
         }
     }
     let sp = anchors_from_cubics(&cubics, closed);
@@ -3253,6 +3343,71 @@ mod tests {
                 .min(((p - P::new(60.0, 0.0)).len() - 100.0).abs())
         });
         assert!(dev < 0.6, "{dev}");
+    }
+
+    /// However evenly a shape's corners turn, its sides stay straight: moved
+    /// out with rounded corners too.
+    #[test]
+    fn even_corners_are_not_taken_for_a_curve() {
+        for n in 3..=16 {
+            for r in [30.0, 100.0, 400.0] {
+                let ring: Vec<P> = (0..n)
+                    .map(|k| std::f64::consts::TAU * k as f64 / n as f64)
+                    .map(|a| P::new(a.cos(), a.sin()) * r)
+                    .collect();
+                let off = |by: f64| {
+                    let ring = &ring;
+                    move |p: P| {
+                        let to = (0..n).map(|k| segment_dist(p, ring[k], ring[(k + 1) % n])).fold(f64::INFINITY, f64::min);
+                        (to - by).abs()
+                    }
+                };
+                // (Fifteen sides and more turn no further than an arc's steps.)
+                if n < 14 {
+                    let path = from_rings(std::slice::from_ref(&ring), 0.5);
+                    let dev = max_dev(&path, off(0.0));
+                    assert!(dev < 1.1, "{n} sides, {r} across: {dev} off");
+                    if r > 50.0 && n <= 9 {
+                        assert_eq!(path[0].anchors.len(), n, "{r} across");
+                    }
+                }
+                for by in [10.0, 30.0, 100.0, 200.0] {
+                    let out = crate::boolean::offset_round(std::slice::from_ref(&ring), crate::geom::FillRule::NonZero, by);
+                    // (Rounded in steps, a little inside the true arc.)
+                    let steps = out[0].iter().zip(out[0].iter().cycle().skip(1)).map(|(a, b)| off(by)(a.lerp(*b, 0.5)));
+                    let steps = steps.fold(0.0, f64::max);
+                    let path = from_rings(&out, 0.5);
+                    let dev = max_dev(&path, off(by));
+                    assert!(dev < steps + 1.5, "{n} sides, {r} across, {by} out: {dev} off, {steps} before");
+                    // A side and an arc, a side and an arc.
+                    if r > 50.0 && n <= 6 {
+                        assert_eq!(path[0].anchors.len(), 2 * n, "{n} sides, {r} across, {by} out: {:?}", path[0]);
+                    }
+                }
+            }
+        }
+    }
+
+    /// Nor are the sides of a star, which run from the arc round each point
+    /// into a corner.
+    #[test]
+    fn a_star_moved_out_keeps_its_sides() {
+        for (points, inner) in [(5, 80.0), (5, 120.0), (8, 150.0), (12, 170.0)] {
+            let ring: Vec<P> = (0..2 * points)
+                .map(|k| (std::f64::consts::PI * k as f64 / points as f64, if k % 2 == 0 { 200.0 } else { inner }))
+                .map(|(a, r)| P::new(a.cos(), a.sin()) * r)
+                .collect();
+            for by in [10.0, 30.0, 60.0] {
+                let off = |p: P| {
+                    let n = ring.len();
+                    ((0..n).map(|k| segment_dist(p, ring[k], ring[(k + 1) % n])).fold(f64::INFINITY, f64::min) - by).abs()
+                };
+                let out = crate::boolean::offset_round(std::slice::from_ref(&ring), crate::geom::FillRule::NonZero, by);
+                let dev = max_dev(&from_rings(&out, 0.5), off);
+                // (An arc's steps are up to 0.3 inside it.)
+                assert!(dev < 0.7, "{points} points in to {inner}, {by} out: {dev} off");
+            }
+        }
     }
 
     #[test]
