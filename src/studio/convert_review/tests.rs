@@ -410,6 +410,28 @@ fn an_undone_reading_never_claims_the_next_object() {
     assert!(s.ed.names.iter().any(|n| n == "newobject"));
 }
 
+/// The same where an agent's turn is put back, not undone: the objects it
+/// made are gone, and what's added next isn't one of them.
+#[test]
+fn a_reverted_turns_reading_never_claims_the_next_object() {
+    use serde_json::json;
+    let mut s = Studio::with_file(Some(LEMON.into()), None);
+    told(&s.run_tool_caught("make_editable", &json!({})));
+    s.begin_turn("closer".into(), 0);
+    told(&s.run_tool_caught("set_part", &json!({"part":8, "read_as":"original"})));
+    let id = s.review.turns[0].id;
+    s.turn_action(crate::review::TurnAction::Revert(id));
+    let svg = "<svg xmlns='http://www.w3.org/2000/svg'><rect id='newobject' width='20' height='20'/><rect id='another' x='30' width='20' height='20'/></svg>";
+    told(&s.run_tool_caught("add_svg", &json!({"svg": svg})));
+    let before = s.ed.doc.shapes.len();
+    let part = s.run_tool_caught("compare_original", &json!({"part":8, "picture":false}));
+    assert!(!format!("{part:?}").contains("newobject"), "{part:?}");
+    let _ = s.run_tool_caught("set_part", &json!({"part":8, "read_as":"zigzag"}));
+    for name in ["newobject", "another"] {
+        assert!(s.ed.names.iter().any(|n| n == name), "{name} was taken for part 8, of {before}");
+    }
+}
+
 #[test]
 fn an_agent_marks_a_part_as_right() {
     use serde_json::json;
