@@ -173,7 +173,7 @@
 - Thanks to Maarten Thomassen for the covers, tack-downs, steps and Add
   Appliqué Around.
 
-### Run and Blanket
+### Run, Blanket and Couching
 
 - A **Blanket** stitch with an **End** point stays on its own line all the
   way there. Around a closed shape it's sewn from that point and back to it.
@@ -183,6 +183,11 @@
   over. With a **Start** point too, a closed one goes round from there, then
   on by the shorter way to the end. Letters in a single-line font go back
   along their strokes.
+- **Couching** with an **End** point no longer lays yarn straight across the
+  shape to it. A closed line goes round from that point and back to it. An
+  open one finishes at the end nearer the point, as going back over yarn
+  catches it on the foot. A shape filled with yarn ends where its
+  **Sequence** does.
 
 ### Sewing order
 

@@ -3703,11 +3703,17 @@ fn blanket_pieces(shape: &Shape, geometry: &Geometry) -> Vec<Piece> {
 /// fill it) a group of its own, sewn the way it was
 /// drawn, as its triangles point that way. The machine stops before each:
 /// the yarn is threaded through the foot and laid at the line's start.
+///
+/// The line its end point is on comes last: a closed one round from there,
+/// and an open one toward the end nearer it. It goes no further: yarn lies
+/// wherever the needle goes, and going back over it catches on the foot.
+/// (Rows that fill a shape have an order and an end of their own.)
 fn couching_runs(shape: &Shape, geometry: &Geometry, notes: &mut Vec<String>) -> ShapeRuns {
     let p = &shape.params;
     let pitch = mm(p.couching_spacing());
     let w = mm(p.couching_width());
-    let lines: Vec<(Polyline, bool)> = match geometry {
+    let rows = matches!(geometry, Geometry::Fill { .. }) && p.couching_fills();
+    let mut lines: Vec<(Polyline, bool)> = match geometry {
         // Filled: rows of yarn round and round inward, a triangle's width
         // apart, so the triangles of one row meet the next's.
         Geometry::Fill { rings, rule } if p.couching_fills() => {
@@ -3742,6 +3748,18 @@ fn couching_runs(shape: &Shape, geometry: &Geometry, notes: &mut Vec<String>) ->
         Geometry::Fill { rings, .. } => rings.iter().filter(|r| r.len() >= 3).map(|r| (r.clone(), true)).collect(),
         Geometry::Stroke { lines, .. } => lines.iter().map(|(l, c)| (l.clone(), *c)).collect(),
     };
+    if !rows
+        && let Some(e) = end_point(shape)
+        && let Some(last) = nearest_line(&lines, e)
+    {
+        let (mut line, closed) = lines.remove(last);
+        if closed && line.len() >= 3 {
+            line = begun_at(&[&line], e, 1.0).remove(0);
+        } else if nearest_along(&line, e).1 < crate::geom::polyline_length(&line) / 2.0 {
+            line.reverse();
+        }
+        lines.push((line, closed));
+    }
     let groups: Vec<Vec<Piece>> = lines
         .into_iter()
         .map(|(l, c)| crate::stitch::couching::couching(&l, c, pitch, w))
@@ -8466,9 +8484,11 @@ fn plan_shown(name: &str, shapes: &[Shape], opt: &PlanOptions, cache: &mut PlanC
                 }
                 // Finish at the end point: a few stitches on to it. (Not
                 // straight across the rows sewn: round the inside of the
-                // outline instead, where it can go.)
+                // outline instead, where it can go. Nor with yarn, which
+                // would lie all the way there: see [`couching_runs`].)
                 if last_piece
                     && gi == last_group
+                    && shape.params.kind != Some(Kind::Couching)
                     && let Some(e) = end_at
                     && let Some(&q) = pts.last()
                     && solid_ends(q, e)
@@ -14967,6 +14987,75 @@ mod tests {
         let stops: Vec<usize> = (0..ops.len()).filter(|&i| ops[i] == crate::formats::Op::ColorChange).collect();
         assert_eq!(stops.len(), 2);
         assert!(stops.iter().all(|&i| ops[i - 1] == crate::formats::Op::Trim));
+    }
+
+    /// Yarn lies wherever the needle goes, so couching never goes on to its
+    /// end point off its line, nor back over it: a closed line goes round
+    /// from there, and an open one is sewn toward the end nearer it.
+    #[test]
+    fn couching_finishes_by_its_end_point_and_lays_no_more_yarn() {
+        let sq = |at: f64, side: f64| rect(at, at, at + side, at + side);
+        let hole = Geometry::Fill {
+            rings: vec![sq(0.0, 400.0), sq(120.0, 160.0).into_iter().rev().collect()],
+            rule: FillRule::EvenOdd,
+        };
+        let bend: Polyline = (0..=56)
+            .map(|k| {
+                let a = (40.0 + 5.0 * f64::from(k)).to_radians();
+                P::new(200.0 * a.cos(), 200.0 * a.sin())
+            })
+            .collect();
+        let flat = |y: f64| (vec![P::new(0.0, y), P::new(400.0, y)], false);
+        let yarn = |g: Geometry| shape(g, Kind::Couching, [0; 3]);
+        let strokes = |lines| yarn(Geometry::Stroke { lines, width: 5.0 });
+        let shapes = [
+            ("a square", yarn(fill(sq(0.0, 400.0)))),
+            ("a square with a hole", yarn(hole)),
+            ("a closed line", strokes(vec![(sq(0.0, 400.0), true)])),
+            ("a bend", strokes(vec![(bend, false)])),
+            ("a straight line", strokes(vec![flat(0.0)])),
+            ("three lines", strokes(vec![flat(0.0), flat(100.0), flat(200.0)])),
+        ];
+        let blocks = |sh: &Shape| -> Vec<Vec<Polyline>> {
+            let d = plan("t", &[sh.clone()], &PlanOptions::default());
+            d.blocks.iter().map(|b| b.runs.iter().map(|r| r.pts.clone()).collect()).collect()
+        };
+        let long = |b: &[Vec<Polyline>]| b.iter().flatten().map(|r| crate::geom::polyline_length(r)).sum::<f64>();
+        for (what, mut sh) in shapes {
+            let lines: Vec<(Polyline, bool)> = match &sh.geometry {
+                Geometry::Fill { rings, .. } => rings.iter().map(|r| (closed_up(r, true), true)).collect(),
+                Geometry::Stroke { lines, .. } => lines.iter().map(|(l, c)| (closed_up(l, *c), *c)).collect(),
+            };
+            let off = |p: P| lines.iter().map(|(l, _)| nearest_along(l, p).0).fold(f64::INFINITY, f64::min);
+            let whole = blocks(&sh);
+            for t in [0.0, 0.1, 0.25, 0.253, 0.4, 0.62, 0.9, 0.9999] {
+                for start in [None, Some(0.05), Some(0.6)] {
+                    (sh.params.start, sh.params.end) = (start, Some(t));
+                    let end = end_point(&sh).unwrap();
+                    let now = blocks(&sh);
+                    let case = format!("{what}, {start:?} to {t}");
+                    // (The end point is on the first line, or the biggest.)
+                    let (line, closed) = &lines[0];
+                    let by = match closed {
+                        true => end,
+                        false if t < 0.5 => line[0],
+                        false => line[line.len() - 1],
+                    };
+                    let last = *now.last().unwrap().last().unwrap().last().unwrap();
+                    assert!(last.dist(by) <= 3.0, "{case}: ends at {last:?}, not {by:?}");
+                    let strays = now.iter().flatten().flat_map(|r| r.windows(2)).map(|w| off(w[0].lerp(w[1], 0.5))).fold(0.0, f64::max);
+                    assert!(strays < 12.0, "{case}: {strays:.0} off its line");
+                    assert_eq!(now.len(), whole.len(), "{case}: lines of yarn");
+                    assert!((long(&now) - long(&whole)).abs() < 30.0, "{case}: {:.0} of thread, not {:.0}", long(&now), long(&whole));
+                }
+            }
+        }
+        // A shape filled with yarn has its own order, and keeps to it.
+        let mut filled = yarn(fill(sq(0.0, 400.0)));
+        filled.params.border = Some(false);
+        let whole = blocks(&filled);
+        filled.params.end = Some(0.4);
+        assert_eq!(blocks(&filled), whole);
     }
 
     #[test]
