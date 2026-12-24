@@ -1,10 +1,11 @@
 //! Words in a stitch file, read back as text to edit.
 //!
-//! The words themselves are read from a picture of the stitches, by
-//! whatever reader the computer has ([`TextReader`]). The rest is worked
-//! out here: which runs the letters are, the font whose letters have their
-//! outlines, and its size, spacing and place. The text is then sewn, to see
-//! that it comes out as the file does.
+//! The words themselves are read by whatever there is to read them with
+//! ([`TextReaders`]): from the needle points, from a picture of the
+//! stitches, or from both. The rest is worked out here: which runs the
+//! letters are, the font whose letters have their outlines, and its size,
+//! spacing and place. The text is then sewn, to see that it comes out as
+//! the file does.
 use super::*;
 use crate::document::TextSpec;
 use crate::formats::bx::{self, BxFont};
@@ -12,6 +13,9 @@ use crate::geom::{Affine, Bounds, FillRule, affine_apply, affine_mul, translatio
 use std::f64::consts::{FRAC_PI_2, PI, TAU};
 use std::ops::Range;
 use std::sync::{Arc, Mutex};
+
+mod sewn;
+pub use sewn::{Needle, SewnText, StitchReader};
 
 /// Stitches drawn for a [`TextReader`]: a byte a pixel, thread black on
 /// white.
@@ -34,6 +38,14 @@ pub struct SeenText {
 
 /// Reads the text in a picture.
 pub type TextReader<'a> = dyn Fn(&Picture) -> Vec<SeenText> + Sync + 'a;
+
+/// What there is to read words with. With both, what either reads is tried,
+/// and what sews most like the file is what it says.
+#[derive(Clone, Copy, Default)]
+pub struct TextReaders<'a> {
+    pub picture: Option<&'a TextReader<'a>>,
+    pub stitches: Option<&'a StitchReader<'a>>,
+}
 
 /// A line of text found in a stitch file.
 #[derive(Clone, Debug)]
@@ -61,6 +73,14 @@ enum Frame {
 }
 
 impl Frame {
+    /// Over something, or along the bottom of it. None: it's straight.
+    fn bent(&self) -> Option<bool> {
+        match *self {
+            Frame::Line { .. } => None,
+            Frame::Arc { over, .. } => Some(over),
+        }
+    }
+
     fn to(&self, p: P) -> P {
         match *self {
             Frame::Line { at, along } => {
@@ -865,6 +885,8 @@ fn fit(blank: &Document, mut spec: TextSpec, to: &Letters, way: Way) -> Option<F
 struct Lettered {
     runs: Vec<usize>,
     parts: Vec<usize>,
+    /// What's sewn among them that isn't theirs, for each unit that is.
+    others: f64,
 }
 
 impl Lettered {
@@ -910,20 +932,20 @@ fn misread(text: &str, points: bool) -> Vec<String> {
 
 impl Document {
     /// The lines of text among this stitch file's runs, which `trace` read
-    /// as shapes: what `reader` sees in pictures of them, in the font here
-    /// that's most like it. Slow the first time, when the fonts are read.
-    pub fn trace_text(&self, trace: &StitchTrace, reader: &TextReader<'_>) -> Vec<TracedText> {
-        self.trace_text_in(trace, reader, |_| true)
+    /// as shapes: what `readers` read among them, in the font here that's
+    /// most like it. Slow the first time, when the fonts are read.
+    pub fn trace_text(&self, trace: &StitchTrace, readers: TextReaders<'_>) -> Vec<TracedText> {
+        self.trace_text_in(trace, readers, |_| true)
     }
 
     /// The same, in the fonts of the families `among`.
     pub(super) fn trace_text_in(
         &self,
         trace: &StitchTrace,
-        reader: &TextReader<'_>,
+        readers: TextReaders<'_>,
         among: impl Fn(&str) -> bool,
     ) -> Vec<TracedText> {
-        let lines = self.read_lines(trace, reader);
+        let lines = self.read_lines(trace, readers);
         if lines.is_empty() {
             return Vec::new();
         }
@@ -941,15 +963,12 @@ impl Document {
             b.parts.len().cmp(&a.parts.len()).then(l.area.height().total_cmp(&m.area.height()))
         });
         let mut found: Vec<TracedText> = Vec::new();
-        let mut tried: Vec<(&Lettered, Option<bool>)> = Vec::new();
+        let mut tried: Vec<(&Lettered, (Option<bool>, &str))> = Vec::new();
         for (letters, line) in &lines {
             // (Read as straight, and as over and along the bottom of
             // something: whichever its letters fit better. The first of
-            // each.)
-            let way = match line.frame {
-                Frame::Line { .. } => None,
-                Frame::Arc { over, .. } => Some(over),
-            };
+            // each, for each thing it's read as.)
+            let way = (line.frame.bent(), line.guesses[0].as_str());
             let before = tried.iter().any(|(t, w)| if t.parts == letters.parts { *w == way } else { t.shares(letters) });
             if before {
                 continue;
@@ -982,8 +1001,8 @@ impl Document {
         out
     }
 
-    /// Every line `reader` sees, and the runs it's among.
-    fn read_lines(&self, trace: &StitchTrace, reader: &TextReader<'_>) -> Vec<(Range<usize>, Line)> {
+    /// Every line `readers` read, and the runs it's among.
+    fn read_lines(&self, trace: &StitchTrace, readers: TextReaders<'_>) -> Vec<(Range<usize>, Line)> {
         // Text goes round the middle of a badge: of a circle in it, or
         // of all of it.
         let all = svg::shapes_bounds(&self.shapes);
@@ -1001,10 +1020,17 @@ impl Document {
                 continue;
             }
             let look = |frame: Frame, runs: &[&[P]]| -> Vec<Line> {
-                let Some(drawn) = Drawn::of(runs, frame, 2400.0) else {
-                    return Vec::new();
-                };
-                reader(&drawn.picture).into_iter().filter(|s| s.sure >= SEEN).filter_map(|s| drawn.line(s)).collect()
+                let mut out = Vec::new();
+                if let Some(read) = readers.picture
+                    && let Some(drawn) = Drawn::of(runs, frame, 2400.0)
+                {
+                    let seen = read(&drawn.picture).into_iter().filter(|s| s.sure >= SEEN);
+                    out.extend(seen.filter_map(|s| drawn.line(s)));
+                }
+                if let Some(read) = readers.stitches {
+                    out.extend(sewn::lines(runs, frame, read));
+                }
+                out
             };
             let straight = look(Frame::Line { at: P::default(), along: P::new(1.0, 0.0) }, &runs);
             // And round what it bends round itself, on its own.
@@ -1073,13 +1099,13 @@ impl Document {
                 others += sewn;
             }
         }
-        (others < 0.1 * theirs).then_some(Lettered { runs, parts })
+        (others < 0.1 * theirs).then(|| Lettered { runs, parts, others: others / theirs })
     }
 
     /// `line` set as text in the font most like it.
     fn set_line(
         &self,
-        Lettered { runs, parts }: &Lettered,
+        Lettered { runs, parts, others }: &Lettered,
         line: &Line,
         blank: &Document,
         faces: &[Face],
@@ -1176,7 +1202,11 @@ impl Document {
                 _ => break,
             }
         }
-        self.sew_line(best, runs, parts.clone(), blank)
+        let mut t = self.sew_line(best, runs, parts.clone(), blank)?;
+        // (Half a letter's worth of something else among them: a letter that
+        // was missed.)
+        t.sure &= others * (count(&t.spec.text) as f64) < 0.4;
+        Some(t)
     }
 
     /// The text that fits, stitched as the file's letters are.
@@ -1227,9 +1257,15 @@ impl Document {
         let near = apart.difference <= 0.2 && apart.bare <= 0.1 && apart.turned <= 0.15 && apart.breaks <= 3 * letters;
         // (Two or three letters can look like something that isn't any.)
         let alike = fit.alike >= SURE + 0.3 / (letters * letters).max(1) as f64;
-        let sure = letters > 1 && ((same && fit.alike >= 0.9 * SURE) || (alike && near && !stitched));
+        let sure = letters > 1 && !only_bars(&spec.text) && ((same && fit.alike >= 0.9 * SURE) || (alike && near && !stitched));
         Some(TracedText { parts, spec, doc, alike: fit.alike, apart, sure })
     }
+}
+
+/// Every letter of `text` is one bar, so any few lines side by side in a
+/// drawing look like it, and sew like it too.
+fn only_bars(text: &str) -> bool {
+    text.chars().all(|c| c.is_whitespace() || "Il1iıíìîïÍÌÎÏİ!.:;'’-".contains(c))
 }
 
 /// How many letters `text` has.

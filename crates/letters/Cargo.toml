@@ -1,0 +1,23 @@
+[package]
+name = "zigzag-letters"
+version.workspace = true
+# (The reader's own files are in this edition.)
+edition = "2021"
+rust-version.workspace = true
+license.workspace = true
+publish = false
+description = "Reads lettering from needle points, with the StitchLetter model"
+
+[features]
+# Run the model with tract on a Mac too, to compare the two.
+tract = ["dep:tract-onnx"]
+
+[dependencies]
+anyhow.workspace = true
+serde_json.workspace = true
+tract-onnx = { version = "0.23", optional = true }
+
+# Apple's own matrix product runs it there (src/net.rs), 20 MB smaller.
+# Elsewhere tract is in the studio already, for Remove Background.
+[target.'cfg(not(target_vendor = "apple"))'.dependencies]
+tract-onnx = "0.23"

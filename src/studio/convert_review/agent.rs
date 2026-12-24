@@ -62,13 +62,13 @@ impl Studio {
             // (Being read already, it's waited for.)
             let read = match self.convert.job.take() {
                 Some(job) => job.recv().unwrap_or_else(|_| Err("internal error".into())),
-                None => read_file(self.ed.doc.clone(), self.convert.reader()),
+                None => read_file(self.ed.doc.clone(), self.convert.readers()),
             }
             .and_then(|r| {
                 if unchanged(&r.raw, &self.ed.doc) {
                     Ok(r)
                 } else {
-                    read_file(self.ed.doc.clone(), self.convert.reader())
+                    read_file(self.ed.doc.clone(), self.convert.readers())
                 }
             });
             match read {

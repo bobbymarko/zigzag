@@ -40,6 +40,11 @@ install -Dm644 "$packaging_dir/AppIcon-512.png" "$share/icons/hicolor/512x512/ap
 # The lettering fonts that come with ZigZag, beside the programs.
 mkdir "$work/$name/fonts"
 cp "$source_dir/fonts/fonts.json" "$source_dir"/fonts/*.ttf "$work/$name/fonts/"
+# The model that reads letters in stitch files, if it's here. (A tag from
+# before 0.1.28 has none.)
+if [[ -f "$source_dir/packaging/letters.sh" ]]; then
+    bash "$source_dir/packaging/letters.sh" --share "$work/$name"
+fi
 # Record the exact paths before anyone puts their own files beside them.
 (
     cd "$work/$name"

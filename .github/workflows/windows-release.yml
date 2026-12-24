@@ -147,6 +147,12 @@ jobs:
           "name=$name"   | Out-File -FilePath $env:GITHUB_OUTPUT -Append
           "stage=$stage" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
 
+      # (A tag from before 0.1.28 has none.)
+      - name: Add the model that reads letters, if it's here
+        if: hashFiles('packaging/letters.sh') != ''
+        shell: bash
+        run: bash packaging/letters.sh --share "dist/${{ steps.stage.outputs.name }}"
+
       - name: Sign in to Azure
         if: vars.AZURE_SIGNING_ACCOUNT != ''
         uses: azure/login@v3

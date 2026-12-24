@@ -17,7 +17,7 @@ mod primitive;
 mod text;
 use columns::Column;
 use primitive::Primitive;
-pub use text::{Picture, SeenText, TextReader, TracedText};
+pub use text::{Needle, Picture, SeenText, SewnText, StitchReader, TextReader, TextReaders, TracedText};
 
 #[derive(Clone)]
 enum Drawing {

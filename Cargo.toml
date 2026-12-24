@@ -67,6 +67,8 @@ zigzag-studio-ui = { path = "crates/studio-ui", optional = true }
 # Finding a ZigZag Connect on this network, and with connect-direct
 # sending to it directly, sealed end to end.
 zigzag-ecp = { path = "crates/ecp", optional = true, default-features = false }
+# Reading the words in a stitch file, for Make Editable.
+zigzag-letters = { path = "crates/letters", optional = true }
 
 anyhow.workspace = true
 base64 = { workspace = true, optional = true }
@@ -161,7 +163,7 @@ connect-direct = ["gui-gl", "zigzag-ecp/sealed"]
 gui = ["gui-gl", "wgpu"]
 gui-gl = [
     "editor", "dep:zigzag-matte", "zigzag-core/gui-gl", "dep:zigzag-studio-ui", "zigzag-studio-ui/gui-gl",
-    "dep:zigzag-ecp", "dep:base64", "dep:flate2", "dep:resvg", "dep:serde", "dep:serde_json",
+    "dep:zigzag-ecp", "dep:zigzag-letters", "dep:base64", "dep:flate2", "dep:resvg", "dep:serde", "dep:serde_json",
     "dep:ttf-parser", "dep:usvg", "dep:vectorcraft-trace", "dep:png", "dep:gif",
     "dep:eframe", "dep:sys-locale", "dep:rfd", "dep:windows-sys", "dep:sha2", "dep:raw-window-handle", "dep:tiny_http", "dep:portable-pty",
     "dep:objc2", "dep:objc2-app-kit", "dep:objc2-foundation",
@@ -179,6 +181,10 @@ opt-level = 3
 opt-level = 3
 
 [profile.dev.package.kurbo]
+opt-level = 3
+
+# (And so is reading letters.)
+[profile.dev.package.zigzag-letters]
 opt-level = 3
 
 [profile.release]

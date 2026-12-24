@@ -6673,6 +6673,7 @@ dependencies = [
  "zigzag-core",
  "zigzag-ecp",
  "zigzag-editor",
+ "zigzag-letters",
  "zigzag-matte",
  "zigzag-mcp",
  "zigzag-studio-ui",
@@ -6740,6 +6741,15 @@ dependencies = [
  "pollster 1.0.3",
  "serde_json",
  "zigzag-core",
+]
+
+[[package]]
+name = "zigzag-letters"
+version = "0.1.28"
+dependencies = [
+ "anyhow",
+ "serde_json",
+ "tract-onnx",
 ]
 
 [[package]]

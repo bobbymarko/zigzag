@@ -12,11 +12,13 @@
   and broken into columns where the file breaks them.
 - A file sewn finer than usual keeps its shortest stitch (0.2 mm), so the
   edges of its fills stay as smooth as they were.
-- On a Mac, letters come back as text. ZigZag reads the words, finds the
-  font they were set in among the fonts on your computer, BX fonts too,
-  and puts real text in the letters' place when it sews as the file does.
-  Type to change it. If no font matches, the letters stay shapes, and you
-  can still choose text in the closest font.
+- Letters come back as text. ZigZag reads the words, finds the font they
+  were set in among the fonts on your computer, BX fonts too, and puts
+  real text in the letters' place when it sews as the file does. Type to
+  change it. If no font matches, the letters stay shapes, and you can still
+  choose text in the closest font. The words are read on your computer by
+  StitchLetter, a small model that comes with ZigZag. Your design isn't
+  sent anywhere.
 - Parts that ZigZag isn't sure of are marked. Click a marker to read that
   part as a fill, as satin, or as its original stitches. **Side by Side**
   and **Differences** compare the design with the file it came from.

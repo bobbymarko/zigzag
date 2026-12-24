@@ -1,25 +1,70 @@
-//! The words in a picture of stitches, read by the computer's own text
-//! reader: Vision on a Mac. (There's none to count on elsewhere yet, so
-//! letters stay shapes there.)
+//! The words in a stitch file, read on this computer: from its needle
+//! points by StitchLetter, a small model that comes with the app, and on a
+//! Mac from a picture of them too, by Vision. (Each reads some that the
+//! other doesn't.) With neither here, letters stay shapes.
 
+use super::Readers;
+use std::path::PathBuf;
+use std::sync::{LazyLock, Mutex, PoisonError};
+use zigzag::document::{Needle, SewnText};
+#[cfg(target_os = "macos")]
 use zigzag::document::{Picture, SeenText};
+use zigzag::geom::P;
+use zigzag_letters::Engine;
 
-/// Whether there's a reader here.
-pub(super) fn here() -> bool {
+/// What there is here to read words with.
+pub(super) fn here() -> Readers {
+    #[allow(unused_mut)]
+    let mut readers = Readers { picture: None, stitches: model().map(|_| stitches as _) };
     #[cfg(target_os = "macos")]
-    return objc2::runtime::AnyClass::get(c"VNRecognizeTextRequest").is_some();
-    #[cfg(not(target_os = "macos"))]
-    false
+    if objc2::runtime::AnyClass::get(c"VNRecognizeTextRequest").is_some() {
+        readers.picture = Some(picture);
+    }
+    readers
 }
 
-pub(super) fn read(picture: &Picture) -> Vec<SeenText> {
-    #[cfg(target_os = "macos")]
-    return vision(picture).unwrap_or_default();
-    #[cfg(not(target_os = "macos"))]
-    {
-        let _ = picture;
-        Vec::new()
-    }
+/// StitchLetter's model, a file with its own license: in the Mac app's
+/// Resources, or beside the program elsewhere; in a debug build, the source
+/// tree's. A copy of ZigZag built from its source comes without it.
+fn model() -> Option<PathBuf> {
+    let exe = std::env::current_exe().ok()?;
+    let by_exe = exe.parent()?;
+    #[allow(unused_mut)]
+    let mut places = vec![by_exe.join("../Resources/letters"), by_exe.join("letters")];
+    // (Not in a release build: that would name the folder it was built in.)
+    #[cfg(debug_assertions)]
+    places.push(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("letters"));
+    places.into_iter().map(|p| p.join("stitchletter.onnx")).find(|p| p.is_file())
+}
+
+/// The lines of text StitchLetter reads in needle points.
+fn stitches(needles: &[Needle]) -> Vec<SewnText> {
+    // (Kept once it's read: it's 3 MB.)
+    static ENGINE: LazyLock<Option<Mutex<Engine>>> = LazyLock::new(|| {
+        let engine = Engine::load(&model()?).inspect_err(|e| eprintln!("StitchLetter: {e:#}"));
+        engine.ok().map(Mutex::new)
+    });
+    let Some(engine) = &*ENGINE else {
+        return Vec::new();
+    };
+    // (One reading that fails loses its own words, not all the others'. The
+    // engine keeps nothing from it.)
+    let read = || engine.lock().unwrap_or_else(PoisonError::into_inner).read(needles).ok();
+    let read = zigzag::design::caught(read).ok().flatten();
+    read.unwrap_or_default()
+        .into_iter()
+        .map(|l| SewnText {
+            guesses: l.guesses,
+            baseline: l.baseline.iter().map(|p| P::new(p[0], p[1])).collect(),
+            points: l.points,
+        })
+        .collect()
+}
+
+/// The text Vision reads in a picture.
+#[cfg(target_os = "macos")]
+fn picture(picture: &Picture) -> Vec<SeenText> {
+    vision(picture).unwrap_or_default()
 }
 
 #[cfg(target_os = "macos")]
@@ -60,7 +105,6 @@ fn vision(picture: &Picture) -> Option<Vec<SeenText>> {
         runtime::{AnyClass, AnyObject},
     };
     use objc2_foundation::{NSArray, NSData, NSError, NSString};
-    use zigzag::geom::P;
 
     let png = png(picture)?;
     let (w, h) = (picture.width as f64, picture.height as f64);

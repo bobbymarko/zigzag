@@ -461,7 +461,7 @@ fn letters_become_text_and_can_be_shapes_again() {
     use serde_json::json;
     let path = worded();
     let mut s = Studio::with_file(Some(path.clone()), None);
-    s.convert.reader = Some(oliver);
+    s.convert.readers.picture = Some(oliver);
     let undo = s.ed.undo.len();
     let all = told(&s.run_tool("make_editable", &json!({})));
     assert_eq!(s.ed.undo.len(), undo + 1, "one step to undo");
@@ -510,8 +510,8 @@ fn letters_become_text_and_can_be_shapes_again() {
 fn text_no_font_matches_is_offered_and_stays_shapes() {
     let path = worded();
     let mut s = Studio::with_file(Some(path.clone()), None);
-    s.convert.reader = Some(oliver);
-    let mut read = read_file(s.ed.doc.clone(), s.convert.reader()).unwrap();
+    s.convert.readers.picture = Some(oliver);
+    let mut read = read_file(s.ed.doc.clone(), s.convert.readers()).unwrap();
     read.text[0].sure = false;
     s.convert.read = Some(read);
     s.convert_now();
@@ -525,18 +525,32 @@ fn text_no_font_matches_is_offered_and_stays_shapes() {
     let _ = std::fs::remove_file(path);
 }
 
-/// The Mac's own reader, on stitches. (Run by hand: a build machine may
-/// have no reader.)
-#[test]
-#[ignore]
-fn this_computer_reads_words_in_stitches() {
-    assert!(reader::here());
+fn reads_oliver(readers: Readers) {
     let path = worded();
     let raw = Document::open(&path).unwrap();
-    let read = read_file(raw, Some(reader::read)).unwrap();
+    let read = read_file(raw, readers).unwrap();
     let _ = std::fs::remove_file(path);
     assert_eq!(read.text.len(), 1);
     assert_eq!((read.text[0].spec.text.as_str(), read.text[0].sure), ("OLIVER", true));
+}
+
+/// StitchLetter, wherever its model is. (It isn't in the public source, so
+/// a build machine hasn't got it.)
+#[test]
+fn stitchletter_reads_words_in_stitches() {
+    let stitches = reader::here().stitches;
+    if stitches.is_some() {
+        reads_oliver(Readers { stitches, ..Default::default() });
+    }
+}
+
+/// The Mac's own reader. (Run by hand: a build machine may have none.)
+#[test]
+#[ignore]
+fn this_computer_reads_words_in_pictures() {
+    let picture = reader::here().picture;
+    assert!(picture.is_some());
+    reads_oliver(Readers { picture, ..Default::default() });
 }
 
 #[test]

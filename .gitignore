@@ -1,5 +1,8 @@
 target/
 dist/
+# StitchLetter and its license, which aren't in the public source
+# (packaging/letters.sh).
+/letters/
 .DS_Store
 .env
 .env.*

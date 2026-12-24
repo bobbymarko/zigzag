@@ -93,6 +93,8 @@ cp packaging/windows/README.txt "$stage/"
 # The lettering fonts that come with ZigZag, beside the programs.
 mkdir -p "$stage/fonts"
 cp fonts/fonts.json fonts/*.ttf "$stage/fonts/"
+# The model that reads letters in stitch files, if it's here.
+bash packaging/letters.sh "$stage"
 echo "Built $stage"
 
 if [[ -n "$dest" ]]; then

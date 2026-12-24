@@ -17,7 +17,10 @@ use crate::theme::{pal, pal_ui, space};
 use eframe::egui::{self, Color32, Pos2, Rect, Sense, Stroke, Vec2};
 use std::sync::{Arc, mpsc};
 use zigzag::design::Design;
-use zigzag::document::{self, Document, Doubt, Picture, Reading, SeenText, StitchTrace, TRACE_CELL as CELL, TracedText};
+use zigzag::document::{
+    self, Document, Doubt, Needle, Picture, Reading, SeenText, SewnText, StitchTrace, TRACE_CELL as CELL, TextReaders,
+    TracedText,
+};
 use zigzag::geom::{Bounds, P};
 use zigzag::i18n::tr;
 use zigzag::params::Kind;
@@ -74,8 +77,13 @@ struct Read {
     text: Vec<TracedText>,
 }
 
-/// What reads the words in a picture of stitches.
-type Reader = fn(&Picture) -> Vec<SeenText>;
+/// What reads the words in a stitch file: in a picture of the stitches, and
+/// in the needle points themselves.
+#[derive(Clone, Copy, Default)]
+struct Readers {
+    picture: Option<fn(&Picture) -> Vec<SeenText>>,
+    stitches: Option<fn(&[Needle]) -> Vec<SewnText>>,
+}
 
 /// How a part is read.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -138,20 +146,20 @@ pub struct ConvertReview {
     /// The turn the agent's on is for this (its button in the Review bar).
     asked: bool,
     #[cfg(test)]
-    reader: Option<Reader>,
+    readers: Readers,
 }
 
 impl ConvertReview {
     /// What there is here to read words with.
     #[cfg(not(test))]
-    fn reader(&self) -> Option<Reader> {
-        reader::here().then_some(reader::read as Reader)
+    fn readers(&self) -> Readers {
+        reader::here()
     }
 
     /// (A test says what's read: not every computer can.)
     #[cfg(test)]
-    fn reader(&self) -> Option<Reader> {
-        self.reader
+    fn readers(&self) -> Readers {
+        self.readers
     }
 }
 
@@ -183,15 +191,18 @@ fn unchanged(was: &Document, now: &Document) -> bool {
             .all(|(a, b)| a.uid == b.uid && a.color == b.color && a.params == b.params)
 }
 
-/// The stitch file `raw` read as artwork, its words by `reader`.
-fn read_file(raw: Document, reader: Option<Reader>) -> Result<Box<Read>, String> {
+/// The stitch file `raw` read as artwork, its words by `readers`.
+fn read_file(raw: Document, readers: Readers) -> Result<Box<Read>, String> {
     let read = zigzag::design::caught(|| -> anyhow::Result<Box<Read>> {
         let trace = raw.trace_stitches()?;
         let original = Arc::new(raw.plan());
         // (Without its words it's as good as it was: letters are shapes.)
-        let text = reader
-            .and_then(|r| zigzag::design::caught(|| raw.trace_text(&trace, &r)).ok())
-            .unwrap_or_default();
+        let (picture, stitches) = (readers.picture, readers.stitches);
+        let readers = TextReaders {
+            picture: picture.as_ref().map(|r| r as _),
+            stitches: stitches.as_ref().map(|r| r as _),
+        };
+        let text = zigzag::design::caught(|| raw.trace_text(&trace, readers)).unwrap_or_default();
         Ok(Box::new(Read { raw, original, trace, text }))
     });
     match read {
@@ -262,10 +273,10 @@ impl Studio {
     fn convert_start(&mut self, ctx: &egui::Context) {
         let (tx, rx) = mpsc::channel();
         let raw = self.ed.doc.clone();
-        let reader = self.convert.reader();
+        let readers = self.convert.readers();
         let ctx = ctx.clone();
         let started = std::thread::Builder::new().name("zigzag-trace".into()).spawn(move || {
-            let _ = tx.send(read_file(raw, reader));
+            let _ = tx.send(read_file(raw, readers));
             ctx.request_repaint();
         });
         self.convert.read = None;

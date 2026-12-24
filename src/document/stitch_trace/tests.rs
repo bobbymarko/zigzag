@@ -681,7 +681,102 @@ fn lettered(spec: &TextSpec) -> (Document, Document) {
 
 fn text_of(file: &Document, says: &TextReader<'_>, more: &str) -> Vec<TracedText> {
     let t = file.trace_stitches().unwrap();
-    file.trace_text_in(&t, says, |f| BUNDLED.contains(&f) || f == more)
+    file.trace_text_in(&t, by(says), |f| BUNDLED.contains(&f) || f == more)
+}
+
+/// Read from pictures alone.
+fn by<'a>(picture: &'a TextReader<'a>) -> TextReaders<'a> {
+    TextReaders { picture: Some(picture), stitches: None }
+}
+
+/// All the needle points of a piece, said to be `text` on a level line.
+fn all_say(n: &[Needle], text: &str) -> Vec<SewnText> {
+    let of = |v: fn(&Needle) -> i32| n.iter().map(v).fold((i32::MAX, i32::MIN), |(a, b), v| (a.min(v), b.max(v)));
+    let ((left, right), (_, foot)) = (of(|p| p.0), of(|p| p.1));
+    let baseline = [left, right].map(|x| P::new(x as f64, foot as f64)).to_vec();
+    vec![SewnText { guesses: vec![text.into()], baseline, points: vec![0..n.len()] }]
+}
+
+#[test]
+fn letters_read_from_needle_points_become_text() {
+    for arc in [0.0, 60.0] {
+        let spec = TextSpec { text: "OLIVER".into(), font: "Righteous".into(), size_mm: 14.0, arc_mm: arc, ..Default::default() };
+        let (_, file) = lettered(&spec);
+        let t = file.trace_stitches().unwrap();
+        let read = |picture: Option<&TextReader<'_>>, says: &str| {
+            let readers = TextReaders { picture, stitches: Some(&|n| all_say(n, says)) };
+            file.trace_text_in(&t, readers, |f| BUNDLED.contains(&f))
+        };
+        let found = read(None, "OLIVER");
+        let [t] = &found[..] else { panic!("{arc}: {} lines", found.len()) };
+        assert_eq!((t.spec.text.as_str(), t.spec.font.as_str()), ("OLIVER", "Righteous"));
+        assert!(t.sure && (t.spec.arc_mm - arc).abs() < 9.0, "{arc}: {:.2} {:?} {:?}", t.alike, t.apart, t.spec);
+        // One reader right and the other wrong: what sews like the file is
+        // what it says, whichever it came from.
+        for (seen, sewn) in [("OLIVER", "GRAVEL"), ("GRAVEL", "OLIVER")] {
+            let found = read(Some(&|p| says(p, seen)), sewn);
+            assert_eq!(found.iter().map(|t| t.spec.text.as_str()).collect::<Vec<_>>(), ["OLIVER"]);
+        }
+    }
+}
+
+#[test]
+fn bars_that_look_like_letters_are_only_offered() {
+    // The strokes of a scroll, or a fence: they sew just as an I does.
+    let spec = |text: &str| TextSpec { text: text.into(), font: "Righteous".into(), size_mm: 14.0, ..Default::default() };
+    for (text, sure) in [("IIII", false), ("ILLI", true)] {
+        let (_, file) = lettered(&spec(text));
+        let t = file.trace_stitches().unwrap();
+        let readers = TextReaders { picture: None, stitches: Some(&|n| all_say(n, text)) };
+        let found = file.trace_text_in(&t, readers, |f| BUNDLED.contains(&f));
+        let [t] = &found[..] else { panic!("{text}: {} lines", found.len()) };
+        assert_eq!((t.spec.text.as_str(), t.sure), (text, sure), "{:.2}", t.alike);
+    }
+}
+
+#[test]
+fn a_word_read_a_letter_short_is_only_offered() {
+    // (Set wider, the rest can fit: the letter that was missed is still
+    // sewn there, and swapped in it would be gone.)
+    let spec = |text: &str| TextSpec { text: text.into(), font: "Righteous".into(), size_mm: 14.0, ..Default::default() };
+    for (text, read) in [("WILLOW", "WILOW"), ("HILLSIDE", "HILSIDE"), ("MOLLIE", "MOLIE")] {
+        let (_, file) = lettered(&spec(text));
+        let t = file.trace_stitches().unwrap();
+        let readers = TextReaders { picture: None, stitches: Some(&|n| all_say(n, read)) };
+        let found = file.trace_text_in(&t, readers, |f| BUNDLED.contains(&f));
+        assert!(found.iter().all(|t| !t.sure || t.spec.text == text), "{text}: {:?}", found.iter().map(|t| (&t.spec.text, t.alike)).collect::<Vec<_>>());
+    }
+}
+
+#[test]
+fn a_patchs_words_are_read_one_at_a_time() {
+    let mut d = Document::empty();
+    for (text, y) in [("LIVE BIKE", 0.0), ("RIDE", 40.0)] {
+        let spec = TextSpec { text: text.into(), font: "Righteous".into(), size_mm: 14.0, ..Default::default() };
+        d.add_lettering(&spec, (0.0, y)).unwrap();
+    }
+    let file = opened(&pes::write_pes(&d.plan()).unwrap(), "pes");
+    let t = file.trace_stitches().unwrap();
+    // (By how wide each is, and nothing for what's more than a word.)
+    let seen = std::sync::Mutex::new(Vec::new());
+    let stitches = |n: &[Needle]| {
+        let (a, b) = n.iter().fold((i32::MAX, i32::MIN), |(a, b), p| (a.min(p.0), b.max(p.0)));
+        let gaps = n.iter().filter(|p| p.2 != 0).count();
+        seen.lock().unwrap().push((b - a, gaps));
+        Vec::new()
+    };
+    file.trace_text_in(&t, TextReaders { picture: None, stitches: Some(&stitches) }, |_| false);
+    let seen = seen.into_inner().unwrap();
+    let wide = |text: &str| {
+        let mut d = Document::empty();
+        let spec = TextSpec { text: text.into(), font: "Righteous".into(), size_mm: 14.0, ..Default::default() };
+        d.add_lettering(&spec, (0.0, 0.0)).unwrap();
+        let b = svg::shapes_bounds(&d.shapes);
+        b.width() as i32
+    };
+    for word in ["LIVE", "BIKE", "RIDE"] {
+        assert!(seen.iter().any(|s| (s.0 - wide(word)).abs() < 12), "{word} is {} wide: {seen:?}", wide(word));
+    }
 }
 
 #[test]
@@ -745,11 +840,11 @@ fn what_isnt_text_stays_shapes() {
     let raw = machine(include_str!("../../../examples/recognize/geometry.svg"));
     let t = raw.trace_stitches().unwrap();
     for word in ["DO", "WAGON"] {
-        let found = raw.trace_text_in(&t, &|p| says(p, word), |f| BUNDLED.contains(&f));
+        let found = raw.trace_text_in(&t, by(&|p| says(p, word)), |f| BUNDLED.contains(&f));
         assert!(found.iter().all(|t| !t.sure), "{word}: {:?}", found.iter().map(|t| (&t.spec.text, &t.spec.font, t.alike, t.apart, &t.parts)).collect::<Vec<_>>());
     }
     // Hardly read at all, or in no letters there's a font for.
     let unsure = |p: &Picture| says(p, "DO").into_iter().map(|s| SeenText { sure: 0.3, ..s }).collect::<Vec<_>>();
-    assert!(raw.trace_text_in(&t, &unsure, |f| BUNDLED.contains(&f)).is_empty());
-    assert!(raw.trace_text_in(&t, &|p| says(p, "茶"), |f| BUNDLED.contains(&f)).is_empty());
+    assert!(raw.trace_text_in(&t, by(&unsure), |f| BUNDLED.contains(&f)).is_empty());
+    assert!(raw.trace_text_in(&t, by(&|p| says(p, "茶")), |f| BUNDLED.contains(&f)).is_empty());
 }
