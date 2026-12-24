@@ -60,9 +60,9 @@ pub fn joined(lines: &[Polyline], tol: f64) -> Vec<Polyline> {
             if !near(a, b) {
                 continue;
             }
-            // An end of `a` on a segment of `b`.
+            // A point (end or interior vertex) of `a` on a segment of `b`.
             if a != b {
-                for end in [pts[a][0], *pts[a].last().unwrap()] {
+                for &end in &pts[a] {
                     for (k, w) in pts[b].windows(2).enumerate() {
                         let q = closest_on(w[0], w[1], end);
                         if q.dist(end) <= tol {
@@ -377,6 +377,26 @@ mod tests {
                     .any(|w| closest_on(w[0], w[1], q).dist(q) < 0.01)
             );
         }
+    }
+
+    #[test]
+    fn crossing_strokes_join_at_middle_vertices_too() {
+        // An X whose crossing is a point in the middle of both lines.
+        let x = [
+            line(&[(0.0, 0.0), (50.0, 50.0), (100.0, 100.0)]),
+            line(&[(0.0, 100.0), (50.0, 50.0), (100.0, 0.0)]),
+        ];
+        let paths = joined(&x, 2.0);
+        assert_eq!(paths.len(), 1, "{paths:?}");
+        let len = crate::geom::polyline_length(&paths[0]);
+        assert!(len >= 282.0, "{len}");
+        // A corner of one on the middle of another, likewise.
+        let t = [
+            line(&[(0.0, 0.0), (100.0, 0.0)]),
+            line(&[(50.0, 0.0), (100.0, 100.0)]),
+        ];
+        let paths = joined(&t, 2.0);
+        assert_eq!(paths.len(), 1, "{paths:?}");
     }
 
     #[test]

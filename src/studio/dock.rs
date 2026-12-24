@@ -6130,14 +6130,25 @@ impl Studio {
             zigzag::svg::Geometry::Fill { rings, .. } => rings.len() > 1,
             zigzag::svg::Geometry::Stroke { lines, .. } => lines.len() > 1,
         };
-        if compound && self.ed.doc.lettering(i).is_none() {
+        let release = compound && self.ed.doc.lettering(i).is_none();
+        let merge = self.action_enabled(A::MergeRuns);
+        if release || merge {
             menu_separator(ui);
-            self.action_row(
-                ui,
-                A::ReleaseCompound,
-                tr("Release Compound Path"),
-                RowIcon::None,
-            );
+            if release
+                && self.action_row(
+                    ui,
+                    A::ReleaseCompound,
+                    tr("Release Compound Path"),
+                    RowIcon::None,
+                )
+            {
+                return;
+            }
+            if merge
+                && self.action_row(ui, A::MergeRuns, tr("Merge Run Segments"), RowIcon::None)
+            {
+                return;
+            }
         }
         // Its stitches, one by one; and, once they've been edited, the way
         // back to the ones its shape and settings give it.
@@ -6145,38 +6156,48 @@ impl Studio {
         let discard_stitches = self.has_stitch_edits();
         if edit_stitches || discard_stitches {
             menu_separator(ui);
-            if edit_stitches {
-                self.action_row(ui, A::EditStitches, tr("Edit Stitches"), RowIcon::None);
+            if edit_stitches
+                && self.action_row(ui, A::EditStitches, tr("Edit Stitches"), RowIcon::None)
+            {
+                return;
             }
-            if discard_stitches {
-                self.action_row(
+            if discard_stitches
+                && self.action_row(
                     ui,
                     A::DiscardStitchEdits,
                     tr("Discard Stitch Edits"),
                     RowIcon::None,
-                );
+                )
+            {
+                return;
             }
         }
         if self.ed.doc.shapes[i].outline || self.outline_index(i).is_some() {
-            self.action_row(ui, A::DetachOutline, tr("Detach Outline"), RowIcon::None);
+            if self.action_row(ui, A::DetachOutline, tr("Detach Outline"), RowIcon::None) {
+                return;
+            }
         }
         // A filled shape with no outline yet: offer one.
         if self.can_outline(i) {
             menu_separator(ui);
-            self.action_row(
+            if self.action_row(
                 ui,
                 A::AddOutline,
                 tr("Add Outline"),
                 RowIcon::Icon(Icon::AddOutline),
-            );
+            ) {
+                return;
+            }
         } else if self.outline_index(i).is_some() {
             menu_separator(ui);
-            self.action_row(
+            if self.action_row(
                 ui,
                 A::RemoveOutline,
                 tr("Remove Outline"),
                 RowIcon::Icon(Icon::NoOutline),
-            );
+            ) {
+                return;
+            }
         }
         menu_separator(ui);
         if menu_row(ui, RowIcon::Icon(Icon::Close), tr("Delete"), "", false, true).clicked() {
@@ -9199,6 +9220,64 @@ mod tests {
     }
 
     use std::path::PathBuf;
+
+    #[test]
+    fn merging_from_the_object_menu_does_not_keep_a_stale_shape_index() {
+        let mut s = Studio::with_file(None, None);
+        let svg = r##"<svg xmlns="http://www.w3.org/2000/svg" width="60mm" height="30mm" viewBox="0 0 60 30">
+            <path id="left" d="M10 10 L30 10" fill="none" stroke="#cc0000" stroke-width="0.3"/>
+            <path id="right" d="M30 10 L50 10" fill="none" stroke="#cc0000" stroke-width="0.3"/>
+        </svg>"##;
+        s.set_document(zigzag::document::Document::from_svg(svg, "runs", None).unwrap());
+        s.set_selection(&[0, 1]);
+        let mut h = Harness::builder()
+            .with_size(Vec2::new(600.0, 600.0))
+            .build_ui_state(
+                |ui, s: &mut Studio| s.object_menu_items(ui, None),
+                s,
+            );
+        h.run_steps(2);
+        h.get_by_label("Merge Run Segments").click();
+        h.run_steps(2);
+        assert_eq!(h.state().ed.doc.shapes.len(), 1);
+        assert_eq!(h.state().sel_indices(), vec![0]);
+    }
+
+    #[test]
+    fn the_merge_row_shows_only_for_two_or_more_run_objects() {
+        let svg = r##"<svg xmlns="http://www.w3.org/2000/svg" width="60mm" height="30mm" viewBox="0 0 60 30">
+            <rect id="fill" x="5" y="5" width="20" height="20" fill="#cc0000"/>
+            <path id="a" d="M10 30 L30 30" fill="none" stroke="#cc0000" stroke-width="0.3"/>
+            <path id="b" d="M30 30 L50 30" fill="none" stroke="#cc0000" stroke-width="0.3"/>
+            <text id="words" x="5" y="25" font-size="5" fill="#000000">Hi</text>
+        </svg>"##;
+        let shown = |sel: Vec<&str>| -> bool {
+            let mut s = Studio::with_file(None, None);
+            s.set_document(zigzag::document::Document::from_svg(svg, "runs", None).unwrap());
+            let idx: Vec<usize> = sel
+                .iter()
+                .map(|name| {
+                    s.ed
+                        .doc
+                        .shapes
+                        .iter()
+                        .position(|sh| sh.id.starts_with(name))
+                        .unwrap()
+                })
+                .collect();
+            s.set_selection(&idx);
+            let mut h = Harness::builder()
+                .with_size(Vec2::new(600.0, 600.0))
+                .build_ui_state(|ui, s: &mut Studio| s.object_menu_items(ui, None), s);
+            h.run_steps(2);
+            h.query_all_by_label("Merge Run Segments").count() > 0
+        };
+        assert!(!shown(vec!["fill"]));
+        assert!(!shown(vec!["words"]));
+        assert!(!shown(vec!["a"]));
+        assert!(!shown(vec!["fill", "a"]));
+        assert!(shown(vec!["a", "b"]));
+    }
 
     /// Started from Explorer, Windows sets no HOME: the settings (and the
     /// open tabs with them) are still kept, in AppData.

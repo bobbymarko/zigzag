@@ -299,6 +299,10 @@ msgstr "Restringi a larghezza punto piatto"
 msgid "Release Compound Path"
 msgstr "Rilascia tracciato composto"
 
+#: src/studio/commands.rs src/studio/dock.rs
+msgid "Merge Run Segments"
+msgstr "Fondi segmenti di filza"
+
 #: src/studio/commands.rs
 msgid "Simplify…"
 msgstr "Semplifica…"
@@ -7923,6 +7927,22 @@ msgid "Close (Esc)"
 msgstr "Chiudi (Esc)"
 
 #: src/studio/layout.rs
+msgid "The selection doesn't have two editable Run segments. Select two or more Run segments in the same thread; unlock or show them, avoid outlines or text, and discard hand stitch edits."
+msgstr "La selezione non contiene due segmenti di filza modificabili. Seleziona due o più segmenti di filza nello stesso filo; sbloccali o mostrali, evita contorni o testo e scarta i punti modificati a mano."
+
+#: src/studio/layout.rs
+msgid "The selected Run segments don't share the same thread and drawing kind. Select segments in the same thread, all lines or all filled shapes."
+msgstr "I segmenti di filza selezionati non hanno lo stesso filo e lo stesso tipo di disegno. Seleziona segmenti nello stesso filo, tutti linee o tutti forme riempite."
+
+#: src/studio/layout.rs
+msgid "The selected Run segments aren't touching within 0.1 mm. Move or extend them until their edges touch, then try again."
+msgstr "I segmenti di filza selezionati non si toccano entro 0,1 mm. Spostali o allungali finché i loro bordi si toccano, poi riprova."
+
+#: src/studio/layout.rs
+msgid "The segments couldn't be merged: {error}. Check that they are editable Run segments in the same thread, drawn alike and touching."
+msgstr "Non è stato possibile fondere i segmenti: {error}. Controlla che siano segmenti di filza modificabili, nello stesso filo, disegnati allo stesso modo e che si tocchino."
+
+#: src/studio/layout.rs
 msgid "W"
 msgstr "L"
 
@@ -7975,6 +7995,14 @@ msgstr[1] "Rilasciato in {n} oggetti, raggruppati. Ora ognuno ha le sue impostaz
 #: src/studio/layout.rs
 msgid "Couldn't release: {error}"
 msgstr "Impossibile rilasciare: {error}"
+
+#: src/studio/layout.rs
+msgid "Merged {n} running-stitch segments into {m}."
+msgstr "Uniti {n} segmenti di filza in {m}."
+
+#: src/studio/layout.rs
+msgid "Couldn't merge the run segments"
+msgstr "Impossibile fondere i segmenti di filza"
 
 #: src/studio/layout.rs
 msgid "Narrowed {n} stroke to what satin sews: a stitch right across it now."

@@ -299,6 +299,10 @@ msgstr "サテン幅に狭める"
 msgid "Release Compound Path"
 msgstr "複合パスを解除"
 
+#: src/studio/commands.rs src/studio/dock.rs
+msgid "Merge Run Segments"
+msgstr "ランニング区間を合流"
+
 #: src/studio/commands.rs
 msgid "Simplify…"
 msgstr "単純化…"
@@ -7829,6 +7833,22 @@ msgid "Close (Esc)"
 msgstr "閉じる（Esc）"
 
 #: src/studio/layout.rs
+msgid "The selection doesn't have two editable Run segments. Select two or more Run segments in the same thread; unlock or show them, avoid outlines or text, and discard hand stitch edits."
+msgstr "選択に編集可能なランニング区間が 2 つありません。同じ糸のランニング区間を 2 つ以上選択し、ロック解除か表示を行い、アウトラインや文字を避け、手で編集した針目を破棄してください。"
+
+#: src/studio/layout.rs
+msgid "The selected Run segments don't share the same thread and drawing kind. Select segments in the same thread, all lines or all filled shapes."
+msgstr "選択したランニング区間は、同じ糸と描画の種類を共有していません。同じ糸の区間を、すべて線かすべて塗りつぶしの図形で選択してください。"
+
+#: src/studio/layout.rs
+msgid "The selected Run segments aren't touching within 0.1 mm. Move or extend them until their edges touch, then try again."
+msgstr "選択したランニング区間は 0.1 mm 以内で接していません。縁が接するまで移動するか延長してから再試行してください。"
+
+#: src/studio/layout.rs
+msgid "The segments couldn't be merged: {error}. Check that they are editable Run segments in the same thread, drawn alike and touching."
+msgstr "区間を結合できませんでした：{error}。同じ糸で、同じように描かれ、接している編集可能なランニング区間か確認してください。"
+
+#: src/studio/layout.rs
 msgid "W"
 msgstr "W"
 
@@ -7880,6 +7900,14 @@ msgstr[0] "{n} 個のオブジェクトに解除し、グループ化しまし�
 #: src/studio/layout.rs
 msgid "Couldn't release: {error}"
 msgstr "解除できませんでした：{error}"
+
+#: src/studio/layout.rs
+msgid "Merged {n} running-stitch segments into {m}."
+msgstr "ランニング区間 {n} 個を {m} 個に合流しました。"
+
+#: src/studio/layout.rs
+msgid "Couldn't merge the run segments"
+msgstr "ランニング区間を結合できませんでした"
 
 #: src/studio/layout.rs
 msgid "Narrowed {n} stroke to what satin sews: a stitch right across it now."

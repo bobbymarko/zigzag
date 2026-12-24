@@ -962,6 +962,46 @@ pub mod defaults {
 pub const MAX_VIA: usize = 2_000;
 
 impl Params {
+    /// The settings of one object made from several: a custom setting any of
+    /// them has is kept, and where numbers disagree the smaller wins (shorter
+    /// stitches, tighter spacing). Other disagreements keep the first's.
+    pub fn merged_smallest(many: &[&Params]) -> Params {
+        let Some(first) = many.first() else {
+            return Params::default();
+        };
+        let mut out = (*first).clone();
+        macro_rules! keep {
+            ($($field:ident),* $(,)?) => {
+                $(if out.$field.is_none() {
+                    out.$field = many[1..].iter().find_map(|p| p.$field.clone());
+                })*
+            };
+        }
+        macro_rules! min {
+            ($($field:ident),* $(,)?) => {
+                $(out.$field = many
+                    .iter()
+                    .filter_map(|p| p.$field)
+                    .reduce(|a, b| if a <= b { a } else { b });)*
+            };
+        }
+        min!(angle, spacing, len, pull, underlay_inset, underlay_spacing);
+        min!(underlay_len, underlay_angle, satin_position, satin_brush_turn);
+        min!(repeats, width, split, split_random, edge_a, edge_b, ripple_lines);
+        min!(lean, cell, fade, stagger, randomness, feather, contrast);
+        min!(tolerance, join_at, satin_underlay, fill_underlay);
+        keep!(kind, resume_fill, underlay, satin_brush, satin_corner, border);
+        keep!(short_stitches, thread, order, ripple_reverse, even, cut, mitred);
+        keep!(overlap, rails, centerlines, start, end, spiral, follow, rows);
+        keep!(rings, bends, middle, sequence, from, back, style, colors, sett);
+        keep!(stops, feather_side, feather_position, motif, pattern_id, guide);
+        keep!(tile, layout, only_pattern, dark, no_background, via, trim, join);
+        keep!(step, applique_tack, applique_cover, applique_material);
+        keep!(applique_place_twice, agent_set, letters, trim_before, hide);
+        keep!(lock, stop, keep);
+        out
+    }
+
     /// Hidden: not shown, not sewn.
     pub fn hidden(&self) -> bool {
         self.hide == Some(true)

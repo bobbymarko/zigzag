@@ -299,6 +299,10 @@ msgstr "Versmal tot satijnbreedte"
 msgid "Release Compound Path"
 msgstr "Geef samengesteld pad vrij"
 
+#: src/studio/commands.rs src/studio/dock.rs
+msgid "Merge Run Segments"
+msgstr "Segmenten rechte steek samenvoegen"
+
 #: src/studio/commands.rs
 msgid "Simplify…"
 msgstr "Vereenvoudig…"
@@ -7923,6 +7927,22 @@ msgid "Close (Esc)"
 msgstr "Sluit (Esc)"
 
 #: src/studio/layout.rs
+msgid "The selection doesn't have two editable Run segments. Select two or more Run segments in the same thread; unlock or show them, avoid outlines or text, and discard hand stitch edits."
+msgstr "De selectie bevat geen twee bewerkbare segmenten rechte steek. Selecteer twee of meer segmenten rechte steek in hetzelfde garen; ontgrendel of toon ze, vermijd omtrekken of tekst en gooi handmatig bewerkte steken weg."
+
+#: src/studio/layout.rs
+msgid "The selected Run segments don't share the same thread and drawing kind. Select segments in the same thread, all lines or all filled shapes."
+msgstr "De geselecteerde segmenten rechte steek hebben niet hetzelfde garen en dezelfde tekenwijze. Selecteer segmenten in hetzelfde garen, allemaal lijnen of allemaal gevulde vormen."
+
+#: src/studio/layout.rs
+msgid "The selected Run segments aren't touching within 0.1 mm. Move or extend them until their edges touch, then try again."
+msgstr "De geselecteerde segmenten rechte steek raken elkaar niet binnen 0,1 mm. Verplaats of verleng ze tot hun randen elkaar raken en probeer het opnieuw."
+
+#: src/studio/layout.rs
+msgid "The segments couldn't be merged: {error}. Check that they are editable Run segments in the same thread, drawn alike and touching."
+msgstr "De segmenten konden niet worden samengevoegd: {error}. Controleer of het bewerkbare segmenten rechte steek zijn, in hetzelfde garen, op dezelfde manier getekend en die elkaar raken."
+
+#: src/studio/layout.rs
 msgid "W"
 msgstr "B"
 
@@ -7975,6 +7995,14 @@ msgstr[1] "Vrijgegeven in {n} objecten, gegroepeerd. Elk heeft nu zijn eigen ste
 #: src/studio/layout.rs
 msgid "Couldn't release: {error}"
 msgstr "Kan niet vrijgeven: {error}"
+
+#: src/studio/layout.rs
+msgid "Merged {n} running-stitch segments into {m}."
+msgstr "{n} rechte-steeksegmenten samengevoegd tot {m}."
+
+#: src/studio/layout.rs
+msgid "Couldn't merge the run segments"
+msgstr "De segmenten rechte steek konden niet worden samengevoegd"
 
 #: src/studio/layout.rs
 msgid "Narrowed {n} stroke to what satin sews: a stitch right across it now."

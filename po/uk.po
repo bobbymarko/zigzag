@@ -305,6 +305,10 @@ msgstr "Звузити до ширини сатину"
 msgid "Release Compound Path"
 msgstr "Роз’єднати складений контур"
 
+#: src/studio/commands.rs src/studio/dock.rs
+msgid "Merge Run Segments"
+msgstr "Злити відрізки строчки"
+
 #: src/studio/commands.rs
 msgid "Simplify…"
 msgstr "Спростити…"
@@ -8290,6 +8294,22 @@ msgid "Close (Esc)"
 msgstr "Закрити (Esc)"
 
 #: src/studio/layout.rs
+msgid "The selection doesn't have two editable Run segments. Select two or more Run segments in the same thread; unlock or show them, avoid outlines or text, and discard hand stitch edits."
+msgstr "У вибраному немає двох редагованих відрізків строчки. Виберіть два або більше відрізків строчки в одній нитці; розблокуйте або покажіть їх, уникайте контурів чи тексту та відкиньте стібки, відредаговані вручну."
+
+#: src/studio/layout.rs
+msgid "The selected Run segments don't share the same thread and drawing kind. Select segments in the same thread, all lines or all filled shapes."
+msgstr "Вибрані відрізки строчки не мають однакової нитки й однакового типу малюнка. Виберіть відрізки в одній нитці — усі лінії або всі заповнені фігури."
+
+#: src/studio/layout.rs
+msgid "The selected Run segments aren't touching within 0.1 mm. Move or extend them until their edges touch, then try again."
+msgstr "Вибрані відрізки строчки не торкаються в межах 0,1 мм. Пересуньте або подовжте їх, доки їхні краї не торкнуться, і спробуйте знову."
+
+#: src/studio/layout.rs
+msgid "The segments couldn't be merged: {error}. Check that they are editable Run segments in the same thread, drawn alike and touching."
+msgstr "Не вдалося злити відрізки: {error}. Перевірте, що це редаговані відрізки строчки в одній нитці, однаково намальовані й такі, що торкаються."
+
+#: src/studio/layout.rs
 msgid "W"
 msgstr "Ш"
 
@@ -8352,6 +8372,14 @@ msgstr[2] "Розділено та згруповано. Об’єктів: {n}.
 #: src/studio/layout.rs
 msgid "Couldn't release: {error}"
 msgstr "Не вдалося розділити: {error}"
+
+#: src/studio/layout.rs
+msgid "Merged {n} running-stitch segments into {m}."
+msgstr "{n} відрізків строчки злито в {m}."
+
+#: src/studio/layout.rs
+msgid "Couldn't merge the run segments"
+msgstr "Не вдалося злити відрізки строчки"
 
 #, python-brace-format
 #: src/studio/layout.rs

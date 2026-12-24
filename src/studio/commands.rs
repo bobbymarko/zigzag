@@ -166,6 +166,9 @@ pub enum Action {
     /// Object › Path › Reverse Direction: sew the selection's paths the
     /// other way (a satin from its other end).
     ReversePath,
+    /// Object › Path › Merge Run Segments: touching running-stitch pieces
+    /// in one thread become one object.
+    MergeRuns,
     /// Stitch › Test Swatches….
     TestSwatches,
     /// Type › Create Outlines: lettering into plain paths.
@@ -468,6 +471,7 @@ pub fn menus() -> Vec<(&'static str, Vec<Entry>)> {
                         Item(Action::OutlineStroke, "Outline Stroke", None),
                         Item(Action::NarrowToSatin, "Narrow to Satin Width", None),
                         Item(Action::ReleaseCompound, "Release Compound Path", None),
+                        Item(Action::MergeRuns, "Merge Run Segments", cmd_shift(Key::J)),
                         Item(Action::SimplifyPath, "Simplify…", None),
                         Item(Action::RoundCorners, "Round Corners…", None),
                         Item(Action::ReversePath, "Reverse Direction", None),
@@ -961,6 +965,7 @@ pub struct MenuState {
     has_sel_fill: bool,
     has_sel_stroke: bool,
     has_sel_photo: bool,
+    run_selected: usize,
 }
 
 impl Studio {
@@ -988,6 +993,7 @@ impl Studio {
         let mut has_sel_fill = false;
         let mut has_sel_stroke = false;
         let mut has_sel_photo = false;
+        let mut run_selected = 0usize;
         for &i in &sel {
             let s = &self.ed.doc.shapes[i];
             if !has_records_text && self.ed.doc.records_text(i) {
@@ -995,6 +1001,9 @@ impl Studio {
             }
             if self.ed.doc.is_lettering(i) {
                 lettering_count += 1;
+            }
+            if s.params.kind == Some(zigzag::params::Kind::Run) {
+                run_selected += 1;
             }
             has_via |= s.params.via.is_some();
             match s.geometry {
@@ -1033,6 +1042,7 @@ impl Studio {
             has_sel_fill,
             has_sel_stroke,
             has_sel_photo,
+            run_selected,
         }
     }
 
@@ -1062,6 +1072,7 @@ impl Studio {
             | Action::SelectSameKind
             | Action::ReversePath
             | Action::TestSwatches => has_sel,
+            Action::MergeRuns => ms.run_selected >= 2,
             Action::PasteSettings => has_sel && self.layout.settings_clip.is_some(),
             Action::ConvertToText => ms.has_records_text,
             Action::CreateOutlines | Action::ChangeCase(_) | Action::AlignText(_) => {
@@ -1184,6 +1195,17 @@ impl Studio {
             | Action::SelectSameKind
             | Action::ReversePath
             | Action::TestSwatches => has_sel,
+            Action::MergeRuns => {
+                self.sel_indices()
+                    .iter()
+                    .filter(|&&i| {
+                        self.ed.doc.shapes.get(i).is_some_and(|s| {
+                            s.params.kind == Some(zigzag::params::Kind::Run)
+                        })
+                    })
+                    .count()
+                    >= 2
+            }
             Action::PasteSettings => has_sel && self.layout.settings_clip.is_some(),
             Action::ConvertToText => self.sel_indices().iter().any(|&i| self.ed.doc.records_text(i)),
             Action::CreateOutlines | Action::ChangeCase(_) | Action::AlignText(_) => self
@@ -1638,6 +1660,7 @@ impl Studio {
             Action::PasteSettings => self.paste_settings(),
             Action::SelectSameKind => self.select_same_kind(),
             Action::ReversePath => self.reverse_paths(),
+            Action::MergeRuns => self.merge_runs_selected(),
             Action::TestSwatches => self.open_swatch_dialog(),
             Action::CreateOutlines => self.create_outlines(),
             Action::ConvertToText => self.convert_to_text(),
@@ -2192,6 +2215,99 @@ mod tests {
         let action = Action::Kind(Kind::Couching);
         assert!(s.action_enabled(action));
         assert!(s.action_enabled_with(action, &s.menu_state()));
+    }
+
+    #[test]
+    fn merge_run_segments_is_a_command_with_a_shortcut() {
+        let mut s = crate::app::Studio::with_file(None, None);
+        let svg = r##"<svg xmlns="http://www.w3.org/2000/svg" width="60mm" height="30mm" viewBox="0 0 60 30">
+            <path id="a" d="M10 10 L30 10" fill="none" stroke="#cc0000" stroke-width="0.3"/>
+            <path id="b" d="M30 10 L50 10" fill="none" stroke="#cc0000" stroke-width="0.3"/>
+        </svg>"##;
+        s.set_document(zigzag::document::Document::from_svg(svg, "runs", None).unwrap());
+        s.set_selection(&[0, 1]);
+        assert!(s.action_enabled(Action::MergeRuns));
+        assert!(s.action_enabled_with(Action::MergeRuns, &s.menu_state()));
+        assert!(
+            crate::shortcuts::bindings()
+                .iter()
+                .any(|b| b.target == crate::shortcuts::Target::Action(Action::MergeRuns))
+        );
+        s.run_action(Action::MergeRuns);
+        assert_eq!(s.ed.doc.shapes.len(), 1);
+        assert_eq!(s.sel_indices(), vec![0]);
+        assert!(s.ws.status.contains("Merged"), "{}", s.ws.status);
+        assert_eq!(s.ed.undo.len(), 1, "one undo step");
+    }
+
+    #[test]
+    fn merge_run_segments_needs_two_run_objects_selected() {
+        let mut s = crate::app::Studio::with_file(None, None);
+        let svg = r##"<svg xmlns="http://www.w3.org/2000/svg" width="60mm" height="30mm" viewBox="0 0 60 30">
+            <rect id="fill" x="5" y="5" width="20" height="20" fill="#cc0000"/>
+            <path id="a" d="M10 30 L30 30" fill="none" stroke="#cc0000" stroke-width="0.3"/>
+            <path id="b" d="M30 30 L50 30" fill="none" stroke="#0000cc" stroke-width="0.3"/>
+            <text id="words" x="5" y="25" font-size="5" fill="#000000">Hi</text>
+        </svg>"##;
+        s.set_document(zigzag::document::Document::from_svg(svg, "runs", None).unwrap());
+        let at = |s: &crate::app::Studio, name: &str| {
+            let ids: Vec<String> = s.ed.doc.shapes.iter().map(|x| x.id.clone()).collect();
+            ids.iter().position(|id| id.starts_with(name)).unwrap()
+        };
+        for one in ["fill", "words", "a"] {
+            let i = at(&s, one);
+            s.set_selection(&[i]);
+            assert!(
+                !s.action_enabled(Action::MergeRuns),
+                "{one} alone isn't enough"
+            );
+            assert!(!s.action_enabled_with(Action::MergeRuns, &s.menu_state()));
+        }
+        s.set_selection(&[at(&s, "a"), at(&s, "b")]);
+        assert!(s.action_enabled(Action::MergeRuns));
+        assert!(s.action_enabled_with(Action::MergeRuns, &s.menu_state()));
+    }
+
+    #[test]
+    fn merge_run_segments_explains_cause_and_solution_when_it_fails() {
+        let mut s = crate::app::Studio::with_file(None, None);
+        let svg = r##"<svg xmlns="http://www.w3.org/2000/svg" width="60mm" height="30mm" viewBox="0 0 60 30">
+            <path id="a" d="M10 10 L20 10" fill="none" stroke="#cc0000" stroke-width="0.3"/>
+            <path id="b" d="M30 10 L40 10" fill="none" stroke="#cc0000" stroke-width="0.3"/>
+        </svg>"##;
+        s.set_document(zigzag::document::Document::from_svg(svg, "runs", None).unwrap());
+        s.set_selection(&[0, 1]);
+        assert!(s.action_enabled(Action::MergeRuns));
+        s.run_action(Action::MergeRuns);
+        assert_eq!(s.ed.doc.shapes.len(), 2, "nothing changed");
+        let err = s.layout.merge_error.as_ref().expect("an error dialog");
+        assert!(
+            err.message.contains("aren't touching within 0.1 mm"),
+            "{}",
+            err.message
+        );
+        assert!(err.message.contains("Move or extend"), "{}", err.message);
+        assert!(s.ws.status.contains("Couldn't merge"), "{}", s.ws.status);
+        // Different threads show why they can't merge either.
+        let svg = r##"<svg xmlns="http://www.w3.org/2000/svg" width="60mm" height="30mm" viewBox="0 0 60 30">
+            <path id="a" d="M10 10 L30 10" fill="none" stroke="#cc0000" stroke-width="0.3"/>
+            <path id="b" d="M30 10 L50 10" fill="none" stroke="#0000cc" stroke-width="0.3"/>
+        </svg>"##;
+        s.layout.merge_error = None;
+        s.set_document(zigzag::document::Document::from_svg(svg, "runs", None).unwrap());
+        s.set_selection(&[0, 1]);
+        s.run_action(Action::MergeRuns);
+        let err = s.layout.merge_error.as_ref().expect("an error dialog");
+        assert!(
+            err.message.contains("same thread and drawing kind"),
+            "{}",
+            err.message
+        );
+        assert!(
+            err.message.contains("all lines or all filled shapes"),
+            "{}",
+            err.message
+        );
     }
 
     #[test]

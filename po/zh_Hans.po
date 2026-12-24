@@ -299,6 +299,10 @@ msgstr "收窄到缎纹宽度"
 msgid "Release Compound Path"
 msgstr "释放复合路径"
 
+#: src/studio/commands.rs src/studio/dock.rs
+msgid "Merge Run Segments"
+msgstr "合并平针线段"
+
 #: src/studio/commands.rs
 msgid "Simplify…"
 msgstr "简化…"
@@ -7829,6 +7833,22 @@ msgid "Close (Esc)"
 msgstr "关闭（Esc）"
 
 #: src/studio/layout.rs
+msgid "The selection doesn't have two editable Run segments. Select two or more Run segments in the same thread; unlock or show them, avoid outlines or text, and discard hand stitch edits."
+msgstr "所选内容中没有两个可编辑的平针线段。请选择同一绣线中两个或更多平针线段；解锁或显示它们，避免轮廓或文字，并放弃手动编辑的针步。"
+
+#: src/studio/layout.rs
+msgid "The selected Run segments don't share the same thread and drawing kind. Select segments in the same thread, all lines or all filled shapes."
+msgstr "所选平针线段未使用同一绣线和同一种绘制方式。请选择同一绣线的线段，全部为线条或全部为填充形状。"
+
+#: src/studio/layout.rs
+msgid "The selected Run segments aren't touching within 0.1 mm. Move or extend them until their edges touch, then try again."
+msgstr "所选平针线段在 0.1 mm 范围内未接触。请移动或延长它们直到边缘接触，然后重试。"
+
+#: src/studio/layout.rs
+msgid "The segments couldn't be merged: {error}. Check that they are editable Run segments in the same thread, drawn alike and touching."
+msgstr "无法合并这些线段：{error}。请检查它们是否为同一绣线、绘制方式相同且彼此接触的可编辑平针线段。"
+
+#: src/studio/layout.rs
 msgid "W"
 msgstr "宽"
 
@@ -7880,6 +7900,14 @@ msgstr[0] "已释放为 {n} 个对象并编组。现在每个对象都有自己�
 #: src/studio/layout.rs
 msgid "Couldn't release: {error}"
 msgstr "无法释放：{error}"
+
+#: src/studio/layout.rs
+msgid "Merged {n} running-stitch segments into {m}."
+msgstr "已将 {n} 个平针线段合并为 {m} 个。"
+
+#: src/studio/layout.rs
+msgid "Couldn't merge the run segments"
+msgstr "无法合并平针线段"
 
 #: src/studio/layout.rs
 msgid "Narrowed {n} stroke to what satin sews: a stitch right across it now."
