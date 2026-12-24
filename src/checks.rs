@@ -49,8 +49,9 @@ pub(crate) const SAID_SATIN_LONG: &str = "Stitches too long: this satin";
 pub(crate) const SAID_SATIN_THIN: &str = "Satin only";
 pub(crate) const SAID_TOO_BIG: &str = "Design is";
 pub(crate) const SAID_TURN_FITS: &str = "Turned a quarter turn, it fits.";
-pub(crate) const SAID_OFF_CENTER: &str = "Design fits the hoop but isn't centered in it.";
+pub(crate) const SAID_OFF_CENTER: &str = "Outside the hoop's sewing field where it sits: moved to the centre, it fits.";
 pub(crate) const SAID_EDGE: &str = "Close to the hoop's edge";
+pub(crate) const SAID_CORNER_OUT: &str = "Part of the design is outside the hoop's sewing field";
 pub(crate) const SAID_GAP: &str = "Gap under";
 pub(crate) const SAID_COVERED: &str = "Covered by objects on top";
 pub(crate) const SAID_TURN_ROOM: &str = "turn it a quarter turn, which leaves that.";
@@ -153,6 +154,7 @@ pub fn fixes_for(issue: &Issue, shapes: &[Shape], lim: &crate::limits::Limits) -
         _ if on_object && m.contains(SAID_PIECES) => vec![Fix::RemovePieces, Fix::Connect],
         _ if m.contains(SAID_PIECES) => vec![Fix::Connect],
         _ if !on_object && m.starts_with(SAID_TOO_BIG) => vec![Fix::BiggerHoop, Fix::ShrinkToFit],
+        _ if !on_object && m.starts_with(SAID_CORNER_OUT) => vec![Fix::BiggerHoop, Fix::ShrinkToFit],
         _ if !on_object && m.starts_with(SAID_EDGE) => vec![Fix::ShrinkToFit],
         _ => Vec::new(),
     };
@@ -179,9 +181,11 @@ pub fn fix_for(issue: &Issue) -> Option<Fix> {
         _ if m.starts_with(SAID_THICK) => Fix::RemoveOverlaps,
         _ if on_object && m.starts_with(SAID_JUMPS) => Fix::TrimBefore,
         _ if on_object && m.starts_with(SAID_GAP) => Fix::FillHoles,
+        _ if !on_object && m == SAID_OFF_CENTER => Fix::Center,
         _ if !on_object && m.starts_with(SAID_TOO_BIG) && m.ends_with(SAID_TURN_FITS) => Fix::Turn,
         _ if !on_object && m.starts_with(SAID_TOO_BIG) => Fix::BiggerHoop,
-        _ if !on_object && m == SAID_OFF_CENTER => Fix::Center,
+        _ if !on_object && m.starts_with(SAID_CORNER_OUT) && m.ends_with(SAID_TURN_FITS) => Fix::Turn,
+        _ if !on_object && m.starts_with(SAID_CORNER_OUT) => Fix::BiggerHoop,
         // (Close to the edge in a hoop it fits: turned if that leaves the
         // room; a bigger hoop is the person's to choose.)
         _ if !on_object && m.starts_with(SAID_EDGE) && m.ends_with(SAID_TURN_ROOM) => Fix::Turn,
@@ -295,6 +299,7 @@ pub fn guide_for(issue: &Issue) -> Option<&'static str> {
         _ if m.starts_with("Thread shows on top") => "thread-shows",
         _ if m.starts_with("Drawn thread route shows") => "route-shows",
         _ if m.starts_with(SAID_TOO_BIG) => "too-big",
+        _ if m.starts_with(SAID_CORNER_OUT) => "too-big",
         _ if m == SAID_OFF_CENTER => "off-center",
         _ if m.starts_with(SAID_EDGE) => "hoop-edge",
         _ if m.starts_with("Covered by objects on top") => "covered",
@@ -2311,7 +2316,7 @@ pub fn sews_as_satin(s: &Shape, opt: &PlanOptions) -> bool {
     matches!(found, Facts::SewsAsSatin(true))
 }
 
-/// Run all checks. `hoop_mm` is the hoop's (width, height); `cloth` the
+/// Run all checks. `hoop` is the hoop, its size and its shape; `cloth` the
 /// cloth's color, for what a thread in the open lies on. (`opt`: the
 /// options the design was planned with, for how narrow a satin may be; what
 /// overlaps cover comes from the plan itself.)
@@ -2319,7 +2324,7 @@ pub fn check(
     shapes: &[Shape],
     design: &Design,
     opt: &PlanOptions,
-    hoop_mm: Option<(f64, f64)>,
+    hoop: Option<crate::hoop::Hoop>,
     cloth: [u8; 3],
 ) -> Vec<Issue> {
     // The travel index and the density grid are independent scans.
@@ -2329,11 +2334,11 @@ pub fn check(
             if machine {
                 machine_issues(design, opt)
             } else {
-                object_issues(shapes, design, opt, hoop_mm, cloth)
+                object_issues(shapes, design, opt, hoop, cloth)
             }
         }).into_iter().flatten().collect::<Vec<_>>()
     } else {
-        let mut out = object_issues(shapes, design, opt, hoop_mm, cloth);
+        let mut out = object_issues(shapes, design, opt, hoop, cloth);
         out.extend(machine_issues(design, opt));
         out
     };
@@ -2345,7 +2350,7 @@ fn object_issues(
     shapes: &[Shape],
     design: &Design,
     opt: &PlanOptions,
-    hoop_mm: Option<(f64, f64)>,
+    hoop: Option<crate::hoop::Hoop>,
     cloth: [u8; 3],
 ) -> Vec<Issue> {
     // (The design's stitches indexed once, for whichever checks ask.)
@@ -2452,59 +2457,55 @@ fn object_issues(
         })
     };
 
-    if let Some((w, h)) = hoop_mm {
+    if let Some(hoop) = hoop {
+        let (w, h) = (hoop.w, hoop.h);
         let b = design.bounds();
-        if !b.is_empty() && (b.width() > w * 10.0 || b.height() > h * 10.0) {
-            // (Turned a quarter turn, does it fit?)
-            let turned = b.height() <= w * 10.0 && b.width() <= h * 10.0;
-            add(
-                None,
-                None,
-                Level::Error,
-                {
-                    let (w_is, h_is) = (dp(b.width() / 10.0, 1), dp(b.height() / 10.0, 1));
+        if !b.is_empty() {
+            let (bw, bh) = (b.width() / 10.0, b.height() / 10.0);
+            let (cx, cy) = (b.center().x / 10.0, b.center().y / 10.0);
+            // Against the stitches themselves, not the bounding box: a
+            // design's outline can stay inside a round or rounded hoop while
+            // its bounding box's empty corners fall outside it.
+            let pts: Vec<(f64, f64)> = design.points_mm().collect();
+            let room = hoop.room_over(pts.iter().copied());
+            let clearance = opt.limits.hoop_room;
+            if room < 0.0 {
+                // (Centred, does it fit? If so it's only off-centre; if
+                // not, it's too big — for the hoop's shape, when its
+                // corners are rounded off or it's round.)
+                let centred = hoop.room_over(pts.iter().map(|&(x, y)| (x - cx, y - cy)));
+                if centred >= 0.0 {
+                    add(None, None, Level::Error, say!(OFF_CENTER));
+                } else {
+                    let turned = hoop
+                        .room_over(pts.iter().map(|&(x, y)| (-(y - cy), x - cx)))
+                        >= 0.0;
+                    let (w_is, h_is) = (dp(bw, 1), dp(bh, 1));
                     let (hoop_w, hoop_h) = (dp(w, 0), dp(h, 0));
-                    if turned {
-                        say!(TOO_BIG_TURN, w = w_is, h = h_is, hoop_w = hoop_w, hoop_h = hoop_h)
-                    } else {
-                        say!(TOO_BIG, w = w_is, h = h_is, hoop_w = hoop_w, hoop_h = hoop_h)
-                    }
-                },
-            );
-        } else if !b.is_empty()
-            && (b.min.x < -w * 5.0 || b.max.x > w * 5.0 || b.min.y < -h * 5.0 || b.max.y > h * 5.0)
-        {
-            add(
-                None,
-                None,
-                Level::Warning,
-                say!(OFF_CENTER),
-            );
-        } else if !b.is_empty() {
-            // Fits, centered: how close does it come to the edge? (The
-            // hoop's centre is the origin.)
-            let room = (w * 5.0 - b.max.x)
-                .min(b.min.x + w * 5.0)
-                .min(h * 5.0 - b.max.y)
-                .min(b.min.y + h * 5.0);
-            let clearance = opt.limits.hoop_room * 10.0;
-            if room < clearance {
-                // (Turned, would it leave the room?)
-                let turned =
-                    (w * 10.0 - b.height()).min(h * 10.0 - b.width()) / 2.0 >= clearance;
-                add(
-                    None,
-                    None,
-                    Level::Info,
-                    {
-                        let (room, limit) = (dp(room.max(0.0) / 10.0, 1), dp(clearance / 10.0, 0));
+                    let message = if bw > w + 0.005 || bh > h + 0.005 {
                         if turned {
-                            say!(EDGE_TURN, room = room, limit = limit)
+                            say!(TOO_BIG_TURN, w = w_is, h = h_is, hoop_w = hoop_w, hoop_h = hoop_h)
                         } else {
-                            say!(EDGE, room = room, limit = limit)
+                            say!(TOO_BIG, w = w_is, h = h_is, hoop_w = hoop_w, hoop_h = hoop_h)
                         }
-                    },
-                );
+                    } else if turned {
+                        say!(CORNER_OUT_TURN)
+                    } else {
+                        say!(CORNER_OUT)
+                    };
+                    add(None, None, Level::Error, message);
+                }
+            } else if room < clearance {
+                // Fits: how close does it come to the edge? Turned, would it
+                // leave the room?
+                let turned = hoop.room_over(pts.iter().map(|&(x, y)| (y, x))) >= clearance;
+                let (room, limit) = (dp(room.max(0.0), 1), dp(clearance, 0));
+                let message = if turned {
+                    say!(EDGE_TURN, room = room, limit = limit)
+                } else {
+                    say!(EDGE, room = room, limit = limit)
+                };
+                add(None, None, Level::Info, message);
             }
         }
     }
@@ -2813,7 +2814,7 @@ mod tests {
         assert_eq!(guides, "Algumas guias de cetim não são usadas: diagnostic detail.");
     }
 
-    fn issues(shapes: &[Shape], hoop: Option<(f64, f64)>) -> Vec<Issue> {
+    fn issues(shapes: &[Shape], hoop: Option<crate::hoop::Hoop>) -> Vec<Issue> {
         let opt = PlanOptions::default();
         let d = plan("t", shapes, &opt);
         check(shapes, &d, &opt, hoop, opt.cloth)
@@ -3085,7 +3086,7 @@ mod tests {
         let mut said = Vec::new();
         for s in [thin, wide] {
             let d = plan("t", std::slice::from_ref(&s), &opt);
-            said.extend(check(std::slice::from_ref(&s), &d, &opt, Some((10.0, 10.0)), opt.cloth));
+            said.extend(check(std::slice::from_ref(&s), &d, &opt, Some(crate::hoop::Hoop::rect(10.0, 10.0)), opt.cloth));
         }
         assert!(said.len() >= 3, "{said:?}");
         for i in &said {
@@ -3140,7 +3141,7 @@ mod tests {
             },
             Kind::Satin,
         );
-        let i = issues(std::slice::from_ref(&wide), Some((10.0, 10.0)));
+        let i = issues(std::slice::from_ref(&wide), Some(crate::hoop::Hoop::rect(10.0, 10.0)));
         assert_eq!(i[0].level, Level::Error, "hoop overflow sorts first: {i:?}");
         assert!(i.iter().any(|x| x.message.contains("split")));
         wide.params.split = Some(0.0);
@@ -3155,7 +3156,7 @@ mod tests {
         let across =
             |x: f64, y: f64| sewn(vec![(line(P::new(-x, -y), P::new(x, y), 25.0), false)]);
         let hoop = |d: &Design, w: f64, h: f64| -> Vec<Issue> {
-            check(&[], d, &opt, Some((w, h)), [255; 3])
+            check(&[], d, &opt, Some(crate::hoop::Hoop::rect(w, h)), [255; 3])
                 .into_iter()
                 .filter(|i| i.shape.is_none())
                 .collect()
@@ -3180,6 +3181,94 @@ mod tests {
         assert!(i[0].message.contains("turn it a quarter turn"), "{i:?}");
         // 3 mm or more all round: nothing said.
         assert_eq!(hoop(&across(470.0, 300.0), 100.0, 100.0), []);
+    }
+
+    #[test]
+    fn a_round_hoop_says_when_a_designs_corners_are_outside_it() {
+        let opt = PlanOptions::default();
+        let across =
+            |x: f64, y: f64| sewn(vec![(line(P::new(-x, -y), P::new(x, y), 25.0), false)]);
+        let round = crate::hoop::Hoop::new(91.0, 91.0, crate::hoop::HoopShape::Round);
+        let said = |d: &Design| -> Vec<Issue> {
+            check(&[], d, &opt, Some(round), [255; 3])
+                .into_iter()
+                .filter(|i| i.shape.is_none())
+                .collect()
+        };
+        // 80 × 80 mm: its corners are 56.6 mm from the centre, past the
+        // 45.5 mm rim. It fits no way round, and the message says why.
+        let i = said(&across(400.0, 400.0));
+        assert_eq!(i.len(), 1, "{i:?}");
+        assert_eq!(i[0].level, Level::Error);
+        assert!(i[0].message.starts_with(SAID_CORNER_OUT), "{i:?}");
+        assert_eq!(fix_for(&i[0]), Some(Fix::BiggerHoop));
+        // 60 × 60 mm: corners 42.4 mm out, 3.1 mm inside the rim.
+        assert_eq!(said(&across(300.0, 300.0)), []);
+    }
+
+    #[test]
+    fn a_rounded_hoop_flags_a_design_in_its_cut_corners() {
+        let opt = PlanOptions::default();
+        let across =
+            |x: f64, y: f64| sewn(vec![(line(P::new(-x, -y), P::new(x, y), 25.0), false)]);
+        let rounded = crate::hoop::Hoop::new(100.0, 100.0, crate::hoop::HoopShape::Rounded { radius: 20.0 });
+        let said = |d: &Design| -> Vec<Issue> {
+            check(&[], d, &opt, Some(rounded), [255; 3])
+                .into_iter()
+                .filter(|i| i.shape.is_none())
+                .collect()
+        };
+        // 96 × 96 mm: its corners (48, 48) are 25.5 mm from the corner
+        // arc's centre at (30, 30), outside the 20 mm arc.
+        let i = said(&across(480.0, 480.0));
+        assert_eq!(i.len(), 1, "{i:?}");
+        assert_eq!(i[0].level, Level::Error);
+        assert!(i[0].message.starts_with(SAID_CORNER_OUT), "{i:?}");
+        // 60 × 60 mm: corners at (30, 30), 20 mm clear of the arc.
+        assert_eq!(said(&across(300.0, 300.0)), []);
+    }
+
+    #[test]
+    fn empty_corners_of_a_designs_bounding_box_dont_count_as_outside() {
+        let opt = PlanOptions::default();
+        let rounded = crate::hoop::Hoop::new(100.0, 100.0, crate::hoop::HoopShape::Rounded { radius: 20.0 });
+        // A plus: its bounding box is 90 × 90, whose corners (45, 45) are
+        // outside the corner arc, but every stitch is on the axes, 5 mm in
+        // from the edges.
+        let plus = sewn(vec![
+            (line(P::new(-450.0, 0.0), P::new(450.0, 0.0), 25.0), false),
+            (line(P::new(0.0, -450.0), P::new(0.0, 450.0), 25.0), false),
+        ]);
+        let said: Vec<Issue> = check(&[], &plus, &opt, Some(rounded), [255; 3])
+            .into_iter()
+            .filter(|i| i.shape.is_none())
+            .collect();
+        assert_eq!(said, []);
+    }
+
+    #[test]
+    fn a_design_pushed_into_a_corner_says_it_fits_once_centred() {
+        let opt = PlanOptions::default();
+        let rounded = crate::hoop::Hoop::new(225.0, 225.0, crate::hoop::HoopShape::Rounded { radius: 19.0 });
+        let said = |d: &Design| -> Vec<Issue> {
+            check(&[], d, &opt, Some(rounded), [255; 3])
+                .into_iter()
+                .filter(|i| i.shape.is_none())
+                .collect()
+        };
+        // 60 × 60 mm centred fits easily.
+        let centred = sewn(vec![(line(P::new(-300.0, -300.0), P::new(300.0, 300.0), 25.0), false)]);
+        assert_eq!(said(&centred), []);
+        // Shifted 50 mm right and up, its top-right corner (110, 110) is
+        // 23.3 mm from the corner arc's centre at (93.5, 93.5), 4.3 mm
+        // outside the 19 mm arc, though moved to the centre it would fit:
+        // an error, fixed by centring it.
+        let shifted = sewn(vec![(line(P::new(500.0, 500.0), P::new(1100.0, 1100.0), 25.0), false)]);
+        let i = said(&shifted);
+        assert_eq!(i.len(), 1, "{i:?}");
+        assert_eq!(i[0].level, Level::Error);
+        assert_eq!(i[0].message, SAID_OFF_CENTER);
+        assert_eq!(fix_for(&i[0]), Some(Fix::Center));
     }
 
     #[test]

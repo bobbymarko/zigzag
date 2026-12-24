@@ -1590,8 +1590,8 @@ msgid "Design is {w} × {h} mm; the hoop sews {hoop_w} × {hoop_h} mm. Turned a 
 msgstr "O design tem {w} × {h} mm; o bastidor borda {hoop_w} × {hoop_h} mm. Girado um quarto de volta, ele cabe."
 
 #: src/issue_text.rs
-msgid "Design fits the hoop but isn't centered in it."
-msgstr "O design cabe no bastidor, mas está fora do centro."
+msgid "Outside the hoop's sewing field where it sits: moved to the centre, it fits."
+msgstr "Fora da área de bordado onde está: movido para o centro, ele cabe."
 
 #: src/issue_text.rs
 msgid "Close to the hoop's edge: {room} mm away; leave {limit} mm for the presser foot: make it smaller, or use a bigger hoop."
@@ -1600,6 +1600,14 @@ msgstr "Perto da borda do bastidor: a {room} mm; deixe {limit} mm para o calcado
 #: src/issue_text.rs
 msgid "Close to the hoop's edge: {room} mm away; leave {limit} mm for the presser foot: turn it a quarter turn, which leaves that."
 msgstr "Perto da borda do bastidor: a {room} mm; deixe {limit} mm para o calcador: gire o design um quarto de volta, que deixa esse espaço."
+
+#: src/issue_text.rs
+msgid "Part of the design is outside the hoop's sewing field: a round hoop, or one with rounded corners, leaves its corners unsewn."
+msgstr "Parte do desenho está fora da área de bordado: um bastidor redondo, ou com cantos arredondados, deixa seus cantos sem bordar."
+
+#: src/issue_text.rs
+msgid "Part of the design is outside the hoop's sewing field: a round hoop, or one with rounded corners, leaves its corners unsewn. Turned a quarter turn, it fits."
+msgstr "Parte do desenho está fora da área de bordado: um bastidor redondo, ou com cantos arredondados, deixa seus cantos sem bordar. Girado em um quarto de volta, ele cabe."
 
 #: src/issue_text.rs
 msgid "Covered by objects on top; it won't be sewn."

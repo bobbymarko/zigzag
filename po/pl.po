@@ -1597,8 +1597,8 @@ msgid "Design is {w} × {h} mm; the hoop sews {hoop_w} × {hoop_h} mm. Turned a 
 msgstr "Projekt ma {w} × {h} mm; pole haftu tamborka to {hoop_w} × {hoop_h} mm. Po obróceniu o ćwierć obrotu się zmieści."
 
 #: src/issue_text.rs
-msgid "Design fits the hoop but isn't centered in it."
-msgstr "Projekt mieści się w tamborku, ale nie jest w nim wyśrodkowany."
+msgid "Outside the hoop's sewing field where it sits: moved to the centre, it fits."
+msgstr "Poza polem haftu w obecnym położeniu: przesunięty do środka mieści się."
 
 #: src/issue_text.rs
 msgid "Close to the hoop's edge: {room} mm away; leave {limit} mm for the presser foot: make it smaller, or use a bigger hoop."
@@ -1607,6 +1607,14 @@ msgstr "Blisko krawędzi tamborka: {room} mm od niej; zostaw {limit} mm na stopk
 #: src/issue_text.rs
 msgid "Close to the hoop's edge: {room} mm away; leave {limit} mm for the presser foot: turn it a quarter turn, which leaves that."
 msgstr "Blisko krawędzi tamborka: {room} mm od niej; zostaw {limit} mm na stopkę: obróć projekt o ćwierć obrotu, a tyle zostanie."
+
+#: src/issue_text.rs
+msgid "Part of the design is outside the hoop's sewing field: a round hoop, or one with rounded corners, leaves its corners unsewn."
+msgstr "Część wzoru wychodzi poza pole haftu: okrągła ramka lub ramka z zaokrąglonymi rogami pozostawia jego rogi niehaftowane."
+
+#: src/issue_text.rs
+msgid "Part of the design is outside the hoop's sewing field: a round hoop, or one with rounded corners, leaves its corners unsewn. Turned a quarter turn, it fits."
+msgstr "Część wzoru wychodzi poza pole haftu: okrągła ramka lub ramka z zaokrąglonymi rogami pozostawia jego rogi niehaftowane. Obrócony o ćwierć obrotu mieści się."
 
 #: src/issue_text.rs
 msgid "Covered by objects on top; it won't be sewn."

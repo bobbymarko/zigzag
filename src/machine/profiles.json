@@ -552,10 +552,11 @@
       "brand": "BERNINA",
       "name": "BERNINA E 16 PRO (16-needle)",
       "hoops": ["409x394", "150x150", "120x120", "90x90"],
+      "round_hoops": ["150x150", "120x120", "90x90"],
       "default_hoop": "409x394",
       "spm": 1400,
       "format": "exp",
-      "source": "BERNINA's E 16 PRO page: largest field 16.1 × 15.5 in; round 90, 120 and 150 mm tubular hoops (their squares here; a design must fit the circle). Melco-built, reads EXP as Melco's. Add your own hoops in a machine of your own. Untested from ZigZag.",
+      "source": "BERNINA's E 16 PRO page: largest field 16.1 × 15.5 in; round 90, 120 and 150 mm tubular hoops (circles: a design must fit the circle). Melco-built, reads EXP as Melco's. Add your own hoops in a machine of your own. Untested from ZigZag.",
       "tested": false
     },
     {

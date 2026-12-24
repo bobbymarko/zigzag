@@ -373,6 +373,7 @@ impl Studio {
         self.teach.picture_due = None;
         let opt = zigzag::formats::preview::PreviewOptions {
             hoop_mm: None,
+            hoop_shape: self.ed.doc.settings.hoop().shape,
             background: self.ed.doc.settings.cloth,
             show_jumps: false,
             thread_mm: self.prefs.preview_thread_mm,

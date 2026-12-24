@@ -1100,8 +1100,13 @@ impl Studio {
                 format!("Too big for this machine: it sews up to {size}.")
             ));
         }
-        past(self.hoop_dims(), 0.0)
-            .then(|| said!(shown, tr("Too big for the hoop."), "Too big for the hoop."))
+        (!self
+            .ed
+            .doc
+            .settings
+            .hoop()
+            .fits_size(b.width() / 10.0, b.height() / 10.0, false))
+        .then(|| said!(shown, tr!("Too big for the hoop."), "Too big for the hoop."))
     }
 
     /// The files for a USB drive, in the machine's format, with what goes

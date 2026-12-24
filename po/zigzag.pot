@@ -1587,7 +1587,7 @@ msgid "Design is {w} × {h} mm; the hoop sews {hoop_w} × {hoop_h} mm. Turned a 
 msgstr ""
 
 #: src/issue_text.rs
-msgid "Design fits the hoop but isn't centered in it."
+msgid "Outside the hoop's sewing field where it sits: moved to the centre, it fits."
 msgstr ""
 
 #: src/issue_text.rs
@@ -1596,6 +1596,14 @@ msgstr ""
 
 #: src/issue_text.rs
 msgid "Close to the hoop's edge: {room} mm away; leave {limit} mm for the presser foot: turn it a quarter turn, which leaves that."
+msgstr ""
+
+#: src/issue_text.rs
+msgid "Part of the design is outside the hoop's sewing field: a round hoop, or one with rounded corners, leaves its corners unsewn."
+msgstr ""
+
+#: src/issue_text.rs
+msgid "Part of the design is outside the hoop's sewing field: a round hoop, or one with rounded corners, leaves its corners unsewn. Turned a quarter turn, it fits."
 msgstr ""
 
 #: src/issue_text.rs

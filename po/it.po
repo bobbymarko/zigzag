@@ -1590,8 +1590,8 @@ msgid "Design is {w} × {h} mm; the hoop sews {hoop_w} × {hoop_h} mm. Turned a 
 msgstr "Il disegno è {w} × {h} mm; il telaio ricama {hoop_w} × {hoop_h} mm. Girato di un quarto di giro, entra."
 
 #: src/issue_text.rs
-msgid "Design fits the hoop but isn't centered in it."
-msgstr "Il disegno entra nel telaio ma non è centrato."
+msgid "Outside the hoop's sewing field where it sits: moved to the centre, it fits."
+msgstr "Fuori dall'area di ricamo dove si trova: spostato al centro, entra."
 
 #: src/issue_text.rs
 msgid "Close to the hoop's edge: {room} mm away; leave {limit} mm for the presser foot: make it smaller, or use a bigger hoop."
@@ -1600,6 +1600,14 @@ msgstr "Vicino al bordo del telaio: a {room} mm; lascia {limit} mm per il piedin
 #: src/issue_text.rs
 msgid "Close to the hoop's edge: {room} mm away; leave {limit} mm for the presser foot: turn it a quarter turn, which leaves that."
 msgstr "Vicino al bordo del telaio: a {room} mm; lascia {limit} mm per il piedino: gira il disegno di un quarto di giro, così resta quello spazio."
+
+#: src/issue_text.rs
+msgid "Part of the design is outside the hoop's sewing field: a round hoop, or one with rounded corners, leaves its corners unsewn."
+msgstr "Parte del disegno è fuori dall'area di ricamo: un telaio rotondo, o con angoli arrotondati, lascia i suoi angoli non ricamati."
+
+#: src/issue_text.rs
+msgid "Part of the design is outside the hoop's sewing field: a round hoop, or one with rounded corners, leaves its corners unsewn. Turned a quarter turn, it fits."
+msgstr "Parte del disegno è fuori dall'area di ricamo: un telaio rotondo, o con angoli arrotondati, lascia i suoi angoli non ricamati. Ruotato di un quarto di giro, entra."
 
 #: src/issue_text.rs
 msgid "Covered by objects on top; it won't be sewn."

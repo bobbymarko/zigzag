@@ -445,43 +445,49 @@ pub const HOOPS: [(&str, &str, f64, f64); 10] = [
 /// The brand label for Mighty Hoop magnetic frames in the Hoop menu.
 pub const MIGHTY_HOOP_BRAND: &str = "Mighty Hoop";
 
-/// HoopMaster Mighty Hoop rectangular and square magnetic frames, smallest
-/// sewing field first. Round frames (such as the 4.375″ round hoop) are
-/// omitted until ZigZag checks circular fields. Dimensions are HoopMaster's
-/// published actual sewing areas (mm), which leave clearance inside the
-/// magnetic rim for the presser foot; exact sewing fields vary slightly by
-/// machine brand and bracket.
-/// (preset id, label, width mm, height mm).
-pub const MIGHTY_HOOPS: [(&str, &str, f64, f64); 29] = [
-    ("mighty-83x83", "83 × 83 mm · Mighty Hoop 4.25″", 83.0, 83.0),
+/// HoopMaster Mighty Hoop magnetic frames, smallest
+/// sewing field first. Dimensions are HoopMaster's published actual sewing
+/// areas (mm), which leave clearance inside the magnetic rim for the presser
+/// foot; exact sewing fields vary slightly by machine brand and bracket. The
+/// round 4.375″ frame is a circular field of 91 mm across.
+/// (preset id, label, width mm, height mm). Each hoop's shape (rounded
+/// corners, or the round frame's circle) is in
+/// [`crate::hoop::preset_shape`].
+pub const MIGHTY_HOOPS: [(&str, &str, f64, f64); 30] = [
+    ("mighty-79x79", "79 × 79 mm · Mighty Hoop 4.25″", 79.0, 79.0),
+    ("mighty-85.72x85.72", "85.7 × 85.7 mm · Mighty Hoop 4.375″ round", 85.72, 85.72),
     ("mighty-82x132", "82 × 132 mm · Mighty Hoop 4×6″", 82.0, 132.0),
-    ("mighty-205x56", "205 × 56 mm · Mighty Hoop 9×3″", 205.0, 56.0),
-    ("mighty-115x115", "115 × 115 mm · Mighty Hoop 5.5″", 115.0, 115.0),
-    ("mighty-285x63", "285 × 63 mm · Mighty Hoop 12×3.25″", 285.0, 63.0),
+    ("mighty-47.4x197.4", "47.4 × 197.4 mm · Mighty Hoop 9×3″", 47.4, 197.4),
+    ("mighty-111x111", "111 × 111 mm · Mighty Hoop 5.5″", 111.0, 111.0),
+    ("mighty-58.2x280.2", "58.2 × 280.2 mm · Mighty Hoop 12×3.25″", 58.2, 280.2),
     ("mighty-205x88", "205 × 88 mm · Mighty Hoop 9×4.25″", 205.0, 88.0),
-    ("mighty-145x145", "145 × 145 mm · Mighty Hoop 6.5″", 145.0, 145.0),
-    ("mighty-205x113", "205 × 113 mm · Mighty Hoop 9×5″", 205.0, 113.0),
+    ("mighty-140.6x140.6", "140.6 × 140.6 mm · Mighty Hoop 6.5″", 140.6, 140.6),
+    ("mighty-109.47x201.68", "109.5 × 201.7 mm · Mighty Hoop 9×5″", 109.47, 201.68),
     ("mighty-107x243", "107 × 243 mm · Mighty Hoop 5×10″", 107.0, 243.0),
     ("mighty-138x189", "138 × 189 mm · Mighty Hoop 6.25×8.25″", 138.0, 189.0),
     ("mighty-205x132", "205 × 132 mm · Mighty Hoop 9×6″", 205.0, 132.0),
-    ("mighty-165x165", "165 × 165 mm · Mighty Hoop 7.25″", 165.0, 165.0),
-    ("mighty-88x310", "88 × 310 mm · Mighty Hoop 4.25×13″", 88.0, 310.0),
-    ("mighty-88x386", "88 × 386 mm · Mighty Hoop 4.25×16″", 88.0, 386.0),
-    ("mighty-193x213", "193 × 213 mm · Mighty Hoop 8×9″", 193.0, 213.0),
+    ("mighty-160.53x160.53", "160.5 × 160.5 mm · Mighty Hoop 7.25″", 160.53, 160.53),
+    ("mighty-85.09x306.83", "85.1 × 306.8 mm · Mighty Hoop 4.25×13″", 85.09, 306.83),
+    ("mighty-85x392", "85 × 392 mm · Mighty Hoop 4.25×16″", 85.0, 392.0),
+    // (HoopMaster's 8×9: 9″ across the machine's X axis. Melco Design
+    // Shop's sew field definition is 8.15 × 7.38 in = 207 × 187.5 mm, and
+    // that is what Melco OS accepts, so it is the field used here; the
+    // corners stay rounded like the hoop.)
+    ("mighty-207x187.5", "207 × 187.5 mm · Mighty Hoop 8×9″", 207.0, 187.5),
     ("mighty-170x259", "170 × 259 mm · Mighty Hoop 7.5×11″", 170.0, 259.0),
-    ("mighty-225x225", "225 × 225 mm · Mighty Hoop 10×10″", 225.0, 225.0),
+    ("mighty-223.52x223.52", "223.5 × 223.5 mm · Mighty Hoop 10×10″", 223.52, 223.52),
     ("mighty-174x305", "174 × 305 mm · Mighty Hoop 8×13″", 174.0, 305.0),
-    ("mighty-305x174", "305 × 174 mm · Mighty Hoop 13×8″", 305.0, 174.0),
+    ("mighty-300.99x171.45", "301 × 171.5 mm · Mighty Hoop 13×8″", 300.99, 171.45),
     ("mighty-254x305", "254 × 305 mm · Mighty Hoop 11×13″", 254.0, 305.0),
     ("mighty-291x268", "291 × 268 mm · Mighty Hoop 12×11″", 291.0, 268.0),
     ("mighty-235x387", "235 × 387 mm · Mighty Hoop 10×16″", 235.0, 387.0),
     ("mighty-421x256", "421 × 256 mm · Mighty Hoop 17×11″", 421.0, 256.0),
     ("mighty-234x463", "234 × 463 mm · Mighty Hoop 10×19″", 234.0, 463.0),
     ("mighty-298x380", "298 × 380 mm · Mighty Hoop 12.5×15.75″", 298.0, 380.0),
-    ("mighty-380x298", "380 × 298 mm · Mighty Hoop 15.75×12.5″", 380.0, 298.0),
-    ("mighty-305x381", "305 × 381 mm · Mighty Hoop 13×16″", 305.0, 381.0),
-    ("mighty-356x382", "356 × 382 mm · Mighty Hoop 14×16″", 356.0, 382.0),
-    ("mighty-418x401", "418 × 401 mm · Mighty Hoop 17×16″", 418.0, 401.0),
+    ("mighty-378.46x294.64", "378.5 × 294.6 mm · Mighty Hoop 15.75×12.5″", 378.46, 294.64),
+    ("mighty-380.8x302.8", "380.8 × 302.8 mm · Mighty Hoop 13×16″", 380.8, 302.8),
+    ("mighty-377.4x353.4", "377.4 × 353.4 mm · Mighty Hoop 14×16″", 377.4, 353.4),
+    ("mighty-393.8x413.8", "393.8 × 413.8 mm · Mighty Hoop 17×16″", 393.8, 413.8),
 ];
 
 /// The hoop for a design `size` mm (width, height) as it sits: the
@@ -527,7 +533,8 @@ fn mighty_hoops_are_well_formed_and_distinct() {
             "preset match requires matching dimensions"
         );
         assert!(label.contains(MIGHTY_HOOP_BRAND), "{label}");
-        assert!(!label.contains("4.375"), "round hoop omitted until circles are checked");
+        assert!(label.contains("4.375") == (id == "mighty-85.72x85.72"), "{label}");
+        assert!(crate::hoop::preset_shape(id).is_some(), "hoop {id} has a shape");
         assert!(
             !mighty_hoop_menu_label(label, w, h).contains(MIGHTY_HOOP_BRAND),
             "group entries omit the repeated brand name: {label}"

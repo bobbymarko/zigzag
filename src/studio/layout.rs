@@ -568,8 +568,12 @@ impl Studio {
             }
         }
         let (hw, hh) = self.hoop_dims();
-        let room = |mm: f64| (mm - 2.0 * HOOP_MARGIN_MM) * 10.0;
-        let s = (room(hw) / b.width().max(1e-9)).min(room(hh) / b.height().max(1e-9));
+        let s = self
+            .ed
+            .doc
+            .settings
+            .hoop()
+            .fit_scale(b.width() / 10.0, b.height() / 10.0, HOOP_MARGIN_MM);
         let done = |me: &mut Studio| {
             if !had_sel {
                 me.set_selection(&[]);

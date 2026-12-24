@@ -3814,11 +3814,18 @@ impl Studio {
                 let (w, h) = if self.is_pattern_tab() { (40.0, 40.0) } else { (hw, hh) };
                 self.ws.view.fit(into, P::default(), w, h);
             } else {
+                // Show the whole design and the hoop's frame around its
+                // sewing field, so where the design sits in the hoop is seen.
+                let rim = 2.0 * (zigzag::hoop::FRAME_MM + zigzag::hoop::WALL_MM);
+                let x0 = (b.min.x / 10.0).min(-(hw + rim) / 2.0);
+                let x1 = (b.max.x / 10.0).max((hw + rim) / 2.0);
+                let y0 = (b.min.y / 10.0).min(-(hh + rim) / 2.0);
+                let y1 = (b.max.y / 10.0).max((hh + rim) / 2.0);
                 self.ws.view.fit(
                     into,
-                    b.center(),
-                    (b.width() / 10.0).max(20.0),
-                    (b.height() / 10.0).max(20.0),
+                    P::new((x0 + x1) * 5.0, (y0 + y1) * 5.0),
+                    (x1 - x0).max(20.0),
+                    (y1 - y0).max(20.0),
                 );
             }
             if let Some(zone) = zone {
@@ -3941,8 +3948,7 @@ impl Studio {
             &painter,
             rect,
             &self.ws.view,
-            hw,
-            hh,
+            self.ed.doc.settings.hoop(),
             &self.hoop_label_shown(),
             over,
             crate::cloth_view::Ground::of(&self.ed.doc.settings),

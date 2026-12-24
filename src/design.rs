@@ -11708,6 +11708,15 @@ impl Design {
         b
     }
 
+    /// Every point sewn, in mm from the design's origin.
+    pub fn points_mm(&self) -> impl Iterator<Item = (f64, f64)> + '_ {
+        self.blocks
+            .iter()
+            .flat_map(|blk| blk.runs.iter())
+            .flat_map(|r| r.pts.iter())
+            .map(|p| (p.x / 10.0, p.y / 10.0))
+    }
+
     /// Move the design so its bounding box is centered on the origin.
     pub fn center(&mut self) {
         let c = self.bounds().center();

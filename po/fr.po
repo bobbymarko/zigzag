@@ -1590,8 +1590,8 @@ msgid "Design is {w} × {h} mm; the hoop sews {hoop_w} × {hoop_h} mm. Turned a 
 msgstr "Le dessin fait {w} × {h} mm ; le cadre brode {hoop_w} × {hoop_h} mm. Tourné d’un quart de tour, il tient."
 
 #: src/issue_text.rs
-msgid "Design fits the hoop but isn't centered in it."
-msgstr "Le dessin tient dans le cadre mais n’y est pas centré."
+msgid "Outside the hoop's sewing field where it sits: moved to the centre, it fits."
+msgstr "Hors du champ de broderie là où il est : déplacé au centre, il convient."
 
 #: src/issue_text.rs
 msgid "Close to the hoop's edge: {room} mm away; leave {limit} mm for the presser foot: make it smaller, or use a bigger hoop."
@@ -1600,6 +1600,14 @@ msgstr "Près du bord du cadre : à {room} mm ; laissez {limit} mm pour le pied 
 #: src/issue_text.rs
 msgid "Close to the hoop's edge: {room} mm away; leave {limit} mm for the presser foot: turn it a quarter turn, which leaves that."
 msgstr "Près du bord du cadre : à {room} mm ; laissez {limit} mm pour le pied presseur : tournez le dessin d’un quart de tour, ce qui laisse cette place."
+
+#: src/issue_text.rs
+msgid "Part of the design is outside the hoop's sewing field: a round hoop, or one with rounded corners, leaves its corners unsewn."
+msgstr "Une partie du motif est hors du champ de broderie : un cadre rond, ou aux coins arrondis, laisse ses coins non brodés."
+
+#: src/issue_text.rs
+msgid "Part of the design is outside the hoop's sewing field: a round hoop, or one with rounded corners, leaves its corners unsewn. Turned a quarter turn, it fits."
+msgstr "Une partie du motif est hors du champ de broderie : un cadre rond, ou aux coins arrondis, laisse ses coins non brodés. Tourné d'un quart de tour, il convient."
 
 #: src/issue_text.rs
 msgid "Covered by objects on top; it won't be sewn."

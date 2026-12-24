@@ -1528,6 +1528,7 @@ impl Workspace {
                 "brand": self.machines.brand_of(p),
                 "name": p.name,
                 "hoops": p.hoops.iter().map(|&h| hoop(h)).collect::<Vec<_>>(),
+                "round_hoops": p.round_hoops.iter().map(|&h| hoop(h)).collect::<Vec<_>>(),
                 "default_hoop": hoop(p.default_hoop),
                 "format": p.format,
                 "min_stitch_mm": p.min_stitch_mm,
@@ -1986,6 +1987,12 @@ impl Workspace {
         let b = ed.design.bounds();
         let total = ed.design.stitch_count();
         let (hw, hh) = ed.doc.settings.hoop;
+        let hoop = ed.doc.settings.hoop();
+        let (hoop_shape, hoop_radius) = match hoop.shape {
+            crate::hoop::HoopShape::Rect => ("rect", 0.0),
+            crate::hoop::HoopShape::Rounded { radius } => ("rounded", radius),
+            crate::hoop::HoopShape::Round => ("round", hoop.corner_radius()),
+        };
         let fabric = ed.doc.settings.fabric();
         let mut v = json!({
             "coordinates": "millimetres; origin = hoop center; +x right, +y down",
@@ -1998,7 +2005,7 @@ impl Workspace {
                 "selected": ed.selected_names(),
                 "fabric": fabric.id,
                 "fabric_name": fabric.name,
-                "hoop": { "id": crate::document::format_hoop((hw, hh)), "name": self.hoop_label(ed, false), "width_mm": hw, "height_mm": hh },
+                "hoop": { "id": crate::document::format_hoop((hw, hh)), "name": self.hoop_label(ed, false), "width_mm": hw, "height_mm": hh, "shape": hoop_shape, "corner_radius_mm": hoop_radius },
                 "machine": ed.doc.settings.machine.as_ref().map(|id| json!({
                     "id": id,
                     "name": self.machine_label(ed),
@@ -2123,7 +2130,6 @@ impl Workspace {
         self.fit_view();
         let shapes: Vec<_> = added.iter().map(|&i| ed.doc.shapes[i].clone()).collect();
         let b = crate::svg::shapes_bounds(&shapes);
-        let (hw, hh) = ed.doc.settings.hoop;
         let group = shapes
             .first()
             .and_then(|s| s.groups.first())
@@ -2134,7 +2140,7 @@ impl Workspace {
             "group": group,
             "width_mm": b.width().round() / 10.0,
             "height_mm": b.height().round() / 10.0,
-            "fits_hoop": b.width() <= hw * 10.0 + 0.5 && b.height() <= hh * 10.0 + 0.5,
+            "fits_hoop": ed.doc.settings.hoop().fits_size(b.width() / 10.0, b.height() / 10.0, false),
             "total_objects": ed.doc.shapes.len(),
             "design_problems": ed.issues.iter().filter(|x| x.shape.is_none()).map(|x| issue_json(x, &ed.names)).collect::<Vec<_>>(),
         });
@@ -6147,6 +6153,7 @@ impl Workspace {
         };
         let opt = crate::formats::preview::PreviewOptions {
             hoop_mm: None,
+            hoop_shape: ed.doc.settings.hoop().shape,
             background: ed.doc.settings.cloth,
             show_jumps: false,
             thread_mm: THREAD_MM,
@@ -6250,6 +6257,7 @@ impl Workspace {
         let art = artwork.then(|| self.artwork(ed));
         let opt = PreviewOptions {
             hoop_mm: fit_hoop.then(|| ed.doc.settings.hoop),
+            hoop_shape: ed.doc.settings.hoop().shape,
             background: ed.doc.settings.cloth,
             show_jumps,
             thread_mm,

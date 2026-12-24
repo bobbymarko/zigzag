@@ -275,6 +275,23 @@ impl Default for Settings {
 }
 
 impl Settings {
+    /// The document's hoop as a shape: its size with the shape of the hoop
+    /// it is — a Mighty Hoop preset's, or the machine's round hoop — else a
+    /// plain rectangle.
+    pub fn hoop(&self) -> crate::hoop::Hoop {
+        let shape = self
+            .hoop_preset
+            .as_deref()
+            .and_then(crate::hoop::preset_shape)
+            .or_else(|| {
+                let p = crate::machine::profile::builtin_named(self.machine.as_deref()?)?;
+                (p.hoop_shape(self.hoop) == crate::hoop::HoopShape::Round)
+                    .then_some(crate::hoop::HoopShape::Round)
+            })
+            .unwrap_or(crate::hoop::HoopShape::Rect);
+        crate::hoop::Hoop::new(self.hoop.0, self.hoop.1, shape)
+    }
+
     fn parse(v: &str) -> Settings {
         let mut s = Settings::default();
         for tok in v.split_whitespace() {

@@ -1590,8 +1590,8 @@ msgid "Design is {w} × {h} mm; the hoop sews {hoop_w} × {hoop_h} mm. Turned a 
 msgstr "डिज़ाइन {w} × {h} mm का है; हूप {hoop_w} × {hoop_h} mm तक सिलता है। एक चौथाई घुमाने पर यह फ़िट हो जाता है।"
 
 #: src/issue_text.rs
-msgid "Design fits the hoop but isn't centered in it."
-msgstr "डिज़ाइन फ़िट है, पर हूप के बीच में नहीं है।"
+msgid "Outside the hoop's sewing field where it sits: moved to the centre, it fits."
+msgstr "अभी की जगह पर यह कढ़ाई क्षेत्र के बाहर है: बीच में ले जाने पर यह समा जाता है।"
 
 #: src/issue_text.rs
 msgid "Close to the hoop's edge: {room} mm away; leave {limit} mm for the presser foot: make it smaller, or use a bigger hoop."
@@ -1600,6 +1600,14 @@ msgstr "हूप के किनारे के पास: {room} mm दू�
 #: src/issue_text.rs
 msgid "Close to the hoop's edge: {room} mm away; leave {limit} mm for the presser foot: turn it a quarter turn, which leaves that."
 msgstr "हूप के किनारे के पास: {room} mm दूर; प्रेसर फ़ुट के लिए {limit} mm छोड़ें: इसे एक चौथाई घुमाएँ, उससे इतनी जगह बच जाती है।"
+
+#: src/issue_text.rs
+msgid "Part of the design is outside the hoop's sewing field: a round hoop, or one with rounded corners, leaves its corners unsewn."
+msgstr "डिज़ाइन का कुछ हिस्सा कढ़ाई क्षेत्र के बाहर है: गोल फ्रेम या गोल कोनों वाला फ्रेम उसके कोनों को बिना कढ़ाई छोड़ देता है।"
+
+#: src/issue_text.rs
+msgid "Part of the design is outside the hoop's sewing field: a round hoop, or one with rounded corners, leaves its corners unsewn. Turned a quarter turn, it fits."
+msgstr "डिज़ाइन का कुछ हिस्सा कढ़ाई क्षेत्र के बाहर है: गोल फ्रेम या गोल कोनों वाला फ्रेम उसके कोनों को बिना कढ़ाई छोड़ देता है। एक चौथाई घुमाने पर यह समा जाता है।"
 
 #: src/issue_text.rs
 msgid "Covered by objects on top; it won't be sewn."
