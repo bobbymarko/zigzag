@@ -10106,7 +10106,7 @@ msgstr "ग्रिड पर स्नैप करें"
 
 #: src/studio/settings.rs
 msgid "These settings apply to the Pen and Curvature tools only; other tools keep their snapping."
-msgstr "ये सेटिंग्स केवल पेन और कर्वेचर पर लागू होती हैं; अन्य टूल के स्नैप कोई बदलाव नहीं करते।"
+msgstr "ये सेटिंग्स केवल पेन और कर्वेचर पर लागू होती हैं; अन्य टूल की स्नैपिंग पहले जैसी रहती है।"
 
 #: src/studio/settings.rs
 msgid "Theme"

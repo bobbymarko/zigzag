@@ -10098,11 +10098,11 @@ msgstr "Kalem ve eğri"
 
 #: src/studio/settings.rs
 msgid "Snap to guides and other objects"
-msgstr "Kılavuzlara ve diğer nesnelere yapıştır"
+msgstr "Kılavuzlara ve diğer nesnelere hizala"
 
 #: src/studio/settings.rs
 msgid "Snap to the grid"
-msgstr "Izgaraya yapıştır"
+msgstr "Izgaraya hizala"
 
 #: src/studio/settings.rs
 msgid "These settings apply to the Pen and Curvature tools only; other tools keep their snapping."
