@@ -2,10 +2,10 @@
 # Copy StitchLetter, the model that reads the letters in a stitch file, and
 # its license to FOLDER/letters:  packaging/letters.sh [--share] FOLDER
 #
-# The model has a license of its own and isn't in the public source. It's kept
-# in letters/, which git ignores: stitchletter.onnx and LICENSE.txt. Without
-# it ZigZag builds as usual, and Make Editable leaves letters as shapes (on a
-# Mac, the system's own reader still finds some).
+# Both are in letters/: stitchletter.onnx and LICENSE.txt. The model has a
+# license of its own, and an app published from a fork has to leave it out.
+# Without that folder ZigZag builds as usual, and Make Editable leaves letters
+# as shapes (on a Mac, the system's own reader still finds some).
 #
 # --share: this copy is for other people, so its license can't be a draft.
 # With no FOLDER it only checks.

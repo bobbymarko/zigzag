@@ -73,14 +73,17 @@ catalog to read saved traces.
 | `zigzag-cli` | The `zigzag` command |
 | `zigzag-mcp` | The standalone MCP bridge |
 
-StitchLetter's model isn't in this repository. It comes with ZigZag's own
-releases under a license of its own, and the code that runs it is under the
-same license as the rest. A copy you build yourself works without it: Make
-Editable leaves letters as shapes (on a Mac, the system's own reader still
-finds some). To use the model from a release in your own build, put that
-release's `letters` folder at the root of the checkout. On a Mac it's in
-`ZigZag.app/Contents/Resources`, elsewhere beside the program. Git ignores
-the folder. Please leave the model out of anything you publish.
+StitchLetter's model is in `letters/`, with
+[a license of its own](../letters/LICENSE.txt). The code that runs it is under
+the same license as the rest. You can use the model in a copy of ZigZag you
+build for yourself, and keep it in a fork's source. An app you publish from a
+fork has to leave it out: delete the `letters` folder before you build. ZigZag
+works without it, and Make Editable leaves letters as shapes (on a Mac, the
+system's own reader still finds some).
+
+For a new version of the model, replace `letters/stitchletter.onnx` and put its
+SHA-256 in `packaging/letters.sh`. Every version stays in the repository's
+history, about 3 MB each, so add one only when it's ready for a release.
 
 ```
 zigzag/

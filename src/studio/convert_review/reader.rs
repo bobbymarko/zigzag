@@ -25,7 +25,7 @@ pub(super) fn here() -> Readers {
 
 /// StitchLetter's model, a file with its own license: in the Mac app's
 /// Resources, or beside the program elsewhere; in a debug build, the source
-/// tree's. A copy of ZigZag built from its source comes without it.
+/// tree's. (A fork's app has to leave it out, so it may not be there.)
 fn model() -> Option<PathBuf> {
     let exe = std::env::current_exe().ok()?;
     let by_exe = exe.parent()?;

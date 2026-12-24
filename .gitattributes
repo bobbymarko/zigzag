@@ -1,7 +1,8 @@
 # The same line endings on every system: tests compare files with the ones
 # here, and Git for Windows would otherwise write CRLF.
 * text=auto eol=lf
-# Kept as they came.
+# Kept as they came. (packaging/letters.sh checks the model byte for byte.)
+letters/stitchletter.onnx binary
 THIRD-PARTY-NOTICES.md -text
 fonts/licenses/*.txt -text
 packaging/windows/messages/*.isl -text

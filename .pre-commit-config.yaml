@@ -6,13 +6,14 @@ repos:
     hooks:
       # Keep generated tables and binary assets out of the two fixers.
       - id: trailing-whitespace
-        exclude: &preserve '^(po/.*\.(po|pot)$|packaging/windows/messages/.*\.isl$|.*\.(tsv|zzplan|pes|pec|dst|exp|jef|vp3|pen|zhs|cse|ttf|otf|icns|ico|png|jpg|jpeg|gif|mp4)$)'
+        exclude: &preserve '^(po/.*\.(po|pot)$|packaging/windows/messages/.*\.isl$|.*\.(tsv|zzplan|pes|pec|dst|exp|jef|vp3|pen|zhs|cse|ttf|otf|onnx|icns|ico|png|jpg|jpeg|gif|mp4)$)'
       - id: end-of-file-fixer
         exclude: *preserve
       - id: check-yaml
         args: ["--unsafe"]
       - id: check-toml
       - id: check-added-large-files
+        exclude: '^letters/stitchletter\.onnx$'
       - id: check-merge-conflict
       - id: check-case-conflict
 

@@ -1,5 +1,5 @@
-//! With StitchLetter's model, where there is one. (It has a license of its
-//! own and isn't in the public source: see docs/development.md.)
+//! With StitchLetter's model, from letters/. (It has a license of its own,
+//! and a fork may have taken it out: see docs/development.md.)
 use zigzag_letters::Engine;
 
 fn model() -> Option<Vec<u8>> {

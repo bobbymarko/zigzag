@@ -534,8 +534,8 @@ fn reads_oliver(readers: Readers) {
     assert_eq!((read.text[0].spec.text.as_str(), read.text[0].sure), ("OLIVER", true));
 }
 
-/// StitchLetter, wherever its model is. (It isn't in the public source, so
-/// a build machine hasn't got it.)
+/// StitchLetter, with its model from letters/. (A fork may have taken that
+/// folder out.)
 #[test]
 fn stitchletter_reads_words_in_stitches() {
     let stitches = reader::here().stitches;
