@@ -8306,6 +8306,18 @@ msgid "The selected Run segments aren't touching within 0.1 mm. Move or extend t
 msgstr "Вибрані відрізки строчки не торкаються в межах 0,1 мм. Пересуньте або подовжте їх, доки їхні краї не торкнуться, і спробуйте знову."
 
 #: src/studio/layout.rs
+msgid "A Stop is set between the selected Run segments, so the machine pauses there. Turn off that Stop, then try again."
+msgstr "Між вибраними відрізками строчки встановлено зупинку, тож машина там зупиняється. Вимкніть цю зупинку та спробуйте знову."
+
+#: src/studio/layout.rs
+msgid "Merging would put one of the selected Run segments under an object sewn between them. Place the segments next to each other in the sewing order, then try again."
+msgstr "Після злиття один із вибраних відрізків строчки опинився б під об’єктом, що вишивається між ними. Розташуйте відрізки один за одним у послідовності вишивання та спробуйте знову."
+
+#: src/studio/layout.rs
+msgid "One of the selected shapes lies inside another, and merging would remove its stitches. Leave it out of the selection, then try again."
+msgstr "Одна з вибраних фігур лежить усередині іншої, і злиття прибрало б її стібки. Приберіть її з вибраного та спробуйте знову."
+
+#: src/studio/layout.rs
 msgid "The segments couldn't be merged: {error}. Check that they are editable Run segments in the same thread, drawn alike and touching."
 msgstr "Не вдалося злити відрізки: {error}. Перевірте, що це редаговані відрізки строчки в одній нитці, однаково намальовані й такі, що торкаються."
 

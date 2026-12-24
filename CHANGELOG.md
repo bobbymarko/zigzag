@@ -199,6 +199,13 @@
   open one finishes at the end nearer the point, as going back over yarn
   catches it on the foot. A shape filled with yarn ends where its
   **Sequence** does.
+- **Object › Path › Merge Run Segments** joins running stitches that touch,
+  in the same thread, into one object that's sewn without a trim between
+  them. Curves keep their points and handles. Where lines branch, the
+  thread goes back along a line to reach the rest. Pieces with a **Stop**
+  between them, or something sewn between them that they'd end up under,
+  stay as they are, and ZigZag says why. Thanks to wesleydanieell
+  ([#193](https://github.com/simpsoka/zigzag/pull/193)).
 
 ### Sewing order
 

@@ -141,6 +141,15 @@ impl MergeErrorDialog {
             P::NotTouching => tr!(
                 "The selected Run segments aren't touching within 0.1 mm. Move or extend them until their edges touch, then try again."
             ),
+            P::Stop => tr!(
+                "A Stop is set between the selected Run segments, so the machine pauses there. Turn off that Stop, then try again."
+            ),
+            P::SewnBetween => tr!(
+                "Merging would put one of the selected Run segments under an object sewn between them. Place the segments next to each other in the sewing order, then try again."
+            ),
+            P::Inside => tr!(
+                "One of the selected shapes lies inside another, and merging would remove its stitches. Leave it out of the selection, then try again."
+            ),
         };
         MergeErrorDialog {
             message: message.into(),

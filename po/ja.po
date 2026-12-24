@@ -7845,6 +7845,18 @@ msgid "The selected Run segments aren't touching within 0.1 mm. Move or extend t
 msgstr "選択したランニング区間は 0.1 mm 以内で接していません。縁が接するまで移動するか延長してから再試行してください。"
 
 #: src/studio/layout.rs
+msgid "A Stop is set between the selected Run segments, so the machine pauses there. Turn off that Stop, then try again."
+msgstr "選択したランニング区間の間に「停止」が設定されていて、ミシンがそこで止まります。その「停止」をオフにしてから再試行してください。"
+
+#: src/studio/layout.rs
+msgid "Merging would put one of the selected Run segments under an object sewn between them. Place the segments next to each other in the sewing order, then try again."
+msgstr "合流すると、選択したランニング区間の 1 つが、間に縫われるオブジェクトの下になります。縫製順で区間を隣り合わせに並べてから再試行してください。"
+
+#: src/studio/layout.rs
+msgid "One of the selected shapes lies inside another, and merging would remove its stitches. Leave it out of the selection, then try again."
+msgstr "選択した図形の 1 つが別の図形の内側にあり、合流するとその縫い目がなくなります。その図形を選択から外してから再試行してください。"
+
+#: src/studio/layout.rs
 msgid "The segments couldn't be merged: {error}. Check that they are editable Run segments in the same thread, drawn alike and touching."
 msgstr "区間を結合できませんでした：{error}。同じ糸で、同じように描かれ、接している編集可能なランニング区間か確認してください。"
 

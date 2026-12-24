@@ -7939,6 +7939,18 @@ msgid "The selected Run segments aren't touching within 0.1 mm. Move or extend t
 msgstr "Os segmentos de corrido selecionados não estão encostados dentro de 0,1 mm. Mova-os ou estenda-os até que suas bordas se toquem e tente novamente."
 
 #: src/studio/layout.rs
+msgid "A Stop is set between the selected Run segments, so the machine pauses there. Turn off that Stop, then try again."
+msgstr "Há uma parada (Parar) entre os segmentos de corrido selecionados, e a máquina pausa ali. Desative essa parada e tente novamente."
+
+#: src/studio/layout.rs
+msgid "Merging would put one of the selected Run segments under an object sewn between them. Place the segments next to each other in the sewing order, then try again."
+msgstr "Ao mesclar, um dos segmentos de corrido selecionados ficaria embaixo de um objeto bordado entre eles. Coloque os segmentos um após o outro na ordem de bordado e tente novamente."
+
+#: src/studio/layout.rs
+msgid "One of the selected shapes lies inside another, and merging would remove its stitches. Leave it out of the selection, then try again."
+msgstr "Uma das formas selecionadas está dentro de outra, e a mesclagem removeria os pontos dela. Tire-a da seleção e tente novamente."
+
+#: src/studio/layout.rs
 msgid "The segments couldn't be merged: {error}. Check that they are editable Run segments in the same thread, drawn alike and touching."
 msgstr "Não foi possível mesclar os segmentos: {error}. Verifique se são segmentos de corrido editáveis, da mesma linha, desenhados da mesma forma e encostados."
 

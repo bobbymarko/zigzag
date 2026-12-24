@@ -7926,19 +7926,31 @@ msgstr "Schließen (Esc)"
 
 #: src/studio/layout.rs
 msgid "The selection doesn't have two editable Run segments. Select two or more Run segments in the same thread; unlock or show them, avoid outlines or text, and discard hand stitch edits."
-msgstr "Die Auswahl enthält nicht zwei bearbeitbare Geradstichsegmente. Wählen Sie zwei oder mehr Geradstichsegmente im selben Garn; entsperren oder zeigen Sie sie, vermeiden Sie Umrandungen oder Text und verwerfen Sie von Hand bearbeitete Stiche."
+msgstr "Die Auswahl enthält nicht zwei bearbeitbare Geradstichsegmente. Wähle zwei oder mehr Geradstichsegmente im selben Garn; entsperre sie oder blende sie ein, vermeide Umrandungen oder Text und verwirf von Hand bearbeitete Stiche."
 
 #: src/studio/layout.rs
 msgid "The selected Run segments don't share the same thread and drawing kind. Select segments in the same thread, all lines or all filled shapes."
-msgstr "Die ausgewählten Geradstichsegmente haben nicht dasselbe Garn und dieselbe Zeichnungsart. Wählen Sie Segmente im selben Garn, alle als Linien oder alle als gefüllte Formen."
+msgstr "Die ausgewählten Geradstichsegmente haben nicht dasselbe Garn und dieselbe Zeichnungsart. Wähle Segmente im selben Garn, alle als Linien oder alle als gefüllte Formen."
 
 #: src/studio/layout.rs
 msgid "The selected Run segments aren't touching within 0.1 mm. Move or extend them until their edges touch, then try again."
-msgstr "Die ausgewählten Geradstichsegmente berühren sich nicht innerhalb von 0,1 mm. Verschieben oder verlängern Sie sie, bis sich ihre Ränder berühren, und versuchen Sie es erneut."
+msgstr "Die ausgewählten Geradstichsegmente berühren sich nicht innerhalb von 0,1 mm. Verschiebe oder verlängere sie, bis sich ihre Ränder berühren, und versuche es noch einmal."
+
+#: src/studio/layout.rs
+msgid "A Stop is set between the selected Run segments, so the machine pauses there. Turn off that Stop, then try again."
+msgstr "Zwischen den ausgewählten Geradstichsegmenten ist ein Stopp gesetzt, dort hält die Maschine an. Schalte diesen Stopp aus und versuche es noch einmal."
+
+#: src/studio/layout.rs
+msgid "Merging would put one of the selected Run segments under an object sewn between them. Place the segments next to each other in the sewing order, then try again."
+msgstr "Beim Verschmelzen käme eines der ausgewählten Geradstichsegmente unter ein Objekt, das dazwischen gestickt wird. Lege die Segmente in der Stickreihenfolge direkt hintereinander und versuche es noch einmal."
+
+#: src/studio/layout.rs
+msgid "One of the selected shapes lies inside another, and merging would remove its stitches. Leave it out of the selection, then try again."
+msgstr "Eine der ausgewählten Formen liegt in einer anderen, und beim Verschmelzen gingen ihre Stiche verloren. Nimm sie aus der Auswahl und versuche es noch einmal."
 
 #: src/studio/layout.rs
 msgid "The segments couldn't be merged: {error}. Check that they are editable Run segments in the same thread, drawn alike and touching."
-msgstr "Die Segmente konnten nicht verschmolzen werden: {error}. Prüfen Sie, ob es bearbeitbare Geradstichsegmente im selben Garn sind, die gleich gezeichnet sind und sich berühren."
+msgstr "Die Segmente konnten nicht verschmolzen werden: {error}. Prüfe, ob es bearbeitbare Geradstichsegmente im selben Garn sind, die gleich gezeichnet sind und sich berühren."
 
 #: src/studio/layout.rs
 msgid "W"

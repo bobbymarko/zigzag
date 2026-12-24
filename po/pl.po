@@ -8033,6 +8033,18 @@ msgid "The selected Run segments aren't touching within 0.1 mm. Move or extend t
 msgstr "Zaznaczone segmenty ściegu prostego nie stykają się w granicach 0,1 mm. Przesuń je lub wydłuż, aż ich krawędzie się zetkną, i spróbuj ponownie."
 
 #: src/studio/layout.rs
+msgid "A Stop is set between the selected Run segments, so the machine pauses there. Turn off that Stop, then try again."
+msgstr "Między zaznaczonymi segmentami ściegu prostego ustawiono Stop, więc maszyna się tam zatrzymuje. Wyłącz ten Stop i spróbuj ponownie."
+
+#: src/studio/layout.rs
+msgid "Merging would put one of the selected Run segments under an object sewn between them. Place the segments next to each other in the sewing order, then try again."
+msgstr "Po scaleniu jeden z zaznaczonych segmentów ściegu prostego znalazłby się pod obiektem haftowanym między nimi. Ustaw segmenty jeden po drugim w kolejności haftowania i spróbuj ponownie."
+
+#: src/studio/layout.rs
+msgid "One of the selected shapes lies inside another, and merging would remove its stitches. Leave it out of the selection, then try again."
+msgstr "Jeden z zaznaczonych kształtów leży wewnątrz innego, a scalenie usunęłoby jego ściegi. Usuń go z zaznaczenia i spróbuj ponownie."
+
+#: src/studio/layout.rs
 msgid "The segments couldn't be merged: {error}. Check that they are editable Run segments in the same thread, drawn alike and touching."
 msgstr "Nie można scalić segmentów: {error}. Sprawdź, czy to edytowalne segmenty ściegu prostego, w tej samej nici, narysowane tak samo i stykające się."
 

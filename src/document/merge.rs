@@ -17,7 +17,7 @@ use crate::geom::{Bounds, P, Polyline};
 use crate::params::{Kind, Params};
 use crate::svg::{self, Geometry, Part};
 use anyhow::{Result, anyhow, bail};
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 /// Pieces this close (units: 0.1 mm) count as touching, as in Pathfinder
 /// Merge and Simplify Design.
@@ -40,6 +40,14 @@ pub enum MergeProblem {
     Mismatch,
     /// The segments could merge, but they don't touch within 0.1 mm.
     NotTouching,
+    /// They touch, but the machine stops between them.
+    Stop,
+    /// They touch, but the later one lies on something sewn between them,
+    /// and would be under it.
+    SewnBetween,
+    /// They touch, but one filled shape lies inside the other, and nothing
+    /// of it would be left.
+    Inside,
 }
 
 impl std::fmt::Display for MergeProblem {
@@ -55,6 +63,17 @@ impl std::fmt::Display for MergeProblem {
             MergeProblem::NotTouching => write!(
                 f,
                 "the running-stitch segments aren't touching within 0.1 mm"
+            ),
+            MergeProblem::Stop => {
+                write!(f, "the machine stops between the running-stitch segments")
+            }
+            MergeProblem::SewnBetween => write!(
+                f,
+                "merging would put a running-stitch segment under what's sewn between them"
+            ),
+            MergeProblem::Inside => write!(
+                f,
+                "one shape lies inside another, and merging would remove it"
             ),
         }
     }
@@ -103,8 +122,8 @@ impl Document {
 
     /// Ids that an element in the SVG references by `href` (including
     /// `<use>` copies and `<textPath>` baselines).
-    fn href_referenced_ids(&self) -> std::collections::HashSet<String> {
-        let mut out = std::collections::HashSet::new();
+    fn href_referenced_ids(&self) -> HashSet<String> {
+        let mut out = HashSet::new();
         let Ok(doc) = crate::svg::parse_xml(&self.xml) else {
             return out;
         };
@@ -128,8 +147,7 @@ impl Document {
         candidates.dedup();
         let referenced = self.href_referenced_ids();
         candidates.retain(|&i| {
-            self.merge_form(i).is_some()
-                && !referenced.contains(self.shapes[i].id.as_str())
+            self.merge_form(i).is_some() && !referenced.contains(self.shapes[i].id.as_str())
         });
         candidates
     }
@@ -153,27 +171,22 @@ impl Document {
         if !groups.values().any(|members| members.len() >= 2) {
             return Err(MergeProblem::Mismatch);
         }
-        let mut components: Vec<Vec<usize>> = Vec::new();
-        for ((_, form), members) in groups {
-            if members.len() < 2 {
-                continue;
-            }
-            for group in connected_components(self, &members, form) {
-                if group.len() < 2 {
-                    continue;
-                }
-                let mut group = group;
-                group.sort_unstable();
-                for mut ready in partition_order(self, &group, form) {
-                    if ready.len() >= 2 {
-                        ready.sort_unstable();
-                        components.push(ready);
-                    }
-                }
-            }
-        }
+        let mut groups: Vec<(Form, Vec<usize>)> = groups
+            .into_iter()
+            .filter(|(_, members)| members.len() >= 2)
+            .map(|((_, form), members)| (form, members))
+            .collect();
+        groups.sort_by_key(|(_, members)| members[0]);
+        let mut components: Vec<Vec<usize>> = groups
+            .iter()
+            .flat_map(|(form, members)| mergeable_groups(self, members, *form))
+            .collect();
         if components.is_empty() {
-            return Err(MergeProblem::NotTouching);
+            return Err(groups
+                .iter()
+                .map(|(form, members)| why_apart(self, members, *form))
+                .find(|why| *why != MergeProblem::NotTouching)
+                .unwrap_or(MergeProblem::NotTouching));
         }
         components.sort_by_key(|c| c[0]);
         Ok(components)
@@ -335,179 +348,234 @@ fn merge_stroke_width(doc: &Document, members: &[usize], merged: &mut Params) {
     }
 }
 
-/// Connected groups of `members` (alike in thread and form) whose geometry
-/// touches within [`TOUCHING`].
-fn connected_components(doc: &Document, members: &[usize], form: Form) -> Vec<Vec<usize>> {
-    let n = members.len();
-    let boxes: Vec<Bounds> = members
-        .iter()
-        .map(|&i| svg::shapes_bounds(std::slice::from_ref(&doc.shapes[i])))
-        .collect();
-    let fill_areas: Vec<Vec<Polyline>> = if form == Form::Fill {
-        members.iter().map(|&i| doc.clean_area(i)).collect()
-    } else {
-        Vec::new()
-    };
-    let stroke_lines: Vec<Vec<(P, P)>> = if form == Form::Stroke {
-        members
+/// Which of `members` (alike in thread and form, in sewing order) become
+/// one object together: touching, with nothing in the way of the later ones
+/// being sewn where the first is. (Which of the members themselves is on
+/// top doesn't show: they're lines in one thread.) Groups of two or more;
+/// the rest stay as they are.
+fn mergeable_groups(doc: &Document, members: &[usize], form: Form) -> Vec<Vec<usize>> {
+    let mut pairs = Pairs::new(doc, members, form);
+    let mut left: Vec<usize> = (0..members.len()).collect();
+    let mut groups = Vec::new();
+    while let Some(&first) = left.first() {
+        let mut may: Vec<usize> = left
             .iter()
-            .map(|&i| stroke_segments(&doc.shapes[i]))
-            .collect()
-    } else {
-        Vec::new()
-    };
-    let touch = |a: usize, b: usize| -> bool {
-        if !boxes_meet(&boxes[a], &boxes[b], TOUCHING) {
-            return false;
-        }
-        match form {
-            Form::Stroke => segments_touch(&stroke_lines[a], &stroke_lines[b], TOUCHING),
-            Form::Fill => rings_touch(&fill_areas[a], &fill_areas[b], TOUCHING),
-        }
-    };
-    let mut parent: Vec<usize> = (0..n).collect();
-    fn root(parent: &mut [usize], mut x: usize) -> usize {
-        while parent[x] != x {
-            parent[x] = parent[parent[x]];
-            x = parent[x];
-        }
-        x
-    }
-    let mut stops = vec![0usize; n + 1];
-    for (k, &i) in members.iter().enumerate() {
-        stops[k + 1] = stops[k] + usize::from(doc.shapes[i].params.stop == Some(true));
-    }
-    for a in 0..n {
-        for b in a + 1..n {
-            // Don't merge across a machine stop: a stop after an earlier
-            // member of the group would be dropped.
-            if stops[b] > stops[a] {
-                continue;
+            .copied()
+            .filter(|&m| pairs.in_the_way(first, m).is_none())
+            .collect();
+        let group = loop {
+            let group = pairs.reached(first, &may);
+            let out = pairs.left_out(&group);
+            if out.is_empty() {
+                break group;
             }
-            let (ra, rb) = (root(&mut parent, a), root(&mut parent, b));
-            if ra != rb && touch(a, b) {
-                parent[rb] = ra;
-            }
-        }
-    }
-    let mut groups: HashMap<usize, Vec<usize>> = HashMap::new();
-    for (k, &member) in members.iter().enumerate() {
-        let r = root(&mut parent, k);
-        groups.entry(r).or_default().push(member);
-    }
-    groups.into_values().collect()
-}
-
-/// Whether two filled outlines come within `tol` of each other along
-/// their edges. (One wholly inside the other does not touch it.)
-fn rings_touch(a: &[Polyline], b: &[Polyline], tol: f64) -> bool {
-    a.iter().any(|ra| {
-        let na = ra.len();
-        if na < 2 {
-            return false;
-        }
-        (0..na).any(|i| {
-            let s = (ra[i], ra[(i + 1) % na]);
-            b.iter().any(|rb| {
-                let nb = rb.len();
-                nb >= 2
-                    && (0..nb)
-                        .any(|k| segment_gap(s, (rb[k], rb[(k + 1) % nb])) <= tol)
-            })
-        })
-    })
-}
-
-/// Split a connected group when moving a later member to the keeper would
-/// cross an object sewn in between that overlaps that member (or stops the
-/// machine there).
-fn partition_order(doc: &Document, members: &[usize], form: Form) -> Vec<Vec<usize>> {
-    let mut members = members.to_vec();
-    members.sort_unstable();
-    members.dedup();
-    if members.len() < 2 {
-        return Vec::new();
-    }
-    let mut kept = members.clone();
-    let mut removed: Vec<usize> = Vec::new();
-    loop {
-        if kept.len() < 2 {
-            break;
-        }
-        let group: std::collections::HashSet<usize> = kept.iter().copied().collect();
-        let keeper = kept[0];
-        let mut conflict = None;
-        for (pos, &m) in kept.iter().enumerate().skip(1) {
-            // Every index between the keeper and `m` is in the group when
-            // the group is contiguous (the usual long chain): no object is
-            // being crossed.
-            let between = m.saturating_sub(keeper + 1);
-            if between <= pos - 1 {
-                continue;
-            }
-            let blocked = ((keeper + 1)..m).any(|j| {
-                if group.contains(&j) {
-                    return false;
-                }
-                let Some(s) = doc.shapes.get(j) else {
-                    return false;
-                };
-                if s.params.hidden() || s.params.kind == Some(Kind::Skip) {
-                    return false;
-                }
-                s.params.stop == Some(true) || shapes_overlap(doc, m, j)
-            });
-            if blocked {
-                conflict = Some(m);
-                break;
-            }
-        }
-        let Some(m) = conflict else {
-            break;
+            may.retain(|m| !out.contains(m));
         };
-        kept.retain(|&i| i != m);
-        removed.push(m);
-    }
-    let mut out = Vec::new();
-    if removed.is_empty() {
-        if kept.len() >= 2 {
-            out.push(kept);
-        }
-        return out;
-    }
-    if kept.len() >= 2 {
-        for group in connected_components(doc, &kept, form) {
-            let mut group = group;
-            group.sort_unstable();
-            out.extend(partition_order(doc, &group, form));
+        let taken: HashSet<usize> = group.iter().copied().collect();
+        left.retain(|m| !taken.contains(m));
+        if group.len() >= 2 {
+            groups.push(group.into_iter().map(|m| members[m]).collect());
         }
     }
-    if removed.len() >= 2 {
-        removed.sort_unstable();
-        for group in connected_components(doc, &removed, form) {
-            let mut group = group;
-            group.sort_unstable();
-            out.extend(partition_order(doc, &group, form));
-        }
-    }
-    out
+    groups
 }
 
-/// Whether the areas sewn by objects `a` and `b` overlap.
-fn shapes_overlap(doc: &Document, a: usize, b: usize) -> bool {
-    let ba = svg::shapes_bounds(std::slice::from_ref(&doc.shapes[a]));
-    let bb = svg::shapes_bounds(std::slice::from_ref(&doc.shapes[b]));
-    if !boxes_meet(&ba, &bb, 1e-6) {
-        return false;
+/// Why none of `members` merge: what keeps the first two that touch apart.
+fn why_apart(doc: &Document, members: &[usize], form: Form) -> MergeProblem {
+    let mut pairs = Pairs::new(doc, members, form);
+    for a in 0..members.len() {
+        for b in a + 1..members.len() {
+            if pairs.touch(a, b) {
+                // (Nothing in the way: one is inside the other, or they'd
+                // have merged.)
+                return pairs.in_the_way(a, b).unwrap_or(MergeProblem::Inside);
+            }
+        }
     }
-    let rings = |i: usize| {
-        let (rings, rule) = doc.area(i);
-        boolean::normalize(&rings, rule)
-    };
-    let (ra, rb) = (rings(a), rings(b));
-    !ra.is_empty()
-        && !rb.is_empty()
-        && !super::build::op(&ra, &rb, PathOp::Intersect).is_empty()
+    MergeProblem::NotTouching
+}
+
+/// What's asked of each two of the segments a merge looks at, worked out
+/// when it's first asked. (Segments go by their place in `members`.)
+struct Pairs<'a> {
+    doc: &'a Document,
+    members: &'a [usize],
+    form: Form,
+    boxes: Vec<Bounds>,
+    /// The edges of each: a line's own segments, a filled shape's outlines.
+    edges: Vec<Vec<(P, P)>>,
+    /// How many stops there are before each is sewn.
+    stops: Vec<usize>,
+    /// The last thing sewn before each, not one of `members`, that it lies on.
+    on_top_of: Vec<Option<usize>>,
+    areas: HashMap<usize, Vec<Polyline>>,
+    touching: HashMap<(usize, usize), bool>,
+    within: HashMap<(usize, usize), bool>,
+}
+
+impl<'a> Pairs<'a> {
+    fn new(doc: &'a Document, members: &'a [usize], form: Form) -> Self {
+        let sewn = |s: &svg::Shape| !s.params.hidden() && s.params.kind != Some(Kind::Skip);
+        let all: Vec<Bounds> = doc
+            .shapes
+            .iter()
+            .map(|s| svg::shapes_bounds(std::slice::from_ref(s)))
+            .collect();
+        let mut stops = vec![0usize; doc.shapes.len() + 1];
+        for (i, s) in doc.shapes.iter().enumerate() {
+            stops[i + 1] = stops[i] + usize::from(s.params.stop == Some(true) && sewn(s));
+        }
+        let mut pairs = Pairs {
+            doc,
+            members,
+            form,
+            boxes: members.iter().map(|&i| all[i]).collect(),
+            edges: Vec::new(),
+            stops: members.iter().map(|&i| stops[i]).collect(),
+            on_top_of: Vec::new(),
+            areas: HashMap::new(),
+            touching: HashMap::new(),
+            within: HashMap::new(),
+        };
+        pairs.edges = members
+            .iter()
+            .map(|&i| match form {
+                Form::Stroke => stroke_segments(&doc.shapes[i]),
+                Form::Fill => pairs
+                    .area(i)
+                    .iter()
+                    .flat_map(|r| (0..r.len()).map(|k| (r[k], r[(k + 1) % r.len()])))
+                    .collect(),
+            })
+            .collect();
+        let own: HashSet<usize> = members.iter().copied().collect();
+        let first = members.first().copied().unwrap_or(0);
+        for &m in members {
+            let under = (first + 1..m).rev().find(|&j| {
+                !own.contains(&j)
+                    && sewn(&doc.shapes[j])
+                    && boxes_meet(&all[m], &all[j], 1e-6)
+                    && pairs.overlap(m, j)
+            });
+            pairs.on_top_of.push(under);
+        }
+        pairs
+    }
+
+    /// The area object `i` of the document covers.
+    fn area(&mut self, i: usize) -> Vec<Polyline> {
+        self.areas
+            .entry(i)
+            .or_insert_with(|| self.doc.clean_area(i))
+            .clone()
+    }
+
+    /// Whether what's sewn for objects `i` and `j` of the document overlaps.
+    fn overlap(&mut self, i: usize, j: usize) -> bool {
+        let (a, b) = (self.area(i), self.area(j));
+        !a.is_empty() && !b.is_empty() && !super::build::op(&a, &b, PathOp::Intersect).is_empty()
+    }
+
+    /// Whether two touch, along their edges: a shape well inside another
+    /// doesn't.
+    fn touch(&mut self, a: usize, b: usize) -> bool {
+        let key = (a.min(b), a.max(b));
+        if !boxes_meet(&self.boxes[a], &self.boxes[b], TOUCHING) {
+            return false;
+        }
+        *self
+            .touching
+            .entry(key)
+            .or_insert_with(|| segments_touch(&self.edges[a], &self.edges[b], TOUCHING))
+    }
+
+    /// What's between `first` and a later one that it can't be sewn
+    /// before: a stop, or something it lies on top of.
+    fn in_the_way(&self, first: usize, later: usize) -> Option<MergeProblem> {
+        if self.stops[later] > self.stops[first] {
+            Some(MergeProblem::Stop)
+        } else if self.on_top_of[later].is_some_and(|j| j > self.members[first]) {
+            Some(MergeProblem::SewnBetween)
+        } else {
+            None
+        }
+    }
+
+    /// Whether filled shape `a` lies in `b`, edges touching or not: united,
+    /// nothing of it would be left.
+    fn inside(&mut self, a: usize, b: usize) -> bool {
+        let (inner, outer) = (self.boxes[a], self.boxes[b]);
+        if inner.min.x < outer.min.x - TOUCHING
+            || inner.min.y < outer.min.y - TOUCHING
+            || inner.max.x > outer.max.x + TOUCHING
+            || inner.max.y > outer.max.y + TOUCHING
+        {
+            return false;
+        }
+        if let Some(&known) = self.within.get(&(a, b)) {
+            return known;
+        }
+        let (inner, outer) = (self.area(self.members[a]), self.area(self.members[b]));
+        let size = |rings: &[Polyline]| {
+            rings
+                .iter()
+                .map(|r| boolean::ring_area(r))
+                .sum::<f64>()
+                .abs()
+        };
+        let round: f64 = inner
+            .iter()
+            .flat_map(|r| (0..r.len()).map(|k| r[k].dist(r[(k + 1) % r.len()])))
+            .sum();
+        // (An edge a hair outside is still the one the two share.)
+        let hair = (round * TOUCHING / 2.0).min(size(&inner) / 10.0);
+        let outside = size(&super::build::op(&inner, &outer, PathOp::MinusFront));
+        let known = outside <= hair;
+        self.within.insert((a, b), known);
+        known
+    }
+
+    /// Those of `may` that touch `first`, or touch one that does, and so
+    /// on, with `first`: in sewing order.
+    fn reached(&mut self, first: usize, may: &[usize]) -> Vec<usize> {
+        let mut rest: Vec<usize> = may.iter().copied().filter(|&m| m != first).collect();
+        let mut group = vec![first];
+        let mut next = 0;
+        while next < group.len() {
+            let at = group[next];
+            next += 1;
+            let found: HashSet<usize> = rest
+                .iter()
+                .copied()
+                .filter(|&m| self.touch(at, m))
+                .collect();
+            rest.retain(|m| !found.contains(m));
+            let mut found: Vec<usize> = found.into_iter().collect();
+            found.sort_unstable();
+            group.extend(found);
+        }
+        group.sort_unstable();
+        group
+    }
+
+    /// Of each two of `group` of which one lies inside the other, the one
+    /// that's left out: the inner, but for the group's first.
+    fn left_out(&mut self, group: &[usize]) -> HashSet<usize> {
+        let mut out = HashSet::new();
+        if self.form != Form::Fill {
+            return out;
+        }
+        for (k, &a) in group.iter().enumerate() {
+            for &b in &group[k + 1..] {
+                if self.inside(b, a) {
+                    out.insert(b);
+                } else if self.inside(a, b) {
+                    out.insert(if a == group[0] { b } else { a });
+                }
+            }
+        }
+        out
+    }
 }
 
 fn stroke_segments(shape: &crate::svg::Shape) -> Vec<(P, P)> {
@@ -528,8 +596,17 @@ fn stroke_segments(shape: &crate::svg::Shape) -> Vec<(P, P)> {
 }
 
 fn segments_touch(a: &[(P, P)], b: &[(P, P)], tol: f64) -> bool {
-    a.iter()
-        .any(|&s| b.iter().any(|&t| segment_gap(s, t) <= tol))
+    a.iter().any(|&s| {
+        let lo = P::new(s.0.x.min(s.1.x) - tol, s.0.y.min(s.1.y) - tol);
+        let hi = P::new(s.0.x.max(s.1.x) + tol, s.0.y.max(s.1.y) + tol);
+        b.iter().any(|&t| {
+            t.0.x.max(t.1.x) >= lo.x
+                && t.0.x.min(t.1.x) <= hi.x
+                && t.0.y.max(t.1.y) >= lo.y
+                && t.0.y.min(t.1.y) <= hi.y
+                && segment_gap(s, t) <= tol
+        })
+    })
 }
 
 fn segment_gap((a, b): (P, P), (c, d): (P, P)) -> f64 {
@@ -555,239 +632,511 @@ fn segment_gap((a, b): (P, P), (c, d): (P, P)) -> f64 {
 /// stroke branches the resulting path goes out along a branch and back
 /// along it, as running-stitch lettering is sewn. Parts that don't touch
 /// another stroke stay subpaths of their own, unchanged.
+///
+/// The strokes are cut only where they meet, so each keeps its own points
+/// between, however close together they are.
 fn merge_stroke_paths(paths: &[BezPath], tol: f64) -> BezPath {
-    let mut original: Vec<SubPath> = Vec::new();
-    for p in paths {
-        original.extend(p.iter().filter(|sp| sp.anchors.len() >= 2).cloned());
-    }
-    if original.len() <= 1 {
-        return original;
-    }
-
-    let cuts = contact_cuts(&original, tol);
-    let split: Vec<SubPath> = original
+    let parts: Vec<SubPath> = paths
         .iter()
-        .zip(&cuts)
-        .map(|(sp, cuts)| {
-            if cuts.iter().all(Vec::is_empty) {
-                sp.clone()
-            } else {
-                split_subpath(sp, cuts)
-            }
+        .flatten()
+        .filter(|sp| {
+            sp.anchors.len() >= 2 || (sp.closed && sp.anchors.iter().any(Anchor::has_handles))
         })
+        .cloned()
         .collect();
-
-    let mut nodes = NodeGrid::new(tol);
-    struct Edge {
-        a: usize,
-        b: usize,
-        c: [P; 4],
-        start_h_in: P,
-        end_h_out: P,
-        origin: usize,
-        len: f64,
+    if parts.len() <= 1 {
+        return parts;
     }
-    let mut edges: Vec<Edge> = Vec::new();
-    for (origin, sp) in split.iter().enumerate() {
-        let n = sp.anchors.len();
-        if n < 2 {
+    let curves: Vec<Vec<[P; 4]>> = parts.iter().map(cubics).collect();
+    let mut meetings = meetings(&parts, &curves, tol);
+    meetings.sort_by(|a, b| a.gap.total_cmp(&b.gap));
+
+    // The places each part is cut: where it meets others, and its ends.
+    let mut cuts: Vec<Vec<Spot>> = vec![Vec::new(); parts.len()];
+    for m in &meetings {
+        cuts[m.a.part].push(m.a);
+        cuts[m.b.part].push(m.b);
+    }
+    for (part, cuts) in cuts.iter_mut().enumerate() {
+        if cuts.is_empty() {
             continue;
         }
-        let segs = if sp.closed { n } else { n - 1 };
-        for a in 0..segs {
-            let b = (a + 1) % n;
-            let c = sp.cubic(a, b);
-            let len = c[0].dist(c[1]) + c[1].dist(c[2]) + c[2].dist(c[3]);
-            if len <= 1e-9 {
-                continue;
-            }
-            let na = nodes.node_of(c[0]);
-            let nb = nodes.node_of(c[3]);
-            edges.push(Edge {
-                a: na,
-                b: nb,
-                c,
-                start_h_in: sp.anchors[a].h_in,
-                end_h_out: sp.anchors[b].h_out,
-                origin,
-                len,
+        if !parts[part].closed {
+            let c = &curves[part];
+            cuts.push(Spot {
+                part,
+                seg: 0,
+                t: 0.0,
+                p: c[0][0],
+            });
+            cuts.push(Spot {
+                part,
+                seg: c.len(),
+                t: 0.0,
+                p: c[c.len() - 1][3],
             });
         }
+        cuts.sort_by(|a, b| a.along().total_cmp(&b.along()));
+        cuts.dedup_by(|b, a| a.p.dist(b.p) <= SAME_POINT && b.along() - a.along() < 1.0);
     }
-    if edges.is_empty() {
-        return BezPath::new();
+    let nodes = Nodes::new(&cuts, &meetings, tol);
+
+    // The strokes between the places they're cut.
+    let mut edges: Vec<Edge> = Vec::new();
+    for (part, cuts) in cuts.iter().enumerate() {
+        let n = cuts.len();
+        let pairs = if parts[part].closed {
+            n
+        } else {
+            n.saturating_sub(1)
+        };
+        for k in 0..pairs {
+            let (from, to) = (cuts[k], cuts[(k + 1) % n]);
+            let pieces = pieces(&curves[part], from, to);
+            let len = pieces
+                .iter()
+                .map(|c| c[0].dist(c[1]) + c[1].dist(c[2]) + c[2].dist(c[3]))
+                .sum();
+            if len > 1e-9 {
+                let (a, b) = (nodes.of(part, k), nodes.of(part, (k + 1) % n));
+                edges.push(Edge {
+                    part,
+                    a,
+                    b,
+                    pieces,
+                    len,
+                });
+            }
+        }
     }
-    let n_nodes = nodes.pts.len();
-    let mut at_node: Vec<Vec<usize>> = vec![Vec::new(); n_nodes];
+    let mut at_node: Vec<Vec<usize>> = vec![Vec::new(); nodes.count];
     for (k, e) in edges.iter().enumerate() {
         at_node[e.a].push(k);
         if e.b != e.a {
             at_node[e.b].push(k);
         }
     }
-    let other = |k: usize, from: usize| -> usize {
-        if edges[k].a == from { edges[k].b } else { edges[k].a }
-    };
-    // Connected components, computed once up front.
-    let mut comp_id = vec![usize::MAX; n_nodes];
-    let mut comp_edges: Vec<Vec<usize>> = Vec::new();
-    for v0 in 0..n_nodes {
-        if comp_id[v0] != usize::MAX {
+
+    // Each group of strokes that meet, as one path; the parts that meet
+    // none, as they were.
+    let mut made: Vec<(usize, SubPath)> = (0..parts.len())
+        .filter(|&part| cuts[part].is_empty())
+        .map(|part| (part, parts[part].clone()))
+        .collect();
+    let mut seen = vec![false; edges.len()];
+    for k in 0..edges.len() {
+        if seen[k] {
             continue;
         }
-        let cid = comp_edges.len();
-        let mut stack = vec![v0];
-        comp_id[v0] = cid;
-        let mut list = Vec::new();
-        while let Some(v) = stack.pop() {
-            for &k in &at_node[v] {
-                let u = other(k, v);
-                if comp_id[u] == usize::MAX {
-                    comp_id[u] = cid;
-                    stack.push(u);
+        seen[k] = true;
+        let mut group = vec![k];
+        let mut next = 0;
+        while next < group.len() {
+            let e = &edges[group[next]];
+            next += 1;
+            for &j in at_node[e.a].iter().chain(&at_node[e.b]) {
+                if !std::mem::replace(&mut seen[j], true) {
+                    group.push(j);
                 }
             }
         }
-        for (k, e) in edges.iter().enumerate() {
-            if comp_id[e.a] == cid {
-                list.push(k);
-            }
+        group.sort_unstable();
+        if let Some(path) = trail(&edges, &at_node, &nodes, &group, tol) {
+            made.push((edges[k].part, path));
         }
-        comp_edges.push(list);
+    }
+    made.sort_by_key(|(part, _)| *part);
+    made.into_iter().map(|(_, sp)| sp).collect()
+}
+
+/// Points this close (units, 2 µm) are the same place on a stroke.
+const SAME_POINT: f64 = 0.02;
+
+/// A part's segments, the last back to the first when it's closed.
+fn cubics(sp: &SubPath) -> Vec<[P; 4]> {
+    let n = sp.anchors.len();
+    let segs = if sp.closed { n } else { n - 1 };
+    (0..segs).map(|k| sp.cubic(k, (k + 1) % n)).collect()
+}
+
+/// A place on a part: `t` along segment `seg`. An anchor is the start of
+/// the segment after it.
+#[derive(Clone, Copy, Debug)]
+struct Spot {
+    part: usize,
+    seg: usize,
+    t: f64,
+    p: P,
+}
+
+impl Spot {
+    fn new(parts: &[SubPath], curves: &[Vec<[P; 4]>], part: usize, seg: usize, t: f64) -> Spot {
+        let c = &curves[part];
+        let p = crate::bezier::cubic_at(&c[seg], t);
+        if t <= 1e-5 || p.dist(c[seg][0]) <= SAME_POINT {
+            Spot {
+                part,
+                seg,
+                t: 0.0,
+                p: c[seg][0],
+            }
+        } else if t >= 1.0 - 1e-5 || p.dist(c[seg][3]) <= SAME_POINT {
+            let seg_after = if parts[part].closed {
+                (seg + 1) % c.len()
+            } else {
+                seg + 1
+            };
+            Spot {
+                part,
+                seg: seg_after,
+                t: 0.0,
+                p: c[seg][3],
+            }
+        } else {
+            Spot { part, seg, t, p }
+        }
     }
 
-    let mut sewn = vec![false; edges.len()];
-    let mut made: Vec<(usize, SubPath)> = Vec::new();
-    let append_edge = |out: &mut Vec<Anchor>, k: usize, forward: bool, tol: f64| {
-        let e = &edges[k];
-        let (start, end) = if forward {
-            (
-                Anchor { p: e.c[0], h_in: e.start_h_in, h_out: e.c[1] },
-                Anchor { p: e.c[3], h_in: e.c[2], h_out: e.end_h_out },
-            )
-        } else {
-            (
-                Anchor { p: e.c[3], h_in: e.end_h_out, h_out: e.c[2] },
-                Anchor { p: e.c[0], h_in: e.c[1], h_out: e.start_h_in },
-            )
-        };
-        if let Some(last) = out.last_mut()
-            && last.p.dist(start.p) <= tol
-        {
-            last.h_out = start.h_out + (last.p - start.p);
-        } else {
-            out.push(start);
-        }
-        out.push(end);
-    };
+    fn along(&self) -> f64 {
+        self.seg as f64 + self.t
+    }
+}
 
-    for (cid, comp) in comp_edges.iter().enumerate() {
-        if comp.is_empty() {
+/// Where two parts meet: a place on each, `gap` apart.
+#[derive(Clone, Copy, Debug)]
+struct Meeting {
+    a: Spot,
+    b: Spot,
+    gap: f64,
+}
+
+/// A part's segments from one place on it to another, on round a closed one.
+fn pieces(c: &[[P; 4]], from: Spot, to: Spot) -> Vec<[P; 4]> {
+    let n = c.len();
+    let last = if to.along() > from.along() {
+        to.seg
+    } else {
+        to.seg + n
+    };
+    let mut out = Vec::new();
+    for s in from.seg..=last {
+        let t0 = if s == from.seg { from.t } else { 0.0 };
+        let t1 = if s == last { to.t } else { 1.0 };
+        if t1 <= t0 {
             continue;
         }
-        let key = *comp.iter().min().unwrap();
-        let origin = edges[comp[0]].origin;
-        if comp.iter().all(|&k| edges[k].origin == origin) {
-            // An untouched part (or one with no contact with another part):
-            // keep it exactly as it was, in its own direction.
-            made.push((key, split[origin].clone()));
-            continue;
+        let c = &c[s % n];
+        if t0 == 0.0 && t1 == 1.0 {
+            out.push(*c);
+        } else if straight_cubic(c) {
+            let (p, q) = (
+                crate::bezier::cubic_at(c, t0),
+                crate::bezier::cubic_at(c, t1),
+            );
+            out.push([p, p, q, q]);
+        } else {
+            out.push(crate::bezier::subsegment(c, t0, t1));
         }
-        let max_x = |v: usize| nodes.pts[v].x;
-        let start = comp
+    }
+    out
+}
+
+/// The strokes between two places they're cut.
+struct Edge {
+    part: usize,
+    a: usize,
+    b: usize,
+    pieces: Vec<[P; 4]>,
+    len: f64,
+}
+
+/// The places strokes meet at, each with every cut that is there.
+struct Nodes {
+    /// By part, then by cut.
+    of: Vec<Vec<usize>>,
+    at: Vec<P>,
+    count: usize,
+}
+
+impl Nodes {
+    fn of(&self, part: usize, cut: usize) -> usize {
+        self.of[part][cut]
+    }
+
+    /// Cuts within `tol` are one place, and so are the two sides of a
+    /// meeting. Strokes that run close beside each other meet all along:
+    /// a place grows no wider than 3 `tol` for those, but for the one
+    /// meeting that two parts have to have to be joined at all.
+    fn new(cuts: &[Vec<Spot>], meetings: &[Meeting], tol: f64) -> Nodes {
+        fn root(of: &mut [usize], mut x: usize) -> usize {
+            while of[x] != x {
+                of[x] = of[of[x]];
+                x = of[x];
+            }
+            x
+        }
+        let mut grid = NodeGrid::new(tol);
+        let of: Vec<Vec<usize>> = cuts
             .iter()
-            .flat_map(|&k| [edges[k].a, edges[k].b])
-            .filter(|&v| at_node[v].iter().filter(|&&j| !sewn[j]).count() % 2 == 1)
-            .min_by(|&a, &b| max_x(a).total_cmp(&max_x(b)))
-            .unwrap_or(edges[comp[0]].a);
-        let mut cur = start;
-        let mut path: Vec<Anchor> = Vec::new();
-        loop {
-            let free: Vec<usize> = at_node[cur]
-                .iter()
-                .copied()
-                .filter(|&k| !sewn[k] && comp_id[edges[k].a] == cid)
-                .collect();
-            if !free.is_empty() {
-                let dead = |k: usize| {
-                    let v = other(k, cur);
-                    v != cur && at_node[v].iter().all(|&j| j == k || sewn[j])
-                };
-                let k = free
-                    .iter()
-                    .copied()
-                    .filter(|&k| dead(k))
-                    .min_by(|&a, &b| edges[a].len.total_cmp(&edges[b].len))
-                    .unwrap_or(free[0]);
-                let forward = edges[k].a == cur;
-                append_edge(&mut path, k, forward, tol);
-                sewn[k] = true;
-                cur = other(k, cur);
+            .map(|cuts| cuts.iter().map(|s| grid.node_of(s.p)).collect())
+            .collect();
+        let n = grid.pts.len();
+        let mut same: Vec<usize> = (0..n).collect();
+        let mut boxes = vec![Bounds::empty(); n];
+        let mut parts: Vec<usize> = (0..cuts.len()).collect();
+        let mut first_at: Vec<Option<usize>> = vec![None; n];
+        for (part, spots) in cuts.iter().enumerate() {
+            for (k, s) in spots.iter().enumerate() {
+                let node = of[part][k];
+                boxes[node].add(s.p);
+                let other = *first_at[node].get_or_insert(part);
+                let (a, b) = (root(&mut parts, other), root(&mut parts, part));
+                parts[b] = a;
+            }
+        }
+        let node_at = |s: &Spot| -> usize {
+            let cuts = &cuts[s.part];
+            let k = cuts.partition_point(|c| c.along() < s.along());
+            let near = (k.saturating_sub(1)..(k + 2).min(cuts.len()))
+                .min_by(|&a, &b| cuts[a].p.dist(s.p).total_cmp(&cuts[b].p.dist(s.p)));
+            of[s.part][near.expect("a part that meets another is cut")]
+        };
+        let mut wide = Vec::new();
+        for m in meetings {
+            let (a, b) = (
+                root(&mut same, node_at(&m.a)),
+                root(&mut same, node_at(&m.b)),
+            );
+            if a == b {
                 continue;
             }
-            if comp.iter().all(|&k| sewn[k]) {
-                break;
+            let mut both = boxes[a];
+            both.add(boxes[b].min);
+            both.add(boxes[b].max);
+            if both.width().max(both.height()) <= 3.0 * tol {
+                same[b] = a;
+                boxes[a] = both;
+                let (pa, pb) = (root(&mut parts, m.a.part), root(&mut parts, m.b.part));
+                parts[pb] = pa;
+            } else {
+                wide.push(m);
             }
-            // Stuck at a branch end: sew back along used pieces to the
-            // nearest node that still has an unsewn piece.
-            let mut dist: HashMap<usize, f64> = HashMap::new();
-            let mut came: HashMap<usize, (usize, usize)> = HashMap::new();
-            let mut done: std::collections::HashSet<usize> = std::collections::HashSet::new();
-            let mut heap = std::collections::BinaryHeap::new();
-            dist.insert(cur, 0.0);
-            heap.push(std::cmp::Reverse((0.0f64.to_bits(), cur)));
-            let mut target = None;
-            while let Some(std::cmp::Reverse((_, v))) = heap.pop() {
-                if !done.insert(v) {
-                    continue;
-                }
-                if at_node[v].iter().any(|&k| !sewn[k] && comp_id[edges[k].a] == cid) {
-                    target = Some(v);
-                    break;
-                }
-                let dv = dist[&v];
-                for &k in &at_node[v] {
-                    if comp_id[edges[k].a] != cid {
-                        continue;
-                    }
-                    let u = other(k, v);
-                    let nd = dv + edges[k].len;
-                    if nd < *dist.get(&u).unwrap_or(&f64::INFINITY) {
-                        dist.insert(u, nd);
-                        came.insert(u, (k, v));
-                        heap.push(std::cmp::Reverse((nd.to_bits(), u)));
-                    }
-                }
-            }
-            let Some(t) = target else { break };
-            let mut back = Vec::new();
-            let mut v = t;
-            while let Some(&(k, from)) = came.get(&v) {
-                back.push((k, from));
-                v = from;
-            }
-            for (k, from) in back.into_iter().rev() {
-                let forward = edges[k].a == from;
-                append_edge(&mut path, k, forward, tol);
-            }
-            cur = t;
         }
-        let mut closed = false;
-        if path.len() >= 3
-            && let (Some(first), Some(last)) = (path.first().copied(), path.last().copied())
-            && first.p.dist(last.p) <= tol
+        for m in wide {
+            let (pa, pb) = (root(&mut parts, m.a.part), root(&mut parts, m.b.part));
+            if pa != pb {
+                parts[pb] = pa;
+                let (a, b) = (
+                    root(&mut same, node_at(&m.a)),
+                    root(&mut same, node_at(&m.b)),
+                );
+                same[b] = a;
+            }
+        }
+        let of = of
+            .into_iter()
+            .map(|cuts| cuts.into_iter().map(|k| root(&mut same, k)).collect())
+            .collect();
+        Nodes {
+            of,
+            at: grid.pts,
+            count: n,
+        }
+    }
+}
+
+/// One path along every one of `group`'s edges (they're connected), going
+/// back over few of them: the way a postman walks. An even number of lines has
+/// to come together everywhere but at the path's two ends, so the odd
+/// places are paired up, nearest first, and the way between each two is
+/// sewn twice. Then it's one trail along all of it (Hierholzer's).
+fn trail(
+    edges: &[Edge],
+    at_node: &[Vec<usize>],
+    nodes: &Nodes,
+    group: &[usize],
+    tol: f64,
+) -> Option<SubPath> {
+    let is_loop = |k: usize| edges[k].a == edges[k].b;
+    let other = |k: usize, from: usize| {
+        if edges[k].a == from {
+            edges[k].b
+        } else {
+            edges[k].a
+        }
+    };
+    let mut places: Vec<usize> = group
+        .iter()
+        .flat_map(|&k| [edges[k].a, edges[k].b])
+        .collect();
+    places.sort_unstable();
+    places.dedup();
+    let mut odd: Vec<usize> = places
+        .into_iter()
+        .filter(|&v| at_node[v].iter().filter(|&&k| !is_loop(k)).count() % 2 == 1)
+        .collect();
+    let mut twice: HashSet<usize> = HashSet::new();
+    while odd.len() > 2 {
+        // From every odd place at once: whose each place is, and how far.
+        let mut near: HashMap<usize, (f64, usize, Option<usize>)> = HashMap::new();
+        let mut heap: std::collections::BinaryHeap<_> = odd
+            .iter()
+            .map(|&v| std::cmp::Reverse((0u64, v, v, None)))
+            .collect();
+        while let Some(std::cmp::Reverse((far, v, whose, by))) = heap.pop() {
+            if near.contains_key(&v) {
+                continue;
+            }
+            let far = f64::from_bits(far);
+            near.insert(v, (far, whose, by));
+            for &k in &at_node[v] {
+                let u = other(k, v);
+                if !near.contains_key(&u) {
+                    heap.push(std::cmp::Reverse((
+                        (far + edges[k].len).to_bits(),
+                        u,
+                        whose,
+                        Some(k),
+                    )));
+                }
+            }
+        }
+        let mut links: Vec<(f64, usize)> = group
+            .iter()
+            .filter(|&&k| near[&edges[k].a].1 != near[&edges[k].b].1)
+            .map(|&k| (near[&edges[k].a].0 + edges[k].len + near[&edges[k].b].0, k))
+            .collect();
+        links.sort_by(|a, b| a.0.total_cmp(&b.0).then(a.1.cmp(&b.1)));
+        let mut left: HashSet<usize> = odd.iter().copied().collect();
+        // (Twice over is as good as not at all.)
+        let mut toggle = |k: usize| {
+            if !twice.insert(k) {
+                twice.remove(&k);
+            }
+        };
+        for (_, k) in links {
+            let (a, b) = (near[&edges[k].a].1, near[&edges[k].b].1);
+            if left.len() <= 2 || !left.contains(&a) || !left.contains(&b) {
+                continue;
+            }
+            left.remove(&a);
+            left.remove(&b);
+            toggle(k);
+            for mut v in [edges[k].a, edges[k].b] {
+                while let Some(by) = near[&v].2 {
+                    toggle(by);
+                    v = other(by, v);
+                }
+            }
+        }
+        odd.retain(|v| left.contains(v));
+    }
+
+    let end = |k: usize, forward: bool| {
+        let p = &edges[k].pieces;
+        if forward { p[p.len() - 1][3] } else { p[0][0] }
+    };
+    let start = odd
+        .into_iter()
+        .min_by(|&a, &b| nodes.at[a].x.total_cmp(&nodes.at[b].x))
+        .unwrap_or(edges[group[0]].a);
+    let mut times: HashMap<usize, u8> = group
+        .iter()
+        .map(|&k| (k, 1 + u8::from(twice.contains(&k))))
+        .collect();
+    let mut walk: Vec<(usize, Option<(usize, bool)>)> = vec![(start, None)];
+    let mut steps: Vec<(usize, bool)> = Vec::new();
+    while let Some(&(v, came)) = walk.last() {
+        let pen = came.map(|(k, forward)| end(k, forward));
+        // On along the line it's on where it can, and back the way it
+        // came only when there's nothing else.
+        let next = at_node[v]
+            .iter()
+            .filter(|k| times[k] > 0)
+            .map(|&k| {
+                let forward = if is_loop(k) {
+                    pen.is_none_or(|p| p.dist(end(k, false)) <= p.dist(end(k, true)))
+                } else {
+                    edges[k].a == v
+                };
+                let back = came.is_some_and(|(j, _)| j == k);
+                let off = pen.is_some_and(|p| p.dist(end(k, !forward)) > SAME_POINT);
+                ((back, off, k), forward)
+            })
+            .min_by_key(|(key, _)| *key);
+        if let Some(((_, _, k), forward)) = next {
+            *times.get_mut(&k).expect("one of the group's") -= 1;
+            walk.push((if is_loop(k) { v } else { other(k, v) }, Some((k, forward))));
+        } else {
+            walk.pop();
+            steps.extend(came);
+        }
+    }
+
+    let mut path: Vec<Anchor> = Vec::new();
+    for (k, forward) in steps.into_iter().rev() {
+        // A hair of a line that starts and ends where others meet, and that
+        // the thread isn't on: it's beside it already.
+        if is_loop(k)
+            && edges[k].len <= tol
+            && path
+                .last()
+                .is_some_and(|last| last.p.dist(end(k, !forward)) > SAME_POINT)
         {
-            path[0].h_in = last.h_in + (path[0].p - last.p);
-            path.pop();
-            closed = true;
-        }
-        if path.len() < 2 {
             continue;
         }
-        made.push((key, SubPath { anchors: path, closed }));
+        sew(&mut path, &edges[k], forward, tol);
     }
-    made.sort_by_key(|(k, _)| *k);
-    made.into_iter().map(|(_, sp)| sp).collect()
+    let mut closed = false;
+    if path.len() >= 3
+        && let (Some(first), Some(last)) = (path.first().copied(), path.last().copied())
+        && first.p.dist(last.p) <= tol
+    {
+        path[0].h_in = moved(last.h_in, last.p, first.p);
+        path.pop();
+        closed = true;
+    }
+    (path.len() >= 2).then_some(SubPath {
+        anchors: path,
+        closed,
+    })
+}
+
+/// A handle of the point at `from`, for the point at `to` instead. (None,
+/// on the point itself, stays none.)
+fn moved(handle: P, from: P, to: P) -> P {
+    if handle == from {
+        to
+    } else {
+        handle + (to - from)
+    }
+}
+
+/// Add an edge to the end of a path, one way along it or the other.
+fn sew(path: &mut Vec<Anchor>, edge: &Edge, forward: bool, tol: f64) {
+    let mut add = |c: [P; 4]| {
+        match path.last_mut() {
+            Some(last) if last.p.dist(c[0]) <= tol => last.h_out = moved(c[1], c[0], last.p),
+            _ => path.push(Anchor {
+                p: c[0],
+                h_in: c[0],
+                h_out: c[1],
+            }),
+        }
+        path.push(Anchor {
+            p: c[3],
+            h_in: c[2],
+            h_out: c[3],
+        });
+    };
+    if forward {
+        edge.pieces.iter().for_each(|&c| add(c));
+    } else {
+        edge.pieces
+            .iter()
+            .rev()
+            .for_each(|&[a, b, c, d]| add([d, c, b, a]));
+    }
 }
 
 /// A spatial hash grid for merging points within `tol`, like
@@ -836,103 +1185,178 @@ impl NodeGrid {
     }
 }
 
-struct SegInfo {
-    sp: usize,
-    seg: usize,
-    c: [P; 4],
-    lo: P,
-    hi: P,
-}
-
-fn cubic_bounds(c: &[P; 4]) -> Bounds {
-    let mut b = Bounds::empty();
-    for &p in c {
-        b.add(p);
+/// Every place two parts meet within `tol`: a point of one on the other,
+/// crossings, and for two that meet nowhere like that, where they pass
+/// closest (two curves side by side that only graze).
+fn meetings(parts: &[SubPath], curves: &[Vec<[P; 4]>], tol: f64) -> Vec<Meeting> {
+    struct Seg {
+        part: usize,
+        seg: usize,
+        lo: P,
+        hi: P,
     }
-    b
-}
-
-fn contact_cuts(orig: &[SubPath], tol: f64) -> Vec<Vec<Vec<f64>>> {
-    let mut cuts: Vec<Vec<Vec<f64>>> = orig
-        .iter()
-        .map(|sp| {
-            let n = sp.anchors.len();
-            let segs = if sp.closed { n } else { n.saturating_sub(1) };
-            vec![Vec::new(); segs]
-        })
-        .collect();
-    let mut segs: Vec<SegInfo> = Vec::new();
-    let mut anchors: Vec<P> = Vec::new();
-    for (si, sp) in orig.iter().enumerate() {
-        let n = sp.anchors.len();
-        if n < 2 {
-            continue;
-        }
-        anchors.extend(sp.anchors.iter().map(|a| a.p));
-        let count = if sp.closed { n } else { n - 1 };
-        for seg in 0..count {
-            let b = (seg + 1) % n;
-            let c = sp.cubic(seg, b);
-            let bounds = cubic_bounds(&c);
-            segs.push(SegInfo {
-                sp: si,
+    let spot = |part: usize, seg: usize, t: f64| Spot::new(parts, curves, part, seg, t);
+    let curve = |s: &Seg| &curves[s.part][s.seg];
+    let mut segs: Vec<Seg> = Vec::new();
+    let mut anchors: Vec<Spot> = Vec::new();
+    for (part, sp) in parts.iter().enumerate() {
+        for (seg, a) in sp.anchors.iter().enumerate() {
+            anchors.push(Spot {
+                part,
                 seg,
-                c,
-                lo: bounds.min,
-                hi: bounds.max,
+                t: 0.0,
+                p: a.p,
+            });
+        }
+        for (seg, c) in curves[part].iter().enumerate() {
+            let mut b = Bounds::empty();
+            c.iter().for_each(|&p| b.add(p));
+            segs.push(Seg {
+                part,
+                seg,
+                lo: b.min,
+                hi: b.max,
             });
         }
     }
-    // Anchors lying on the interior of a segment (a corner touching a line,
-    // or the end of a branch curve touching another curve).
-    let mut seg_order: Vec<usize> = (0..segs.len()).collect();
-    seg_order.sort_by(|&a, &b| segs[a].lo.x.total_cmp(&segs[b].lo.x));
-    anchors.sort_by(|a, b| a.x.total_cmp(&b.x));
+    segs.sort_by(|a, b| a.lo.x.total_cmp(&b.lo.x));
+    anchors.sort_by(|a, b| a.p.x.total_cmp(&b.p.x));
+    let mut found: Vec<Meeting> = Vec::new();
+
+    // A point of one on another: the nearest place on each part it's by.
     let mut active: Vec<usize> = Vec::new();
     let mut next = 0;
-    for q in anchors {
-        while next < seg_order.len() && segs[seg_order[next]].lo.x - tol <= q.x {
-            active.push(seg_order[next]);
+    for a in anchors {
+        while next < segs.len() && segs[next].lo.x - tol <= a.p.x {
+            active.push(next);
             next += 1;
         }
-        active.retain(|&k| segs[k].hi.x + tol >= q.x);
-        for &k in &active {
-            let s = &segs[k];
-            if q.y < s.lo.y - tol || q.y > s.hi.y + tol {
+        active.retain(|&k| segs[k].hi.x + tol >= a.p.x);
+        let mut near: Vec<Meeting> = Vec::new();
+        for s in active.iter().map(|&k| &segs[k]) {
+            if s.part == a.part || a.p.y < s.lo.y - tol || a.p.y > s.hi.y + tol {
                 continue;
             }
-            let (t, dist, _) = nearest_on_cubic(&s.c, q);
-            if dist <= tol && t > 1e-5 && t < 1.0 - 1e-5 {
-                cuts[s.sp][s.seg].push(t);
+            let (t, gap, _) = nearest_on_cubic(curve(s), a.p);
+            if gap > tol {
+                continue;
+            }
+            match near.iter_mut().find(|m| m.b.part == s.part) {
+                Some(m) if m.gap <= gap => {}
+                Some(m) => {
+                    *m = Meeting {
+                        a,
+                        b: spot(s.part, s.seg, t),
+                        gap,
+                    }
+                }
+                None => near.push(Meeting {
+                    a,
+                    b: spot(s.part, s.seg, t),
+                    gap,
+                }),
+            }
+        }
+        found.extend(near);
+    }
+
+    // Two parts' segments whose boxes meet, each pair once.
+    let each_pair = |visit: &mut dyn FnMut(&Seg, &Seg)| {
+        let mut active: Vec<usize> = Vec::new();
+        for (k, s) in segs.iter().enumerate() {
+            active.retain(|&h| segs[h].hi.x + tol >= s.lo.x);
+            for o in active.iter().map(|&h| &segs[h]) {
+                if o.part != s.part && s.lo.y <= o.hi.y + tol && o.lo.y <= s.hi.y + tol {
+                    visit(s, o);
+                }
+            }
+            active.push(k);
+        }
+    };
+    each_pair(&mut |s, o| {
+        for (ta, tb) in curve_crossings(curve(s), curve(o), tol) {
+            let (a, b) = (spot(s.part, s.seg, ta), spot(o.part, o.seg, tb));
+            found.push(Meeting {
+                a,
+                b,
+                gap: a.p.dist(b.p),
+            });
+        }
+    });
+
+    fn root(of: &mut [usize], mut x: usize) -> usize {
+        while of[x] != x {
+            of[x] = of[of[x]];
+            x = of[x];
+        }
+        x
+    }
+    let mut joined: Vec<usize> = (0..parts.len()).collect();
+    for m in &found {
+        let (a, b) = (root(&mut joined, m.a.part), root(&mut joined, m.b.part));
+        joined[b] = a;
+    }
+    // (Whether they touch was measured on the lines curves are drawn with,
+    // a little off the curves themselves.)
+    let close = tol * 1.25;
+    each_pair(&mut |s, o| {
+        let (a, b) = (root(&mut joined, s.part), root(&mut joined, o.part));
+        if a == b {
+            return;
+        }
+        let (ta, tb, gap) = closest_approach(curve(s), curve(o));
+        if gap <= close {
+            found.push(Meeting {
+                a: spot(s.part, s.seg, ta),
+                b: spot(o.part, o.seg, tb),
+                gap,
+            });
+            joined[b] = a;
+        }
+    });
+    found
+}
+
+/// Where two segments pass closest: how far along each, and the distance.
+fn closest_approach(a: &[P; 4], b: &[P; 4]) -> (f64, f64, f64) {
+    let (la, lb) = (crate::bezier::sample(a, 24), crate::bezier::sample(b, 24));
+    let onto = |q: P, u: P, v: P| {
+        let d = v - u;
+        let l2 = d.dot(d);
+        u + d * if l2 > 1e-18 {
+            ((q - u).dot(d) / l2).clamp(0.0, 1.0)
+        } else {
+            0.0
+        }
+    };
+    let mut best = (f64::INFINITY, a[0]);
+    for u in la.windows(2) {
+        for v in lb.windows(2) {
+            for (q, on_a) in [(v[0], true), (v[1], true), (u[0], false), (u[1], false)] {
+                let p = if on_a {
+                    onto(q, u[0], u[1])
+                } else {
+                    onto(q, v[0], v[1])
+                };
+                let gap = p.dist(q);
+                if gap < best.0 {
+                    best = (gap, if on_a { p } else { q });
+                }
             }
         }
     }
-    // Interior crossings between two segments (straight lines exactly;
-    // curves by a sampled chord pass refined on each cubic).
-    let mut active: Vec<usize> = Vec::new();
-    for &k in &seg_order {
-        let s = &segs[k];
-        active.retain(|&h| segs[h].hi.x + tol >= s.lo.x);
-        for &h in &active {
-            if h == k || (segs[h].sp == s.sp && segs[h].seg == s.seg) {
-                continue;
-            }
-            let o = &segs[h];
-            if s.lo.y > o.hi.y + tol || o.lo.y > s.hi.y + tol {
-                continue;
-            }
-            for (ta, tb) in curve_crossings(&s.c, &o.c, tol) {
-                if ta > 1e-5 && ta < 1.0 - 1e-5 {
-                    cuts[s.sp][s.seg].push(ta);
-                }
-                if tb > 1e-5 && tb < 1.0 - 1e-5 {
-                    cuts[o.sp][o.seg].push(tb);
-                }
-            }
+    let (mut ta, _, mut p) = nearest_on_cubic(a, best.1);
+    let (mut tb, mut gap, _) = nearest_on_cubic(b, p);
+    for _ in 0..24 {
+        let (u, _, q) = nearest_on_cubic(a, crate::bezier::cubic_at(b, tb));
+        let (v, closer, _) = nearest_on_cubic(b, q);
+        if closer >= gap - 1e-6 {
+            break;
         }
-        active.push(k);
+        (ta, tb, gap, p) = (u, v, closer, q);
     }
-    cuts
+    debug_assert!(p.dist(crate::bezier::cubic_at(a, ta)) < 1e-6);
+    (ta, tb, gap)
 }
 
 fn straight_cubic(c: &[P; 4]) -> bool {
@@ -995,7 +1419,12 @@ fn curve_crossings(a: &[P; 4], b: &[P; 4], tol: f64) -> Vec<(f64, f64)> {
             }
             let p1 = crate::bezier::cubic_at(a, t1);
             let p2 = crate::bezier::cubic_at(b, t2);
-            if p1.dist(p2) <= tol * 0.5 && t1 > 1e-5 && t1 < 1.0 - 1e-5 && t2 > 1e-5 && t2 < 1.0 - 1e-5 {
+            if p1.dist(p2) <= tol * 0.5
+                && t1 > 1e-5
+                && t1 < 1.0 - 1e-5
+                && t2 > 1e-5
+                && t2 < 1.0 - 1e-5
+            {
                 out.push((t1, t2));
             }
         }
@@ -1068,96 +1497,6 @@ fn nearest_on_cubic(c: &[P; 4], q: P) -> (f64, f64, P) {
     }
     let p = crate::bezier::cubic_at(c, t);
     (t, p.dist(q), p)
-}
-
-fn split_subpath(sp: &SubPath, cuts: &[Vec<f64>]) -> SubPath {
-    let n = sp.anchors.len();
-    let closed = sp.closed;
-    let segs = if closed { n } else { n - 1 };
-    let mut pieces: Vec<Vec<[P; 4]>> = Vec::with_capacity(segs);
-    for s in 0..segs {
-        let b = (s + 1) % n;
-        let c = sp.cubic(s, b);
-        let mut ts: Vec<f64> = cuts
-            .get(s)
-            .into_iter()
-            .flatten()
-            .copied()
-            .filter(|t| *t > 1e-5 && *t < 1.0 - 1e-5)
-            .collect();
-        ts.sort_by(|a, b| a.total_cmp(b));
-        ts.dedup_by(|a, b| (*a - *b).abs() < 1e-5);
-        let mut seg_pieces: Vec<[P; 4]> = Vec::new();
-        if straight_cubic(&c) {
-            let mut prev = c[0];
-            for t in ts {
-                let p = crate::bezier::cubic_at(&c, t);
-                seg_pieces.push([prev, prev, p, p]);
-                prev = p;
-            }
-            seg_pieces.push([prev, prev, c[3], c[3]]);
-        } else {
-            let mut rem = c;
-            let mut done = 0.0;
-            for t in ts {
-                if t <= done + 1e-6 || done >= 1.0 {
-                    continue;
-                }
-                let local = ((t - done) / (1.0 - done)).clamp(0.0, 1.0);
-                if local <= 1e-5 || local >= 1.0 - 1e-5 {
-                    continue;
-                }
-                let (left, right) = crate::bezier::split_cubic(&rem, local);
-                seg_pieces.push(left);
-                rem = right;
-                done = t;
-            }
-            seg_pieces.push(rem);
-        }
-        pieces.push(seg_pieces);
-    }
-    let mut out: Vec<Anchor> = Vec::new();
-    let last_idx = if closed { 0 } else { n - 1 };
-    for (s, seg_pieces) in pieces.iter().enumerate() {
-        for (k, piece) in seg_pieces.iter().enumerate() {
-            if out.is_empty() {
-                out.push(Anchor {
-                    p: piece[0],
-                    h_in: sp.anchors[0].h_in,
-                    h_out: piece[1],
-                });
-            } else if let Some(last) = out.last_mut()
-                && last.p.dist(piece[0]) <= 1e-6
-            {
-                last.h_out = piece[1] + (last.p - piece[0]);
-            } else {
-                out.push(Anchor {
-                    p: piece[0],
-                    h_in: piece[0],
-                    h_out: piece[1],
-                });
-            }
-            let last_piece = s + 1 == segs && k + 1 == seg_pieces.len();
-            if last_piece {
-                if closed && out[0].p.dist(piece[3]) <= 1e-6 {
-                    out[0].h_in = piece[2] + (out[0].p - piece[3]);
-                } else {
-                    out.push(Anchor {
-                        p: piece[3],
-                        h_in: piece[2],
-                        h_out: sp.anchors[last_idx].h_out,
-                    });
-                }
-            } else {
-                out.push(Anchor {
-                    p: piece[3],
-                    h_in: piece[2],
-                    h_out: piece[3],
-                });
-            }
-        }
-    }
-    SubPath { anchors: out, closed }
 }
 
 #[cfg(test)]
@@ -1374,10 +1713,22 @@ mod tests {
         let ia = d.shapes.iter().position(|s| s.id == "a").unwrap();
         let ib = d.shapes.iter().position(|s| s.id == "b").unwrap();
         assert!(d.merge_runs(&[ia, ib]).is_err());
-        assert_eq!(d.merge_problem(&[ia, ib]), Some(MergeProblem::InvalidSelection));
-        assert_eq!(d.shapes.iter().filter(|s| s.id == "a" || s.id == "b").count(), 2);
+        assert_eq!(
+            d.merge_problem(&[ia, ib]),
+            Some(MergeProblem::InvalidSelection)
+        );
+        assert_eq!(
+            d.shapes
+                .iter()
+                .filter(|s| s.id == "a" || s.id == "b")
+                .count(),
+            2
+        );
         let saved = d.to_svg().unwrap();
-        assert!(saved.contains("href=\"#b_run\"") || saved.contains("href=\"#b\""), "{saved}");
+        assert!(
+            saved.contains("href=\"#b_run\"") || saved.contains("href=\"#b\""),
+            "{saved}"
+        );
         let again = Document::from_svg(&saved, "t", None).unwrap();
         assert!(again.shapes.iter().any(|s| s.id.starts_with("b")));
         assert!(again.shapes.iter().any(|s| s.id.starts_with("words")));
@@ -1443,7 +1794,7 @@ mod tests {
         let mut d =
             doc(&(line("a", "M10 10 L30 10", "#cc0000") + &line("b", "M30 10 L50 10", "#cc0000")));
         d.shapes[0].params.stop = Some(true);
-        assert_eq!(d.merge_problem(&[0, 1]), Some(MergeProblem::NotTouching));
+        assert_eq!(d.merge_problem(&[0, 1]), Some(MergeProblem::Stop));
         assert!(d.merge_runs(&[0, 1]).is_err());
         assert_eq!(d.shapes.len(), 2);
         assert_eq!(d.shapes[0].params.stop, Some(true));
@@ -1473,21 +1824,17 @@ mod tests {
 
     #[test]
     fn moving_a_segment_before_an_overlapping_object_is_refused() {
-        let mut d = doc(
-            &(line("stem", "M10 10 L10 50", "#cc0000")
-                + r##"<rect id="leaf" x="0" y="20" width="30" height="20" fill="#00aa00"/>"##
-                + &line("vein", "M10 30 L30 30", "#cc0000")),
-        );
+        let mut d = doc(&(line("stem", "M10 10 L10 50", "#cc0000")
+            + r##"<rect id="leaf" x="0" y="20" width="30" height="20" fill="#00aa00"/>"##
+            + &line("vein", "M10 30 L30 30", "#cc0000")));
         assert!(d.merge_runs(&[0, 2]).is_err());
         assert_eq!(d.shapes.len(), 3);
         assert_eq!(d.shapes[1].id, "leaf");
         assert_eq!(d.shapes[2].id, "vein");
         // With no overlapping object between them, they merge.
-        let mut d = doc(
-            &(line("stem", "M10 10 L10 50", "#cc0000")
-                + r##"<rect id="leaf" x="0" y="50" width="30" height="10" fill="#00aa00"/>"##
-                + &line("vein", "M10 30 L30 30", "#cc0000")),
-        );
+        let mut d = doc(&(line("stem", "M10 10 L10 50", "#cc0000")
+            + r##"<rect id="leaf" x="0" y="50" width="30" height="10" fill="#00aa00"/>"##
+            + &line("vein", "M10 30 L30 30", "#cc0000")));
         d.merge_runs(&[0, 2]).unwrap();
         assert_eq!(d.shapes.len(), 2);
     }
@@ -1515,8 +1862,8 @@ mod tests {
         assert_eq!(lines.len(), 1, "one continuous line");
         assert_eq!(d.plan().trim_count(), 0);
         // A corner of one touching the middle of the other.
-        let mut d = doc(&(line("a", "M10 10 L50 10", "#cc0000")
-            + &line("b", "M30 10 L30 40", "#cc0000")));
+        let mut d =
+            doc(&(line("a", "M10 10 L50 10", "#cc0000") + &line("b", "M30 10 L30 40", "#cc0000")));
         d.merge_runs(&[0, 1]).unwrap();
         let Geometry::Stroke { lines, .. } = &d.shapes[0].geometry else {
             panic!("still a stroke");
@@ -1524,8 +1871,8 @@ mod tests {
         assert_eq!(lines.len(), 1);
         assert_eq!(d.plan().trim_count(), 0);
         // Two straight lines crossing with no point at the crossing.
-        let mut d = doc(&(line("a", "M10 10 L50 50", "#cc0000")
-            + &line("b", "M10 50 L50 10", "#cc0000")));
+        let mut d =
+            doc(&(line("a", "M10 10 L50 50", "#cc0000") + &line("b", "M10 50 L50 10", "#cc0000")));
         d.merge_runs(&[0, 1]).unwrap();
         let Geometry::Stroke { lines, .. } = &d.shapes[0].geometry else {
             panic!("still a stroke");
@@ -1568,7 +1915,11 @@ mod tests {
         let path = d.all_edit_paths()[0].clone().unwrap();
         let anchors: usize = path.iter().map(|sp| sp.anchors.len()).sum();
         assert!(anchors < 30, "{anchors} anchors: {path:?}");
-        assert!(path.iter().flat_map(|sp| &sp.anchors).any(|a| a.has_handles()));
+        assert!(
+            path.iter()
+                .flat_map(|sp| &sp.anchors)
+                .any(|a| a.has_handles())
+        );
         // One object with a second part elsewhere: only its touching part
         // joins, and the extra part is not flattened.
         let mut d = doc(
@@ -1606,7 +1957,11 @@ mod tests {
         for k in 0..n {
             let x = k as f64 * 0.3;
             let x2 = (k + 1) as f64 * 0.3;
-            body.push_str(&line(&format!("l{k}"), &format!("M{x:.1} 10 L{x2:.1} 10"), "#cc0000"));
+            body.push_str(&line(
+                &format!("l{k}"),
+                &format!("M{x:.1} 10 L{x2:.1} 10"),
+                "#cc0000",
+            ));
         }
         let svg = format!(
             r#"<svg xmlns="http://www.w3.org/2000/svg" width="200mm" height="30mm" viewBox="0 0 200 30">{body}</svg>"#
@@ -1620,5 +1975,272 @@ mod tests {
         };
         assert_eq!(lines.len(), 1);
         assert!((line_length(&d, 0) - n as f64 * 0.3).abs() < 0.1);
+    }
+
+    fn lines(d: &Document, i: usize) -> Vec<Polyline> {
+        let Geometry::Stroke { lines, .. } = &d.shapes[i].geometry else {
+            panic!("still a stroke");
+        };
+        lines
+            .iter()
+            .map(|(l, closed)| {
+                let mut l = l.clone();
+                if *closed {
+                    l.push(l[0]);
+                }
+                l
+            })
+            .collect()
+    }
+
+    /// How far, at most, the lines of `a` are from those of `b`.
+    fn furthest(a: &[Polyline], b: &[Polyline]) -> f64 {
+        let mut worst = 0.0f64;
+        for w in a.iter().flat_map(|l| l.windows(2)) {
+            let n = (w[0].dist(w[1]) / 5.0).ceil().max(1.0) as usize;
+            for k in 0..=n {
+                let p = w[0] + (w[1] - w[0]) * (k as f64 / n as f64);
+                let near = b
+                    .iter()
+                    .flat_map(|l| l.windows(2))
+                    .map(|s| off_segment(p, s[0], s[1]))
+                    .fold(f64::MAX, f64::min);
+                worst = worst.max(near);
+            }
+        }
+        worst
+    }
+
+    #[test]
+    fn a_tiny_piece_at_a_join_does_not_sew_a_line_twice() {
+        // 70 mm in two lines, the second listed ending with a piece shorter
+        // than counts as touching.
+        for tiny in [0.02, 0.05, 0.09] {
+            let b = format!("M10 30 L{} 30 L35 30", 35.0 - tiny);
+            for (first, second) in [("M35 30 L55 30", b.as_str()), (b.as_str(), "M35 30 L55 30")] {
+                let mut d = doc(&(line("a", first, "#cc0000") + &line("b", second, "#cc0000")));
+                d.merge_runs(&[0, 1]).unwrap();
+                assert_eq!(lines(&d, 0).len(), 1);
+                assert!(
+                    (line_length(&d, 0) - 45.0).abs() < 0.2,
+                    "{tiny}: {}",
+                    line_length(&d, 0)
+                );
+            }
+        }
+        // Drawn by hand, with a point every 0.05 mm: every point is kept.
+        let wave = |from: usize, to: usize| {
+            let at = |k: usize| {
+                let x = 5.0 + k as f64 * 0.05;
+                format!("{x:.4} {:.4}", 30.0 + 6.0 * (x * 0.4).sin())
+            };
+            format!("M{}", (from..=to).map(at).collect::<Vec<_>>().join(" L"))
+        };
+        let mut d =
+            doc(&(line("a", &wave(400, 800), "#cc0000") + &line("b", &wave(0, 400), "#cc0000")));
+        let before: f64 = line_length(&d, 0) + line_length(&d, 1);
+        d.merge_runs(&[0, 1]).unwrap();
+        assert!(
+            (line_length(&d, 0) - before).abs() < 0.2,
+            "{before} -> {}",
+            line_length(&d, 0)
+        );
+        assert_eq!(d.edit_path(0).unwrap()[0].anchors.len(), 801);
+    }
+
+    #[test]
+    fn whatever_counts_as_touching_becomes_one_line() {
+        let ring = |id: &str, x: f64, y: f64| {
+            format!(
+                r##"<circle id="{id}" cx="{x:.4}" cy="{y:.4}" r="10" fill="none" stroke="#cc0000" stroke-width="0.3"/>"##
+            )
+        };
+        // Two rings side by side, touching away from any point of either,
+        // or a hair apart.
+        for degrees in [0.0f64, 20.0, 45.0, 70.0] {
+            for apart in [0.0, 0.05, -0.05] {
+                let (sin, cos) = degrees.to_radians().sin_cos();
+                let far = 20.0 + apart;
+                let mut d =
+                    doc(&(ring("a", 15.0, 15.0) + &ring("b", 15.0 + far * cos, 15.0 + far * sin)));
+                d.merge_runs(&[0, 1]).unwrap();
+                assert_eq!(lines(&d, 0).len(), 1, "{degrees} degrees, {apart} mm");
+                assert_eq!(d.plan().trim_count(), 0, "{degrees} degrees, {apart} mm");
+                assert!(
+                    d.edit_path(0).unwrap()[0].anchors.len() <= 14,
+                    "curves kept"
+                );
+            }
+        }
+        // An end just short of a line, near one of its points but not on it.
+        for (short, along) in [(0.08, 0.08), (0.09, 0.095), (0.05, 0.095), (0.08, 0.05)] {
+            let branch = format!("M{0} 10 L{0} {1}", 30.0 + along, 30.0 - short);
+            for flip in [false, true] {
+                let (a, b) = ("M10 30 L30 30 L50 30", branch.as_str());
+                let (a, b) = if flip { (b, a) } else { (a, b) };
+                let mut d = doc(&(line("a", a, "#cc0000") + &line("b", b, "#cc0000")));
+                d.merge_runs(&[0, 1]).unwrap();
+                assert_eq!(
+                    lines(&d, 0).len(),
+                    1,
+                    "{short} short, {along} along, {flip}"
+                );
+                assert_eq!(d.plan().trim_count(), 0);
+                assert!(line_length(&d, 0) < 81.0, "{}", line_length(&d, 0));
+            }
+        }
+    }
+
+    #[test]
+    fn lines_drawn_side_by_side_are_all_kept() {
+        // 0.05 mm apart, a point every 0.05 mm: touching all along.
+        let row = |y: f64| {
+            let at = |k: usize| format!("{:.3} {y}", 10.0 + k as f64 * 0.05);
+            format!("M{}", (0..=600).map(at).collect::<Vec<_>>().join(" L"))
+        };
+        let mut d = doc(&(line("a", &row(20.0), "#cc0000") + &line("b", &row(20.05), "#cc0000")));
+        let before: Vec<Polyline> = [lines(&d, 0), lines(&d, 1)].concat();
+        d.merge_runs(&[0, 1]).unwrap();
+        let after = lines(&d, 0);
+        assert_eq!(after.len(), 1);
+        assert!(
+            furthest(&before, &after) <= 1.5,
+            "{}",
+            furthest(&before, &after)
+        );
+        assert!(
+            line_length(&d, 0) > 50.0 && line_length(&d, 0) < 75.0,
+            "{}",
+            line_length(&d, 0)
+        );
+    }
+
+    #[test]
+    fn a_shape_inside_another_is_not_merged_away() {
+        let run = |body: &str| {
+            let mut d = doc(body);
+            for s in &mut d.shapes {
+                s.params.kind = Some(Kind::Run);
+            }
+            d
+        };
+        // A house, and a door on its bottom edge.
+        let house = r##"<rect id="house" x="10" y="10" width="40" height="40" fill="#cc0000"/>"##;
+        let door = r##"<rect id="door" x="25" y="35" width="10" height="15" fill="#cc0000"/>"##;
+        let step = r##"<rect id="step" x="20" y="50" width="20" height="5" fill="#cc0000"/>"##;
+        for body in [format!("{house}{door}"), format!("{door}{house}")] {
+            let mut d = run(&body);
+            assert_eq!(d.merge_problem(&[0, 1]), Some(MergeProblem::Inside));
+            assert!(d.merge_runs(&[0, 1]).is_err());
+            assert_eq!(d.shapes.len(), 2);
+        }
+        // With a step touching both, the house and the step merge.
+        for body in [
+            format!("{house}{door}{step}"),
+            format!("{house}{step}{door}"),
+        ] {
+            let mut d = run(&body);
+            d.merge_runs(&[0, 1, 2]).unwrap();
+            let ids: Vec<&str> = d.shapes.iter().map(|s| s.id.as_str()).collect();
+            assert_eq!(ids.len(), 2, "{ids:?}");
+            assert!(
+                ids[0].starts_with("house") && ids[1].starts_with("door"),
+                "{ids:?}"
+            );
+        }
+        // Side by side, or only partly over one another, they do merge.
+        for x in [40, 50] {
+            let wing = format!(
+                r##"<rect id="wing" x="{x}" y="30" width="15" height="20" fill="#cc0000"/>"##
+            );
+            let mut d = run(&format!("{house}{wing}"));
+            d.merge_runs(&[0, 1]).unwrap();
+            assert_eq!(d.shapes.len(), 1);
+        }
+    }
+
+    #[test]
+    fn what_keeps_touching_segments_apart_is_named() {
+        let leaf = r##"<rect id="leaf" x="20" y="10" width="20" height="30" fill="#00aa00"/>"##;
+        let stem = line("stem", "M5 25 L20 25", "#cc0000");
+        let vein = line("vein", "M20 25 L41 25", "#cc0000");
+        let tip = line("tip", "M41 25 L50 25", "#cc0000");
+        let mut d = doc(&format!("{stem}{leaf}{vein}"));
+        assert_eq!(d.merge_problem(&[0, 2]), Some(MergeProblem::SewnBetween));
+        d.shapes[0].params.stop = Some(true);
+        assert_eq!(d.merge_problem(&[0, 2]), Some(MergeProblem::Stop));
+        // The leaf keeps the vein from the stem, not from the tip after it.
+        let mut d = doc(&format!("{stem}{leaf}{vein}{tip}"));
+        d.merge_runs(&[0, 2, 3]).unwrap();
+        let ids: Vec<&str> = d.shapes.iter().map(|s| s.id.as_str()).collect();
+        assert_eq!(ids.len(), 3, "{ids:?}");
+        assert!(
+            ids[0].starts_with("stem") && ids[2].starts_with("vein"),
+            "{ids:?}"
+        );
+        // Another line in the same thread, near but not touching, isn't in
+        // the way.
+        let near = line("near", "M22 25.2 L50 25.2", "#cc0000");
+        let mut d = doc(&format!("{stem}{near}{vein}"));
+        d.merge_runs(&[0, 1, 2]).unwrap();
+        assert_eq!(d.shapes.len(), 2);
+        // Far apart is still that, whatever is between.
+        let far = line("far", "M50 50 L55 55", "#cc0000");
+        let d = doc(&format!("{stem}{leaf}{far}"));
+        assert_eq!(d.merge_problem(&[0, 2]), Some(MergeProblem::NotTouching));
+    }
+
+    /// Lines and curves put down at random: nothing drawn is lost, nothing
+    /// is added, and what touches comes out as one line.
+    #[test]
+    fn random_drawings_keep_every_stroke() {
+        let mut seed = 0x2545_f491_4f6c_dd1du64;
+        let mut rnd = |n: usize| {
+            seed ^= seed << 13;
+            seed ^= seed >> 7;
+            seed ^= seed << 17;
+            (seed >> 20) as usize % n
+        };
+        for round in 0..60 {
+            let nudged = round % 2 == 1;
+            let mut body = String::new();
+            for k in 0..2 + rnd(5) {
+                let mut at = || {
+                    let mut v = |_| {
+                        let hair = if nudged {
+                            (rnd(7) as f64 - 3.0) * 0.01
+                        } else {
+                            0.0
+                        };
+                        5.0 + 10.0 * rnd(6) as f64 + hair
+                    };
+                    format!("{:.3} {:.3}", v(0), v(1))
+                };
+                let d = match round % 3 {
+                    0 => format!("M{} L{}", at(), at()),
+                    1 => format!("M{} L{} L{}", at(), at(), at()),
+                    _ => format!("M{} C{} {} {}", at(), at(), at(), at()),
+                };
+                body += &line(&format!("l{k}"), &d, "#cc0000");
+            }
+            let mut d = doc(&body);
+            let all: Vec<usize> = (0..d.shapes.len()).collect();
+            let drawn = |d: &Document| -> Vec<Polyline> {
+                (0..d.shapes.len())
+                    .flat_map(|i| lines(d, i))
+                    .filter(|l| l.len() >= 2)
+                    .collect()
+            };
+            let before = drawn(&d);
+            let Ok(made) = d.merge_runs(&all) else {
+                continue;
+            };
+            for i in made {
+                assert_eq!(lines(&d, i).len(), 1, "{round}: {body}");
+            }
+            let after = drawn(&d);
+            assert!(furthest(&before, &after) <= 1.5, "{round} lost: {body}");
+            assert!(furthest(&after, &before) <= 1.5, "{round} added: {body}");
+        }
     }
 }

@@ -7845,6 +7845,18 @@ msgid "The selected Run segments aren't touching within 0.1 mm. Move or extend t
 msgstr "所选平针线段在 0.1 mm 范围内未接触。请移动或延长它们直到边缘接触，然后重试。"
 
 #: src/studio/layout.rs
+msgid "A Stop is set between the selected Run segments, so the machine pauses there. Turn off that Stop, then try again."
+msgstr "所选平针线段之间设置了停止，机器会在那里暂停。请关闭该停止，然后重试。"
+
+#: src/studio/layout.rs
+msgid "Merging would put one of the selected Run segments under an object sewn between them. Place the segments next to each other in the sewing order, then try again."
+msgstr "合并后，其中一条所选平针线段会被压在它们之间刺绣的对象下面。请在刺绣顺序中将这些线段排在一起，然后重试。"
+
+#: src/studio/layout.rs
+msgid "One of the selected shapes lies inside another, and merging would remove its stitches. Leave it out of the selection, then try again."
+msgstr "所选形状中有一个位于另一个形状内部，合并会去掉它的针迹。请将它移出所选内容，然后重试。"
+
+#: src/studio/layout.rs
 msgid "The segments couldn't be merged: {error}. Check that they are editable Run segments in the same thread, drawn alike and touching."
 msgstr "无法合并这些线段：{error}。请检查它们是否为同一绣线、绘制方式相同且彼此接触的可编辑平针线段。"
 

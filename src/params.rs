@@ -993,7 +993,7 @@ impl Params {
         keep!(kind, resume_fill, underlay, satin_brush, satin_corner, border);
         keep!(short_stitches, thread, order, ripple_reverse, even, cut, mitred);
         keep!(overlap, rails, centerlines, start, end, spiral, follow, rows);
-        keep!(rings, bends, middle, sequence, from, back, style, colors, sett);
+        keep!(open, rings, bends, middle, sequence, from, back, style, colors, sett);
         keep!(stops, feather_side, feather_position, motif, pattern_id, guide);
         keep!(tile, layout, only_pattern, dark, no_background, via, trim, join);
         keep!(step, applique_tack, applique_cover, applique_material);

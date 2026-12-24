@@ -7845,6 +7845,18 @@ msgid "The selected Run segments aren't touching within 0.1 mm. Move or extend t
 msgstr "Các đoạn Mũi chạy đã chọn không chạm nhau trong phạm vi 0,1 mm. Hãy di chuyển hoặc kéo dài chúng cho đến khi mép chạm nhau rồi thử lại."
 
 #: src/studio/layout.rs
+msgid "A Stop is set between the selected Run segments, so the machine pauses there. Turn off that Stop, then try again."
+msgstr "Có một điểm Dừng giữa các đoạn Mũi chạy đã chọn nên máy sẽ tạm dừng ở đó. Hãy tắt điểm Dừng này rồi thử lại."
+
+#: src/studio/layout.rs
+msgid "Merging would put one of the selected Run segments under an object sewn between them. Place the segments next to each other in the sewing order, then try again."
+msgstr "Nếu gộp, một trong các đoạn Mũi chạy đã chọn sẽ nằm dưới một đối tượng được thêu xen giữa chúng. Hãy đặt các đoạn liền nhau trong thứ tự thêu rồi thử lại."
+
+#: src/studio/layout.rs
+msgid "One of the selected shapes lies inside another, and merging would remove its stitches. Leave it out of the selection, then try again."
+msgstr "Một trong các hình đã chọn nằm bên trong hình khác, và việc gộp sẽ xóa các mũi của nó. Hãy bỏ hình đó khỏi vùng chọn rồi thử lại."
+
+#: src/studio/layout.rs
 msgid "The segments couldn't be merged: {error}. Check that they are editable Run segments in the same thread, drawn alike and touching."
 msgstr "Không thể gộp các đoạn: {error}. Hãy kiểm tra xem chúng có phải là đoạn Mũi chạy có thể chỉnh sửa, cùng chỉ, được vẽ giống nhau và chạm nhau không."
 

@@ -705,7 +705,7 @@ pub fn split_cubic(c: &[P; 4], t: f64) -> ([P; 4], [P; 4]) {
 }
 
 /// The part of a cubic between `t0` and `t1`.
-fn subsegment(c: &[P; 4], t0: f64, t1: f64) -> [P; 4] {
+pub(crate) fn subsegment(c: &[P; 4], t0: f64, t1: f64) -> [P; 4] {
     if t1 <= CEPS {
         return [c[0]; 4];
     }

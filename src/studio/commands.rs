@@ -2308,6 +2308,24 @@ mod tests {
             "{}",
             err.message
         );
+        // Ones that do touch aren't told to be moved until they do: a stop
+        // between them, or something sewn between them.
+        let runs = r##"<path id="a" d="M10 10 L30 10" fill="none" stroke="#cc0000" stroke-width="0.3"/>
+            <rect id="leaf" x="30" y="5" width="20" height="10" fill="#00aa00"/>
+            <path id="b" d="M30 10 L50 10" fill="none" stroke="#cc0000" stroke-width="0.3"/>"##;
+        for (stop, says) in [(true, "Turn off that Stop"), (false, "in the sewing order")] {
+            let svg = format!(
+                r##"<svg xmlns="http://www.w3.org/2000/svg" width="60mm" height="30mm" viewBox="0 0 60 30">{runs}</svg>"##
+            );
+            s.layout.merge_error = None;
+            s.set_document(zigzag::document::Document::from_svg(&svg, "runs", None).unwrap());
+            s.ed.doc.shapes[0].params.stop = stop.then_some(true);
+            s.set_selection(&[0, 2]);
+            s.run_action(Action::MergeRuns);
+            let err = s.layout.merge_error.as_ref().expect("an error dialog");
+            assert!(err.message.contains(says), "{}", err.message);
+            assert!(!err.message.contains("Move or extend"), "{}", err.message);
+        }
     }
 
     #[test]

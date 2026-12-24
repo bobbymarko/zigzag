@@ -7939,6 +7939,18 @@ msgid "The selected Run segments aren't touching within 0.1 mm. Move or extend t
 msgstr "নির্বাচিত রান অংশগুলো 0.1 মিমি-এর মধ্যে স্পর্শ করছে না। প্রান্ত স্পর্শ না করা পর্যন্ত সেগুলো সরান বা বাড়ান, তারপর আবার চেষ্টা করুন।"
 
 #: src/studio/layout.rs
+msgid "A Stop is set between the selected Run segments, so the machine pauses there. Turn off that Stop, then try again."
+msgstr "নির্বাচিত রান অংশগুলোর মাঝে একটি স্টপ দেওয়া আছে, তাই মেশিন সেখানে থামে। সেই স্টপটি বন্ধ করুন, তারপর আবার চেষ্টা করুন।"
+
+#: src/studio/layout.rs
+msgid "Merging would put one of the selected Run segments under an object sewn between them. Place the segments next to each other in the sewing order, then try again."
+msgstr "মার্জ করলে নির্বাচিত রান অংশগুলোর একটি, তাদের মাঝে সেলাই হওয়া একটি অবজেক্টের নিচে চলে যাবে। সেলাইয়ের ক্রমে অংশগুলো পরপর রাখুন, তারপর আবার চেষ্টা করুন।"
+
+#: src/studio/layout.rs
+msgid "One of the selected shapes lies inside another, and merging would remove its stitches. Leave it out of the selection, then try again."
+msgstr "নির্বাচিত আকৃতিগুলোর একটি অন্যটির ভেতরে আছে, মার্জ করলে তার সেলাই মুছে যাবে। সেটি নির্বাচন থেকে বাদ দিন, তারপর আবার চেষ্টা করুন।"
+
+#: src/studio/layout.rs
 msgid "The segments couldn't be merged: {error}. Check that they are editable Run segments in the same thread, drawn alike and touching."
 msgstr "অংশগুলো মেলানো যায়নি: {error}। যাচাই করুন যে এগুলো একই সুতায়, একইভাবে আঁকা এবং পরস্পর স্পর্শ করা সম্পাদনাযোগ্য রান অংশ।"
 

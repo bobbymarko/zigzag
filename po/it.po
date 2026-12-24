@@ -7939,6 +7939,18 @@ msgid "The selected Run segments aren't touching within 0.1 mm. Move or extend t
 msgstr "I segmenti di filza selezionati non si toccano entro 0,1 mm. Spostali o allungali finché i loro bordi si toccano, poi riprova."
 
 #: src/studio/layout.rs
+msgid "A Stop is set between the selected Run segments, so the machine pauses there. Turn off that Stop, then try again."
+msgstr "Tra i segmenti di filza selezionati c'è uno Stop e la macchina si ferma lì. Disattiva quello Stop, poi riprova."
+
+#: src/studio/layout.rs
+msgid "Merging would put one of the selected Run segments under an object sewn between them. Place the segments next to each other in the sewing order, then try again."
+msgstr "Con la fusione uno dei segmenti di filza selezionati finirebbe sotto un oggetto ricamato tra l'uno e l'altro. Metti i segmenti uno dopo l'altro nell'ordine di ricamo, poi riprova."
+
+#: src/studio/layout.rs
+msgid "One of the selected shapes lies inside another, and merging would remove its stitches. Leave it out of the selection, then try again."
+msgstr "Una delle forme selezionate si trova dentro un'altra e la fusione ne eliminerebbe i punti. Toglila dalla selezione, poi riprova."
+
+#: src/studio/layout.rs
 msgid "The segments couldn't be merged: {error}. Check that they are editable Run segments in the same thread, drawn alike and touching."
 msgstr "Non è stato possibile fondere i segmenti: {error}. Controlla che siano segmenti di filza modificabili, nello stesso filo, disegnati allo stesso modo e che si tocchino."
 

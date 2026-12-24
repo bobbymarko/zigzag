@@ -7939,6 +7939,18 @@ msgid "The selected Run segments aren't touching within 0.1 mm. Move or extend t
 msgstr "De geselecteerde segmenten rechte steek raken elkaar niet binnen 0,1 mm. Verplaats of verleng ze tot hun randen elkaar raken en probeer het opnieuw."
 
 #: src/studio/layout.rs
+msgid "A Stop is set between the selected Run segments, so the machine pauses there. Turn off that Stop, then try again."
+msgstr "Tussen de geselecteerde segmenten rechte steek staat een Stop, dus daar pauzeert de machine. Zet die Stop uit en probeer het opnieuw."
+
+#: src/studio/layout.rs
+msgid "Merging would put one of the selected Run segments under an object sewn between them. Place the segments next to each other in the sewing order, then try again."
+msgstr "Door samenvoegen zou een van de geselecteerde segmenten rechte steek onder een object komen dat ertussen wordt geborduurd. Zet de segmenten direct na elkaar in de borduurvolgorde en probeer het opnieuw."
+
+#: src/studio/layout.rs
+msgid "One of the selected shapes lies inside another, and merging would remove its stitches. Leave it out of the selection, then try again."
+msgstr "Een van de geselecteerde vormen ligt binnen een andere, en door samenvoegen zouden de steken ervan verdwijnen. Haal die vorm uit de selectie en probeer het opnieuw."
+
+#: src/studio/layout.rs
 msgid "The segments couldn't be merged: {error}. Check that they are editable Run segments in the same thread, drawn alike and touching."
 msgstr "De segmenten konden niet worden samengevoegd: {error}. Controleer of het bewerkbare segmenten rechte steek zijn, in hetzelfde garen, op dezelfde manier getekend en die elkaar raken."
 

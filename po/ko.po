@@ -7845,6 +7845,18 @@ msgid "The selected Run segments aren't touching within 0.1 mm. Move or extend t
 msgstr "선택한 런 세그먼트가 0.1 mm 이내로 닿아 있지 않습니다. 가장자리가 닿을 때까지 이동하거나 늘린 뒤 다시 시도하세요."
 
 #: src/studio/layout.rs
+msgid "A Stop is set between the selected Run segments, so the machine pauses there. Turn off that Stop, then try again."
+msgstr "선택한 런 세그먼트 사이에 정지가 설정되어 있어 기계가 그곳에서 멈춥니다. 그 정지를 끈 뒤 다시 시도하세요."
+
+#: src/studio/layout.rs
+msgid "Merging would put one of the selected Run segments under an object sewn between them. Place the segments next to each other in the sewing order, then try again."
+msgstr "병합하면 선택한 런 세그먼트 중 하나가 그 사이에 수놓이는 개체 아래로 들어갑니다. 자수 순서에서 세그먼트를 나란히 붙여 놓은 뒤 다시 시도하세요."
+
+#: src/studio/layout.rs
+msgid "One of the selected shapes lies inside another, and merging would remove its stitches. Leave it out of the selection, then try again."
+msgstr "선택한 도형 중 하나가 다른 도형 안에 있어 병합하면 그 도형의 스티치가 사라집니다. 그 도형을 선택에서 뺀 뒤 다시 시도하세요."
+
+#: src/studio/layout.rs
 msgid "The segments couldn't be merged: {error}. Check that they are editable Run segments in the same thread, drawn alike and touching."
 msgstr "세그먼트를 병합할 수 없습니다: {error}. 같은 실에 있고 비슷하게 그려졌으며 서로 닿아 있는 편집 가능한 런 세그먼트인지 확인하세요."
 

@@ -7939,6 +7939,18 @@ msgid "The selected Run segments aren't touching within 0.1 mm. Move or extend t
 msgstr "Seçili düz dikiş segmentleri 0,1 mm içinde değmiyor. Kenarları değene kadar bunları taşıyın veya uzatın, ardından tekrar deneyin."
 
 #: src/studio/layout.rs
+msgid "A Stop is set between the selected Run segments, so the machine pauses there. Turn off that Stop, then try again."
+msgstr "Seçili düz dikiş segmentlerinin arasında bir Dur ayarı var, makine orada duraklar. Bu Dur ayarını kapatın, ardından tekrar deneyin."
+
+#: src/studio/layout.rs
+msgid "Merging would put one of the selected Run segments under an object sewn between them. Place the segments next to each other in the sewing order, then try again."
+msgstr "Kaynaştırma, seçili düz dikiş segmentlerinden birini aralarında dikilen bir nesnenin altına alırdı. Segmentleri dikiş sırasında art arda yerleştirin, ardından tekrar deneyin."
+
+#: src/studio/layout.rs
+msgid "One of the selected shapes lies inside another, and merging would remove its stitches. Leave it out of the selection, then try again."
+msgstr "Seçili şekillerden biri başka bir şeklin içinde ve kaynaştırma onun dikişlerini silerdi. Onu seçimden çıkarın, ardından tekrar deneyin."
+
+#: src/studio/layout.rs
 msgid "The segments couldn't be merged: {error}. Check that they are editable Run segments in the same thread, drawn alike and touching."
 msgstr "Segmentler kaynaştırılamadı: {error}. Bunların aynı iplikte, benzer çizilmiş ve birbirine değen düzenlenebilir düz dikiş segmentleri olduğunu kontrol edin."
 
