@@ -2,33 +2,39 @@
 
 ## 0.1.28 — unreleased
 
-### Stitch files
+### Editable stitch files
 
-- Stitch files (PES, DST, EXP, JEF, VP3…) can be made editable. Open one
-  and choose **Make Editable**: its stitches become fills, satins and
-  lines you can reshape, resize and recolor, in the same threads and
+- Open a stitch file (PES, DST, EXP, JEF, VP3…) and edit it like any other
+  design. Choose **Make Editable**, and its stitches become fills, satins
+  and lines you can reshape, resize and recolor, in the same threads and
   sewing order. Undo brings the file's own stitches back.
-- A fill the file sews in sections, with a jump between them, comes back
-  as one shape: a head sewn around an eye, say, even where the file goes
-  straight on from the last of it to the body. So does one sewn in
-  strips that each turn a little from the last, like foil. It gets one
-  stitch direction, halfway between theirs.
-- Satins come back with their stitches lying the way the file sews them,
-  and broken into columns where the file breaks them.
-- A file sewn finer than usual keeps its shortest stitch (0.2 mm), so the
-  edges of its fills stay as smooth as they were.
 - Letters come back as text. ZigZag reads the words, finds the font they
-  were set in among the fonts on your computer, BX fonts too, and puts
-  real text in the letters' place when it sews as the file does. Type to
-  change it. If no font matches, the letters stay shapes, and you can still
-  choose text in the closest font. The words are read on your computer by
+  were set in among the fonts on your computer, BX fonts too, and puts real
+  text in the letters' place when it sews as the file does. Type to change
+  it. If no font matches, the letters stay shapes, and you can still choose
+  text in the closest font. The words are read on your computer by
   StitchLetter, a small model that comes with ZigZag. Your design isn't
   sent anywhere.
 - Parts that ZigZag isn't sure of are marked, and so are parts that cut the
   thread much more often than the file does, or leave gaps between columns.
   Click a marker to read that part as a fill, as satin, or as its original
-  stitches. **Side by Side**
-  and **Differences** compare the design with the file it came from.
+  stitches. **Side by Side** and **Differences** compare the design with
+  the file it came from.
+- With an agent connected, the sparkle in the review bar has it go over a
+  stitch file made editable. It compares each part with the file's own
+  stitches, reads parts another way and puts their directions, breaks and
+  settings right. You watch it work on the canvas, with what still differs
+  marked and how close the design is in the bar. Stop it at any time; each
+  change can be undone.
+- A fill the file sews in sections, with a jump between them, comes back as
+  one shape: a head sewn around an eye, say, even where the file goes
+  straight on from the last of it to the body. So does one sewn in strips
+  that each turn a little from the last, like foil. It gets one stitch
+  direction, halfway between theirs.
+- Satins come back with their stitches lying the way the file sews them,
+  and broken into columns where the file breaks them.
+- A file sewn finer than usual keeps its shortest stitch (0.2 mm), so the
+  edges of its fills stay as smooth as they were.
 
 ### Export
 
@@ -110,12 +116,6 @@
 
 ### Agent
 
-- With an agent connected, the sparkle in the review bar has it go over a
-  stitch file made editable. It compares each part with the file's own
-  stitches, reads parts another way and puts their directions, breaks and
-  settings right. You watch it work on the canvas, with what still differs
-  marked and how close the design is in the bar. Stop it at any time; each
-  change can be undone.
 - Agents can set which way a satin's stitches lie, where a satin breaks
   into columns, its stitch pattern (satin, S-stitch, zig-zag) and its
   threads.
@@ -185,9 +185,10 @@
   outline and rings can be round. **Coverage** is gone: one **Spacing** goes
   from 0.25 to 20 mm.
 - Contour rows can be **Even** or **Flexible**, each a smaller copy of the
-  outline. **Join** says whether a stitch leads from ring to ring or each is
-  tied off and cut, and **Start** whether a spiral begins at the center or
-  the edge.
+  outline. A long, narrow shape keeps even rows either way, as copies would
+  pile up along its sides. **Join** says whether a stitch leads from ring
+  to ring or each is tied off and cut, and **Start** whether a spiral
+  begins at the center or the edge.
 - A contour spiral that follows the shape no longer comes out messy in the
   middle of a star. Where a shape's rows part, as in an H, each part gets
   its own spiral with nothing sewn between them.
@@ -289,9 +290,9 @@
 
 ### Keeping your work safe
 
-- On a Mac and on Linux, **Relaunch to Update** no longer quits when ZigZag
-  can't keep your unsaved changes, if the disk is full, say. It tells you
-  and stays open, so you can save them first.
+- On a Mac, **Relaunch to Update** no longer quits when ZigZag can't keep
+  your unsaved changes, if the disk is full, say. It tells you and stays
+  open, so you can save them first.
 
 ## 0.1.27 — 2026-12-21
 
