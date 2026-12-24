@@ -9199,6 +9199,42 @@ mod tests {
         assert_eq!(h.state().sel_indices(), vec![0]);
     }
 
+    #[test]
+    fn the_merge_row_shows_only_for_two_or_more_run_objects() {
+        let svg = r##"<svg xmlns="http://www.w3.org/2000/svg" width="60mm" height="30mm" viewBox="0 0 60 30">
+            <rect id="fill" x="5" y="5" width="20" height="20" fill="#cc0000"/>
+            <path id="a" d="M10 30 L30 30" fill="none" stroke="#cc0000" stroke-width="0.3"/>
+            <path id="b" d="M30 30 L50 30" fill="none" stroke="#cc0000" stroke-width="0.3"/>
+            <text id="words" x="5" y="25" font-size="5" fill="#000000">Hi</text>
+        </svg>"##;
+        let shown = |sel: Vec<&str>| -> bool {
+            let mut s = Studio::with_file(None, None);
+            s.set_document(zigzag::document::Document::from_svg(svg, "runs", None).unwrap());
+            let idx: Vec<usize> = sel
+                .iter()
+                .map(|name| {
+                    s.ed
+                        .doc
+                        .shapes
+                        .iter()
+                        .position(|sh| sh.id.starts_with(name))
+                        .unwrap()
+                })
+                .collect();
+            s.set_selection(&idx);
+            let mut h = Harness::builder()
+                .with_size(Vec2::new(600.0, 600.0))
+                .build_ui_state(|ui, s: &mut Studio| s.object_menu_items(ui, None), s);
+            h.run_steps(2);
+            h.query_all_by_label("Merge Run Segments").count() > 0
+        };
+        assert!(!shown(vec!["fill"]));
+        assert!(!shown(vec!["words"]));
+        assert!(!shown(vec!["a"]));
+        assert!(!shown(vec!["fill", "a"]));
+        assert!(shown(vec!["a", "b"]));
+    }
+
     /// Started from Explorer, Windows sets no HOME: the settings (and the
     /// open tabs with them) are still kept, in AppData.
     #[test]
