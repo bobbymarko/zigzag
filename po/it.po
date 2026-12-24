@@ -3447,6 +3447,10 @@ msgid_plural "Drag to round these {n} corners."
 msgstr[0] "Trascina per arrotondare {n} angolo."
 msgstr[1] "Trascina per arrotondare questi {n} angoli."
 
+#: src/editor/tools/path_edit.rs src/editor/tools/pen.rs
+msgid "Converted the point."
+msgstr "Punto convertito."
+
 #: src/editor/tools/path_edit.rs
 msgid "Already a corner: drag from it to pull out handles."
 msgstr "È già un angolo: trascina da lì per estrarre le maniglie."
@@ -3492,10 +3496,6 @@ msgid "Deleted {n} point."
 msgid_plural "Deleted {n} points."
 msgstr[0] "{n} punto eliminato."
 msgstr[1] "{n} punti eliminati."
-
-#: src/editor/tools/path_edit.rs src/editor/tools/pen.rs
-msgid "Converted the point."
-msgstr "Punto convertito."
 
 #: src/editor/tools/path_text.rs
 msgid "Click a path, or a shape's edge, to put text along it."

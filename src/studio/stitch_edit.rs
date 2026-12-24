@@ -1341,6 +1341,12 @@ mod tests {
         assert!(picked > all / 4 && picked < all * 3 / 4, "{picked} of {all}");
         assert_eq!(h.state().sel_index(), Some(i));
         assert_eq!(h.state().stitch_edit_index(), Some(i));
+        // And so does Direct Selection's box.
+        h.state_mut().set_tool(Tool::Direct);
+        h.run_steps(30);
+        drag(&mut h, lo + Vec2::new(-10.0, -10.0), hi + Vec2::new(10.0, 10.0));
+        assert_eq!(h.state().ws.path_edit.selected.len(), all);
+        assert_eq!(h.state().stitch_edit_index(), Some(i));
     }
 
     #[test]

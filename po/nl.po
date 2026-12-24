@@ -3447,6 +3447,10 @@ msgid_plural "Drag to round these {n} corners."
 msgstr[0] "Sleep om deze {n} hoek af te ronden."
 msgstr[1] "Sleep om deze {n} hoeken af te ronden."
 
+#: src/editor/tools/path_edit.rs src/editor/tools/pen.rs
+msgid "Converted the point."
+msgstr "Punt omgezet."
+
 #: src/editor/tools/path_edit.rs
 msgid "Already a corner: drag from it to pull out handles."
 msgstr "Al een hoek: sleep ervandaan om grepen uit te trekken."
@@ -3492,10 +3496,6 @@ msgid "Deleted {n} point."
 msgid_plural "Deleted {n} points."
 msgstr[0] "{n} punt verwijderd."
 msgstr[1] "{n} punten verwijderd."
-
-#: src/editor/tools/path_edit.rs src/editor/tools/pen.rs
-msgid "Converted the point."
-msgstr "Punt omgezet."
 
 #: src/editor/tools/path_text.rs
 msgid "Click a path, or a shape's edge, to put text along it."

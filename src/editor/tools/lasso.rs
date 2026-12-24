@@ -11,6 +11,9 @@
 //!   going between the two tools. Points are selected in one object at a
 //!   time here, so several objects caught are selected whole.
 //!
+//! Direct Selection's box (a drag from empty canvas) goes by the same
+//! rules, but picks points first: see `finish_point_box`.
+//!
 //! Locked and hidden objects aren't caught, nor anything outside the
 //! group that's been entered.
 
@@ -31,6 +34,19 @@ pub enum Mode {
     Set,
     Add,
     Subtract,
+}
+
+impl Mode {
+    /// The one the keys held ask for: Shift adds, Alt takes away.
+    pub fn of(input: &crate::editor::input::CanvasInput) -> Self {
+        if input.mods.alt {
+            Mode::Subtract
+        } else if input.mods.shift {
+            Mode::Add
+        } else {
+            Mode::Set
+        }
+    }
 }
 
 /// How much of an object is selected.
@@ -110,13 +126,7 @@ impl Workspace {
                 3.0,
             ));
         }
-        let mode = if input.mods.alt {
-            Mode::Subtract
-        } else if input.mods.shift {
-            Mode::Add
-        } else {
-            Mode::Set
-        };
+        let mode = Mode::of(input);
         if input.drag_stopped() {
             let drawn = std::mem::take(&mut self.view_tools.lasso);
             if drawn.len() >= 3 {
@@ -252,6 +262,61 @@ impl Workspace {
             return;
         }
         let caught = self.lasso_catch(ed, drawn);
+        self.select_caught(ed, &caught, mode);
+    }
+
+    /// Direct Selection's box, from corner `a` to corner `b`: a loop with
+    /// four corners, but for points first. With one object selected, a box
+    /// round any of its points picks among those and leaves the other
+    /// objects be. Anywhere else it selects as the Lasso does. An object
+    /// caught on its own with every point keeps them all picked.
+    pub fn finish_point_box(&mut self, ed: &mut Editor, a: P, b: P, mode: Mode) {
+        let drawn = [a, P::new(b.x, a.y), b, P::new(a.x, b.y)];
+        if self.lasso_needle_points(ed, &drawn, mode) {
+            return;
+        }
+        let caught = self.lasso_catch(ed, &drawn);
+        if let [i] = ed.sel_indices()[..]
+            && let Some(c) = caught.iter().find(|c| c.index == ed.shape_of(i) && !c.points.is_empty())
+        {
+            let uid = ed.doc.shapes[i].uid;
+            if self.path_edit.points_of != Some(uid) {
+                self.path_edit.selected.clear();
+                self.path_edit.points_of = Some(uid);
+            }
+            let had: std::collections::HashSet<AnchorRef> = self.path_edit.selected.iter().copied().collect();
+            let sel = &mut self.path_edit.selected;
+            match mode {
+                Mode::Set => *sel = c.points.clone(),
+                Mode::Add => sel.extend(c.points.iter().filter(|r| !had.contains(r))),
+                Mode::Subtract => sel.retain(|r| !c.points.contains(r)),
+            }
+            self.say_points(ed, i);
+            return;
+        }
+        self.select_caught(ed, &caught, mode);
+        if mode != Mode::Subtract
+            && let [i] = ed.sel_indices()[..]
+            && let Some(c) = caught.iter().find(|c| c.index == i && !c.points.is_empty())
+        {
+            self.path_edit.points_of = Some(ed.doc.shapes[i].uid);
+            self.path_edit.selected = c.points.clone();
+            self.say_points(ed, i);
+        }
+    }
+
+    /// Say how many of object `i`'s points are selected.
+    fn say_points(&mut self, ed: &Editor, i: usize) {
+        self.status = crate::trn!(
+            "{n} point of {object} selected.",
+            "{n} points of {object} selected.",
+            n = self.path_edit.selected.len(),
+            object = ed.doc.shapes[i].label
+        );
+    }
+
+    /// Select what a loop caught.
+    fn select_caught(&mut self, ed: &mut Editor, caught: &[Caught], mode: Mode) {
         // The selection as it is: each object whole, but the one whose
         // points are selected.
         let before = ed.sel_indices();
@@ -272,7 +337,7 @@ impl Workspace {
                 })
                 .collect(),
         };
-        for c in &caught {
+        for c in caught {
             let at = now.iter().position(|(i, _)| *i == c.index);
             match (mode, at) {
                 (Mode::Set | Mode::Add, None) => now.push((c.index, c.part())),
@@ -327,12 +392,7 @@ impl Workspace {
             [(i, Part::Points(points))] => {
                 self.path_edit.points_of = Some(ed.doc.shapes[*i].uid);
                 self.path_edit.selected = points.clone();
-                self.status = crate::trn!(
-                    "{n} point of {object} selected.",
-                    "{n} points of {object} selected.",
-                    n = points.len(),
-                    object = ed.doc.shapes[*i].label
-                );
+                self.say_points(ed, *i);
             }
             [] => self.status = crate::i18n::tr("Nothing selected.").into(),
             all => {

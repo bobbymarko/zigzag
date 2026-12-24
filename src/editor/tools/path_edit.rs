@@ -14,6 +14,7 @@ use crate::editor::workspace::Workspace;
 use crate::i18n::tr;
 use crate::{trn};
 use epaint::{Color32, Shape, Stroke, StrokeKind};
+use crate::editor::tools::lasso::Mode;
 use crate::editor::tools::layout::DragMods;
 use crate::editor::cursor::Glyph;
 use crate::editor::input::Button;
@@ -171,9 +172,48 @@ pub enum Grab {
     /// A corner widget: dragging it into the corner rounds the corners in
     /// `PointDrag::corners` (Illustrator's Live Corners).
     Corner,
-    /// The Anchor Point tool dragging from a point: a pair of smooth
+    /// The Anchor Point tool (or Direct Selection with ⌘ or Ctrl, from a
+    /// corner) dragging from a point: a pair of smooth
     /// handles pulled out of it, the leading one under the pointer.
     Pull { at: AnchorRef },
+    /// Direct Selection with ⌘ (Ctrl) on a point missing one handle: a
+    /// `Handle` as soon as the pointer's way says which one it is.
+    PullOne { at: AnchorRef },
+}
+
+/// Make anchor `k` a corner if it has a handle, else smooth.
+fn flip_handles(sp: &mut SubPath, k: usize) {
+    let a = &mut sp.anchors[k];
+    if a.has_handles() {
+        a.h_in = a.p;
+        a.h_out = a.p;
+    } else {
+        bezier::auto_smooth(sp, k);
+    }
+}
+
+/// How far the pointer goes, on screen, before the way it went says which
+/// handle to pull out.
+const PULL_ONE_PX: f64 = 3.0;
+
+/// The handle that a pull toward `way` takes out of anchor `k`: of those it
+/// hasn't got, the one whose segment leaves nearest that way (true: the out
+/// handle). None: it has every handle there's a segment for.
+pub fn missing_handle(sp: &SubPath, k: usize, way: P) -> Option<bool> {
+    let n = sp.anchors.len();
+    let a = sp.anchors.get(k)?;
+    let turn = |other: usize| {
+        let to = sp.anchors[other].p - a.p;
+        let len = to.len() * way.len();
+        if len > 1e-9 { to.dot(way) / len } else { 0.0 }
+    };
+    let next = (n > 1 && a.h_out == a.p && (sp.closed || k + 1 < n)).then(|| turn((k + 1) % n));
+    let prev = (n > 1 && a.h_in == a.p && (sp.closed || k > 0)).then(|| turn((k + n - 1) % n));
+    match (prev, next) {
+        (None, None) => None,
+        (Some(p), Some(n)) => Some(n >= p),
+        (_, next) => Some(next.is_some()),
+    }
 }
 
 
@@ -1370,6 +1410,21 @@ impl Workspace {
     }
 
     pub fn update_point_drag(&mut self, ed: &mut Editor, q: P, mods: DragMods) {
+        if let Some(d) = &mut self.path_edit.drag
+            && let Grab::PullOne { at } = d.grab
+        {
+            let way = q - d.start;
+            let sp = &d.base_path[at.0];
+            if way.len() * self.view.scale as f64 / 10.0 < PULL_ONE_PX {
+                return;
+            }
+            let Some(out) = missing_handle(sp, at.1, way) else {
+                return;
+            };
+            // (From the point itself, whatever spot on it was pressed.)
+            d.start = sp.anchors[at.1].p;
+            d.grab = Grab::Handle { at, out, smooth: false };
+        }
         let selected = self.path_edit.selected.clone();
         let Some(d) = &mut self.path_edit.drag else {
             return;
@@ -1398,7 +1453,7 @@ impl Workspace {
             .get_or_insert_with(|| {
                 let skip: Vec<AnchorRef> = match grab {
                     Grab::Anchors => dragged,
-                    Grab::Handle { at, .. } | Grab::Pull { at } => vec![at],
+                    Grab::Handle { at, .. } | Grab::Pull { at } | Grab::PullOne { at } => vec![at],
                     _ => vec![],
                 };
                 crate::editor::snap::anchors_except(&base_path, &skip).into()
@@ -1439,7 +1494,7 @@ impl Workspace {
                 let a = base_path[s].anchors[k];
                 delta = self.snap_point(a.p + delta, Some(a.p), mods.shift, &others) - a.p;
             }
-            Grab::Segment { .. } | Grab::Corner => {}
+            Grab::Segment { .. } | Grab::Corner | Grab::PullOne { .. } => {}
         }
         let px = 10.0 / self.view.scale as f64;
         // (A connection's two ends stay where they are, whatever is
@@ -1474,6 +1529,7 @@ impl Workspace {
         };
         let mut path = base_path;
         match d.grab {
+            Grab::PullOne { .. } => return,
             Grab::Pull { at: (s, k) } => {
                 let a = &mut path[s].anchors[k];
                 if delta.len() > 1e-9 {
@@ -1712,7 +1768,7 @@ impl Workspace {
         if d.path != d.base_path {
             let what = match d.grab {
                 Grab::Anchors => tr("Moved points."),
-                Grab::Handle { .. } | Grab::Segment { .. } => tr("Reshaped the curve."),
+                Grab::Handle { .. } | Grab::Segment { .. } | Grab::PullOne { .. } => tr("Reshaped the curve."),
                 Grab::Corner => tr("Rounded the corners."),
                 Grab::Pull { .. } => tr("Made a smooth point."),
             };
@@ -1899,6 +1955,10 @@ impl Workspace {
                     let smooth = path[at.0].anchors[at.1].is_smooth();
                     self.begin_point_drag(ed, path, q, Grab::Handle { at, out, smooth }, None);
                 }
+                Hit::Anchor(a) if input.mods.command && self.can_pull_handle(ed, path.as_deref(), a) => {
+                    self.path_edit.selected = vec![a];
+                    self.begin_handle_pull(ed, (**path.as_ref().unwrap()).clone(), q, a);
+                }
                 Hit::Anchor(a) => {
                     if !self.path_edit.selected.contains(&a) {
                         if !mods.shift {
@@ -1939,7 +1999,11 @@ impl Workspace {
                         self.path_edit.middle = None;
                         self.path_edit.points_of = Some(ed.doc.shapes[i].uid);
                         self.path_edit.selected = vec![a];
-                        self.begin_point_drag(ed, (*path).clone(), q, Grab::Anchors, Some(a));
+                        if input.mods.command && self.can_pull_handle(ed, Some(&path), a) {
+                            self.begin_handle_pull(ed, (*path).clone(), q, a);
+                        } else {
+                            self.begin_point_drag(ed, (*path).clone(), q, Grab::Anchors, Some(a));
+                        }
                     }
                     Some((path, Hit::Segment(s, a, t))) => {
                         ed.set_selection(&[i]);
@@ -1962,7 +2026,8 @@ impl Workspace {
                         self.begin_drag(ed, None, q);
                     }
                 },
-                Hit::Nothing => self.panning = true,
+                // Over nothing: a box to select points with.
+                Hit::Nothing => self.marquee = Some((q, q)),
             }
         }
         if self.track_corner_drag(ed, input, rect, mods) {
@@ -1978,18 +2043,28 @@ impl Workspace {
             } else if self.drag.is_some() {
                 self.update_drag(ed, q, mods);
                 self.repaint = true;
+            } else if let Some((_, to)) = &mut self.marquee {
+                *to = q;
+                self.repaint = true;
             }
         }
         if input.drag_stopped() {
             self.end_point_drag(ed);
             self.end_drag(ed);
             self.panning = false;
+            if let Some((a, b)) = self.marquee.take() {
+                self.finish_point_box(ed, a, b, Mode::of(input));
+            }
         }
         if input.clicked()
             && let Some(pos) = input.interact_pointer_pos()
         {
             let q = self.view.to_design(rect, pos);
+            let convert = input.mods.command && !mods.shift;
             match self.direct_hit(ed, path.as_deref(), q, tol) {
+                Hit::Anchor(a) if convert && self.takes_handles(ed, path.as_deref(), a) => {
+                    self.convert_point(ed, a);
+                }
                 Hit::Anchor(a) => {
                     if mods.shift {
                         if let Some(k) = self.path_edit.selected.iter().position(|x| *x == a) {
@@ -2043,6 +2118,9 @@ impl Workspace {
                     ed.set_selection(&[i]);
                     self.path_edit.points_of = Some(ed.doc.shapes[i].uid);
                     self.path_edit.selected = picked;
+                    if convert && let [a] = self.path_edit.selected[..] {
+                        self.convert_point(ed, a);
+                    }
                 }
                 Hit::Nothing => {
                     // (Editing an object's stitches: its points are let
@@ -2110,7 +2188,7 @@ impl Workspace {
                 Grab::Segment { .. } => Glyph::Reshape,
                 _ => Glyph::Hollow(false),
             }
-        } else if let Some(h) = input.hover_pos().filter(|_| self.drag.is_none() && !self.panning) {
+        } else if let Some(h) = input.hover_pos().filter(|_| self.drag.is_none() && self.marquee.is_none() && !self.panning) {
             let q = self.view.to_design(rect, h);
             let stitches = self.stitch_edit_index(ed).is_some();
             let hit = path.as_ref().map_or(Hit::Nothing, |p| {
@@ -2126,7 +2204,10 @@ impl Workspace {
                     self.path_edit.hovered_anchor = Some(at);
                 }
                 self.highlight_point(overlay, rect, path, hit);
-                direct_cursor(path, hit, true, mods.alt)
+                match hit {
+                    Hit::Anchor(a) if input.mods.command && self.takes_handles(ed, Some(path), a) => Glyph::Convert,
+                    _ => direct_cursor(path, hit, true, mods.alt),
+                }
             } else if !stitches && !mods.shift
                 && let Some(i) = self.hovered.filter(|&i| ed.sel_index() != Some(i))
                 && let Some((other, hit)) = self.outline_hit(ed, i, q, tol)
@@ -2141,6 +2222,52 @@ impl Workspace {
             Glyph::Hollow(false)
         };
         self.want_cursor(cursor);
+    }
+
+    /// Whether anchor `at` can have handles. (Needle points take none, nor
+    /// do a connection's ends, nor the points of a line that's straight
+    /// still.)
+    fn takes_handles(&self, ed: &Editor, path: Option<&BezPath>, at: AnchorRef) -> bool {
+        self.stitch_edit_index(ed).is_none()
+            && path.is_some_and(|p| !self.locked(p, at))
+            && !(self.path_edit.middle.is_some() && self.path_edit.line == LineSlot::At(at.0))
+    }
+
+    /// Whether ⌘ (Ctrl) and a drag from anchor `at` pulls handles out of
+    /// it: it's missing one, or both.
+    fn can_pull_handle(&self, ed: &Editor, path: Option<&BezPath>, at: AnchorRef) -> bool {
+        self.takes_handles(ed, path, at)
+            && path
+                .and_then(|p| p.get(at.0))
+                .is_some_and(|sp| missing_handle(sp, at.1, P::default()).is_some())
+    }
+
+    /// Start pulling handles out of point `at`, pressed at `q`: a corner's
+    /// two at once, as the Anchor Point tool does, or the one it's missing.
+    fn begin_handle_pull(&mut self, ed: &mut Editor, path: BezPath, q: P, at: AnchorRef) {
+        let a = path[at.0].anchors[at.1];
+        if a.has_handles() {
+            self.begin_point_drag(ed, path, q, Grab::PullOne { at }, None);
+        } else {
+            // From the point itself, whatever spot on it was pressed.
+            self.begin_point_drag(ed, path, a.p, Grab::Pull { at }, None);
+        }
+    }
+
+    /// ⌘ (Ctrl) and a click on point `(s, k)` of the selected path: a
+    /// smooth point or one with a handle becomes a corner, a corner smooth.
+    /// It's the one picked after.
+    fn convert_point(&mut self, ed: &mut Editor, (s, k): AnchorRef) {
+        self.path_edit.selected = vec![(s, k)];
+        if ed.sel_index().is_none_or(|i| !ed.free(i)) {
+            return;
+        }
+        let Some(path) = self.editable_path(ed) else {
+            return;
+        };
+        let mut path = (*path).clone();
+        flip_handles(&mut path[s], k);
+        self.commit_path(ed, path, tr("Converted the point."));
     }
 
     /// Leave the point's selection visible inside a high-contrast outline.
@@ -2759,6 +2886,32 @@ impl Workspace {
         }
     }
 
+    /// Direct Selection's box as it's dragged: the points of the selected
+    /// object inside it, as they'll be when it's let go (picked, or with
+    /// `mode` taking away, not).
+    pub fn draw_boxed_points(&mut self, ed: &mut Editor, overlay: &mut Overlay, rect: Rect, a: P, b: P, mode: Mode) {
+        let Some(path) = self.editable_path(ed) else {
+            return;
+        };
+        // (Its outline's, or its needle points: not its direction line's
+        // or its connection's, which the box leaves alone.)
+        let line = match self.path_edit.line {
+            LineSlot::At(n) => n,
+            _ => path.len(),
+        };
+        let outline = self.path_edit.route.as_ref().map_or(line, |r| r.at.min(line));
+        let area = Rect::from_two_pos(self.view.to_screen(rect, a), self.view.to_screen(rect, b));
+        for anchor in path.iter().take(outline).flat_map(|sp| &sp.anchors) {
+            let c = self.view.to_screen(rect, anchor.p);
+            if !area.contains(c) || !rect.contains(c) {
+                continue;
+            }
+            let r = Rect::from_center_size(c, Vec2::splat(6.0));
+            overlay.rect_filled(r, 0.0, if mode == Mode::Subtract { Color32::WHITE } else { BLUE });
+            overlay.rect_stroke(r, 0.0, Stroke::new(1.0, BLUE), StrokeKind::Inside);
+        }
+    }
+
     /// The Selection tool's corner widgets, on the one shape selected.
     pub fn draw_select_corners(&mut self, ed: &mut Editor, overlay: &mut Overlay, rect: Rect) {
         if self.path_edit.drag.is_none() && (self.drag.is_some() || !self.select_corners(ed)) {
@@ -2879,13 +3032,7 @@ impl Workspace {
             }
             let mut path = (*path).clone();
             if alt {
-                let a = &mut path[s].anchors[k];
-                if a.has_handles() {
-                    a.h_in = a.p;
-                    a.h_out = a.p;
-                } else {
-                    bezier::auto_smooth(&mut path[s], k);
-                }
+                flip_handles(&mut path[s], k);
                 self.commit_path(ed, path, tr("Converted the point."));
             } else {
                 let live = self.corners_without(ed, &[(s, k)]);

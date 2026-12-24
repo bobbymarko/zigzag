@@ -3413,6 +3413,10 @@ msgid "Drag to round this {n} corner."
 msgid_plural "Drag to round these {n} corners."
 msgstr[0] "Kéo để bo {n} góc này."
 
+#: src/editor/tools/path_edit.rs src/editor/tools/pen.rs
+msgid "Converted the point."
+msgstr "Đã chuyển kiểu điểm."
+
 #: src/editor/tools/path_edit.rs
 msgid "Already a corner: drag from it to pull out handles."
 msgstr "Đã là góc: kéo từ điểm này để lấy tay nắm ra."
@@ -3457,10 +3461,6 @@ msgstr "Hãy chọn ít điểm hơn. Đường dẫn mở cần hai điểm và
 msgid "Deleted {n} point."
 msgid_plural "Deleted {n} points."
 msgstr[0] "Đã xóa {n} điểm."
-
-#: src/editor/tools/path_edit.rs src/editor/tools/pen.rs
-msgid "Converted the point."
-msgstr "Đã chuyển kiểu điểm."
 
 #: src/editor/tools/path_text.rs
 msgid "Click a path, or a shape's edge, to put text along it."

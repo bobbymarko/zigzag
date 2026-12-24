@@ -3413,6 +3413,10 @@ msgid "Drag to round this {n} corner."
 msgid_plural "Drag to round these {n} corners."
 msgstr[0] "拖移以圆角化这 {n} 个拐角。"
 
+#: src/editor/tools/path_edit.rs src/editor/tools/pen.rs
+msgid "Converted the point."
+msgstr "已转换锚点。"
+
 #: src/editor/tools/path_edit.rs
 msgid "Already a corner: drag from it to pull out handles."
 msgstr "已经是角点：从它拖出即可拉出手柄。"
@@ -3457,10 +3461,6 @@ msgstr "请减少选中的点数。开放路径至少需要两个点，闭合路
 msgid "Deleted {n} point."
 msgid_plural "Deleted {n} points."
 msgstr[0] "已删除 {n} 个点。"
-
-#: src/editor/tools/path_edit.rs src/editor/tools/pen.rs
-msgid "Converted the point."
-msgstr "已转换锚点。"
 
 #: src/editor/tools/path_text.rs
 msgid "Click a path, or a shape's edge, to put text along it."

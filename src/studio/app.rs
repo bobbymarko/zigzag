@@ -4007,7 +4007,7 @@ impl Studio {
         {
             self.tell_ws();
             let mut overlay = zigzag::editor::overlay::Overlay::default();
-            self.ws.draw_point_editing(&mut self.ed, &mut overlay, rect);
+            self.ws.draw_point_editing(&mut self.ed, &input, &mut overlay, rect);
             canvas::paint_overlay(&painter, overlay);
         }
         if matches!(self.ws.tool, Tool::AddAnchor | Tool::DeleteAnchor) {

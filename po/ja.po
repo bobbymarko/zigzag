@@ -3413,6 +3413,10 @@ msgid "Drag to round this {n} corner."
 msgid_plural "Drag to round these {n} corners."
 msgstr[0] "ドラッグでこの {n} 個の角を丸めます。"
 
+#: src/editor/tools/path_edit.rs src/editor/tools/pen.rs
+msgid "Converted the point."
+msgstr "ポイントを切り換えました。"
+
 #: src/editor/tools/path_edit.rs
 msgid "Already a corner: drag from it to pull out handles."
 msgstr "すでにコーナーです：ドラッグしてハンドルを引き出します。"
@@ -3457,10 +3461,6 @@ msgstr "選択するポイントを減らしてください。開いたパスに
 msgid "Deleted {n} point."
 msgid_plural "Deleted {n} points."
 msgstr[0] "{n} 個のポイントを削除しました。"
-
-#: src/editor/tools/path_edit.rs src/editor/tools/pen.rs
-msgid "Converted the point."
-msgstr "ポイントを切り換えました。"
 
 #: src/editor/tools/path_text.rs
 msgid "Click a path, or a shape's edge, to put text along it."

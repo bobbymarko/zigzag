@@ -3447,6 +3447,10 @@ msgid_plural "Drag to round these {n} corners."
 msgstr[0] "यह {n} कोना गोल करने के लिए ड्रैग करें।"
 msgstr[1] "ये {n} कोने गोल करने के लिए ड्रैग करें।"
 
+#: src/editor/tools/path_edit.rs src/editor/tools/pen.rs
+msgid "Converted the point."
+msgstr "पॉइंट बदला गया।"
+
 #: src/editor/tools/path_edit.rs
 msgid "Already a corner: drag from it to pull out handles."
 msgstr "यह पहले से कोना है: हैंडल निकालने के लिए इससे ड्रैग करें।"
@@ -3492,10 +3496,6 @@ msgid "Deleted {n} point."
 msgid_plural "Deleted {n} points."
 msgstr[0] "{n} पॉइंट हटाया गया।"
 msgstr[1] "{n} पॉइंट हटाए गए।"
-
-#: src/editor/tools/path_edit.rs src/editor/tools/pen.rs
-msgid "Converted the point."
-msgstr "पॉइंट बदला गया।"
 
 #: src/editor/tools/path_text.rs
 msgid "Click a path, or a shape's edge, to put text along it."

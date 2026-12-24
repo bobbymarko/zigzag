@@ -3413,6 +3413,10 @@ msgid "Drag to round this {n} corner."
 msgid_plural "Drag to round these {n} corners."
 msgstr[0] "드래그하여 모퉁이 {n}개를 둥글게 합니다."
 
+#: src/editor/tools/path_edit.rs src/editor/tools/pen.rs
+msgid "Converted the point."
+msgstr "점을 변환했습니다."
+
 #: src/editor/tools/path_edit.rs
 msgid "Already a corner: drag from it to pull out handles."
 msgstr "이미 모퉁이입니다. 드래그하면 핸들을 끌어낼 수 있습니다."
@@ -3457,10 +3461,6 @@ msgstr "선택한 점의 수를 줄이세요. 열린 패스에는 점이 두 개
 msgid "Deleted {n} point."
 msgid_plural "Deleted {n} points."
 msgstr[0] "점 {n}개를 삭제했습니다."
-
-#: src/editor/tools/path_edit.rs src/editor/tools/pen.rs
-msgid "Converted the point."
-msgstr "점을 변환했습니다."
 
 #: src/editor/tools/path_text.rs
 msgid "Click a path, or a shape's edge, to put text along it."

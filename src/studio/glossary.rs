@@ -100,6 +100,8 @@ pub fn tool(t: Tool) -> ToolEntry {
                 "Click an object to see its points. Drag a point, or a curve's handle, to reshape it.",
                 "Drag a segment between two points to move it.",
                 "{Shift}-click to select more than one point, then drag them together.",
+                "Drag from empty canvas to select the points in a box. {Shift} adds to the selection; {alt} takes away from it.",
+                "Hold {cmd} and drag from a corner point to pull out both its handles, or from a point that has one to pull out the other. {cmd}-click a point to switch it between a corner and a curve.",
                 "A selected fill's direction line, and the green connection the thread arrives by, are paths too: reshape them the same way. A connection's two ends stay put. A satin's yellow stitch directions are taken by an end, to tilt one, or by the middle. **Add Line** in the **Stitch** panel places a new direction in the widest gap and selects it for you.",
                 "While points of the outline are picked, the direction line and the connection are out of the way: click the object, or off it, and they're back. With **View › Editable Stitch Direction** or **View › Editable Connections** off they're drawn still, and the pointer goes through them to the shape.",
                 "**Stitch › Edit Stitches**, or a double-click on an object, shows its needle points instead, the rest of the design dimmed. Drag one to move it, {Delete} takes the picked ones out, and the Add and Delete Anchor Point tools and the Lasso work on them too. {Esc}, or a double-click off the object, when done.",

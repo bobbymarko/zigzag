@@ -1047,8 +1047,11 @@ impl Workspace {
         }
         // The selection box being dragged out, and what it would select.
         if let Some((a, b)) = self.marquee {
-            for i in self.in_box(ed, a, b) {
-                draw_outline(overlay, rect, clip, &self.view, &ed.doc.shapes[i], Stroke::new(1.2, accent));
+            // (Direct Selection's selects points: see `draw_point_editing`.)
+            if self.tool != Tool::Direct {
+                for i in self.in_box(ed, a, b) {
+                    draw_outline(overlay, rect, clip, &self.view, &ed.doc.shapes[i], Stroke::new(1.2, accent));
+                }
             }
             let r = Rect::from_two_pos(self.view.to_screen(rect, a), self.view.to_screen(rect, b));
             overlay.rect_filled(r, 0.0, accent.gamma_multiply(0.12));
@@ -1105,7 +1108,13 @@ impl Workspace {
     /// Path points being edited, with the point tools (and the Pen before
     /// it has begun a path), or the Selection tool's corners; the Direct
     /// Selection tool's guides.
-    pub fn draw_point_editing(&mut self, ed: &mut Editor, overlay: &mut Overlay, rect: Rect) {
+    pub fn draw_point_editing(
+        &mut self,
+        ed: &mut Editor,
+        input: &crate::editor::input::CanvasInput,
+        overlay: &mut Overlay,
+        rect: Rect,
+    ) {
         if matches!(
             self.tool,
             Tool::Direct | Tool::Lasso | Tool::Anchor | Tool::AddAnchor | Tool::DeleteAnchor | Tool::Angle
@@ -1116,6 +1125,10 @@ impl Workspace {
             self.draw_select_corners(ed, overlay, rect);
         }
         if self.tool == Tool::Direct {
+            if let Some((a, b)) = self.marquee {
+                let mode = crate::editor::tools::lasso::Mode::of(input);
+                self.draw_boxed_points(ed, overlay, rect, a, b, mode);
+            }
             self.draw_guides(overlay, rect);
         }
     }

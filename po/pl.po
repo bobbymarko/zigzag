@@ -3481,6 +3481,10 @@ msgstr[0] "Przeciągnij, aby zaokrąglić ten {n} narożnik."
 msgstr[1] "Przeciągnij, aby zaokrąglić te {n} narożniki."
 msgstr[2] "Przeciągnij, aby zaokrąglić tych {n} narożników."
 
+#: src/editor/tools/path_edit.rs src/editor/tools/pen.rs
+msgid "Converted the point."
+msgstr "Zamieniono punkt."
+
 #: src/editor/tools/path_edit.rs
 msgid "Already a corner: drag from it to pull out handles."
 msgstr "To już narożnik: przeciągnij z niego, aby wyciągnąć uchwyty."
@@ -3527,10 +3531,6 @@ msgid_plural "Deleted {n} points."
 msgstr[0] "Usunięto {n} punkt."
 msgstr[1] "Usunięto {n} punkty."
 msgstr[2] "Usunięto {n} punktów."
-
-#: src/editor/tools/path_edit.rs src/editor/tools/pen.rs
-msgid "Converted the point."
-msgstr "Zamieniono punkt."
 
 #: src/editor/tools/path_text.rs
 msgid "Click a path, or a shape's edge, to put text along it."

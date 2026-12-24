@@ -3557,6 +3557,10 @@ msgstr[0] "Перетягніть для заокруглення виділен
 msgstr[1] "Перетягніть для заокруглення виділених кутів (кількість: {n})."
 msgstr[2] "Перетягніть для заокруглення виділених кутів (кількість: {n})."
 
+#: src/editor/tools/path_edit.rs src/editor/tools/pen.rs
+msgid "Converted the point."
+msgstr "Тип точки змінено."
+
 #: src/editor/tools/path_edit.rs
 msgid "Already a corner: drag from it to pull out handles."
 msgstr "Це вже кутова точка: перетягніть від неї, щоб витягнути напрямні."
@@ -3605,10 +3609,6 @@ msgid_plural "Deleted {n} points."
 msgstr[0] "Видалено точок: {n}."
 msgstr[1] "Видалено точок: {n}."
 msgstr[2] "Видалено точок: {n}."
-
-#: src/editor/tools/path_edit.rs src/editor/tools/pen.rs
-msgid "Converted the point."
-msgstr "Тип точки змінено."
 
 #: src/editor/tools/path_text.rs
 msgid "Click a path, or a shape's edge, to put text along it."
