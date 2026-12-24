@@ -192,7 +192,13 @@ pub enum Status {
     /// The version before this one is being put back.
     GoingBack(Version),
     /// The new app is in place: quit, and it opens.
-    Relaunch,
+    Relaunch(Version),
+    /// The same, but the unsaved changes couldn't be written down for it to
+    /// open with: ZigZag stays open for them to be saved, and the new one
+    /// opens whenever this one is quit. (On Windows it isn't in place until
+    /// this one has quit: that's a failed update.)
+    #[cfg_attr(windows, allow(dead_code))]
+    Unkept(Version),
     /// The new app is in place, but what reopens ZigZag couldn't be
     /// started: it's for the person to quit and open it again.
     Swapped(Version),
@@ -1792,7 +1798,8 @@ impl Updater {
                 | Status::Downloading { .. }
                 | Status::Installing(_)
                 | Status::GoingBack(_)
-                | Status::Relaunch
+                | Status::Relaunch(_)
+                | Status::Unkept(_)
                 | Status::Swapped(_)
         ) {
             self.open |= asked;
@@ -1950,7 +1957,7 @@ impl Updater {
         std::thread::spawn(move || {
             let version = release.version;
             let to = match Self::swap_and_relaunch(&stage, &release) {
-                Ok(true) => Status::Relaunch,
+                Ok(true) => Status::Relaunch(version),
                 Ok(false) => Status::Swapped(version),
                 Err(why) => Status::Failed {
                     release: Some(release),
@@ -2077,7 +2084,8 @@ impl Updater {
             Status::Downloading { .. }
                 | Status::Installing(_)
                 | Status::Ready { .. }
-                | Status::Relaunch
+                | Status::Relaunch(_)
+                | Status::Unkept(_)
                 | Status::Swapped(_)
         ) {
             // (Under way already, unasked: from here it's asked for.)
@@ -2134,7 +2142,7 @@ impl Updater {
             let to = match fetched {
                 Err(why) => failed(why),
                 Ok(stage) if then_relaunch => match Self::swap_and_relaunch(&stage, &release) {
-                    Ok(true) => Status::Relaunch,
+                    Ok(true) => Status::Relaunch(release.version),
                     Ok(false) => Status::Swapped(release.version),
                     Err(why) => failed(why),
                 },
@@ -2294,7 +2302,8 @@ impl Updater {
             Status::Downloading { .. }
                 | Status::Installing(_)
                 | Status::GoingBack(_)
-                | Status::Relaunch
+                | Status::Relaunch(_)
+                | Status::Unkept(_)
                 | Status::Swapped(_)
         ) {
             return;
@@ -2312,7 +2321,7 @@ impl Updater {
                     Some(dir) => match go_back_linux(&dir) {
                         Err(why) => failed(why),
                         Ok(left) => match relaunch_after_quit_linux(std::process::id(), &dir, &left) {
-                            Ok(()) => Status::Relaunch,
+                            Ok(()) => Status::Relaunch(to),
                             Err(_) => Status::Swapped(to),
                         },
                     },
@@ -2329,7 +2338,7 @@ impl Updater {
                         Err(why) => failed(why),
                         Ok(left) => {
                             match relaunch_after_quit(std::process::id(), &app, &left, "open") {
-                                Ok(()) => Status::Relaunch,
+                                Ok(()) => Status::Relaunch(to),
                                 Err(_) => Status::Swapped(to),
                             }
                         }
@@ -2579,7 +2588,7 @@ impl crate::app::Studio {
                 true,
                 None,
             ),
-            Status::Swapped(v) => (
+            Status::Swapped(v) | Status::Unkept(v) => (
                 Release {
                     version: *v,
                     notes: String::new(),
@@ -2859,9 +2868,17 @@ impl crate::app::Studio {
         let status = self.updater.status();
         // Installed: quit, and the new one opens (every tab comes back,
         // as after any quit).
-        if status == Status::Relaunch {
+        if let Status::Relaunch(_version) = status {
             #[cfg(windows)]
-            if let Err(failure) = windows::before_quit(|| self.save_for_update()) {
+            let kept = windows::before_quit(|| self.save_for_update());
+            // (Once: closing can take a few frames.)
+            #[cfg(not(windows))]
+            let kept = if self.tabs.quit == crate::tabs::Quit::Go || self.save_for_update() {
+                Ok(())
+            } else {
+                Err(Status::Unkept(_version))
+            };
+            if let Err(failure) = kept {
                 self.updater.show(failure);
                 self.updater.open = true;
                 ctx.request_repaint();
@@ -2881,7 +2898,7 @@ impl crate::app::Studio {
         let can_install = can_install();
         let (mut close, mut install, mut download, mut cancel, mut again, mut skip) =
             (false, false, false, false, false, false);
-        let (mut back, mut quit) = (false, false);
+        let (mut back, mut quit) = (false, None);
         // Go Back to 0.1.14, while it's kept.
         let previous = self.updater.previous().filter(|_| can_install);
         let go_back = |ui: &mut egui::Ui| {
@@ -3047,20 +3064,23 @@ impl crate::app::Studio {
                             );
                         });
                     }
-                    Status::Relaunch => {
+                    Status::Relaunch(_) => {
                         dialog::heading(ui, tr("Reopening ZigZag…"));
                     }
-                    Status::Swapped(v) => {
+                    Status::Swapped(v) | Status::Unkept(v) => {
                         dialog::heading(
                             ui,
                             &tr!("ZigZag {version} is in place", version = version_name(*v)),
                         );
                         dialog::body(
                             ui,
-                            tr("ZigZag couldn't reopen itself. Quit it and open it again to finish: your open documents come back."),
+                            match status {
+                                Status::Unkept(_) => tr("ZigZag couldn't keep your unsaved changes. Save your documents and try again."),
+                                _ => tr("ZigZag couldn't reopen itself. Quit it and open it again to finish: your open documents come back."),
+                            },
                         );
                         dialog::buttons(ui, |ui| {
-                            quit = dialog::primary(ui, tr("Quit ZigZag"), true).clicked();
+                            quit = dialog::primary(ui, tr("Quit ZigZag"), true).clicked().then_some(*v);
                             close = dialog::secondary(ui, tr("Later")).clicked();
                         });
                     }
@@ -3117,9 +3137,9 @@ impl crate::app::Studio {
         if back {
             self.updater.go_back(ctx);
         }
-        if quit {
+        if let Some(version) = quit {
             // (Quit as a relaunch does: the tabs come back when it's opened.)
-            self.updater.show(Status::Relaunch);
+            self.updater.show(Status::Relaunch(version));
             ctx.request_repaint();
         }
         if download {
@@ -4022,10 +4042,10 @@ mod tests {
         let done = Arc::new(AtomicBool::new(false));
         u.check_with(&ctx, false, None, asking(done.clone()));
         assert!(matches!(u.status(), Status::Ready { .. }), "ready meanwhile");
-        u.show(Status::Relaunch);
+        u.show(Status::Relaunch([99, 0, 0]));
         done.store(true, Ordering::SeqCst);
         std::thread::sleep(std::time::Duration::from_millis(200));
-        assert_eq!(u.status(), Status::Relaunch);
+        assert_eq!(u.status(), Status::Relaunch([99, 0, 0]));
         // Skipped while the feed was being asked.
         let mut u = Updater::default();
         u.show(ready());

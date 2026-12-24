@@ -13019,7 +13019,7 @@ msgstr "Bu sürümde ZigZag’ın kendi başına yükleyebileceği bir indirme y
 msgid "Couldn't copy the update into place ({error})."
 msgstr "Güncelleme yerine kopyalanamadı ({error})."
 
-#: src/studio/update/windows.rs
+#: src/studio/update.rs src/studio/update/windows.rs
 msgid "ZigZag couldn't keep your unsaved changes. Save your documents and try again."
 msgstr "ZigZag kaydedilmemiş değişikliklerinizi koruyamadı. Belgelerinizi kaydedip tekrar deneyin."
 

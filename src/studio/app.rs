@@ -705,7 +705,7 @@ impl Studio {
                             release: Some(release),
                             why: why.into(),
                         },
-                        "update-relaunch" => Status::Relaunch,
+                        "update-relaunch" => Status::Relaunch(release.version),
                         "update-up-to-date" | "update-go-back" => Status::UpToDate,
                         "update-going-back" => Status::GoingBack(before),
                         "update-put-back" => Status::PutBack(v),

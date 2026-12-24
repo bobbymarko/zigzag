@@ -13019,7 +13019,7 @@ msgstr "इस रिलीज़ में ऐसा डाउनलोड न�
 msgid "Couldn't copy the update into place ({error})."
 msgstr "अपडेट उसकी जगह कॉपी नहीं हो सका ({error})।"
 
-#: src/studio/update/windows.rs
+#: src/studio/update.rs src/studio/update/windows.rs
 msgid "ZigZag couldn't keep your unsaved changes. Save your documents and try again."
 msgstr "ZigZag आपके बिना सहेजे बदलाव सुरक्षित नहीं रख सका। अपने दस्तावेज़ सहेजें और फिर कोशिश करें।"
 

@@ -13019,7 +13019,7 @@ msgstr "Questa versione non ha un download che ZigZag possa installare da solo."
 msgid "Couldn't copy the update into place ({error})."
 msgstr "Impossibile copiare l'aggiornamento al suo posto ({error})."
 
-#: src/studio/update/windows.rs
+#: src/studio/update.rs src/studio/update/windows.rs
 msgid "ZigZag couldn't keep your unsaved changes. Save your documents and try again."
 msgstr "ZigZag non ha potuto conservare le modifiche non salvate. Salva i documenti e riprova."
 

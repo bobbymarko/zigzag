@@ -12867,7 +12867,7 @@ msgstr "此版本没有 ZigZag 可自行安装的下载文件。"
 msgid "Couldn't copy the update into place ({error})."
 msgstr "无法将更新拷贝到位（{error}）。"
 
-#: src/studio/update/windows.rs
+#: src/studio/update.rs src/studio/update/windows.rs
 msgid "ZigZag couldn't keep your unsaved changes. Save your documents and try again."
 msgstr "ZigZag 无法保留尚未保存的更改。请保存文档后重试。"
 

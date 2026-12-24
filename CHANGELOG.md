@@ -279,6 +279,12 @@
 - Straight sides stay straight on shapes whose corners all turn alike, such
   as a hexagon or an octagon. They bulged outward.
 
+### Keeping your work safe
+
+- On a Mac and on Linux, **Relaunch to Update** no longer quits when ZigZag
+  can't keep your unsaved changes, if the disk is full, say. It tells you
+  and stays open, so you can save them first.
+
 ## 0.1.27 — 2026-12-21
 
 ### Gradients

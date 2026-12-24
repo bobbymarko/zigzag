@@ -12867,7 +12867,7 @@ msgstr "이 릴리스에는 ZigZag가 직접 설치할 수 있는 다운로드�
 msgid "Couldn't copy the update into place ({error})."
 msgstr "업데이트를 제자리에 복사할 수 없습니다({error})."
 
-#: src/studio/update/windows.rs
+#: src/studio/update.rs src/studio/update/windows.rs
 msgid "ZigZag couldn't keep your unsaved changes. Save your documents and try again."
 msgstr "ZigZag에서 저장하지 않은 변경 사항을 보관할 수 없습니다. 문서를 저장한 후 다시 시도하세요."
 
