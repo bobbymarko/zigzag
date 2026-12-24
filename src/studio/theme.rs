@@ -1570,10 +1570,14 @@ pub const LABEL_W: f32 = 84.0;
 
 /// The size a label is in a form's column of them: the usual one, or
 /// smaller where it's a little too wide for it (as some are in a wider
-/// font than the Mac's), which would push its row's start out.
+/// font than the Mac's), which would push its row's start out. At 10 points
+/// it may start in the panel's margin; one that would start before the
+/// panel does, and be cut off, is smaller still.
 fn label_size(ui: &egui::Ui, label: &str) -> f32 {
     let size = egui::TextStyle::Body.resolve(ui.style()).size;
-    (size * LABEL_W / label_text_w(ui, label)).clamp(10.0, size)
+    let w = label_text_w(ui, label);
+    let in_margin = size * (LABEL_W + space::M - 1.0) / w;
+    (size * LABEL_W / w).clamp(10.0, size).min(in_margin).max(8.0)
 }
 
 /// How wide a label is at the usual size.
