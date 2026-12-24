@@ -2551,7 +2551,7 @@ fn part_columns(comp: &[Polyline], how: Strokes) -> Result<Vec<Rails>, String> {
     // be better: taken below only where it sews no worse.)
     let cut = if one.is_err() || leaning.is_some() || unsound {
         let squarer = |c: &Vec<Rails>| leaning.is_none_or(|l| satin::lean(c) < l * 0.7);
-        let (cut, stems) = crate::stitch::columns::split_stems(comp);
+        let (cut, stems) = crate::stitch::columns::split_stems(comp, one.is_err());
         cut.filter(squarer).map(|c| (c, stems.filter(squarer)))
     } else {
         None
