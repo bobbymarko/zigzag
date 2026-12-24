@@ -3632,17 +3632,8 @@ fn blanket_to(line: &Polyline, spacing: f64, width: f64, side: f64, from: Option
     }
     let mut out = blanket(&line, false, spacing, width, if turned { -side } else { side });
     // (From its end, as far as `to`.)
-    let mut left = if turned { along(to) } else { long - along(to) };
-    let mut back: Polyline = line.last().copied().into_iter().collect();
-    for w in line.windows(2).rev() {
-        let d = w[0].dist(w[1]);
-        if left <= d {
-            back.push(if d > 0.0 { w[1].lerp(w[0], left / d) } else { w[0] });
-            break;
-        }
-        back.push(w[0]);
-        left -= d;
-    }
+    let (_, mut back) = split_line(&line, if turned { long - along(to) } else { along(to) }, 0.0);
+    back.reverse();
     if crate::geom::polyline_length(&back) > 1e-6 {
         out.extend(running(&back, false, spacing.min(mm(2.5)), 1).into_iter().skip(1));
     }
@@ -3685,13 +3676,7 @@ fn blanket_pieces(shape: &Shape, geometry: &Geometry) -> Vec<Piece> {
                 Vec::new()
             };
             // (The line its end point is on.)
-            let ender = end.and_then(|e| {
-                (0..lines.len())
-                    .filter(|&k| lines[k].0.len() >= 2)
-                    .map(|k| (k, nearest_along(&closed_up(&lines[k].0, lines[k].1), e).0))
-                    .min_by(|a, b| a.1.total_cmp(&b.1))
-                    .map(|(k, _)| (k, e))
-            });
+            let ender = end.and_then(|e| Some((nearest_line(lines, e)?, e)));
             lines
                 .iter()
                 .enumerate()
@@ -4333,45 +4318,191 @@ fn shape_runs(
         }
         (Geometry::Fill { rings, .. }, _) => {
             // Running stitch along each outline.
-            let pieces = rings
-                .iter()
-                .map(|r| {
-                    let run = running(r, true, mm(p.run_len(f)), p.run_repeats());
-                    if p.run_repeats() == 1 {
-                        Piece::ring(run)
-                    } else {
-                        Piece::reversible(run)
-                    }
-                })
-                .collect();
-            ShapeRuns::new(vec![pieces], None)
+            let lines: Vec<(Polyline, bool)> = rings.iter().map(|r| (r.clone(), true)).collect();
+            ShapeRuns::new(vec![run_pieces(&lines, shape, opt)], None)
         }
         (Geometry::Stroke { lines, .. }, _) if shape.part == Part::Fill => {
             // Lettering in a single-line font (the only lines that are a
             // fill's: see `svg::retraced`): each letter's strokes in one
             // piece of thread, going back along a stroke where they branch.
             let plain: Vec<Polyline> = lines.iter().map(|(l, _)| l.clone()).collect();
-            let pieces = crate::stitch::stroke::joined(&plain, SINGLE_LINE_MEET)
-                .iter()
-                .map(|l| Piece::reversible(running(l, false, mm(p.run_len(f)), p.run_repeats())))
-                .collect();
-            ShapeRuns::new(vec![pieces], None)
+            let lines: Vec<(Polyline, bool)> =
+                crate::stitch::stroke::joined(&plain, SINGLE_LINE_MEET).into_iter().map(|l| (l, false)).collect();
+            ShapeRuns::new(vec![run_pieces(&lines, shape, opt)], None)
         }
-        (Geometry::Stroke { lines, .. }, _) => {
-            let pieces = lines
-                .iter()
-                .map(|(l, c)| {
-                    let run = running(l, *c, mm(p.run_len(f)), p.run_repeats());
-                    if *c && p.run_repeats() == 1 {
-                        Piece::ring(run)
-                    } else {
-                        Piece::reversible(run)
-                    }
-                })
-                .collect();
-            ShapeRuns::new(vec![pieces], None)
+        (Geometry::Stroke { lines, .. }, _) => ShapeRuns::new(vec![run_pieces(lines, shape, opt)], None),
+    }
+}
+
+/// Running stitch along `lines` (closed ones round to where they began),
+/// the one the shape's end point is on finishing there (see [`run_to`]).
+fn run_pieces(lines: &[(Polyline, bool)], shape: &Shape, opt: &PlanOptions) -> Vec<Piece> {
+    let p = &shape.params;
+    let (len, passes) = (mm(p.run_len(&opt.fabric)), p.run_repeats());
+    let ender = end_point(shape).and_then(|e| Some((nearest_line(lines, e)?, e)));
+    // (Of several lines, the start point is where the first begins, and the
+    // end point's is sewn last.)
+    let start = p
+        .start
+        .filter(|_| lines.iter().filter(|(l, _)| l.len() >= 2).count() == 1)
+        .and_then(|t| outline_at(&shape.geometry, t));
+    lines
+        .iter()
+        .enumerate()
+        .map(|(k, (l, c))| {
+            let to_end = ender
+                .filter(|&(last, _)| last == k)
+                .and_then(|(_, e)| run_to(l, *c, len, passes, start, e, opt.min_stitch));
+            if let Some(run) = to_end {
+                return Piece::fixed(run);
+            }
+            let run = running(l, *c, len, passes);
+            if *c && passes == 1 { Piece::ring(run) } else { Piece::reversible(run) }
+        })
+        .collect()
+}
+
+/// Running stitch along `line`, `passes` times back and forth, that
+/// finishes at the point of it nearest `to` by going on along the line,
+/// over its own stitches, rather than straight there: an open line from
+/// the end it leaves least to go back over, a closed one round the shorter
+/// way. From the start point, `from`, if there's one: a closed line begins
+/// there, and an open one at the end by it, unless that's little nearer
+/// and it'd go back over much more. `None` where a line that may be sewn
+/// either way, or begun anywhere, finishes there as it is. (At a point of
+/// the line's own within `least` of `to`.)
+fn run_to(line: &Polyline, closed: bool, len: f64, passes: u32, from: Option<P>, to: P, least: f64) -> Option<Polyline> {
+    let passes = passes.max(1);
+    let closed = closed && line.len() >= 3;
+    if line.len() < 2 {
+        return None;
+    }
+    let turn = |l: &[P]| -> Polyline { l.iter().rev().copied().collect() };
+    let stitched = |l: &[P]| crate::geom::stitch_along(l, len, crate::stitch::stroke::RUN_TOLERANCE);
+    // The line stitched as far as `at` along it, and on from there: each by
+    // itself, so that going back over it is into the same holes.
+    let in_two = |line: &Polyline, at: f64| {
+        let (upto, on) = split_line(line, at, least);
+        (stitched(&upto), stitched(&on))
+    };
+    let joined = |a: &[P], b: &[P]| -> Polyline { a.iter().chain(b.iter().skip(1)).copied().collect() };
+    // (All of it, and which way it's sewn first; then the way on to `to`.)
+    let (whole, first, on) = if closed {
+        let Some(from) = from else {
+            return (passes > 1).then(|| running(&begun_at(&[line], to, least)[0], true, len, passes));
+        };
+        let line = closed_up(&begun_at(&[line], from, least)[0], true);
+        let at = first_along(&line, to);
+        let (mut upto, mut rest) = in_two(&line, at);
+        if at > crate::geom::polyline_length(&line) / 2.0 {
+            (upto, rest) = (turn(&rest), turn(&upto));
+        }
+        // (Its last pass is the way it goes on.)
+        (joined(&upto, &rest), passes % 2 == 0, upto)
+    } else {
+        // The way along it to a point from its first end or its last, no
+        // further round than it need go where it meets itself.
+        let way = |from_last: bool, p: P| {
+            let l = if from_last { turn(line) } else { line.clone() };
+            without_loops(split_line(&l, first_along(&l, p), least).0)
+        };
+        let far = |l: &Polyline| crate::geom::polyline_length(l);
+        let back = [way(false, to), way(true, to)];
+        let begun = from.map_or([0.0; 2], |p| [far(&way(false, p)), far(&way(true, p))]);
+        // (Sewn an even number of times, it finishes where it began. How
+        // far it begins from its start point counts twice over how far it
+        // goes back.)
+        let there = passes % 2 == 1;
+        let ends_last = |turned: bool| there != turned;
+        let cost = |turned: bool| 2.0 * begun[usize::from(turned)] + far(&back[usize::from(ends_last(turned))]);
+        let turned = cost(true) < cost(false);
+        let ends_last = ends_last(turned);
+        let back = &back[usize::from(ends_last)];
+        if from.is_none() && there && far(back) <= least {
+            return None;
+        }
+        let at = if ends_last { far(line) - first_along(&turn(line), to) } else { first_along(line, to) };
+        let (upto, rest) = in_two(line, at);
+        let back = if ends_last { turn(&stitched(&turn(back))) } else { stitched(back) };
+        (joined(&upto, &rest), turned, back)
+    };
+    let mut out: Polyline = Vec::with_capacity(whole.len() * passes as usize + on.len());
+    for pass in 0..passes {
+        let skip = usize::from(pass > 0);
+        if (pass % 2 == 1) == first {
+            out.extend(whole.iter().skip(skip));
+        } else {
+            out.extend(whole.iter().rev().skip(skip));
         }
     }
+    out.extend(on.iter().skip(1));
+    Some(out)
+}
+
+/// How far along `line` it first comes as near `p` as it does anywhere.
+fn first_along(line: &[P], p: P) -> f64 {
+    let near = nearest_along(line, p).0 + 1e-3;
+    let mut along = 0.0;
+    for w in line.windows(2) {
+        let (d, t) = nearest_along(w, p);
+        if d <= near {
+            return along + t;
+        }
+        along += w[0].dist(w[1]);
+    }
+    along
+}
+
+/// `line` without the parts of it that go away from a point of its own and
+/// come back to it: the way from its first point to its last through a
+/// letter's strokes, say, and not down each branch on the way.
+fn without_loops(line: Polyline) -> Polyline {
+    let mut out: Polyline = Vec::with_capacity(line.len());
+    let mut seen = std::collections::HashMap::new();
+    for p in line {
+        let key = ((p.x * 1e3).round() as i64, (p.y * 1e3).round() as i64);
+        match seen.get(&key) {
+            Some(&k) if out.get(k).is_some_and(|q: &P| q.dist(p) < 2e-3) => out.truncate(k + 1),
+            _ => {
+                seen.insert(key, out.len());
+                out.push(p);
+            }
+        }
+    }
+    out
+}
+
+/// `line` in two, as far as `along` it and on from there: at a point of its
+/// own if there's one within `keep`.
+fn split_line(line: &[P], along: f64, keep: f64) -> (Polyline, Polyline) {
+    let (mut k, mut left) = (0, along);
+    while k + 2 < line.len() && left > line[k].dist(line[k + 1]) {
+        left -= line[k].dist(line[k + 1]);
+        k += 1;
+    }
+    let long = line[k].dist(line[k + 1]);
+    if left <= keep.min(long / 2.0) {
+        (line[..=k].to_vec(), line[k..].to_vec())
+    } else if long - left <= keep {
+        (line[..=k + 1].to_vec(), line[k + 1..].to_vec())
+    } else {
+        let at = line[k].lerp(line[k + 1], left / long);
+        (
+            line[..=k].iter().copied().chain([at]).collect(),
+            std::iter::once(at).chain(line[k + 1..].iter().copied()).collect(),
+        )
+    }
+}
+
+/// Which of `lines` (closed or not) `p` is on, or nearest.
+fn nearest_line(lines: &[(Polyline, bool)], p: P) -> Option<usize> {
+    lines
+        .iter()
+        .enumerate()
+        .filter(|(_, (l, _))| l.len() >= 2)
+        .map(|(k, (l, c))| (k, nearest_along(&closed_up(l, *c), p).0))
+        .min_by(|a, b| a.1.total_cmp(&b.1))
+        .map(|(k, _)| k)
 }
 
 /// Both overlap caches must notice a change to the area the fill hides.
@@ -13868,6 +13999,107 @@ mod tests {
                         assert!(near < if closed { 20.0 } else { 1.0 }, "{case}: a prong at {q:?}, {near:.0} from any before");
                     }
                     assert!(now.len().abs_diff(were.len()) <= if closed { 2 } else { 0 }, "{case}: {} prongs, not {}", now.len(), were.len());
+                }
+            }
+        }
+    }
+
+    /// A running line gets to its end point along itself, however many
+    /// times it's sewn over: never straight across from where it finishes.
+    #[test]
+    fn a_run_reaches_its_end_point_along_its_line() {
+        let circle = |r: f64, turns: bool| -> Polyline {
+            (0..72)
+                .map(|k| {
+                    let a = std::f64::consts::TAU * f64::from(if turns { 71 - k } else { k }) / 72.0;
+                    P::new(250.0 + r * a.cos(), 250.0 + r * a.sin())
+                })
+                .collect()
+        };
+        let ring = Geometry::Fill { rings: vec![circle(250.0, false), circle(100.0, true)], rule: FillRule::EvenOdd };
+        let line = |pts: &[(f64, f64)]| (pts.iter().map(|&(x, y)| P::new(x, y)).collect::<Polyline>(), false);
+        let strokes = |lines: Vec<(Polyline, bool)>| shape(Geometry::Stroke { lines, width: 4.0 }, Kind::Run, [0; 3]);
+        let bend: Vec<(f64, f64)> = (0..=56)
+            .map(|k| {
+                let a = (40.0 + 5.0 * f64::from(k)).to_radians();
+                (200.0 * a.cos(), 200.0 * a.sin())
+            })
+            .collect();
+        let zigzag = [(0.0, 400.0), (100.0, 0.0), (250.0, 380.0), (400.0, 20.0)];
+        // (A letter of a single-line font, its strokes sewn as one.)
+        let mut letter = strokes(vec![
+            line(&[(0.0, 0.0), (0.0, 300.0)]),
+            line(&[(200.0, 0.0), (200.0, 300.0)]),
+            line(&[(0.0, 150.0), (200.0, 150.0)]),
+        ]);
+        letter.part = Part::Fill;
+        let shapes = [
+            ("a square", shape(fill(rect(0.0, 0.0, 400.0, 400.0)), Kind::Run, [0; 3])),
+            ("a ring", shape(ring, Kind::Run, [0; 3])),
+            ("a closed line", strokes(vec![(rect(0.0, 0.0, 400.0, 400.0), true)])),
+            ("a bend", strokes(vec![line(&bend)])),
+            ("a zigzag line", strokes(vec![line(&zigzag)])),
+            ("a straight line", strokes(vec![line(&[(0.0, 0.0), (400.0, 0.0)])])),
+            ("two lines", strokes(vec![line(&zigzag), line(&[(800.0, 0.0), (1000.0, 0.0), (1000.0, 200.0)])])),
+            ("a letter", letter),
+        ];
+        for (what, sh) in shapes {
+            let lines: Vec<(Polyline, bool)> = match &sh.geometry {
+                Geometry::Fill { rings, .. } => rings.iter().map(|r| (closed_up(r, true), true)).collect(),
+                Geometry::Stroke { lines, .. } => lines.iter().map(|(l, c)| (closed_up(l, *c), *c)).collect(),
+            };
+            let off = |p: P| lines.iter().map(|(l, _)| nearest_along(l, p).0).fold(f64::INFINITY, f64::min);
+            let sewn = |sh: &Shape| -> (Vec<Polyline>, usize) {
+                let d = plan("p", &[sh.clone()], &PlanOptions::default());
+                (d.blocks.iter().flat_map(|b| &b.runs).map(|r| r.pts.clone()).collect(), d.trim_count())
+            };
+            let long = |runs: &[Polyline]| runs.iter().map(|r| crate::geom::polyline_length(r)).sum::<f64>();
+            for passes in 1..=3 {
+                let mut sh = sh.clone();
+                sh.params.repeats = Some(passes);
+                let (whole, cuts) = sewn(&sh);
+                // (At a corner, just past one, and partway along.)
+                for t in [0.0, 0.1, 0.25, 0.253, 0.4, 0.62, 0.9, 0.9999] {
+                    for start in [None, Some(0.05), Some(0.6), Some(0.95)] {
+                        (sh.params.start, sh.params.end) = (start, Some(t));
+                        let end = end_point(&sh).unwrap();
+                        let (runs, now) = sewn(&sh);
+                        let case = format!("{what} {passes} times, {start:?} to {t}");
+                        let last = *runs.last().unwrap().last().unwrap();
+                        assert!(last.dist(end) <= 6.0, "{case}: ends at {last:?}, not {end:?}");
+                        let strays = runs.iter().flat_map(|r| r.windows(2)).map(|w| off(w[0].lerp(w[1], 0.5))).fold(0.0, f64::max);
+                        assert!(strays < 5.0, "{case}: {strays:.0} off its line");
+                        assert_eq!(now, cuts, "{case}: cuts");
+                        // Every bit of it sewn still, as many times over.
+                        for (l, _) in &lines {
+                            for w in l.windows(2) {
+                                let p = w[0].lerp(w[1], 0.37);
+                                let over = runs
+                                    .iter()
+                                    .flat_map(|r| r.windows(2))
+                                    .filter(|s| nearest_along(&s[..], p).0 < 3.0)
+                                    .count();
+                                assert!(over >= passes as usize, "{case}: sewn {over} times at {p:?}");
+                            }
+                        }
+                        // And back over no more than it has to, by the end
+                        // it begins at with a start point.
+                        let (outline, closed) = &lines[0];
+                        let around = |s: f64| (s - t).abs().min(1.0 - (s - t).abs());
+                        let share = match start.filter(|_| lines.len() == 1) {
+                            None if *closed => 0.0,
+                            None => t.min(1.0 - t),
+                            Some(s) if *closed => around(s),
+                            Some(s) => {
+                                let from_end = if passes % 2 == 1 { 2.0 * (1.0 - s) + t < 2.0 * s + 1.0 - t } else { 2.0 * (1.0 - s) + 1.0 - t < 2.0 * s + t };
+                                if from_end == (passes % 2 == 1) { t } else { 1.0 - t }
+                            }
+                        };
+                        let more = long(&runs) - long(&whole);
+                        // (A letter's: from a foot of it to the furthest.)
+                        let most = if what == "a letter" { 520.0 } else { share * crate::geom::polyline_length(outline) + 20.0 };
+                        assert!(more <= most, "{case}: {more:.0} more thread, not {most:.0}");
+                    }
                 }
             }
         }

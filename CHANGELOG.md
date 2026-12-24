@@ -173,12 +173,16 @@
 - Thanks to Maarten Thomassen for the covers, tack-downs, steps and Add
   Appliqué Around.
 
-### Blanket stitch
+### Run and Blanket
 
 - A **Blanket** stitch with an **End** point stays on its own line all the
   way there. Around a closed shape it's sewn from that point and back to it.
   Along an open line it's sewn whole, then goes back over the line to the
   point. Before, a line of stitches went straight across the shape.
+- A **Run** with an **End** point does the same, however many times it's sewn
+  over. With a **Start** point too, a closed one goes round from there, then
+  on by the shorter way to the end. Letters in a single-line font go back
+  along their strokes.
 
 ### Sewing order
 
