@@ -777,7 +777,11 @@ impl Studio {
         // have changed since the version was kept.)
         let _ = self.structural(|d| {
             let (path, name) = (d.path.take(), std::mem::take(&mut d.name));
-            *d = doc;
+            let before = std::mem::replace(d, doc);
+            // (Nor are the objects added since to have their ids given out
+            // again: what remembers one by its id, as Make Editable's parts
+            // do, would take another for it.)
+            d.reserve_uids_from(&before);
             d.path = path;
             d.name = name;
             Ok(())

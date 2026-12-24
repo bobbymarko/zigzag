@@ -115,7 +115,8 @@ pub type Part = Vec<Polyline>;
 
 /// A shape's rows `spacing` apart, by part. `flexible` rows are smaller
 /// copies of the outline, for each piece of the shape that has a middle to
-/// shrink to (see [`middle_seeing_all`]); the others' are even. `wound`:
+/// shrink to (see [`middle_seeing_all`]) and isn't too long for its width
+/// (see [`copies`]); the others' are even. `wound`:
 /// for spirals. Unless `bends` says, rows turn gently at a notch sharper than
 /// square: kept, it would soon divide them (a heart's into its two lobes).
 pub fn parts(rings: &[Polyline], rule: FillRule, spacing: f64, flexible: bool, wound: bool, bends: Option<Bends>) -> Vec<Part> {
@@ -125,7 +126,7 @@ pub fn parts(rings: &[Polyline], rule: FillRule, spacing: f64, flexible: bool, w
     let mut out = Vec::new();
     for piece in boolean::parts(rings, rule) {
         match &piece[..] {
-            [ring] if let Some(c) = middle_seeing_all(ring) => out.push(copies(ring, c, spacing)),
+            [ring] if let Some(rows) = middle_seeing_all(ring).and_then(|c| copies(ring, c, spacing)) => out.push(rows),
             _ => out.extend(even_parts(&piece, FillRule::EvenOdd, spacing, wound, bends)),
         }
     }
@@ -287,20 +288,45 @@ fn signed_area(r: &[P]) -> f64 {
     (0..r.len()).map(|i| crate::geom::cross(r[i], r[(i + 1) % r.len()])).sum::<f64>() * 0.5
 }
 
+/// How near each other, of the spacing, copies of an outline may lie along
+/// half of it: nearer, down the sides of a long bar, the thread piles up. (A
+/// five-pointed star's lie at 0.44 of it, a bar's three times as long as it's
+/// wide at 0.39.)
+const NEAREST_COPIES: f64 = 0.35;
+
 /// Copies of `ring` shrinking toward `c`, `spacing` apart over most of it
-/// (where it's nearer `c` than that, closer).
-fn copies(ring: &[P], c: P, spacing: f64) -> Part {
+/// (where it's nearer `c` than that, closer). `None` where that would be too
+/// close (see [`NEAREST_COPIES`]).
+fn copies(ring: &[P], c: P, spacing: f64) -> Option<Part> {
     let mut far: Vec<f64> = walk(ring, spacing.max(5.0)).iter().map(|p| p.dist(c)).collect();
     far.sort_by(f64::total_cmp);
     let usual = far[far.len() * 3 / 5];
     let n = (usual / spacing).round().max(1.0);
-    (0..n as usize)
+    // (How far `c` is from each side, square to it: what the copies of that
+    // side share out between them.)
+    let mut sides: Vec<(f64, f64)> = ring
+        .iter()
+        .zip(ring.iter().cycle().skip(1))
+        .map(|(&a, &b)| (crate::geom::cross((b - a).norm(), c - a).abs(), a.dist(b)))
+        .collect();
+    sides.sort_by(|a, b| a.0.total_cmp(&b.0));
+    let half = sides.iter().map(|s| s.1).sum::<f64>() * 0.5;
+    let mut gone = 0.0;
+    let near = sides.iter().find(|s| {
+        gone += s.1;
+        gone >= half
+    })?;
+    if n > 1.0 && near.0 / n < spacing * NEAREST_COPIES {
+        return None;
+    }
+    let rows = (0..n as usize)
         .map(|k| {
             let size = 1.0 - (k as f64 + 0.5) / n;
             ring.iter().map(|&p| c + (p - c) * size).collect::<Polyline>()
         })
         .filter(|r| ring_area(r) > spacing * spacing * 0.25 || n < 2.0)
-        .collect()
+        .collect();
+    Some(rows)
 }
 
 /// A point every point of the outline can be seen from, straight across the
@@ -773,6 +799,23 @@ mod tests {
             parts(&letter_h(), FillRule::NonZero, 30.0, false, true, None),
         );
         assert_eq!(h.len(), even.len());
+    }
+
+    /// Copies of a long bar are nearly on top of each other down its sides:
+    /// four times the thread of its even rows.
+    #[test]
+    fn flexible_rows_never_pile_up_down_a_long_shape() {
+        let bar = |w: f64, h: f64| vec![vec![P::new(0.0, 0.0), P::new(w, 0.0), P::new(w, h), P::new(0.0, h)]];
+        let thread = |parts: &[Part]| -> f64 {
+            parts.iter().flatten().map(|r| crate::geom::polyline_length(r) + r[0].dist(*r.last().unwrap())).sum()
+        };
+        for (w, h, copied) in [(300.0, 300.0, true), (400.0, 200.0, true), (600.0, 60.0, false), (60.0, 600.0, false), (3000.0, 15.0, false)] {
+            let [flexible, even] = [true, false].map(|f| parts(&bar(w, h), FillRule::NonZero, 4.0, f, false, None));
+            let over = thread(&flexible) / thread(&even);
+            assert!(over < 2.2, "{w} by {h}: {over} times the thread");
+            assert_eq!(thread(&flexible) != thread(&even), copied, "{w} by {h}");
+        }
+        assert!(copies(&star()[0], P::new(400.0, 400.0), 4.0).is_some());
     }
 
     #[test]

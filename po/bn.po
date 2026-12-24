@@ -13019,7 +13019,7 @@ msgstr "এই রিলিজে ZigZag নিজে ইনস্টল কর�
 msgid "Couldn't copy the update into place ({error})."
 msgstr "আপডেট জায়গামতো কপি করা যায়নি ({error})।"
 
-#: src/studio/update/windows.rs
+#: src/studio/update.rs src/studio/update/windows.rs
 msgid "ZigZag couldn't keep your unsaved changes. Save your documents and try again."
 msgstr "ZigZag আপনার অসংরক্ষিত পরিবর্তনগুলো ধরে রাখতে পারেনি। নথিগুলো সংরক্ষণ করে আবার চেষ্টা করুন।"
 

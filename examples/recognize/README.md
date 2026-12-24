@@ -25,7 +25,7 @@ cargo test --features gui --bin zigzag-studio convert_review
 
 ## What comes back
 
-* Every reading is sewn and compared with the file's stitches, and the closest is kept. What still sews differently is marked to look over.
+* Every reading is sewn and compared with the file's stitches, and the closest is kept. What still sews differently is marked to look over: another shape or direction, a gap between columns, three or more thread cuts the file doesn't have, or twice its stitches.
 * A running line can become a simple stroke. One sewn there and back, or as triple stitch, becomes a line with that many passes. Repeated alternating movements suggest satin. Parallel rows supply an estimate of fill angle, row spacing and stitch length.
 * A satin's stitches are followed back and forth to find its columns: where each begins and breaks off, and which way its stitches lie. An outline sewn in satin is kept where it lies and breaks the same way. Otherwise each column comes back as its two edges, with a rung wherever its stitches turn, in one group. It's drawn with few rungs first, and with more only where the stitches would lie another way.
 * For a dense region, the tracer expands the sewn segments into a band, contracts the band to suppress isolated travel, then samples and smooths the boundary. It keeps separate islands and substantial holes.

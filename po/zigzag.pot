@@ -13015,7 +13015,7 @@ msgstr ""
 msgid "Couldn't copy the update into place ({error})."
 msgstr ""
 
-#: src/studio/update/windows.rs
+#: src/studio/update.rs src/studio/update/windows.rs
 msgid "ZigZag couldn't keep your unsaved changes. Save your documents and try again."
 msgstr ""
 

@@ -13669,7 +13669,7 @@ msgstr "Цей випуск не містить файлу, який ZigZag мо
 msgid "Couldn't copy the update into place ({error})."
 msgstr "Не вдалося скопіювати оновлення до місця встановлення ({error})."
 
-#: src/studio/update/windows.rs
+#: src/studio/update.rs src/studio/update/windows.rs
 msgid "ZigZag couldn't keep your unsaved changes. Save your documents and try again."
 msgstr "ZigZag не вдалося зберегти незаписані зміни. Збережіть документи й повторіть спробу."
 

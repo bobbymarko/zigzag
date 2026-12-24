@@ -118,8 +118,14 @@ impl Document {
         if d.is_nan() || d <= 0.0 {
             bail!("the distance must be more than 0");
         }
-        let uids: HashSet<usize> =
-            indices.iter().filter_map(|&i| self.shapes.get(i)).map(|s| s.uid).collect();
+        // (And their own outlines, which reach past them, where they're sewn.)
+        let sewn = |s: &svg::Shape| s.params.kind != Some(Kind::Skip) && !s.params.hidden();
+        let uids: HashSet<usize> = self
+            .with_outlines(indices)
+            .into_iter()
+            .filter_map(|i| self.shapes.get(i).filter(|&s| indices.contains(&i) || sewn(s)))
+            .map(|s| s.uid)
+            .collect();
         self.sync()?;
         let idx: Vec<usize> =
             (0..self.shapes.len()).filter(|&i| uids.contains(&self.shapes[i].uid)).collect();
@@ -391,6 +397,35 @@ mod tests {
         let i = named(&d, "leaf_patch");
         d.set_around(&[i], 50.0).unwrap();
         assert!(all_near(past(&d, "leaf_patch", "leaf"), 5.0));
+    }
+
+    /// The distance is from the edge of all of the design: every side of a
+    /// shape whose corners turn evenly, and the outline it has of its own.
+    #[test]
+    fn its_as_far_from_even_corners_and_from_the_designs_own_outline() {
+        for n in 5..=12 {
+            let points: String = (0..n)
+                .map(|k| std::f64::consts::TAU * k as f64 / n as f64)
+                .map(|a| format!("{:.3},{:.3} ", 25.0 + 12.0 * a.cos(), 25.0 + 12.0 * a.sin()))
+                .collect();
+            let mut d = doc(&format!(r##"<polygon id="many_fill" points="{points}" fill="#c00"/>"##));
+            d.add_applique_around(&[0], 30.0).unwrap();
+            assert!(all_near(past(&d, "many_patch", "many"), 3.0), "{n}: {:?}", past(&d, "many_patch", "many"));
+        }
+        // An outline 4 mm wide, half of it past the shape.
+        let art = |more: &str| format!(r##"<rect id="tile_fill" x="15" y="15" width="20" height="20" fill="#c00" stroke="#00c" stroke-width="4" {more}/>"##);
+        for (more, reach) in [("", 5.0), (r#"display="inline""#, 5.0)] {
+            let mut d = doc(&art(more));
+            assert_eq!(d.shapes.len(), 2);
+            d.add_applique_around(&[0], 30.0).unwrap();
+            assert!(all_near(past(&d, "tile_patch", "tile"), reach), "{:?}", past(&d, "tile_patch", "tile"));
+            assert_eq!(names(&d)[0], "tile_patch", "under both");
+        }
+        // One that isn't sewn doesn't count.
+        let mut d = doc(&art(""));
+        d.shapes[1].params.kind = Some(Kind::Skip);
+        d.add_applique_around(&[0], 30.0).unwrap();
+        assert!(all_near(past(&d, "tile_patch", "tile"), 3.0), "{:?}", past(&d, "tile_patch", "tile"));
     }
 
     /// A hole the design leaves is filled at any distance.

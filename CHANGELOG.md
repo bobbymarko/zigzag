@@ -24,8 +24,10 @@
   choose text in the closest font. The words are read on your computer by
   StitchLetter, a small model that comes with ZigZag. Your design isn't
   sent anywhere.
-- Parts that ZigZag isn't sure of are marked. Click a marker to read that
-  part as a fill, as satin, or as its original stitches. **Side by Side**
+- Parts that ZigZag isn't sure of are marked, and so are parts that cut the
+  thread much more often than the file does, or leave gaps between columns.
+  Click a marker to read that part as a fill, as satin, or as its original
+  stitches. **Side by Side**
   and **Differences** compare the design with the file it came from.
 
 ### Export
@@ -279,6 +281,17 @@
   It could be sewn last, over the design, or under the group's background.
 - **Outline Stroke**, **Create Outlines**, **Release Compound Path** and a
   line changed to a fill keep their place in the same way.
+
+### Offset Path and Pathfinder
+
+- Straight sides stay straight on shapes whose corners all turn alike, such
+  as a hexagon or an octagon. They bulged outward.
+
+### Keeping your work safe
+
+- On a Mac and on Linux, **Relaunch to Update** no longer quits when ZigZag
+  can't keep your unsaved changes, if the disk is full, say. It tells you
+  and stays open, so you can save them first.
 
 ## 0.1.27 — 2026-12-21
 

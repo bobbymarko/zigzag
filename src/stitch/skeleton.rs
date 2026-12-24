@@ -2461,6 +2461,11 @@ pub(super) fn columns(comp: &[Polyline]) -> Option<(Vec<Rails>, bool)> {
 /// and none the same way across the grid as the next.
 const TURNS: [f64; 9] = [37.0, 74.0, 111.0, 148.0, 185.0, 222.0, 259.0, 296.0, 333.0];
 
+/// The most holes (a B has two), and points in its outlines, a shape read
+/// turned may have.
+const TURNED_HOLES: usize = 2;
+const TURNED_POINTS: usize = 800;
+
 /// [`columns`], for a shape that can't be read as it lies: with the grid
 /// it's thinned on turned under it.
 ///
@@ -2471,6 +2476,11 @@ const TURNS: [f64; 9] = [37.0, 74.0, 111.0, 148.0, 185.0, 222.0, 259.0, 296.0, 3
 /// Georgia S at 23 angles of 36), and sewn as a fill. Of the readings there
 /// are, the one whose stitches keep to the shape best and lean least.
 pub(super) fn turned_columns(comp: &[Polyline]) -> Option<Vec<Rails>> {
+    // (Nothing a letter wouldn't be: reading it nine times over would take
+    // longer than all the rest of its plan, and seldom find anything.)
+    if comp.len() > 1 + TURNED_HOLES || comp.iter().map(Vec::len).sum::<usize>() > TURNED_POINTS {
+        return None;
+    }
     // (Nothing that could be a skeleton as it lies: a tangle, or more
     // pixels than are worth thinning, however it's turned.)
     skeleton_of(comp)?;

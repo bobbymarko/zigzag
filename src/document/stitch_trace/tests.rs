@@ -619,6 +619,75 @@ fn a_part_with_a_piece_missing_is_marked_to_check() {
     assert!(!Apart::of(&[&there], &[&long]).shows());
 }
 
+#[test]
+fn a_strip_left_bare_is_marked_to_check() {
+    // A satin with a few of its stitches gone, too few to be a piece of it.
+    let whole = satin_between(|t| P::new(100.0, 60.0 + 280.0 * t), |t| P::new(180.0, 60.0 + 280.0 * t), 280.0);
+    let without = |rows: usize| -> Vec<Vec<P>> { vec![whole[..60].to_vec(), whole[60 + 2 * rows..].to_vec()] };
+    let compared = |rows: usize| {
+        let left = without(rows);
+        Apart::of(&[&whole], &left.iter().map(|r| &r[..]).collect::<Vec<_>>())
+    };
+    let gone = compared(3);
+    assert!(gone.lost < LOST && gone.difference < 0.05, "{gone:?}");
+    assert!((6.0..=9.0).contains(&gone.strips), "8 mm across: {gone:?}");
+    assert!(gone.shows());
+    // One gone is a gap no wider than some satins' own.
+    assert_eq!(compared(1).strips, 0.0);
+    assert!(!compared(1).shows());
+    // The same satin more open, its stitches all elsewhere, has none.
+    let open: Vec<P> = (0..=35).flat_map(|k| [100.0, 180.0].map(|x| P::new(x, 60.0 + 8.0 * k as f64))).collect();
+    assert_eq!(Apart::of(&[&whole], &[&open]).strips, 0.0);
+    // Nor is a line of thread left out, across the cloth or beside it, one.
+    let there = [&whole[..], &[P::new(300.0, 100.0), P::new(300.0, 300.0)]].concat();
+    assert_eq!(Apart::of(&[&there], &[&whole]).strips, 0.0);
+}
+
+#[test]
+fn a_part_that_cuts_the_thread_again_and_again_is_marked_to_check() {
+    // Bars of satin well apart, sewn without a cut: the thread goes from one
+    // to the next in the open, and nothing they become does.
+    let bars = |n: usize| -> Vec<P> {
+        (0..n)
+            .flat_map(|k| {
+                let x = 40.0 + 70.0 * k as f64;
+                let mut bar = satin_between(|t| P::new(x, 100.0 + 120.0 * t), |t| P::new(x + 25.0, 100.0 + 120.0 * t), 120.0);
+                if k % 2 == 1 {
+                    bar.reverse();
+                }
+                bar
+            })
+            .collect()
+    };
+    for (n, doubt) in [(2, None), (5, Some(Doubt::Differs))] {
+        let raw = file_of(&bars(n));
+        assert_eq!(raw.plan().trim_count(), 0);
+        let t = raw.trace_stitches().unwrap();
+        let now = t.doc.plan();
+        assert_eq!(now.trim_count(), n - 1);
+        assert_eq!(t.runs[0].doubt, doubt, "{n} bars");
+        let (apart, ..) = raw.compare_runs(0..1, &now);
+        assert_eq!(apart.cuts, n - 1);
+        assert!(apart.difference < CLOSE, "{apart:?}");
+        // The file's own stitches are there to go back to.
+        assert_eq!(t.runs[0].readings.iter().any(|r| r.0 == Reading::Original), n == 5);
+    }
+}
+
+#[test]
+fn many_more_stitches_or_cuts_count_against_a_reading() {
+    let pts = satin_between(|t| P::new(100.0, 60.0 + 280.0 * t), |t| P::new(160.0, 60.0 + 280.0 * t), 280.0);
+    let raw = file_of(&pts);
+    let sewn: [&[P]; 1] = [&pts];
+    let mut t = raw.try_out(0, infer(&sewn).unwrap(), &sewn).unwrap();
+    assert!(t.apart.sews_on() && !t.apart.shows(), "{:?}", t.apart);
+    let was = t.rank();
+    t.apart.cuts = CUTS;
+    assert!(t.rank() > was + WORTH && t.apart.shows());
+    (t.apart.cuts, t.apart.grown) = (0, 4.0);
+    assert!(t.rank() > was + 0.5 && t.apart.shows());
+}
+
 /// A fill's rows across a square, `apart` from one to the next.
 fn filled(apart: f64) -> Vec<P> {
     (0..(160.0 / apart) as usize)

@@ -12867,7 +12867,7 @@ msgstr "Bản này không có file tải về mà ZigZag tự cài được."
 msgid "Couldn't copy the update into place ({error})."
 msgstr "Không sao chép được bản cập nhật vào chỗ ({error})."
 
-#: src/studio/update/windows.rs
+#: src/studio/update.rs src/studio/update/windows.rs
 msgid "ZigZag couldn't keep your unsaved changes. Save your documents and try again."
 msgstr "ZigZag không thể giữ lại các thay đổi chưa lưu. Hãy lưu tài liệu rồi thử lại."
 
