@@ -103,6 +103,15 @@
   used to move when it wasn't found. While it searches, the button says
   **Looking…**, then **Refresh** again.
 
+### Linux
+
+- ZigZag updates itself when it runs from a folder you can write to, such as
+  one in your home folder. **Update** in the toolbar downloads the new
+  version, checks it, and **Relaunch to Update** reopens ZigZag with your
+  documents as they were. Anything else you keep in the folder is left
+  alone. The version before is kept for two weeks, to go back to. Thanks to
+  Pedro Henrique.
+
 ### Mac App Store
 
 - ZigZag no longer contains a private macOS call that kept it out of the
@@ -141,6 +150,7 @@
 - Agents can set `contour_follow`, `contour_rows`, `contour_rings`,
   `contour_start`, `contour_corners`, `contour_join_mm` and
   `contour_center_mm`.
+- Thanks to Maarten Thomassen for the new contour choices and spirals.
 
 ### Meander and Cross-stitch
 
