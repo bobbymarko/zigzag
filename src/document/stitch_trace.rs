@@ -1,7 +1,8 @@
 //! Reading a stitch file back as artwork to edit (Make Editable).
 //!
-//! Geometry is in ZigZag units (0.1 mm). Work on each sewn run independently,
-//! retaining thread order even when a later block reuses an earlier color.
+//! Geometry is in ZigZag units (0.1 mm). Each sewn run is read by itself
+//! first; the ones that make one shape are then put together, always in the
+//! order they're sewn, even when a later block reuses an earlier color.
 use super::{Document, xml_escape};
 use crate::bezier::{self, Anchor, BezPath, SubPath};
 use crate::boolean::{self, ring_area};
@@ -14,6 +15,7 @@ use std::collections::{HashMap, HashSet};
 use std::fmt::Write;
 mod columns;
 mod primitive;
+mod sections;
 mod text;
 use columns::Column;
 use primitive::Primitive;
@@ -528,7 +530,16 @@ impl Apart {
     }
 
     fn of(was: &[&[P]], now: &[&[P]]) -> Self {
-        let (a, b) = (cells(was.iter().copied()), cells(now.iter().copied()));
+        Self::over(was, now, &HashMap::new())
+    }
+
+    /// The same, where `after` is what the file goes on to sew in the same
+    /// thread: stitches under that aren't left out if there are none.
+    fn over(was: &[&[P]], now: &[&[P]], after: &HashMap<(i32, i32), f64>) -> Self {
+        let (mut a, b) = (cells(was.iter().copied()), cells(now.iter().copied()));
+        if !after.is_empty() {
+            a.retain(|&k, _| near(&b, k) || !within(after, k));
+        }
         let left: HashSet<(i32, i32)> = a.keys().filter(|k| !near(&b, **k)).copied().collect();
         let both = a.len() - left.len();
         let lost = in_pieces(&left) as f64;
@@ -607,6 +618,10 @@ fn read(f: impl FnOnce() -> Option<Vec<Object>>) -> Option<Vec<Object>> {
 fn runs_of(d: &Design) -> Vec<&[P]> {
     d.blocks.iter().flat_map(|b| &b.runs).map(|r| r.pts.as_slice()).collect()
 }
+
+/// What a run was read as, whether to look that over, and if so the other
+/// ways to read it.
+type Read = (Vec<Object>, Option<Doubt>, Vec<(Reading, Document)>);
 
 /// A reading of a run, sewn to see how close it comes.
 struct Try {
@@ -819,6 +834,12 @@ fn near(cells: &HashMap<(i32, i32), f64>, (x, y): (i32, i32)) -> bool {
     (-1..=1).any(|dx| (-1..=1).any(|dy| cells.contains_key(&(x + dx, y + dy))))
 }
 
+/// Whether cell `(x, y)` is in among what's sewn, and not by a line of it.
+fn within(cells: &HashMap<(i32, i32), f64>, (x, y): (i32, i32)) -> bool {
+    let around = (-1..=1).flat_map(|dx| (-1..=1).map(move |dy| (x + dx, y + dy)));
+    around.filter(|k| cells.contains_key(k)).count() >= WIDE
+}
+
 /// How many of the cells `left` out are in pieces with some width to them:
 /// a line of thread has none, however long.
 fn in_pieces(left: &HashSet<(i32, i32)>) -> usize {
@@ -961,6 +982,7 @@ impl Document {
             }
             over = objects.iter().any(area).then_some(i);
         }
+        self.join_sections(&mut read);
         let mut runs = Vec::with_capacity(read.len());
         let mut found = false;
         let mut next = 0;
@@ -1027,7 +1049,7 @@ impl Document {
 
     /// Runs in a row (nearly always one), read as whatever sews most like
     /// them, whether to look that over, and if so the other ways to read it.
-    fn read_runs(&self, runs: std::ops::Range<usize>) -> (Vec<Object>, Option<Doubt>, Vec<(Reading, Document)>) {
+    fn read_runs(&self, runs: std::ops::Range<usize>) -> Read {
         let sewn: Vec<&[P]> = runs.clone().filter_map(|i| self.run_points(i)).collect();
         let pts = &sewn.concat()[..];
         let i = runs.end - 1;
@@ -1126,18 +1148,26 @@ impl Document {
     /// `objects`, in run `i`'s thread, sewn to see how close they come to
     /// the file's stitches.
     fn try_out(&self, i: usize, objects: Vec<Object>, was: &[&[P]]) -> Option<Try> {
+        self.try_over(i, objects, was, &HashMap::new())
+    }
+
+    /// The same, with what's sewn `after` it in the same thread (see
+    /// [`Apart::over`]).
+    fn try_over(&self, i: usize, objects: Vec<Object>, was: &[&[P]], after: &HashMap<(i32, i32), f64>) -> Option<Try> {
         let doc = self.drawn(vec![(i, objects.clone())]).ok()?;
         let plan = crate::design::caught(|| doc.plan()).ok()?;
         let noted = plan.notes.iter().map(|n| n.0).collect();
-        Some(Try { objects, doc, apart: Apart::of(was, &runs_of(&plan)), noted, satin: swings(&was.concat()) })
+        Some(Try { objects, doc, apart: Apart::over(was, &runs_of(&plan), after), noted, satin: swings(&was.concat()) })
     }
 
     /// How this file's `runs` and `now`, a design of what stands for them,
     /// are sewn, and how far apart that is.
     pub fn compare_runs(&self, runs: impl IntoIterator<Item = usize>, now: &Design) -> (Apart, SewnAs, SewnAs) {
-        let was: Vec<&[P]> = runs.into_iter().filter_map(|i| self.run_points(i)).collect();
+        let runs: Vec<usize> = runs.into_iter().collect();
+        let was: Vec<&[P]> = runs.iter().filter_map(|&i| self.run_points(i)).collect();
         let now = runs_of(now);
-        (Apart::of(&was, &now), SewnAs::of(&was), SewnAs::of(&now))
+        let after = runs.iter().max().map_or_else(HashMap::new, |&last| self.sewn_after(last));
+        (Apart::over(&was, &now, &after), SewnAs::of(&was), SewnAs::of(&now))
     }
 
     /// This file's `runs` read as `reading`, right or not. `columns`: a

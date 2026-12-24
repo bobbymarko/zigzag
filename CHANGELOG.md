@@ -8,6 +8,8 @@
   and choose **Make Editable**: its stitches become fills, satins and
   lines you can reshape, resize and recolor, in the same threads and
   sewing order. Undo brings the file's own stitches back.
+- A fill the file sews in sections, with a jump between them, comes back
+  as one shape: a head sewn around an eye, say.
 - Satins come back with their stitches lying the way the file sews them,
   and broken into columns where the file breaks them.
 - A file sewn finer than usual keeps its shortest stitch (0.2 mm), so the

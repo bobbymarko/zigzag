@@ -848,3 +848,109 @@ fn what_isnt_text_stays_shapes() {
     assert!(raw.trace_text_in(&t, by(&unsure), |f| BUNDLED.contains(&f)).is_empty());
     assert!(raw.trace_text_in(&t, by(&|p| says(p, "茶")), |f| BUNDLED.contains(&f)).is_empty());
 }
+
+/// Rows across a block from `x.0` to `x.1` and down from `y.0` to `y.1`,
+/// `apart` from one to the next and turned by `degrees`.
+fn block(x: (f64, f64), y: (f64, f64), apart: f64, degrees: f64) -> Vec<P> {
+    let about = P::new((x.0 + x.1) / 2.0, (y.0 + y.1) / 2.0);
+    let (sin, cos) = degrees.to_radians().sin_cos();
+    (0..((y.1 - y.0) / apart) as usize)
+        .flat_map(|k| {
+            let at = y.0 + apart * k as f64;
+            let n = ((x.1 - x.0) / 25.0).ceil();
+            let mut row: Vec<P> = (0..=n as usize).map(|i| P::new(x.0 + (x.1 - x.0) * i as f64 / n, at)).collect();
+            if k % 2 == 1 {
+                row.reverse();
+            }
+            row
+        })
+        .map(|p| p - about)
+        .map(|p| about + P::new(p.x * cos - p.y * sin, p.x * sin + p.y * cos))
+        .collect()
+}
+
+/// A stitch file of several runs, each in its thread.
+fn file_of_runs(runs: &[(&str, Vec<P>)]) -> Document {
+    let paths: String = runs
+        .iter()
+        .map(|(thread, pts)| {
+            let d: Vec<String> = pts.iter().map(|p| format!("{} {}", p.x, p.y)).collect();
+            format!(r##"<path id="a_manual" data-zigzag-thread="none" fill="none" stroke="{thread}" d="M{}"/>"##, d.join("L"))
+        })
+        .collect();
+    let xml = format!(r##"<svg xmlns="http://www.w3.org/2000/svg" width="40mm" height="40mm" viewBox="0 0 400 400">{paths}</svg>"##);
+    Document::from_svg(&xml, "raw", None).unwrap()
+}
+
+const RED: &str = "#922323";
+
+#[test]
+fn a_fill_sewn_in_sections_is_one_shape() {
+    // Round a hole: over it, down one side, down the other, and under it.
+    let raw = file_of_runs(&[
+        (RED, block((50.0, 250.0), (50.0, 110.0), 4.0, 0.0)),
+        (RED, block((50.0, 110.0), (110.0, 190.0), 4.0, 0.0)),
+        (RED, block((190.0, 250.0), (110.0, 190.0), 4.0, 0.0)),
+        (RED, block((50.0, 250.0), (190.0, 250.0), 4.0, 0.0)),
+    ]);
+    let t = raw.trace_stitches().unwrap();
+    assert_eq!(t.doc.shapes.len(), 1);
+    assert_eq!(t.doc.shapes[0].params.kind, Some(Kind::Fill));
+    let Geometry::Fill { rings, .. } = &t.doc.shapes[0].geometry else { panic!("no fill") };
+    assert_eq!(rings.len(), 2, "the hole was sewn over");
+    // It stands for all four, and none of them needs a look.
+    assert_eq!(t.runs.len(), 4);
+    assert_eq!(t.runs_in(3), 0..4);
+    assert!(t.runs[..3].iter().all(|r| r.objects.is_empty()));
+    assert!(t.runs.iter().all(|r| r.doubt.is_none()));
+    let (apart, ..) = raw.compare_runs(0..4, &t.doc.plan());
+    assert!(!apart.shows() && apart.difference < CLOSE, "{apart:?}");
+}
+
+#[test]
+fn a_section_that_makes_no_sense_alone_goes_with_the_rest() {
+    // The underlay of a whole block with the rows of its first part, then
+    // the rows of the rest.
+    let mut first = block((60.0, 240.0), (60.0, 240.0), 25.0, 90.0);
+    first.extend(block((50.0, 250.0), (50.0, 100.0), 4.0, 0.0));
+    let raw = file_of_runs(&[
+        (RED, first),
+        (RED, block((50.0, 250.0), (100.0, 170.0), 4.0, 0.0)),
+        (RED, block((50.0, 250.0), (170.0, 250.0), 4.0, 0.0)),
+    ]);
+    let t = raw.trace_stitches().unwrap();
+    assert_eq!(t.doc.shapes.len(), 1);
+    assert_eq!(t.runs_in(2), 0..3);
+    assert!(t.runs.iter().all(|r| r.doubt.is_none()));
+}
+
+#[test]
+fn shapes_side_by_side_are_not_sections() {
+    let first = || block((50.0, 250.0), (50.0, 130.0), 4.0, 0.0);
+    let shapes = |a: (&str, Vec<P>), b: (&str, Vec<P>)| file_of_runs(&[a, b]).trace_stitches().unwrap().doc.shapes.len();
+    let next = |then: Vec<P>| shapes((RED, first()), (RED, then));
+    // On from it, one shape. (So it's what's different below that counts.)
+    assert_eq!(next(block((50.0, 250.0), (130.0, 210.0), 4.0, 0.0)), 1);
+    // In another thread:
+    assert_eq!(shapes((RED, first()), ("#333366", block((50.0, 250.0), (130.0, 210.0), 4.0, 0.0))), 2);
+    // With a gap between them, narrow as it is:
+    assert_eq!(next(block((50.0, 250.0), (134.5, 214.5), 4.0, 0.0)), 2);
+    // Another way:
+    assert_eq!(next(block((50.0, 250.0), (140.0, 220.0), 4.0, 10.0)), 2);
+    // Twice as close together:
+    assert_eq!(next(block((50.0, 250.0), (130.0, 210.0), 2.0, 0.0)), 2);
+    // Touching by a corner:
+    assert_eq!(next(block((220.0, 380.0), (130.0, 210.0), 4.0, 0.0)), 2);
+    // And one on top of the other:
+    assert_eq!(next(block((100.0, 200.0), (70.0, 122.0), 4.0, 0.0)), 2);
+}
+
+#[test]
+fn sections_are_not_joined_past_a_stop() {
+    let mut raw = file_of_runs(&[
+        (RED, block((50.0, 250.0), (50.0, 130.0), 4.0, 0.0)),
+        (RED, block((50.0, 250.0), (130.0, 210.0), 4.0, 0.0)),
+    ]);
+    raw.shapes[0].params.stop = Some(true);
+    assert_eq!(raw.trace_stitches().unwrap().doc.shapes.len(), 2);
+}
