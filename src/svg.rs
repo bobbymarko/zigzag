@@ -2253,6 +2253,49 @@ mod added_fonts_tests {
         }
     }
 
+    /// Small script, whose strokes have points closer together than what
+    /// counts as meeting: every stroke is still sewn, each word in the
+    /// pieces it's written in.
+    #[test]
+    fn small_single_line_script_keeps_every_stroke() {
+        if std::env::var_os("ZIGZAG_FONT_DIR").is_some() {
+            return;
+        }
+        for (font, text, pieces) in [
+            ("Hershey Script", "Mississippi", 5),
+            ("Hershey Script", "Hello there", 2),
+            ("EMS Allure", "Hello there", 2),
+        ] {
+            let svg = format!(
+                r##"<svg xmlns="http://www.w3.org/2000/svg" width="80mm" height="40mm" viewBox="0 0 80 40"><text id="fill" x="4" y="28" font-family="{font}" font-size="6" fill="#000000">{text}</text></svg>"##
+            );
+            let shapes = load(svg.as_bytes()).unwrap();
+            let Geometry::Stroke { lines, .. } = &shapes[0].geometry else {
+                panic!("{font}: not lines");
+            };
+            let d = crate::design::plan("t", &shapes, &crate::design::PlanOptions::default());
+            assert_eq!(d.trim_count() + 1, pieces, "{font} {text:?}");
+            let plain: Vec<Polyline> = lines.iter().map(|(l, _)| l.clone()).collect();
+            let sewn = crate::stitch::stroke::joined(&plain, 5.0);
+            for w in plain.iter().flat_map(|l| l.windows(2)) {
+                for k in 0..=4 {
+                    let p = w[0] + (w[1] - w[0]) * (k as f64 / 4.0);
+                    let off = sewn
+                        .iter()
+                        .flat_map(|l| l.windows(2))
+                        .map(|s| {
+                            let v = s[1] - s[0];
+                            let l2 = v.dot(v);
+                            let u = if l2 > 0.0 { ((p - s[0]).dot(v) / l2).clamp(0.0, 1.0) } else { 0.0 };
+                            p.dist(s[0] + v * u)
+                        })
+                        .fold(f64::MAX, f64::min);
+                    assert!(off <= 5.5, "{font} {text:?}: {:.2} mm not sewn", off / 10.0);
+                }
+            }
+        }
+    }
+
     #[test]
     fn font_lacks_cache_is_case_sensitive() {
         let db = fontdb();
