@@ -6,7 +6,7 @@
 use super::{Document, xml_escape};
 use crate::bezier::{self, Anchor, BezPath, SubPath};
 use crate::boolean::{self, ring_area};
-use crate::geom::{FillRule::EvenOdd, P, Polyline, polyline_length};
+use crate::geom::{Bounds, FillRule::EvenOdd, P, Polyline, polyline_length};
 use crate::params::{Kind, Params};
 use crate::svg::{self, Geometry};
 use crate::design::Design;
@@ -499,6 +499,13 @@ const ASTRAY: f64 = 0.05;
 const DIFFERS: f64 = 0.35;
 /// And so is one with more than this of it lying another way.
 const ANOTHER_WAY: f64 = 0.4;
+/// And so is one where the thread is cut this many times more than the
+/// file's was: each is a stop, and an end to snip.
+const CUTS: usize = 3;
+/// Or with this much (mm) of bare strips in it.
+const STRIPS: f64 = 4.0;
+/// Or this many times the file's stitches.
+const GROWN: f64 = 2.0;
 /// Stitches kept as sewn are worth a look from this size on (0.1 mm):
 /// less is a tie or a speck.
 const KEPT_SIZE: f64 = 30.0;
@@ -520,13 +527,37 @@ pub struct Apart {
     pub turned: f64,
     /// How many places one breaks into satin columns and the other doesn't.
     pub breaks: usize,
+    /// How many times the thread is cut where the file goes on sewing.
+    pub cuts: usize,
+    /// How long the strips are that it leaves bare in among the file's
+    /// stitches (mm): gaps between one satin column and the next.
+    pub strips: f64,
+    /// How many times the file's stitches it takes.
+    pub grown: f64,
 }
 
 impl Apart {
     /// Whether it's worth a look: far off on the whole, a piece of it left
     /// out, or much of it lying another way.
     fn shows(&self) -> bool {
-        self.difference > DIFFERS || self.lost >= LOST || self.turned > ANOTHER_WAY
+        self.difference > DIFFERS || self.lost >= LOST || self.turned > ANOTHER_WAY || !self.sews_on()
+    }
+
+    /// Whether it's sewn as the file's stitches are, whatever it looks like:
+    /// the thread not cut again and again, no strips left bare, and nowhere
+    /// near twice the stitches.
+    fn sews_on(&self) -> bool {
+        self.cuts < CUTS && self.strips < STRIPS && self.grown < GROWN
+    }
+
+    /// With what else `plan`, sewn for `was`, says.
+    fn planned(mut self, was: &[&[P]], plan: &Design) -> Self {
+        // (Between the file's own runs the thread was cut already.)
+        self.cuts = plan.trim_count().saturating_sub(was.len().saturating_sub(1));
+        let sewn = was.iter().map(|r| r.len()).sum::<usize>();
+        // (A few more tie-ins hardly count.)
+        self.grown = plan.stitch_count() as f64 / (sewn + 50) as f64;
+        self
     }
 
     fn of(was: &[&[P]], now: &[&[P]]) -> Self {
@@ -537,6 +568,7 @@ impl Apart {
     /// thread: stitches under that aren't left out if there are none.
     fn over(was: &[&[P]], now: &[&[P]], after: &HashMap<(i32, i32), f64>) -> Self {
         let (mut a, b) = (cells(was.iter().copied()), cells(now.iter().copied()));
+        let solid = a.clone();
         if !after.is_empty() {
             a.retain(|&k, _| near(&b, k) || !within(after, k));
         }
@@ -544,13 +576,18 @@ impl Apart {
         let both = a.len() - left.len();
         let lost = in_pieces(&left) as f64;
         let astray = a.iter().filter(|(k, angle)| near(&b, **k) && !lies_near(&b, **k, **angle, LEANS)).count();
+        let difference = difference(&a, &b, TURNED);
         Self {
-            difference: difference(&a, &b, TURNED),
+            difference,
             bare: left.len() as f64 / a.len().max(1) as f64,
             lost: lost * (CELL / 10.0).powi(2),
             lost_share: lost / a.len().max(1) as f64,
             turned: astray as f64 / both.max(1) as f64,
             breaks: columns::breaks_apart(&satin_columns(was), &satin_columns(now)),
+            cuts: 0,
+            // (Slow to find, and one this far off is another shape.)
+            strips: if difference > DIFFERS { 0.0 } else { strips(was, &solid, now) },
+            grown: 1.0,
         }
     }
 }
@@ -657,7 +694,12 @@ impl Try {
         // (A fill's rows can look like satin columns here and there.)
         let breaks = if self.satin { a.breaks.min(10) } else { 0 };
         let hole = if a.lost < LOST { 0. } else { 0.2 + 2.0 * a.lost_share };
-        a.difference + 0.5 * a.turned + hole + breaks as f64 * 0.02 + if self.noted.is_empty() { 0. } else { 1. }
+        // (One that sews most like it, but in pieces, is still closer than
+        // one that looks like something else.)
+        let cuts = a.cuts.min(10) as f64 * 0.02;
+        let strips = if a.strips < STRIPS { 0. } else { 0.1 };
+        let grown = if a.grown < GROWN { 0. } else { 1. };
+        a.difference + 0.5 * a.turned + hole + breaks as f64 * 0.02 + cuts + strips + grown + if self.noted.is_empty() { 0. } else { 1. }
     }
 }
 
@@ -847,6 +889,68 @@ fn in_pieces(left: &HashSet<(i32, i32)>) -> usize {
     let wide: HashSet<(i32, i32)> =
         left.iter().copied().filter(|&k| around(k).filter(|n| left.contains(n)).count() >= WIDE).collect();
     left.iter().filter(|&&k| around(k).any(|n| wide.contains(&n))).count()
+}
+
+/// How long (mm) the strips are that `now` leaves bare in the middle of what
+/// `was` covers (the cells in `solid`): nowhere near as wide as a piece of
+/// it, and as plain to see.
+fn strips(was: &[&[P]], solid: &HashMap<(i32, i32), f64>, now: &[&[P]]) -> f64 {
+    let cell = |q: P, side: f64| ((q.x / side).floor() as i32, (q.y / side).floor() as i32);
+    // (One point of a stitch to a tenth of a millimetre or so.)
+    let sewn = |runs: &[&[P]]| -> Vec<P> {
+        let steps = runs.iter().flat_map(|r| r.windows(2)).filter(|w| (0.5..=130.0).contains(&w[0].dist(w[1])));
+        let mut had = HashSet::new();
+        steps
+            .flat_map(|w| {
+                let n = (w[0].dist(w[1]) / STRAND).ceil() as usize;
+                (0..=n).map(move |i| w[0].lerp(w[1], i as f64 / n as f64))
+            })
+            .filter(|&q| had.insert(cell(q, STRAND / 2.0)))
+            .collect()
+    };
+    let mut by_cell: HashMap<(i32, i32), Vec<P>> = HashMap::new();
+    for q in sewn(now) {
+        by_cell.entry(cell(q, BARE)).or_default().push(q);
+    }
+    let bare = |q: P| {
+        !among(cell(q, BARE)).filter_map(|k| by_cell.get(&k)).flatten().any(|p| p.dist(q) <= BARE)
+    };
+    // (At an edge, one's stitches can stop a little short of the other's.)
+    let left: HashSet<(i32, i32)> = sewn(was)
+        .into_iter()
+        .filter(|&q| among(cell(q, CELL)).all(|k| solid.contains_key(&k)) && bare(q))
+        .map(|q| cell(q, STRAND))
+        .collect();
+    let mut seen: HashSet<(i32, i32)> = HashSet::new();
+    let mut long = 0.0;
+    for &k in &left {
+        if !seen.insert(k) {
+            continue;
+        }
+        let (mut todo, mut strip) = (vec![k], Bounds::empty());
+        while let Some(k) = todo.pop() {
+            strip.add(P::new(k.0 as f64, k.1 as f64) * (STRAND / 10.0));
+            todo.extend(among(k).filter(|n| left.contains(n) && seen.insert(*n)));
+        }
+        let across = strip.width().hypot(strip.height());
+        if across >= STRIP {
+            long += across;
+        }
+    }
+    long
+}
+
+/// Cloth further than this (0.1 mm) from any stitch is bare: rows as far
+/// apart as a satin's are ever set to leave none.
+const BARE: f64 = 5.5;
+/// Bare for less than this (mm) is a stitch that landed elsewhere.
+const STRIP: f64 = 2.0;
+/// Stitches are followed this far at a time (0.1 mm), to see a strip.
+const STRAND: f64 = CELL / 2.0;
+
+/// Cell `(x, y)` and the eight around it.
+fn among((x, y): (i32, i32)) -> impl Iterator<Item = (i32, i32)> {
+    (-1..=1).flat_map(move |dx| (-1..=1).map(move |dy| (x + dx, y + dy)))
 }
 
 /// Whether two stitches lie more than `by` (radians) apart.
@@ -1065,7 +1169,12 @@ impl Document {
         // the way the file has it, draw its columns, or read it as the
         // other.
         let satin = swings(pts);
-        let right = |t: &Try| t.close() && t.apart.lost < LOST && (!satin || t.kind() != Some(Kind::Satin) || t.lies());
+        // (Cut again and again, a satin can still be sewn another way. A
+        // fill's cuts come of its shape, and stay.)
+        let right = |t: &Try| {
+            let lies = t.kind() != Some(Kind::Satin) || t.lies();
+            t.close() && t.apart.lost < LOST && (!satin || t.apart.sews_on() && lies)
+        };
         if !tries.iter().any(|t| right(t) && (!satin || t.kind() == Some(Kind::Satin))) {
             let across = satin_columns(sewn);
             let shaped = tries.first().is_some_and(|t| t.kind() == Some(Kind::Satin));
@@ -1101,7 +1210,7 @@ impl Document {
         // right, the first: the simplest to edit.)
         let class = |t: &Try| match t.kind() {
             Some(Kind::Satin) if satin && right(t) => 0,
-            Some(Kind::Satin) if satin && t.close() => 1,
+            Some(Kind::Satin) if satin && t.close() && t.apart.grown < GROWN => 1,
             _ => 2,
         };
         tries.sort_by(|a, b| {
@@ -1161,18 +1270,19 @@ impl Document {
         let doc = self.drawn(vec![(i, objects.clone())]).ok()?;
         let plan = crate::design::caught(|| doc.plan()).ok()?;
         let noted = plan.notes.iter().map(|n| n.0).collect();
-        Some(Try { objects, doc, apart: Apart::over(was, &runs_of(&plan), after), noted, satin: swings(&was.concat()) })
+        let apart = Apart::over(was, &runs_of(&plan), after).planned(was, &plan);
+        Some(Try { objects, doc, apart, noted, satin: swings(&was.concat()) })
     }
 
     /// How this file's `runs` and `now`, a design of what stands for them,
     /// are sewn, and how far apart that is.
     pub fn compare_runs(&self, runs: impl IntoIterator<Item = usize>, now: &Design) -> (Apart, SewnAs, SewnAs) {
         let was: Vec<&[P]> = runs.into_iter().filter_map(|i| self.run_points(i)).collect();
-        let now = runs_of(now);
+        let runs = runs_of(now);
         // Compare the part on its own. Later runs in the source may
         // have moved or disappeared since reconstruction. Scanning
         // those runs for every part also makes a full review quadratic.
-        (Apart::of(&was, &now), SewnAs::of(&was), SewnAs::of(&now))
+        (Apart::of(&was, &runs).planned(&was, now), SewnAs::of(&was), SewnAs::of(&runs))
     }
 
     /// This file's `runs` read as `reading`, right or not. `columns`: a

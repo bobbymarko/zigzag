@@ -24,8 +24,10 @@
   choose text in the closest font. The words are read on your computer by
   StitchLetter, a small model that comes with ZigZag. Your design isn't
   sent anywhere.
-- Parts that ZigZag isn't sure of are marked. Click a marker to read that
-  part as a fill, as satin, or as its original stitches. **Side by Side**
+- Parts that ZigZag isn't sure of are marked, and so are parts that cut the
+  thread much more often than the file does, or leave gaps between columns.
+  Click a marker to read that part as a fill, as satin, or as its original
+  stitches. **Side by Side**
   and **Differences** compare the design with the file it came from.
 
 ### Export

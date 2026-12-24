@@ -266,6 +266,12 @@ impl<'a> Comparison<'a> {
         if was.kind == Kind::Satin || now.kind == Kind::Satin {
             out["breaks_apart"] = apart.breaks.into();
         }
+        if apart.cuts > 0 {
+            out["added_cuts"] = apart.cuts.into();
+        }
+        if apart.strips > 0.0 {
+            out["bare_strips_mm"] = apart.strips.round().into();
+        }
         if let Some((flag, how)) = self.flags[k] {
             out["to_check"] = (!flag.ok && how == Some(How::Guess)).into();
             out["why"] = match flag.of {
