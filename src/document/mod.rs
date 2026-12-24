@@ -749,6 +749,12 @@ impl Document {
         self.plan_rev
     }
 
+    /// Object references kept by a tab (in particular, conversion review)
+    /// can outlive an Undo. Never reissue an id from the abandoned history.
+    pub fn reserve_uids_from(&mut self, other: &Self) {
+        self.next_uid = self.next_uid.max(other.next_uid);
+    }
+
     /// (Re)build `shapes` from `xml`, keeping uids for elements we already had.
     fn import(&mut self, old_uids: &HashMap<(String, Part), usize>) -> Result<()> {
         self.rev = next_rev();

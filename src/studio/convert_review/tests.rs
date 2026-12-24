@@ -33,6 +33,15 @@ fn made_editable(path: &str) -> Harness<'static, Studio> {
 
 const LEMON: &str = "examples/conversion/lemon_patch.pes";
 
+// Parallel tests opening the same kind of fixture must not overwrite or
+// remove one another's files while the reader is starting up.
+fn fixture_path(name: &str) -> std::path::PathBuf {
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    static NEXT: AtomicUsize = AtomicUsize::new(0);
+    let n = NEXT.fetch_add(1, Ordering::Relaxed);
+    std::env::temp_dir().join(format!("zigzag-{name}-{}-{n}.pes", std::process::id()))
+}
+
 #[test]
 fn a_stitch_file_is_offered_and_its_reading_replaces_its_stitches() {
     let mut h = opened(LEMON);
@@ -93,7 +102,7 @@ fn tangled() -> std::path::PathBuf {
         <rect id="b_fill" x="150" width="120" height="100" fill="#333366"/></svg>"##
     );
     let plan = Document::from_svg(&svg, "tangled", None).unwrap().plan();
-    let path = std::env::temp_dir().join(format!("zigzag-tangled-{}.pes", std::process::id()));
+    let path = fixture_path("tangled");
     std::fs::write(&path, zigzag::formats::write_format(&plan, "pes").unwrap()).unwrap();
     path
 }
@@ -277,7 +286,7 @@ fn leaning() -> std::path::PathBuf {
             d="M20 40L240 40M50 80L270 80M20 40L50 80M130 40L160 80M240 40L270 80"/>
         <rect id="b_fill" x="300" y="100" width="200" height="150" fill="#333366"/></svg>"##;
     let plan = Document::from_svg(svg, "leaning", None).unwrap().plan();
-    let path = std::env::temp_dir().join(format!("zigzag-leaning-{}.pes", std::process::id()));
+    let path = fixture_path("leaning");
     std::fs::write(&path, zigzag::formats::write_format(&plan, "pes").unwrap()).unwrap();
     path
 }
@@ -348,7 +357,7 @@ fn an_agent_goes_over_what_was_read() {
     // And all of it, back to the file's stitches.
     while s.apply_history(crate::app::History::Undo) {}
     assert_eq!(s.ed.doc.to_svg().unwrap(), was);
-    assert!(s.run_tool("compare_original", &json!({})).is_error || s.stitches_only());
+    assert!(s.run_tool("compare_original", &json!({})).is_error);
     let _ = std::fs::remove_file(path);
 }
 
@@ -363,6 +372,45 @@ fn ok_undo(s: &mut Studio, steps: usize) {
 }
 
 #[test]
+fn a_queued_conversion_waits_without_blocking_the_window() {
+    let mut s = Studio::with_file(Some(LEMON.into()), None);
+    let ctx = egui::Context::default();
+    let (tx, rx) = mpsc::channel();
+    s.convert.job = Some(rx);
+    assert_eq!(s.reading_for_tool(&ctx), Ok(true));
+    tx.send(Err("could not read".into())).unwrap();
+    assert_eq!(s.reading_for_tool(&ctx), Err("could not read".into()));
+    assert!(s.convert.job.is_none());
+}
+
+#[test]
+fn an_undone_reading_never_claims_the_next_object() {
+    use serde_json::json;
+    let mut s = Studio::with_file(Some(LEMON.into()), None);
+    let overview = told(&s.run_tool_caught("make_editable", &json!({})));
+    // Comparing one part must agree with the parallel overview even
+    // when that part contains more than one object or source run.
+    for part in overview["parts"].as_array().unwrap() {
+        let single = told(&s.run_tool_caught("compare_original", &json!({"part":part["part"], "picture":false})));
+        for key in ["objects", "different_pct", "left_out_pct", "to_check"] {
+            assert_eq!(part[key], single[key], "{key}: {part}");
+        }
+    }
+    let restored = told(&s.run_tool_caught("set_part", &json!({"part":8, "read_as":"original"})));
+    assert_eq!(restored["objects"].as_array().unwrap().len(), 2);
+    assert_eq!(restored["original"]["stitches"], 2700);
+    assert_eq!(restored["now"]["stitches"], restored["original"]["stitches"]);
+    assert!(restored["left_out_pct"].as_f64().unwrap() < 1.0);
+    assert!(!s.run_tool_caught("undo", &json!({})).is_error);
+    let svg = "<svg xmlns='http://www.w3.org/2000/svg'><rect id='newobject' width='20' height='20'/></svg>";
+    told(&s.run_tool_caught("add_svg", &json!({"svg": svg})));
+    let one = told(&s.run_tool_caught("compare_original", &json!({"part":8, "picture":false})));
+    assert_eq!(one["objects"].as_array().unwrap().len(), 1);
+    told(&s.run_tool_caught("set_part", &json!({"part":8, "read_as":"zigzag"})));
+    assert!(s.ed.names.iter().any(|n| n == "newobject"));
+}
+
+#[test]
 fn an_agent_marks_a_part_as_right() {
     use serde_json::json;
     let path = tangled();
@@ -370,6 +418,17 @@ fn an_agent_marks_a_part_as_right() {
     let all = told(&s.run_tool("make_editable", &json!({})));
     assert_eq!(all["to_check"], 1, "{all}");
     let part = all["parts"].as_array().unwrap().iter().find(|p| p["to_check"] == true).unwrap()["part"].clone();
+    let failed = s.run_tool_caught("batch", &json!({"steps":[
+        {"tool":"set_part","arguments":{"part":part,"checked":true}},
+        {"tool":"set_part","arguments":{"part":99999,"checked":true}}
+    ]}));
+    assert!(failed.is_error);
+    assert_eq!(told(&s.run_tool("compare_original", &json!({})))["to_check"], 1);
+    for tool in ["undo", "redo", "undo"] {
+        assert!(!s.run_tool_caught(tool, &json!({})).is_error);
+        assert_eq!(s.run_tool("compare_original", &json!({})).is_error, tool == "undo");
+    }
+    told(&s.run_tool_caught("make_editable", &json!({})));
     let o = told(&s.run_tool("set_part", &json!({ "part": part, "checked": true })));
     assert_eq!(o["to_check"], false);
     assert_eq!(told(&s.run_tool("compare_original", &json!({})))["to_check"], 0);

@@ -238,10 +238,12 @@ impl Document {
         if let Some((_, before)) = held_by_cover.split_last() {
             for &k in before {
                 let p = &mut self.shapes[k].params;
-                if sewn == Sewn::EachPiece {
+                if sewn == Sewn::EachPiece && p.stop != Some(true) {
                     p.stop = Some(true);
-                } else if !reordered {
+                    p.piece_stop = true;
+                } else if sewn == Sewn::Together && p.piece_stop {
                     p.stop = None;
+                    p.piece_stop = false;
                 }
             }
         }
@@ -616,7 +618,14 @@ mod tests {
     #[test]
     fn a_stop_asked_for_after_an_applique_stays_when_its_sewn_with_others() {
         let mut d = three(["_cover=e_stop=1", "_cover=e", "_cover=e_stop=1"]);
-        d.break_apart_applique(&[0, 1, 2], Sewn::Together).unwrap();
+        let all = d.break_apart_applique(&[0, 1, 2], Sewn::Together).unwrap();
+        assert_eq!(stops(&d), ["c_placement", "a_cover", "c_cover"]);
+        let all = d.break_apart_applique(&all, Sewn::Together).unwrap();
+        assert_eq!(stops(&d), ["c_placement", "a_cover", "c_cover"]);
+        d.break_apart_applique(&all, Sewn::EachPiece).unwrap();
+        let mut d = Document::from_svg(&d.to_svg().unwrap(), "again", None).unwrap();
+        let all: Vec<_> = (0..d.shapes.len()).collect();
+        d.break_apart_applique(&all, Sewn::Together).unwrap();
         assert_eq!(stops(&d), ["c_placement", "a_cover", "c_cover"]);
     }
 

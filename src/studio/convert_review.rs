@@ -99,6 +99,7 @@ enum Of {
 }
 
 /// A part to look over.
+#[derive(Clone)]
 struct Flag {
     of: Of,
     /// Its readings, with the objects each made, last made last: undone,
@@ -122,6 +123,8 @@ pub struct ConvertReview {
     peek: bool,
     /// The strip was put away (Not Now).
     dismissed: bool,
+    /// Revision to resume reviewing if the conversion itself is redone.
+    undone: Option<u64>,
     flags: Vec<Flag>,
     /// The objects each of the reading's runs became, by uid.
     made: Vec<Vec<usize>>,
@@ -219,6 +222,42 @@ impl Studio {
                 .any(|f| f.made.last().is_some_and(|m| m.0 == How::As(Reading::Original)))
     }
 
+    /// History is also driven by tools between frames, or without a window.
+    pub(crate) fn convert_history(&mut self) {
+        if self.convert.stage == Stage::Review && self.stitches_only() && self.convert_undone() {
+            self.convert.undone = self.ed.redo.last().map(Document::plan_rev);
+            self.convert.stage = Stage::Idle;
+            self.convert.dismissed = true;
+            self.convert.open = None;
+            self.convert_compare(Compare::Editable);
+        } else if self.convert.stage == Stage::Idle && self.convert.undone == Some(self.ed.doc.plan_rev()) {
+            self.convert.stage = Stage::Review;
+            self.convert.undone = None;
+        }
+    }
+
+    /// The editor rolls its own state back on error. Keep the tab's
+    /// part assignments and check marks in the same transaction.
+    pub(crate) fn with_review_rollback(
+        &mut self,
+        name: &str,
+        args: &serde_json::Value,
+        run: impl FnOnce(&mut Self) -> crate::mcp::ToolResult,
+    ) -> crate::mcp::ToolResult {
+        let atomic = name == "batch" && args["atomic"].as_bool() != Some(false);
+        let saved = (self.convert.stage == Stage::Review && (atomic || name == "set_part"))
+            .then(|| (self.convert.flags.clone(), self.convert.made.clone()));
+        let result = run(self);
+        if result.is_error && let Some((flags, made)) = saved {
+            self.convert.flags = flags;
+            self.convert.made = made;
+        }
+        if matches!(name, "undo" | "redo" | "batch") {
+            self.convert_history();
+        }
+        result
+    }
+
     /// Read the file in front as artwork, off this thread.
     fn convert_start(&mut self, ctx: &egui::Context) {
         let (tx, rx) = mpsc::channel();
@@ -234,8 +273,7 @@ impl Studio {
         self.convert.job = started.is_ok().then_some(rx);
     }
 
-    /// Each frame: offer a stitch file the strip, and take in its reading.
-    pub(crate) fn convert_tick(&mut self, ctx: &egui::Context) {
+    fn take_reading(&mut self) {
         let done = match &self.convert.job {
             Some(rx) => match rx.try_recv() {
                 Ok(r) => Some(r),
@@ -251,6 +289,30 @@ impl Studio {
                 Err(e) => self.convert.failed = Some(e),
             }
         }
+    }
+
+    /// A queued Make Editable can wait across frames for the same worker
+    /// as the button. The window might be hidden, so poll here too.
+    pub(crate) fn reading_for_tool(&mut self, ctx: &egui::Context) -> Result<bool, String> {
+        if self.convert.stage == Stage::Review || !self.stitches_only() {
+            return Ok(false);
+        }
+        self.take_reading();
+        if self.convert_ready().is_some() {
+            return Ok(false);
+        }
+        if self.convert.job.is_none() && self.convert.failed.is_none() {
+            self.convert_start(ctx);
+        }
+        match self.convert.failed.take() {
+            Some(why) => Err(why),
+            None => Ok(true),
+        }
+    }
+
+    /// Each frame: offer a stitch file the strip, and take in its reading.
+    pub(crate) fn convert_tick(&mut self, ctx: &egui::Context) {
+        self.take_reading();
         if self.convert.asked && !self.agent.running() && self.agent.held.is_none() {
             self.convert_answered(false);
         }
@@ -272,13 +334,8 @@ impl Studio {
                     self.convert_start(ctx);
                 }
             }
-            Stage::Review if raw && self.convert_undone() => {
-                self.convert.stage = Stage::Idle;
-                self.convert.dismissed = true;
-                self.convert.flags.clear();
-                self.convert.open = None;
-                self.convert_compare(Compare::Editable);
-            }
+            Stage::Review if raw => self.convert_history(),
+            Stage::Idle if self.convert.undone.is_some() => self.convert_history(),
             _ => {}
         }
     }
@@ -361,6 +418,7 @@ impl Studio {
             .collect();
         self.convert.read = Some(read);
         self.convert.stage = Stage::Review;
+        self.convert.undone = None;
         self.convert.compare = Compare::Editable;
         self.convert.open = None;
         self.convert.diff = None;
@@ -376,9 +434,13 @@ impl Studio {
 
     /// How part `i` is read now, and its objects (none: they were deleted).
     fn flag_now(&self, i: usize) -> Option<(How, Vec<usize>)> {
+        self.flag_now_by(i, |uids| self.indices_of(uids))
+    }
+
+    fn flag_now_by(&self, i: usize, indices: impl Fn(&[usize]) -> Vec<usize>) -> Option<(How, Vec<usize>)> {
         let flag = &self.convert.flags[i];
         let made = flag.made.iter().rev().find_map(|(how, uids)| {
-            let at = self.indices_of(uids);
+            let at = indices(uids);
             (!at.is_empty()).then_some((*how, at))
         });
         let Of::Text(t) = flag.of else {
@@ -387,7 +449,7 @@ impl Studio {
         made.or_else(|| {
             let text = self.convert.read.as_ref()?.text.get(t)?;
             let uids: Vec<usize> = text.parts.iter().flat_map(|&k| self.convert.made[k].iter().copied()).collect();
-            let at = self.indices_of(&uids);
+            let at = indices(&uids);
             (!at.is_empty()).then_some((if text.sure { How::Shapes } else { How::Guess }, at))
         })
     }

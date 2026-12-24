@@ -137,20 +137,88 @@ impl Studio {
 
     /// Part `k` beside what the file sews there.
     fn part_json(&self, k: usize, lines: bool) -> Option<Value> {
-        let read = self.convert.read.as_ref()?;
-        let at = self.part_objects(k);
-        let text = self.part_text(k);
+        Comparison::new(self)?.part(k, lines)
+    }
+}
+
+/// One index and one set of planning options for the whole comparison.
+/// Only the shapes belonging to a part are planned. The window and the
+/// rest of the document are never cloned by a comparison worker.
+struct Comparison<'a> {
+    read: &'a Read,
+    doc: &'a Document,
+    names: &'a [String],
+    opt: zigzag::design::PlanOptions,
+    letters: std::collections::HashMap<usize, Vec<zigzag::design::LetterMark>>,
+    objects: Vec<Vec<usize>>,
+    flags: Vec<Option<(&'a Flag, Option<How>)>>,
+    unsure: usize,
+}
+
+impl<'a> Comparison<'a> {
+    fn new(s: &'a Studio) -> Option<Self> {
+        let read = s.convert.read.as_deref()?;
+        let doc = &s.ed.doc;
+        let positions: std::collections::HashMap<_, _> =
+            doc.shapes.iter().enumerate().map(|(i, sh)| (sh.uid, i)).collect();
+        let indices = |uids: &[usize]| {
+            let mut at: Vec<_> = uids.iter().filter_map(|u| positions.get(u).copied()).collect();
+            at.sort_unstable();
+            at.dedup();
+            at
+        };
+        let mut objects: Vec<_> = s.convert.made.iter().map(|uids| indices(uids)).collect();
+        let mut flags = vec![None; objects.len()];
+        let mut unsure = 0;
+        for (i, f) in s.convert.flags.iter().enumerate() {
+            let current = s.flag_now_by(i, indices);
+            let how = current.as_ref().map(|(h, _)| *h);
+            unsure += usize::from(!f.ok && how == Some(How::Guess));
+            let at = current.map(|(_, at)| at).unwrap_or_default();
+            match f.of {
+                Of::Run(k, _) => {
+                    flags[k] = Some((f, how));
+                    objects[k] = at;
+                }
+                Of::Text(t) => {
+                    let line = &read.text[t];
+                    for &k in &line.parts {
+                        flags[k] = Some((f, how));
+                        if how == Some(How::Text) || (line.sure && how == Some(How::Guess)) {
+                            objects[k] = at.clone();
+                        }
+                    }
+                }
+            }
+        }
+        let mut opt = doc.plan_options();
+        let letters = std::mem::take(&mut opt.letters).into_iter().collect();
+        Some(Self { read, doc, names: &s.ed.names, opt, letters, objects, flags, unsure })
+    }
+
+    fn text(&self, k: usize) -> Option<(&TracedText, bool)> {
+        let (flag, how) = self.flags[k]?;
+        let Of::Text(t) = flag.of else { return None };
+        let line = &self.read.text[t];
+        let how = how?;
+        Some((line, how == How::Text || (line.sure && how == How::Guess)))
+    }
+
+    fn part(&self, k: usize, lines: bool) -> Option<Value> {
+        let read = self.read;
+        let at = &self.objects[k];
+        let text = self.text(k).and_then(|(l, now)| now.then_some(l.parts.as_slice()));
         let own = [k];
         let runs = text.unwrap_or(&own).iter().flat_map(|&k| read.trace.runs_in(k));
         let mut out = json!({
             "part": k + 1,
-            "objects": at.iter().filter_map(|&i| self.ed.names.get(i)).collect::<Vec<_>>(),
+            "objects": at.iter().filter_map(|&i| self.names.get(i)).collect::<Vec<_>>(),
         });
         if at.is_empty() {
             out["note"] = "its objects were deleted or replaced".into();
             return Some(out);
         }
-        if let Some((line, now)) = self.part_flag(k).and_then(|i| self.flag_text(i)) {
+        if let Some((line, now)) = self.text(k) {
             out["text"] = json!({
                 "says": line.spec.text,
                 "font": line.spec.font,
@@ -162,11 +230,34 @@ impl Studio {
             });
         }
         // (On their own: what's around them in the design doesn't count.)
-        let mut alone = self.ed.doc.clone();
-        let others: Vec<usize> = (0..alone.shapes.len()).filter(|i| !at.contains(i)).collect();
-        alone.delete_many(&others).ok()?;
-        let now = zigzag::design::caught(|| alone.plan()).ok()?;
-        let (apart, was, now) = read.raw.compare_runs(runs, &now);
+        let now = zigzag::design::caught(|| {
+            let own;
+            let shapes = if at.len() == 1 {
+                std::slice::from_ref(&self.doc.shapes[at[0]])
+            } else {
+                own = at.iter().map(|&i| self.doc.shapes[i].clone()).collect::<Vec<_>>();
+                &own[..]
+            };
+            // Letter marks are indexed by position in the slice being planned.
+            let mut local;
+            let opt = if !at.iter().any(|i| self.letters.contains_key(i)) {
+                &self.opt
+            } else {
+                local = self.opt.clone();
+                local.letters = at.iter().enumerate()
+                    .filter_map(|(k, i)| Some((k, self.letters.get(i)?.clone())))
+                    .collect();
+                &local
+            };
+            zigzag::design::plan(&self.doc.name, shapes, opt)
+        }).ok()?;
+        // Count the planned needle points on both sides, including each
+        // run's first point. The raw paths may also contain duplicate moves.
+        let before_count = runs.clone().filter_map(|i| read.original.per_shape.get(i)).sum();
+        let after_count = now.stitch_count();
+        let (apart, mut was, mut now) = read.raw.compare_runs(runs, &now);
+        was.stitches = before_count;
+        now.stitches = after_count;
         out["original"] = sewn_json(&was, lines);
         out["now"] = sewn_json(&now, lines);
         out["different_pct"] = percent(apart.difference).into();
@@ -175,9 +266,9 @@ impl Studio {
         if was.kind == Kind::Satin || now.kind == Kind::Satin {
             out["breaks_apart"] = apart.breaks.into();
         }
-        if let Some(i) = self.part_flag(k) {
-            out["to_check"] = self.flag_unsure(i).into();
-            out["why"] = match self.convert.flags[i].of {
+        if let Some((flag, how)) = self.flags[k] {
+            out["to_check"] = (!flag.ok && how == Some(How::Guess)).into();
+            out["why"] = match flag.of {
                 Of::Run(_, Doubt::Kept) => "no clear shape was found, so its stitches are kept as sewn",
                 Of::Run(_, Doubt::Satin) => "read as satin, but it can't all be sewn as satin",
                 Of::Run(_, Doubt::Differs) => "it sews differently from the file",
@@ -188,7 +279,9 @@ impl Studio {
         }
         Some(out)
     }
+}
 
+impl Studio {
     /// `compare_original`: the parts, how each is sewn beside how the file
     /// has it; one of them in full, with a picture of both.
     pub(crate) fn tool_compare_original(&mut self, args: &Value) -> Result<ToolResult, String> {
@@ -226,15 +319,17 @@ impl Studio {
                 }
             }
             None => {
-                let parts: Vec<Value> = (0..self.convert.made.len())
+                let comparison = Comparison::new(self).ok_or(NOT_ONE)?;
+                let which = (0..self.convert.made.len())
                     .filter(|&k| !self.convert.made[k].is_empty())
                     // (A line of text once, by its first letter.)
-                    .filter(|&k| self.part_text(k).is_none_or(|parts| parts[0] == k))
-                    .filter_map(|k| self.part_json(k, false))
+                    .filter(|&k| comparison.text(k).is_none_or(|(line, now)| !now || line.parts[0] == k))
                     .collect();
+                let parts = zigzag::design::in_parallel(which, |k| comparison.part(k, false))
+                    .into_iter().collect::<Option<Vec<_>>>().ok_or("a part couldn't be compared")?;
                 let out = json!({
                     "parts": parts,
-                    "to_check": self.flags_unsure(),
+                    "to_check": comparison.unsure,
                     "stitches": {
                         "original": self.convert.read.as_ref().map(|r| r.original.stitch_count()),
                         "now": self.ed.design.stitch_count(),

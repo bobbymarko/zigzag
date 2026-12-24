@@ -728,6 +728,9 @@ pub struct Params {
     pub lock: Option<bool>,
     /// Pause the machine after this object (same thread, new color block).
     pub stop: Option<bool>,
+    /// This stop was added for One Piece at a Time. Only that command's
+    /// own stops may be taken away by All Fabric at Once.
+    pub piece_stop: bool,
     /// Sewn where it's listed: put there by hand (in the Sequence panel),
     /// so the shortest way round the objects of its thread leaves it be.
     /// `keep=1` in an id.
@@ -1119,6 +1122,7 @@ impl Params {
             hide,
             lock,
             stop,
+            piece_stop,
             keep,
         } = self;
         kind.hash(h);
@@ -1226,6 +1230,7 @@ impl Params {
         hide.hash(h);
         lock.hash(h);
         stop.hash(h);
+        piece_stop.hash(h);
         keep.hash(h);
     }
 
@@ -1908,6 +1913,7 @@ impl Params {
             hide: child.hide.or(self.hide),
             lock: child.lock.or(self.lock),
             stop: child.stop.or(self.stop),
+            piece_stop: if child.stop.is_some() { child.piece_stop } else { self.piece_stop },
             // (An object's own, as its place in the order is.)
             keep: child.keep,
         }
@@ -2153,6 +2159,7 @@ impl Params {
                 };
             }
             "stop" => self.stop = flag,
+            "piecestop" => self.piece_stop = flag == Some(true),
             _ => {}
         }
     }
@@ -2237,6 +2244,9 @@ impl Params {
         }
         if self.stop == Some(true) {
             t.push("stop".into());
+            if self.piece_stop {
+                t.push("piecestop=1".into());
+            }
         }
         if self.hide == Some(true) {
             t.push("hide=1".into());

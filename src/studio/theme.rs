@@ -2241,7 +2241,7 @@ fn row_of(
         } else {
             slider_w(ui, 100.0, if suffix.len() > 2 { UNIT_W } else { 0.0 })
         };
-        let (r, back) = 
+        let (r, back) =
             home_of(ui, &mut v, mixed, range.clone(), (step, spread), usual, egui::SliderClamping::Always);
         let r = r.labelled_by(lid);
         let r = if tip.is_empty() {

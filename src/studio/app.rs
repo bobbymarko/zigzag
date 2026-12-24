@@ -96,6 +96,8 @@ pub struct Studio {
     /// An MCP call whose edit is made, its answer waiting for the worker's
     /// plan (see `handle_mcp`).
     pub(crate) mcp_waiting: Option<WaitingCall>,
+    /// A Make Editable waiting for recognition, bound to its original tab.
+    pub(crate) mcp_reading: Option<(crate::mcp::Call, u32, u64)>,
     /// Teaching mode: the lesson being given, if one is (see `teach`).
     pub teach: crate::teach::Teach,
     /// When the menu bar's states were last brought up to date (egui time).
@@ -942,6 +944,7 @@ impl Studio {
             open_issues: false,
             issues_menu_open: false,
             mcp_waiting: None,
+            mcp_reading: None,
             teach: Default::default(),
             menu_synced: f64::NEG_INFINITY,
             stitch_mesh: Default::default(),
@@ -1413,6 +1416,7 @@ impl Studio {
         self.tell_ws();
         let r = self.ws.apply_history(&mut self.ed, h);
         if r {
+            self.convert_history();
             let before = match h {
                 History::Undo => self.ed.redo.last(),
                 History::Redo => self.ed.undo.last(),
@@ -2421,6 +2425,24 @@ impl Studio {
                 continue;
             }
             if let Some(ctx) = ctx
+                && call.name == "make_editable"
+                && (!call.panel || self.agent_tab().is_some_and(|chat| {
+                    self.agent.follow.and_then(|rec| self.tab_of(rec)).unwrap_or(chat) == self.tabs.active
+                }))
+            {
+                match self.reading_for_tool(ctx) {
+                    Ok(true) => {
+                        self.mcp_reading = Some((call, self.session.rec, self.ed.doc.rev()));
+                        return false;
+                    }
+                    Ok(false) => {}
+                    Err(e) => {
+                        let _ = call.reply.send(crate::mcp::ToolResult::error(e));
+                        continue;
+                    }
+                }
+            }
+            if let Some(ctx) = ctx
                 && self.plans_later(&call)
             {
                 let before = self.problems();
@@ -2482,6 +2504,12 @@ impl Studio {
     /// The next call to answer: one a lesson's step held back, once the
     /// window is free again, before the ones that came after it.
     fn next_call(&mut self, in_lesson: bool) -> Option<crate::mcp::Call> {
+        if let Some((call, rec, rev)) = self.mcp_reading.take() {
+            if self.session.rec == rec && self.ed.doc.rev() == rev {
+                return Some(call);
+            }
+            let _ = call.reply.send(crate::mcp::ToolResult::error("The document changed while it was being read."));
+        }
         if !in_lesson && let Some(held) = self.teach.held.take() {
             return Some(held);
         }
@@ -2497,7 +2525,8 @@ impl Studio {
 
     /// Whether agents' calls are queued, from this computer or elsewhere.
     fn calls_pending(&self) -> bool {
-        self.mcp.as_ref().is_some_and(|s| s.has_pending())
+        self.mcp_reading.is_some()
+            || self.mcp.as_ref().is_some_and(|s| s.has_pending())
             || self.remote.as_ref().is_some_and(|r| r.has_pending())
     }
 

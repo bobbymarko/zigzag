@@ -5413,7 +5413,10 @@ impl Studio {
                                 s.params.trim = None;
                             }
                         }
-                        RowCommand::Stop(on) => s.params.stop = on.then_some(true),
+                        RowCommand::Stop(on) => {
+                            s.params.stop = on.then_some(true);
+                            s.params.piece_stop = false;
+                        }
                     }
                     // (Set by hand now, whoever set them before.)
                     s.params.agent_set = None;
@@ -8059,6 +8062,7 @@ impl Studio {
                 pr.trim = None;
                 pr.trim_before = None;
                 pr.stop = None;
+                pr.piece_stop = false;
                 pr.join = None;
                 if pr.letters.is_none() {
                     pr.agent_set = None;
@@ -8360,6 +8364,7 @@ impl Studio {
                 }
                 if let Some(on) = set_stop {
                     pr.stop = on.then_some(true);
+                    pr.piece_stop = false;
                 }
                 let thread = |q: &Params| (q.trim, q.trim_before, q.stop, q.join);
                 if thread(&pr) != thread(&shape.params) {

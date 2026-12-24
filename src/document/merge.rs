@@ -423,7 +423,16 @@ impl<'a> Pairs<'a> {
             .collect();
         let mut stops = vec![0usize; doc.shapes.len() + 1];
         for (i, s) in doc.shapes.iter().enumerate() {
-            stops[i + 1] = stops[i] + usize::from(s.params.stop == Some(true) && sewn(s));
+            // A stop inside a shape is just as much a barrier as an
+            // explicit stop after it. Only runs can be merge candidates.
+            let p = &s.params;
+            let paused = p.stop == Some(true)
+                || p.stops_before()
+                || s.stitches.as_ref().map_or_else(
+                    || p.kind == Some(Kind::Couching) || (p.kind == Some(Kind::Applique) && p.step.is_none()),
+                    |edited| edited.stops().contains(&true),
+                );
+            stops[i + 1] = stops[i] + usize::from(paused && sewn(s));
         }
         let mut pairs = Pairs {
             doc,
@@ -1820,6 +1829,17 @@ mod tests {
         d.shapes[1].params.stop = Some(true);
         assert!(d.merge_runs(&[0, 2]).is_err());
         assert_eq!(d.shapes.len(), 3);
+    }
+
+    #[test]
+    fn a_merge_cannot_cross_a_fabric_change() {
+        for kind in ["applique", "applique_material=1", "applique_step=material", "couching"] {
+            let mut d = doc(&(line("a", "M10 10 L40 10", "#cc0000")
+                + &format!(r##"<rect id="piece_{kind}" x="10" y="30" width="20" height="20" fill="#cc0000"/>"##)
+                + &line("b", "M40 10 L70 10", "#cc0000")));
+            assert_eq!(d.merge_problem(&[0, 2]), Some(MergeProblem::Stop), "{kind}");
+            assert!(d.merge_runs(&[0, 2]).is_err());
+        }
     }
 
     #[test]

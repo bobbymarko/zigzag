@@ -166,6 +166,7 @@ impl Editor {
         };
         let Some(doc) = from.pop() else { return false };
         let before = std::mem::replace(&mut self.doc, doc);
+        self.doc.reserve_uids_from(&before);
         // Save As changes which file the tab owns, across its whole history.
         if self.doc.path != before.path {
             self.doc.path.clone_from(&before.path);

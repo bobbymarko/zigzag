@@ -40,6 +40,12 @@ install -Dm644 "$packaging_dir/AppIcon-512.png" "$share/icons/hicolor/512x512/ap
 # The lettering fonts that come with ZigZag, beside the programs.
 mkdir "$work/$name/fonts"
 cp "$source_dir/fonts/fonts.json" "$source_dir"/fonts/*.ttf "$work/$name/fonts/"
+# Record the exact paths before anyone puts their own files beside them.
+(
+    cd "$work/$name"
+    touch .ZigZag-files
+    find . -type f -printf '%P\n' | LC_ALL=C sort > .ZigZag-files
+)
 tar -C "$work" -czf "$dist/$name.tar.gz" "$name"
 (
     cd "$dist"

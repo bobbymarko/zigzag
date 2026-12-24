@@ -181,6 +181,7 @@ impl SizesWindow {
 /// A warning in the studio's language.
 fn warning_text(w: &sizes::Warning) -> String {
     match w {
+        sizes::Warning::OmittedFormat(ext) => crate::export_all::skipped_formats(&ext.to_uppercase()),
         sizes::Warning::SmallLetters { mm } => tr!(
             "Letters {size} tall: under {least}, hard to read",
             size = crate::units::fmt_mm(*mm),
@@ -456,7 +457,8 @@ fn rows(ui: &mut egui::Ui, w: &mut SizesWindow) -> bool {
                         col(ui, 235.0, &mut |ui| {
                             changed |= ui.add_enabled(can, egui::Checkbox::new(&mut row.on, row.name.as_str())).changed();
                         });
-                        let size = row.fit.as_ref().map_or(String::new(), |f| {
+                        let fit = row.done.as_ref().and_then(|o| o.fit.as_ref()).or(row.fit.as_ref());
+                        let size = fit.map_or(String::new(), |f| {
                             // (To the millimeter: its stitches decide the rest.)
                             crate::units::fmt_size(f.width_mm.round() * 10.0, f.height_mm.round() * 10.0)
                         });

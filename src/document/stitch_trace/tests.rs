@@ -354,6 +354,26 @@ fn a_shape_sewn_in_two_runs_is_one_shape() {
     assert_eq!(raw.shapes.len(), 11);
     let t = raw.trace_stitches().unwrap();
     assert!(t.runs[6].objects.is_empty(), "{:?}", t.runs[6].doubt);
+    let original = raw.read_runs_as(t.runs_in(7), Reading::Original, false).unwrap();
+    assert_eq!(original.shapes.len(), 2);
+    let (before, after) = (raw.plan(), original.plan());
+    let (_, was, restored) = raw.compare_runs(t.runs_in(7), &after);
+    assert_eq!(was.stitches, 2700);
+    assert_eq!(restored.stitches, after.stitch_count());
+    for k in 0..2 {
+        let a = raw.run_points(6 + k).unwrap();
+        let b = original.run_points(k).unwrap();
+        assert_eq!(a.len(), b.len());
+        assert!(a.iter().zip(b).all(|(p, q)| p.dist(*q) < 0.01));
+        assert_eq!(original.shapes[k].params.trim, raw.shapes[k + 6].params.trim);
+        let a = before.shape_stitches(k + 6);
+        let b = after.shape_stitches(k);
+        assert_eq!(a.len(), b.len());
+        for (run, restored) in a.iter().zip(b) {
+            assert_eq!(run.len(), restored.len());
+            assert!(run.iter().zip(restored).all(|(p, q)| p.dist(q) < 0.01));
+        }
+    }
     assert_eq!(t.runs.iter().filter(|r| !r.objects.is_empty()).count(), 10);
     let yellow = t.doc.shapes.iter().filter(|s| s.color == raw.shapes[7].color).count();
     assert_eq!(yellow, 1);

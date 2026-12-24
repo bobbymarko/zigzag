@@ -584,7 +584,10 @@ impl SewnAs {
         };
         let found = if satin { satin_columns(runs) } else { Vec::new() };
         Self {
-            stitches: lengths.len(),
+            // Include the first needle point in every run, but don't
+            // count repeated coordinates from the file's positioning moves.
+            stitches: runs.iter().filter(|r| !r.is_empty()).count()
+                + lengths.iter().filter(|&&length| length > 1e-6).count(),
             kind,
             angle: axis(&pts).filter(|(_, along)| *along > sewn * 0.5).map(|(a, _)| a),
             length: lengths.get(lengths.len() / 2).copied().unwrap_or(0.0) / 10.0,
@@ -1141,12 +1144,20 @@ impl Document {
     /// satin drawn as the columns it was sewn in, each by its two edges,
     /// and not as an outline.
     pub fn read_runs_as(&self, runs: std::ops::Range<usize>, reading: Reading, columns: bool) -> Option<Document> {
+        if runs.is_empty() || runs.end > self.shapes.len() {
+            return None;
+        }
+        if matches!(reading, Reading::Original) {
+            // Underlay and separate regions can have been read as one shape.
+            // Each run carries its own thread, trim and stop.
+            return self.drawn(runs.map(|i| (i, vec![self.kept(i)])).collect()).ok();
+        }
         let i = runs.end.checked_sub(1)?;
         let sewn: Vec<&[P]> = runs.filter_map(|i| self.run_points(i)).collect();
         let across = satin_columns(&sewn);
         let sew = |o: Option<Vec<Object>>| self.try_out(i, o?, &sewn);
         let tries = match reading {
-            Reading::Original => return self.drawn(vec![(i, vec![self.kept(i)])]).ok(),
+            Reading::Original => unreachable!(),
             Reading::Fill => [sew(read(|| read_as(&sewn, Reading::Fill))), None],
             Reading::Satin if columns => [self.try_columns(i, &across, &sewn), None],
             Reading::Satin => [sew(read(|| read_as(&sewn, Reading::Satin))), sew(read(|| laid(&sewn, &across)))],

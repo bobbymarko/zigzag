@@ -420,6 +420,7 @@ pub fn only_reads(name: &str) -> bool {
 /// the rest stay, and so does a picture that's being drawn over.
 pub fn empty_for_the_same_job(d: &mut Document) {
     let old = std::mem::replace(d, Document::empty());
+    d.reserve_uids_from(&old);
     d.settings = old.settings.clone();
     if !old.references.is_empty() {
         // (All of them or none: one that can't be carried is rare, and
@@ -4245,6 +4246,7 @@ impl Workspace {
         }
         if let Some(v) = flag("stop")? {
             p.stop = v.filter(|&x| x);
+            p.piece_stop = false;
         }
         if let Some(v) = flag("hidden")? {
             p.hide = v.filter(|&x| x);

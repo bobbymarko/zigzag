@@ -43,12 +43,15 @@ pub enum Warning {
     /// This many objects have stitches of their own (from a machine file,
     /// or edited by hand), which are spread out or squeezed to the size.
     KeptStitches(usize),
+    /// A format that could not hold this size's stitches or color blocks.
+    OmittedFormat(&'static str),
 }
 
 impl Warning {
     /// In a line, in English (the studio says it in its language).
     pub fn message(&self) -> String {
         match self {
+            Warning::OmittedFormat(ext) => format!("Skipped {}. See README.txt for format limits.", ext.to_uppercase()),
             Warning::SmallLetters { mm } => {
                 format!("letters {mm:.1} mm tall, under the {LEGIBLE_MM:.0} mm that reads well")
             }
@@ -156,7 +159,12 @@ impl Document {
             if b.is_empty() {
                 continue;
             }
-            let reach = crate::design::line_reach(s);
+            // Runs and manual stitches follow their centerline. Their SVG
+            // stroke is only for display and can be arbitrarily wide.
+            let reach = match s.params.kind {
+                Some(Kind::Run | Kind::Manual) => 0.0,
+                _ => crate::design::line_reach(s),
+            };
             let grows = match &s.geometry {
                 Geometry::Stroke { width, .. } if s.params.kind != Some(Kind::Satin) => reach <= width / 2.0 + 1e-9,
                 Geometry::Stroke { .. } => s.params.width.is_none(),
@@ -337,7 +345,16 @@ pub fn make_sizes(
                 }
                 None => {
                     let extras = bundle::Extras { worksheet_html: page, preview_png: None };
-                    for (name, bytes) in bundle::files(&design, &stem, &opts, extras)? {
+                    let files = bundle::files(&design, &stem, &opts, extras)?;
+                    let present = bundle::formats_in(&files);
+                    if let Some(fit) = &mut out.fit {
+                        for ext in bundle::FORMATS {
+                            if !present.contains(&ext) {
+                                fit.warnings.push(Warning::OmittedFormat(ext));
+                            }
+                        }
+                    }
+                    for (name, bytes) in files {
                         out.files.push((format!("{stem}/{name}"), bytes));
                     }
                 }
@@ -422,8 +439,13 @@ fn readme(name: &str, made: &[Outcome]) -> String {
         s += &format!("{}\n", r[3]);
     }
     if made.iter().any(|o| o.files.iter().any(|f| f.0.contains('/'))) {
-        s += "\nEach folder has the design in every machine format. The README in it\n\
-              says which file your machine reads.\n";
+        s += "\nEach folder's README lists the files and the machines that read them.\n";
+        for o in made {
+            let missing = bundle::omitted(&bundle::formats_in(&o.files));
+            if !missing.is_empty() {
+                s += &format!("{} mm hoop omits {missing}. See its README for format limits.\n", format_hoop(o.hoop_mm));
+            }
+        }
     }
     s += "\nMade with ZigZag, free embroidery digitizing: https://zigzag.diy\n";
     s
@@ -563,6 +585,30 @@ mod tests {
         let path = std::env::temp_dir().join(format!("zigzag-sizes-stop-{}.zip", std::process::id()));
         let r = export_sizes(&patch(), &HOOPS, &Batch::default(), &path, &AtomicBool::new(true), &|_, _| {});
         assert!(r.is_err() && !path.exists());
+    }
+
+    #[test]
+    fn running_stitch_size_is_independent_of_svg_stroke_width() {
+        let d = doc("<path id='a_run' fill='none' stroke='red' stroke-width='20' d='M10 20H50'/>");
+        let predicted = d.measure_for_sizes().fit(HOOPS[0]).unwrap();
+        let (_, _, actual) = d.at_hoop(HOOPS[0], &mut PlanCache::default()).unwrap();
+        assert!((actual.width_mm - 96.0).abs() < 0.01);
+        assert!((predicted.width_mm - actual.width_mm).abs() < 0.01);
+    }
+
+    #[test]
+    fn a_size_reports_formats_that_cannot_hold_all_its_stops() {
+        let paths: String = (0..257).map(|i| {
+            format!("<path id='l{i}_run_stop_keep=1' fill='none' stroke='red' d='M0 {}h40'/>", i as f64 * 0.25)
+        }).collect();
+        let out = make_sizes(&doc(&paths), &HOOPS[..1], &Batch::default(), &AtomicBool::new(false), &|_, _| {});
+        let o = out.into_iter().next().unwrap().unwrap();
+        assert_eq!(o.error, None);
+        let warnings = o.said().fit.unwrap().warnings;
+        for ext in ["pec", "pes", "vp3"] {
+            assert!(warnings.contains(&Warning::OmittedFormat(ext)), "{warnings:?}");
+        }
+        assert!(readme("Rose", &[o]).contains("100x100 mm hoop omits PES, VP3, PEC"));
     }
 
     #[test]

@@ -3514,17 +3514,13 @@ fn spiral_runs(
     // Archimedean spiral, its points as close as keeps it round (0.05 mm
     // off a true curve): the needle's own are placed along what's left of
     // it inside the shape.
-    let mut pts: Polyline = vec![center];
-    let mut theta: f64 = 0.0;
-    while theta * sp / std::f64::consts::TAU <= reach {
-        let r = (theta * sp / std::f64::consts::TAU).max(1.0);
-        theta += (len / r).min((8.0 * 0.5 / r).sqrt()).min(std::f64::consts::FRAC_PI_6);
-        let r = theta * sp / std::f64::consts::TAU;
-        pts.push(center + P::new(r * theta.cos(), r * theta.sin()));
-    }
+    let mut inside = Vec::new();
+    spiral_arcs(center, geometry_bounds(shape), reach, sp, len, |pts| {
+        inside.extend(crate::stitch::patterns::cut_at_outline(pts, rings, rule));
+    });
     // (Where a turn only grazes the outline, the crumb of it inside is
     // left: it's shorter than a stitch.)
-    let pieces: Vec<Piece> = crate::stitch::patterns::cut_at_outline(&pts, rings, rule)
+    let pieces: Vec<Piece> = inside
         .iter()
         .filter(|piece| crate::geom::polyline_length(piece) >= opt.min_stitch.max(1.0))
         .map(|piece| Piece::reversible(running(piece, false, len, 1)))
@@ -3533,6 +3529,49 @@ fn spiral_runs(
         return Vec::new();
     }
     vec![pieces]
+}
+
+/// Emit only arcs that could cross the shape. At a distant custom
+/// center the work should depend on the shape's size, not the vast
+/// empty disk between it and the center.
+fn spiral_arcs(center: P, b: Bounds, reach: f64, sp: f64, len: f64, mut emit: impl FnMut(&[P])) {
+    use std::f64::consts::{FRAC_PI_6, TAU};
+    let mut pts = Vec::new();
+    let mut arc = |mut theta: f64, end: f64| {
+        pts.clear();
+        loop {
+            let r = theta * sp / TAU;
+            pts.push(center + P::new(r * theta.cos(), r * theta.sin()));
+            if theta > end {
+                break;
+            }
+            let r = r.max(1.0);
+            let step = (len / r).min((8.0 * 0.5 / r).sqrt()).min(FRAC_PI_6);
+            if theta + step <= theta {
+                break;
+            }
+            theta += step;
+        }
+        emit(&pts);
+    };
+    let delta = b.center() - center;
+    let d = center.dist(b.center());
+    // A disk around the bounds, padded by one chord at each end.
+    let radius = b.min.dist(b.max) * 0.5 + len;
+    if d <= 2.0 * radius {
+        arc(0.0, reach * TAU / sp);
+        return;
+    }
+    let angle = delta.y.atan2(delta.x);
+    let half = (radius / d).asin();
+    // Keep the spiral's phase. Clip each arc separately so there's no
+    // straight stitch back across the shape between successive turns.
+    let first = (((d - radius) / sp) - (angle + half) / TAU).ceil() as i64;
+    let last = (reach / sp - (angle - half) / TAU).floor() as i64;
+    for turn in first..=last {
+        let mid = turn as f64 * TAU + angle;
+        arc((mid - half).max(0.0), mid + half);
+    }
 }
 
 /// Blanket (E-stitch): a running line with prongs of `width` every `spacing`,
@@ -12976,6 +13015,23 @@ mod tests {
                     .count();
                 assert!(joins >= 8, "{follow:?} {at:?}: {joins}");
             }
+        }
+    }
+
+    #[test]
+    fn distant_spirals_only_sample_the_arcs_near_the_shape() {
+        let mut s = shape(fill(sq(0.0, 0.0, 200.0)), Kind::Contour, [0, 0, 0]);
+        s.params.spiral = Some(true);
+        s.params.spacing = Some(0.25);
+        for x in [-100_000.0, 10_000.0, 100_000.0] {
+            let c = P::new(x, 100.0);
+            s.params.middle = Some(contour_middle_from(&s, c));
+            let mut samples = 0;
+            spiral_arcs(c, geometry_bounds(&s), x.abs() + 300.0, 2.5, 25.0, |pts| samples += pts.len());
+            assert!(samples < 5000, "{samples}");
+            let d = plan("t", std::slice::from_ref(&s), &PlanOptions::default());
+            assert!(d.bounds().width() > 190.0 && d.bounds().height() > 190.0);
+            assert!((600..1000).contains(&d.stitch_count()), "{}", d.stitch_count());
         }
     }
 

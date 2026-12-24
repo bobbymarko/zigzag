@@ -2035,7 +2035,7 @@ impl Studio {
     /// answered.
     pub fn run_tool(&mut self, name: &str, args: &Value) -> ToolResult {
         self.before_tools();
-        let r = zigzag::editor::tools::agent::run_tool(self, name, args);
+        let r = self.with_review_rollback(name, args, |s| zigzag::editor::tools::agent::run_tool(s, name, args));
         self.after_ws();
         r
     }
@@ -2081,7 +2081,7 @@ impl Studio {
     /// `zigzag::editor::tools::agent::run_tool_caught`).
     pub fn run_tool_caught(&mut self, name: &str, args: &Value) -> ToolResult {
         self.before_tools();
-        let r = zigzag::editor::tools::agent::run_tool_caught(self, name, args);
+        let r = self.with_review_rollback(name, args, |s| zigzag::editor::tools::agent::run_tool_caught(s, name, args));
         self.after_ws();
         r
     }
@@ -2097,6 +2097,10 @@ impl Studio {
     /// person's notes, variants and choices. None: not one of them (see
     /// `Workspace::document_tool` for the rest).
     fn window_tool_now(&mut self, name: &str, args: &Value) -> Option<Result<ToolResult, String>> {
+        // A preceding non-atomic batch step may have undone the conversion.
+        if matches!(name, "set_part" | "make_editable" | "compare_original") {
+            self.convert_history();
+        }
         Some(match name {
             "reference_shapes" => self.tool_reference_shapes(args),
             "make_picture" => self.tool_make_picture(args),
