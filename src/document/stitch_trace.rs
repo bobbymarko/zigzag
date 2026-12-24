@@ -545,7 +545,7 @@ impl Apart {
         let lost = in_pieces(&left) as f64;
         let astray = a.iter().filter(|(k, angle)| near(&b, **k) && !lies_near(&b, **k, **angle, LEANS)).count();
         Self {
-            difference: difference(&a, &b),
+            difference: difference(&a, &b, TURNED),
             bare: left.len() as f64 / a.len().max(1) as f64,
             lost: lost * (CELL / 10.0).powi(2),
             lost_share: lost / a.len().max(1) as f64,
@@ -864,14 +864,14 @@ const LEANS: f64 = 0.23;
 /// And this far (34°), anyone would see it.
 const SEEN_TURNED: f64 = 0.6;
 
-/// How much of the cells either sews that the other doesn't, or sews in
-/// another direction, 0 to 1. A cell's neighbours will do: the two are
-/// never on the same needle points.
-fn difference(a: &HashMap<(i32, i32), f64>, b: &HashMap<(i32, i32), f64>) -> f64 {
+/// How much of the cells either sews that the other doesn't, or sews more
+/// than `by` (radians) another way, 0 to 1. A cell's neighbours will do:
+/// the two are never on the same needle points.
+fn difference(a: &HashMap<(i32, i32), f64>, b: &HashMap<(i32, i32), f64>, by: f64) -> f64 {
     let odd = |a: &HashMap<(i32, i32), f64>, b: &HashMap<(i32, i32), f64>| {
         a.iter()
             .filter(|&(&(x, y), &angle)| {
-                !lies_near(b, (x, y), angle, TURNED)
+                !lies_near(b, (x, y), angle, by)
             })
             .count()
     };
@@ -1051,37 +1051,41 @@ impl Document {
     /// them, whether to look that over, and if so the other ways to read it.
     fn read_runs(&self, runs: std::ops::Range<usize>) -> Read {
         let sewn: Vec<&[P]> = runs.clone().filter_map(|i| self.run_points(i)).collect();
+        self.read_sewn(runs.end - 1, &sewn)
+    }
+
+    /// The same for the stitches `sewn`, in run `i`'s thread.
+    fn read_sewn(&self, i: usize, sewn: &[&[P]]) -> Read {
         let pts = &sewn.concat()[..];
-        let i = runs.end - 1;
         let mut tries: Vec<Try> = Vec::new();
-        let guess = read(|| infer(&sewn));
+        let guess = read(|| infer(sewn));
         let guessed = guess.is_some();
-        tries.extend(guess.and_then(|o| self.try_out(i, o, &sewn)));
+        tries.extend(guess.and_then(|o| self.try_out(i, o, sewn)));
         // The shape is right more often than the way it's sewn: lay a satin
         // the way the file has it, draw its columns, or read it as the
         // other.
         let satin = swings(pts);
         let right = |t: &Try| t.close() && t.apart.lost < LOST && (!satin || t.kind() != Some(Kind::Satin) || t.lies());
         if !tries.iter().any(|t| right(t) && (!satin || t.kind() == Some(Kind::Satin))) {
-            let across = satin_columns(&sewn);
+            let across = satin_columns(sewn);
             let shaped = tries.first().is_some_and(|t| t.kind() == Some(Kind::Satin));
-            let sew = |o: Option<Vec<Object>>| self.try_out(i, o?, &sewn);
+            let sew = |o: Option<Vec<Object>>| self.try_out(i, o?, sewn);
             let not_satin = tries.first().filter(|_| shaped).map(|t| t.noted.clone()).unwrap_or_default();
             let others: [&dyn Fn() -> Option<Try>; 6] = [
-                &|| sew(read(|| read_as(&sewn, Reading::Satin)).filter(|_| !shaped)),
-                &|| sew(read(|| laid(&sewn, &across))),
-                &|| self.try_columns(i, &across, &sewn),
+                &|| sew(read(|| read_as(sewn, Reading::Satin)).filter(|_| !shaped)),
+                &|| sew(read(|| laid(sewn, &across))),
+                &|| self.try_columns(i, &across, sewn),
                 &|| {
                     let on: Vec<Column> = sewn.iter().flat_map(|r| columns::followed(r)).collect();
                     if guessed {
-                        return self.try_columns(i, &on, &sewn);
+                        return self.try_columns(i, &on, sewn);
                     }
                     // (Better the file's own stitches than those with holes.)
-                    let drawn = drawn_as_satin(&on).then(|| self.try_columns(i, &on, &sewn)).flatten();
+                    let drawn = drawn_as_satin(&on).then(|| self.try_columns(i, &on, sewn)).flatten();
                     drawn.filter(|t| t.apart.lost < LOST)
                 },
-                &|| sew(read(|| some_filled(&sewn, &not_satin))),
-                &|| sew(read(|| read_as(&sewn, Reading::Fill))),
+                &|| sew(read(|| some_filled(sewn, &not_satin))),
+                &|| sew(read(|| read_as(sewn, Reading::Fill))),
             ];
             for other in others {
                 let t = other();

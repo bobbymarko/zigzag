@@ -971,3 +971,107 @@ fn sections_are_not_joined_past_a_stop() {
     raw.shapes[0].params.stop = Some(true);
     assert_eq!(raw.trace_stitches().unwrap().doc.shapes.len(), 2);
 }
+
+#[test]
+fn a_section_can_share_a_run_with_another_shape() {
+    // Most of a head, then a run with the last of it and the body, whose
+    // rows lie another way. There's no gap between any of them.
+    let mut rest = block((50.0, 250.0), (130.0, 180.0), 4.0, 0.0);
+    rest.extend(block((40.0, 260.0), (190.0, 340.0), 4.0, 13.0));
+    let raw = file_of_runs(&[(RED, block((50.0, 250.0), (50.0, 130.0), 4.0, 0.0)), (RED, rest)]);
+    let t = raw.trace_stitches().unwrap();
+    let ways: Vec<f64> = t.doc.shapes.iter().map(|s| s.params.angle.unwrap()).collect();
+    assert!(ways.len() == 2 && ways[0].abs() < 1.0 && (ways[1] - 13.0).abs() < 1.0, "{ways:?}");
+    let b = svg::shapes_bounds(&t.doc.shapes[..1]);
+    assert!(b.height() > 120.0, "the head ends at {b:?}");
+    assert_eq!(t.runs_in(1), 0..2);
+    assert!(t.runs.iter().all(|r| r.doubt.is_none()));
+}
+
+#[test]
+fn an_underlay_in_a_run_of_its_own_goes_with_its_shape() {
+    let over = || block((50.0, 250.0), (50.0, 250.0), 2.5, 0.0);
+    let raw = file_of_runs(&[(RED, block((55.0, 245.0), (55.0, 245.0), 6.0, 90.0)), (RED, over())]);
+    let t = raw.trace_stitches().unwrap();
+    assert_eq!(t.doc.shapes.len(), 1);
+    assert_eq!(t.runs_in(1), 0..2);
+    assert!(t.doc.shapes[0].params.angle.unwrap().abs() < 1.0);
+    // Much more than what's over it is a shape that shows.
+    let raw = file_of_runs(&[(RED, block((55.0, 395.0), (55.0, 245.0), 6.0, 90.0)), (RED, over())]);
+    assert_eq!(raw.trace_stitches().unwrap().doc.shapes.len(), 2);
+}
+
+#[test]
+fn a_line_drawn_between_two_shapes_keeps_them_apart() {
+    let two = [
+        (RED, block((50.0, 250.0), (50.0, 130.0), 4.0, 0.0)),
+        (RED, block((50.0, 250.0), (130.0, 210.0), 4.0, 0.0)),
+    ];
+    let line: Vec<P> = (0..=12).map(|k| P::new(40.0 + 18.0 * k as f64, 128.0)).collect();
+    let mut drawn = two.to_vec();
+    drawn.push(("#000000", line));
+    let shapes = |runs: &[(&str, Vec<P>)]| {
+        let t = file_of_runs(runs).trace_stitches().unwrap();
+        t.doc.shapes.iter().filter(|s| s.params.kind == Some(Kind::Fill)).count()
+    };
+    assert_eq!((shapes(&two), shapes(&drawn)), (1, 2));
+    // Another shape sewn over where they meet doesn't.
+    let mut covered = two.to_vec();
+    covered.push(("#000000", block((40.0, 260.0), (90.0, 170.0), 4.0, 0.0)));
+    assert_eq!(shapes(&covered), 2, "the two as one, and what's over them");
+}
+
+/// A block, as [`block`] has it, with its rows and not the block turned.
+fn strip(x: (f64, f64), y: (f64, f64), apart: f64, degrees: f64) -> Vec<P> {
+    let (sin, cos) = degrees.to_radians().sin_cos();
+    let mid = P::new((x.0 + x.1) / 2.0, (y.0 + y.1) / 2.0);
+    let mut out = Vec::new();
+    let mut back = false;
+    for k in -200..200 {
+        let on = mid + P::new(-sin, cos) * (apart * k as f64);
+        // Where a row is inside, each way.
+        let within = |at: f64, way: f64, (lo, hi): (f64, f64)| {
+            if way.abs() < 1e-9 {
+                return if (lo..hi).contains(&at) { (-1e9, 1e9) } else { (1.0, -1.0) };
+            }
+            let (a, b) = ((lo - at) / way, (hi - at) / way);
+            (a.min(b), a.max(b))
+        };
+        let (a, b) = (within(on.x, cos, x), within(on.y, sin, y));
+        let (from, to) = (a.0.max(b.0), a.1.min(b.1));
+        if to - from < 5.0 {
+            continue;
+        }
+        let n = ((to - from) / 25.0).ceil();
+        let mut row: Vec<P> =
+            (0..=n as usize).map(|i| on + P::new(cos, sin) * (from + (to - from) * i as f64 / n)).collect();
+        if back {
+            row.reverse();
+        }
+        back = !back;
+        out.extend(row);
+    }
+    out
+}
+
+#[test]
+fn strips_that_fan_out_are_one_shape() {
+    // Foil: strips side by side, each turned a little from the last.
+    let strips = |ways: &[f64]| {
+        let at = |k: usize| 40.0 + 60.0 * k as f64;
+        let runs: Vec<_> =
+            ways.iter().enumerate().map(|(k, w)| (RED, strip((50.0, 300.0), (at(k), at(k + 1)), 3.0, *w))).collect();
+        file_of_runs(&runs).trace_stitches().unwrap()
+    };
+    let foil = strips(&[-20.0, -5.0, 10.0, 25.0]);
+    assert_eq!(foil.doc.shapes.len(), 1);
+    assert_eq!(foil.runs_in(3), 0..4);
+    // Sewn the way that's nearest to all of theirs, as close together.
+    let p = &foil.doc.shapes[0].params;
+    assert!((p.angle.unwrap() - 2.5).abs() < 1.0 && (p.spacing.unwrap() - 0.3).abs() < 0.03, "{p:?}");
+    // Two could be two shapes. Turned further, they're sewn to be told
+    // apart. And so far round in all, one way would look like none of them.
+    assert_eq!(strips(&[0.0, 15.0]).doc.shapes.len(), 2);
+    assert_eq!(strips(&[-35.0, 0.0, 35.0]).doc.shapes.len(), 3);
+    assert!(strips(&[-45.0, -27.0, -9.0, 9.0, 27.0, 45.0]).doc.shapes.len() > 1);
+}
