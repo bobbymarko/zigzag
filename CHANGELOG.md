@@ -88,6 +88,14 @@
   It's in **View Options** too, and on unless you turn it off. Thanks to
   Pedro Henrique.
 
+### Pen and Curvature
+
+- **Settings › General › Pen and Curvature** turns snapping off for just
+  those two tools: **Smart Guides**, for guides and other objects, and
+  **Grid**, each by itself. Both are on unless you turn them off, and other
+  tools keep their snapping. Thanks to wesleydanieell
+  ([#201](https://github.com/simpsoka/zigzag/pull/201)).
+
 ### Direct Selection
 
 - With **Direct Selection**, drag from empty canvas to select points with a
