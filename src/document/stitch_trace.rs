@@ -1163,11 +1163,12 @@ impl Document {
     /// How this file's `runs` and `now`, a design of what stands for them,
     /// are sewn, and how far apart that is.
     pub fn compare_runs(&self, runs: impl IntoIterator<Item = usize>, now: &Design) -> (Apart, SewnAs, SewnAs) {
-        let runs: Vec<usize> = runs.into_iter().collect();
-        let was: Vec<&[P]> = runs.iter().filter_map(|&i| self.run_points(i)).collect();
+        let was: Vec<&[P]> = runs.into_iter().filter_map(|i| self.run_points(i)).collect();
         let now = runs_of(now);
-        let after = runs.iter().max().map_or_else(HashMap::new, |&last| self.sewn_after(last));
-        (Apart::over(&was, &now, &after), SewnAs::of(&was), SewnAs::of(&now))
+        // Compare the part on its own. Later runs in the source may
+        // have moved or disappeared since reconstruction. Scanning
+        // those runs for every part also makes a full review quadratic.
+        (Apart::of(&was, &now), SewnAs::of(&was), SewnAs::of(&now))
     }
 
     /// This file's `runs` read as `reading`, right or not. `columns`: a

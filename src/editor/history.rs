@@ -563,6 +563,29 @@ mod tests {
         e
     }
 
+    #[test]
+    fn undoing_a_preset_of_the_same_size_updates_the_sewing_field() {
+        use crate::hoop::{Hoop, HoopShape};
+        let svg = r#"<svg xmlns="http://www.w3.org/2000/svg" width="100mm" height="100mm" viewBox="0 0 100 100"><rect x="10" y="10" width="80" height="80"/></svg>"#;
+        let mut ed = Editor::new(Document::from_svg(svg, "square", None).unwrap());
+        ed.doc.settings.set_hoop(Hoop::rect(91., 91.), None);
+        ed.plan().unwrap();
+        let outside = |ed: &Editor| ed.issues.iter().any(|i| i.shape.is_none() && i.level == checks::Level::Error);
+        assert!(!outside(&ed));
+        ed.edit(|d| {
+            d.settings.set_hoop(Hoop::new(91., 91., HoopShape::Round), Some("mighty-91x91"));
+            Ok(())
+        }).unwrap();
+        assert!(ed.dirty);
+        ed.plan().unwrap();
+        assert!(outside(&ed));
+        for (action, expected) in [(History::Undo, false), (History::Redo, true)] {
+            assert!(ed.step(action) && ed.dirty);
+            ed.plan().unwrap();
+            assert_eq!(outside(&ed), expected);
+        }
+    }
+
     /// However quick the last plan was, a slow one is never waited for here.
     #[test]
     fn a_plan_that_turns_out_slow_is_left_to_the_worker() {

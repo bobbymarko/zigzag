@@ -28,6 +28,17 @@ pub enum Geometry {
     },
 }
 
+impl Geometry {
+    /// Vertices of all rings or stroke centerlines, in design units.
+    pub fn points(&self) -> impl Iterator<Item = &P> {
+        let (rings, lines): (&[Polyline], &[(Polyline, bool)]) = match self {
+            Self::Fill { rings, .. } => (rings, &[]),
+            Self::Stroke { lines, .. } => (&[], lines),
+        };
+        rings.iter().chain(lines.iter().map(|(line, _)| line)).flatten()
+    }
+}
+
 /// Which paint of an SVG element a shape came from.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Part {
@@ -1771,12 +1782,7 @@ pub fn flatten_bez(path: &crate::bezier::BezPath) -> Vec<(Polyline, bool)> {
 pub fn shapes_bounds(shapes: &[Shape]) -> crate::geom::Bounds {
     let mut b = crate::geom::Bounds::empty();
     for s in shapes {
-        match &s.geometry {
-            Geometry::Fill { rings, .. } => rings.iter().flatten().for_each(|&p| b.add(p)),
-            Geometry::Stroke { lines, .. } => {
-                lines.iter().flat_map(|(l, _)| l).for_each(|&p| b.add(p))
-            }
-        }
+        s.geometry.points().for_each(|&p| b.add(p));
     }
     b
 }

@@ -219,17 +219,15 @@ fn row_status(row: &Row) -> (String, bool) {
 impl Studio {
     /// Open File › Export Sizes….
     pub fn open_sizes_window(&mut self) {
+        // Sizes are keyed by dimensions. The current hoop takes precedence
+        // over a rectangular menu entry of the same size.
+        let here = self.ed.doc.settings.hoop();
         let mut hoops: Vec<((f64, f64), String)> = self.hoop_menu()
             .into_iter()
-            // (A size to fill: a rectangle's.)
-            .filter(|(h, ..)| h.shape == zigzag::hoop::HoopShape::Rect)
+            .filter(|(h, ..)| h.shape == zigzag::hoop::HoopShape::Rect && !same_hoop(h.size(), here.size()))
             .map(|(h, name, _)| (h.size(), name))
             .collect();
-        // (The document's own, when it's none of those.)
-        let here = self.ed.doc.settings.hoop;
-        if !hoops.iter().any(|h| same_hoop(h.0, here)) {
-            hoops.insert(0, (here, crate::machines::hoop_name(here)));
-        }
+        hoops.push((here.size(), crate::machines::shaped_hoop_name(here)));
         hoops.sort_by(|a, b| (a.0.0 * a.0.1).total_cmp(&(b.0.0 * b.0.1)));
         let format = self
             .machine()
@@ -387,6 +385,7 @@ impl Studio {
         let row = |hoop: (f64, f64), fit: Option<&Fit>| {
             let mut r = json!({ "hoop": format_hoop(hoop) });
             if let Some(f) = fit {
+                r["hoop_shape"] = json!(f.hoop.shape.id());
                 r["design_mm"] = json!([(f.width_mm * 10.0).round() / 10.0, (f.height_mm * 10.0).round() / 10.0]);
                 r["scale"] = json!((f.scale * 1000.0).round() / 1000.0);
                 r["warnings"] = json!(f.warnings.iter().map(sizes::Warning::message).collect::<Vec<_>>());
@@ -514,6 +513,21 @@ mod tests {
         let _ = std::fs::remove_dir_all(&d);
         std::fs::create_dir_all(&d).unwrap();
         d
+    }
+
+    #[test]
+    fn a_round_current_hoop_replaces_the_same_size_square() {
+        let mut s = Studio::with_file(None, None);
+        patch(&mut s);
+        let hoop = zigzag::hoop::Hoop::new(100., 100., zigzag::hoop::HoopShape::Round);
+        s.ed.doc.settings.set_hoop(hoop, None);
+        s.open_sizes_window();
+        let w = s.sizes_window.as_ref().unwrap();
+        let mut matches = w.rows.iter().filter(|r| same_hoop(r.hoop, hoop.size()));
+        let row = matches.next().unwrap();
+        assert_eq!(row.name, crate::machines::shaped_hoop_name(hoop));
+        assert_eq!(row.fit.as_ref().unwrap().hoop, hoop);
+        assert!(matches.next().is_none());
     }
 
     #[test]

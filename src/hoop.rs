@@ -81,14 +81,22 @@ impl Hoop {
     /// after it, `130x130 round`, `83x83 r19`. A round one is as wide as
     /// it's high.
     pub fn parse(v: &str) -> Option<Hoop> {
-        let (size, shape) = match v.trim().split_once(char::is_whitespace) {
-            Some((size, shape)) if !shape.contains(['x', 'X', '×']) && !size.ends_with(['x', 'X', '×']) => {
-                (size, HoopShape::parse(shape.trim())?)
-            }
-            _ => (v.trim(), HoopShape::Rect),
+        Self::parse_with(v, |_| HoopShape::Rect)
+    }
+
+    /// A machine may know the shape of a size given without a suffix.
+    /// Spaces around the separator are part of the size in either case.
+    pub fn parse_with(v: &str, default: impl FnOnce((f64, f64)) -> HoopShape) -> Option<Hoop> {
+        let (w, rest) = v.trim().split_once(['x', 'X', '×'])?;
+        let mut rest = rest.split_whitespace();
+        let (w, h): (f64, f64) = (w.trim().parse().ok()?, rest.next()?.parse().ok()?);
+        let shape = match rest.next() {
+            Some(s) => HoopShape::parse(s)?,
+            None => default((w, h)),
         };
-        let (w, h) = size.split_once(['x', 'X', '×'])?;
-        let (w, h): (f64, f64) = (w.trim().parse().ok()?, h.trim().parse().ok()?);
+        if rest.next().is_some() {
+            return None;
+        }
         let sides = 10.0..=1000.0;
         (sides.contains(&w) && sides.contains(&h) && (shape != HoopShape::Round || w == h))
             .then_some(Hoop::new(w, h, shape))
@@ -288,6 +296,12 @@ mod tests {
         assert_eq!(Hoop::parse("130x180"), Some(Hoop::rect(130.0, 180.0)));
         assert_eq!(Hoop::parse("130 × 180"), Some(Hoop::rect(130.0, 180.0)));
         assert_eq!(Hoop::parse("100x100 round"), Some(ROUND));
+        for size in ["100x100", "100 x 100", "100 × 100", "100X 100", "100\t×\t100"] {
+            assert_eq!(Hoop::parse_with(size, |_| HoopShape::Round), Some(ROUND));
+            assert_eq!(Hoop::parse_with(&format!("{size} rect"), |_| HoopShape::Round), Some(Hoop::rect(100., 100.)));
+            assert_eq!(Hoop::parse(&format!("{size} round")), Some(ROUND));
+        }
+        assert!(Hoop::parse("100x100 round rect").is_none());
         assert_eq!(Hoop::parse("83x83 r18.5").unwrap().shape, HoopShape::Rounded { radius: 18.5 });
         for bad in ["100x120 round", "100x100 star", "100x100 r-3", "100x100 rNaN", "5x100", "100"] {
             assert_eq!(Hoop::parse(bad), None, "{bad}");

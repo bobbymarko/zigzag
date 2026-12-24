@@ -1223,7 +1223,7 @@ impl Studio {
         }
         // (Measured as the file checker does: a VP3's 0.001 mm positions
         // 100.04 mm apart sew 100.0 mm apart, and fit the 100 mm hoop.)
-        if let Some(hoop) = self.ws.hoop_for_size(zigzag::formats::size_on_grid_mm(b)) {
+        if let Some(hoop) = self.ws.hoop_for_file(zigzag::formats::size_on_grid_mm(b), &self.ed.doc.shapes) {
             self.ed.doc.settings.set_hoop(hoop, None);
             self.ed.stable.settings.set_hoop(hoop, None);
         }

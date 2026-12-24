@@ -1242,13 +1242,15 @@ impl Studio {
         // bounding box's empty corners.)
         let hoop = self.ed.doc.settings.hoop();
         let pts = self.ed.design.reach_in(&hoop);
-        if !hoop.holds(&pts, 0.0, false) {
+        // Centering can push an asymmetric design out of a curved field.
+        // Only require the centered placement when it will actually be used.
+        let outside_hoop = hoop.room_over(&pts) < -zigzag::hoop::SLACK;
+        if (self.machine.centered || outside_hoop) && !hoop.holds(&pts, 0.0, false) {
             return Some(tr("Too big for the hoop.").into());
         }
         let outside = |(w, h): (f64, f64)| {
             b.min.x < -w / 2.0 || b.max.x > w / 2.0 || b.min.y < -h / 2.0 || b.max.y > h / 2.0
         };
-        let outside_hoop = hoop.room_over(&pts) < -zigzag::hoop::SLACK;
         if !self.machine.centered
             && (outside_hoop || machine.is_some_and(outside))
         {
@@ -2707,6 +2709,25 @@ mod tests {
         h.state().machine.shared.lock().unwrap().link = Link::NotFound;
         h.run_steps(2);
         assert!(h.query_by_label("No Skitch found").is_some());
+    }
+
+    #[test]
+    fn a_triangle_can_fit_as_placed_but_not_centered() {
+        use zigzag::hoop::{Hoop, HoopShape};
+        let mut s = Studio::with_file(None, None);
+        let svg = r#"<svg xmlns="http://www.w3.org/2000/svg" width="100mm" height="100mm" viewBox="-50 -50 100 100" data-zigzag-hoop-origin="0 0">
+            <path id="triangle_manual" d="M0 45L-39 -22.5L39 -22.5Z" fill="none" stroke="red"/></svg>"#;
+        s.ed.doc = zigzag::document::Document::from_svg(svg, "triangle", None).unwrap();
+        s.ed.doc.settings.set_hoop(Hoop::new(100., 100., HoopShape::Round), None);
+        s.replan();
+        let hoop = s.ed.doc.settings.hoop();
+        let pts = s.ed.design.reach_in(&hoop);
+        assert!(hoop.room_over(&pts) > 4.9 && !hoop.holds(&pts, 0.0, false));
+        let machine = s.machine.snapshot();
+        s.machine.centered = false;
+        assert_eq!(s.send_problem(&machine), None);
+        s.machine.centered = true;
+        assert_eq!(s.send_problem(&machine).as_deref(), Some("Too big for the hoop."));
     }
 
     #[test]

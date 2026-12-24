@@ -1069,7 +1069,7 @@ impl Studio {
             ext,
             &self.ed.doc.settings.export_options(),
             |cmds| {
-                problem = self.too_big(sewn_bounds(cmds), field, 0.0, shown);
+                problem = self.too_big(Some(cmds), field, shown);
                 anyhow::ensure!(problem.is_none(), "too big");
                 Ok(())
             },
@@ -1077,15 +1077,18 @@ impl Studio {
         .map_err(|e| problem.take().unwrap_or_else(|| couldnt_write(shown, &e)))
     }
 
-    /// Why stitches this big can't be sewn, if they can't: past the
-    /// machine's `field` by more than `over` mm, or past the hoop.
+    /// Check the plan while editing, then the actual needle points before
+    /// sending. Only the plan gets half a grid step for rounding.
     fn too_big(
         &self,
-        b: zigzag::geom::Bounds,
+        cmds: Option<&[zigzag::formats::Cmd]>,
         field: Option<(f64, f64)>,
-        over: f64,
         shown: bool,
     ) -> Option<String> {
+        let (b, over) = match cmds {
+            Some(cmds) => (sewn_bounds(cmds), 0.0),
+            None => (self.design_bounds(), 0.05),
+        };
         // (A millionth of a mm of arithmetic isn't too big.)
         let past = |(w, h): (f64, f64), over: f64| {
             b.width() > (w + over) * 10.0 + 0.001 || b.height() > (h + over) * 10.0 + 0.001
@@ -1103,8 +1106,13 @@ impl Studio {
         // (Against the stitches in a round hoop, or one with rounded
         // corners: a round badge fits where its box's corners don't.)
         let hoop = self.ed.doc.settings.hoop();
-        let out = past(hoop.size(), 0.0)
-            || (hoop.shape != zigzag::hoop::HoopShape::Rect && !hoop.holds(&self.ed.design.reach_in(&hoop), 0.0, false));
+        let out = past(hoop.size(), 0.0) || (hoop.shape != zigzag::hoop::HoopShape::Rect && {
+            let pts = match cmds {
+                Some(cmds) => zigzag::formats::sewn_hull_mm(cmds),
+                None => self.ed.design.reach_in(&hoop),
+            };
+            !hoop.holds(&pts, 0.0, false)
+        });
         out.then(|| said!(shown, tr("Too big for the hoop."), "Too big for the hoop."))
     }
 
@@ -1150,7 +1158,7 @@ impl Studio {
         }
         let field = found.and_then(|f| f.info.field_mm);
         // (Half a step over the field may be an exact fit once rounded.)
-        self.too_big(self.design_bounds(), field, 0.05, shown)
+        self.too_big(None, field, shown)
     }
 
     /// Send to where's chosen, for agents (why not, in English).
@@ -4051,7 +4059,7 @@ mod tests {
         s.ed.doc.settings = settings;
         s.replan();
         let field = Some((100.0, 100.0));
-        assert_eq!(s.too_big(s.design_bounds(), field, 0.05, false), None);
+        assert_eq!(s.too_big(None, field, false), None);
         let e = s.wlan_file(field, false).unwrap_err();
         assert!(e.starts_with("Too big for this machine"), "{e}");
         // With room in the field, and in the hoop, it's written.
@@ -4063,6 +4071,23 @@ mod tests {
         s.ed.doc.settings.lock = Lock::new(LockStyle::None, 0.4, 3);
         assert!(s.wlan_file(field, false).is_ok());
         assert!(sim.received().is_empty());
+    }
+
+    #[test]
+    fn ties_can_cross_a_round_edge_inside_the_bounding_box() {
+        use zigzag::formats::{Lock, LockStyle};
+        use zigzag::hoop::{Hoop, HoopShape};
+        let svg = r#"<svg xmlns="http://www.w3.org/2000/svg" width="100mm" height="100mm" viewBox="-500 -500 1000 1000">
+          <path id="test_manual" fill="none" stroke="red" d="M353 353L360 340L0 0L-360 -340L-353 -353"/></svg>"#;
+        let mut s = Studio::with_file(None, None);
+        s.ed.doc = zigzag::document::Document::from_svg(svg, "ties", None).unwrap();
+        s.ed.doc.settings.set_hoop(Hoop::new(100.0, 100.0, HoopShape::Round), None);
+        s.ed.doc.settings.lock = Lock::new(LockStyle::Triangle, 2.0, 3);
+        s.replan();
+        assert_eq!(s.too_big(None, None, false), None);
+        assert_eq!(s.fitting_file("pes", None, false).unwrap_err(), "Too big for the hoop.");
+        s.ed.doc.settings.lock = Lock::new(LockStyle::None, 2.0, 3);
+        assert!(s.fitting_file("pes", None, false).is_ok());
     }
 
     /// A round badge fits a round hoop its box's corners don't: it's sent,

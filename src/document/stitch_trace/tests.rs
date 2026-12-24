@@ -885,6 +885,23 @@ fn file_of_runs(runs: &[(&str, Vec<P>)]) -> Document {
 const RED: &str = "#922323";
 
 #[test]
+fn comparison_does_not_hide_missing_stitches_under_a_later_source_run() {
+    let first = block((70.0, 230.0), (70.0, 230.0), 4.0, 0.0);
+    let later = block((50.0, 250.0), (50.0, 250.0), 4.0, 90.0);
+    let file = file_of_runs(&[(RED, first), (RED, later)]);
+    // Keep the first run in exactly the same place when the cover goes.
+    let mut alone = file.clone();
+    alone.shapes.truncate(1);
+    let small = file_of_runs(&[(RED, block((110.0, 190.0), (110.0, 190.0), 4.0, 0.0))]).plan();
+    let (apart, ..) = file.compare_runs(0..1, &small);
+    assert!(apart.bare > 0.5, "{apart:?}");
+    assert_eq!(apart.bare, alone.compare_runs(0..1, &small).0.bare);
+    let mut recolored = file.clone();
+    recolored.shapes[1].color = [0, 0, 255];
+    assert_eq!(apart.bare, recolored.compare_runs(0..1, &small).0.bare);
+}
+
+#[test]
 fn a_fill_sewn_in_sections_is_one_shape() {
     // Round a hole: over it, down one side, down the other, and under it.
     let raw = file_of_runs(&[

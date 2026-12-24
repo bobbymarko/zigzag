@@ -235,16 +235,17 @@ impl Document {
             .filter_map(|&u| self.index_of_uid(u))
             .filter(|&k| self.shapes[k].params.applique_tack().is_none())
             .collect();
-        if let Some((_, before)) = held_by_cover.split_last() {
-            for &k in before {
-                let p = &mut self.shapes[k].params;
-                if sewn == Sewn::EachPiece && p.stop != Some(true) {
-                    p.stop = Some(true);
-                    p.piece_stop = true;
-                } else if sewn == Sewn::Together && p.piece_stop {
-                    p.stop = None;
-                    p.piece_stop = false;
-                }
+        for (n, &k) in held_by_cover.iter().enumerate() {
+            let p = &mut self.shapes[k].params;
+            let pause = sewn == Sewn::EachPiece && n + 1 < held_by_cover.len();
+            if pause && p.stop != Some(true) {
+                p.stop = Some(true);
+                p.piece_stop = true;
+            } else if !pause && p.piece_stop {
+                // The last cover may have been followed by another piece
+                // before a deletion or reorder. Only remove our own stops.
+                p.stop = None;
+                p.piece_stop = false;
             }
         }
         for u in &order {
@@ -613,6 +614,23 @@ mod tests {
         let mut d = three(["", "_cover=e", "_cover=v"]);
         d.break_apart_applique(&[0, 1, 2], Sewn::Together).unwrap();
         assert_eq!(stops(&d), ["c_placement", "a_tack-down"]);
+    }
+
+    #[test]
+    fn deleting_the_last_piece_releases_the_new_last_covers_pause() {
+        for mode in [Sewn::EachPiece, Sewn::Together] {
+            let mut d = three(["_cover=e"; 3]);
+            d.break_apart_applique(&[0, 1, 2], Sewn::EachPiece).unwrap();
+            d.delete_many(&[2, 5]).unwrap();
+            assert!(d.shapes[3].params.piece_stop);
+            d.break_apart_applique(&[0, 1, 2, 3], mode).unwrap();
+            assert!(!d.shapes[3].params.piece_stop);
+            if mode == Sewn::Together {
+                assert_eq!(stops(&d), ["b_placement"]);
+            } else {
+                assert_eq!(stops(&d), ["b_placement", "a_cover"]);
+            }
+        }
     }
 
     #[test]

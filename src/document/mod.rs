@@ -468,6 +468,11 @@ impl Settings {
     /// but the swatch library, guides, hoop preset label and which issues
     /// are ignored.
     pub fn same_for_plan(&self, o: &Settings) -> bool {
+        // A preset is only a label when it doesn't change the sewing
+        // field. Undo and redo use this comparison to refresh the checks.
+        if self.hoop_preset != o.hoop_preset && self.hoop() != o.hoop() {
+            return false;
+        }
         if self.ignored == o.ignored
             && self.guides == o.guides
             && self.patterns == o.patterns

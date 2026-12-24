@@ -756,6 +756,12 @@ pub fn object_ranges(d: &Design, ext: &str, opt: &ExportOptions) -> Option<Vec<O
     Some(out)
 }
 
+/// The outline of the needle positions as written, in mm. Jumps and trims
+/// don't pierce the fabric. Locks and rounded intermediate stitches do.
+pub fn sewn_hull_mm(cmds: &[Cmd]) -> Vec<(f64, f64)> {
+    crate::hoop::hull(cmds.iter().filter(|c| c.op == Op::Stitch).map(|c| (c.x / 10.0, c.y / 10.0)).collect())
+}
+
 /// Bounds over every command position (pyembroidery's `pattern.bounds()`).
 pub fn stream_bounds(cmds: &[Cmd]) -> Bounds {
     let mut b = Bounds::empty();

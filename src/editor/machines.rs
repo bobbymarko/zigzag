@@ -510,8 +510,29 @@ impl Workspace {
     /// The hoop a design `size` mm opens in ([`hoop_to_fit`]): one of the
     /// app's machine's, or with none chosen, a standard one.
     pub fn hoop_for_size(&self, size: (f64, f64)) -> Option<Hoop> {
+        self.hoop_for_file(size, &[])
+    }
+
+    /// A newly opened machine file has manual stitch paths even before
+    /// planning. Only build their outline when a curved edge needs it.
+    pub fn hoop_for_file(&self, size: (f64, f64), shapes: &[crate::svg::Shape]) -> Option<Hoop> {
+        let outline = std::cell::OnceCell::new();
         match self.machines.current.as_deref().and_then(|id| self.machines.find(id)) {
-            Some(p) => profile::smallest_shaped_fitting(p.own_hoops(), size, false)
+            Some(p) => p.own_hoops()
+                .filter(|h| {
+                    if h.fits_size(size.0, size.1, false) {
+                        return true;
+                    }
+                    if h.shape == HoopShape::Rect || size.0 > h.w || size.1 > h.h || shapes.is_empty() {
+                        return false;
+                    }
+                    let pts = outline.get_or_init(|| {
+                        let points = shapes.iter().flat_map(|s| s.geometry.points());
+                        crate::hoop::hull(points.map(|p| (p.x.round() / 10.0, p.y.round() / 10.0)).collect())
+                    });
+                    !pts.is_empty() && h.holds(pts, 0.0, false)
+                })
+                .min_by(|a, b| (a.w * a.h).total_cmp(&(b.w * b.h)))
                 .or_else(|| hoop_to_fit(&p.hoops, size).map(|(w, h)| Hoop::rect(w, h))),
             None => {
                 let standard: Vec<(f64, f64)> = HOOPS.iter().map(|h| (h.2, h.3)).collect();

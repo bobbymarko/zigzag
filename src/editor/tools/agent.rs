@@ -4921,19 +4921,16 @@ impl Workspace {
         }
         if let Some(h) = args.get("hoop") {
             let id = h.as_str().ok_or("hoop must be a string")?;
-            let hoop = crate::hoop::Hoop::parse(id).ok_or(format!(
+            let hoop = crate::hoop::Hoop::parse_with(id, |size| {
+                s.machine.as_deref()
+                    .and_then(|m| self.machines.find(m))
+                    .and_then(|p| p.hoop_of(size))
+                    .map_or(crate::hoop::HoopShape::Rect, |h| h.shape)
+            }).ok_or(format!(
                 "hoop must be width by height in mm, each side 10 to 1000 (e.g. 150x220), and its shape after it if it isn't a rectangle (e.g. \"130x130 round\"); the standard hoops are {}",
                 HOOPS.iter().map(|h| h.0).collect::<Vec<_>>().join(", ")
             ))?;
             s.set_hoop(hoop, None);
-            // (A size alone, in a machine that has only a round one so big:
-            // that one.)
-            if !id.trim().contains(' ') {
-                s.hoop_shape = None;
-                if let Some(h) = s.machine.as_deref().and_then(|m| self.machines.find(m)).and_then(|p| p.hoop_of(s.hoop)) {
-                    s.set_hoop_shape(h.shape);
-                }
-            }
         }
         if let Some(v) = args.get("remove_overlaps") {
             s.remove_overlaps = v.as_bool().ok_or("remove_overlaps must be true or false")?;

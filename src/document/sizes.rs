@@ -16,6 +16,7 @@ use super::{Document, format_hoop};
 use crate::design::{Design, PlanCache};
 use crate::formats::{bundle, worksheet::WorksheetInfo};
 use crate::geom::{Bounds, P, affine_mul, scale_about, translation};
+use crate::hoop::{Hoop, HoopShape};
 use crate::params::Kind;
 use crate::svg::Geometry;
 use anyhow::{Result, anyhow, bail, ensure};
@@ -67,11 +68,22 @@ impl Warning {
 /// What a design will be at one hoop's size.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Fit {
+    pub hoop: Hoop,
     /// Of the design's own size (1 = as it is).
     pub scale: f64,
     pub width_mm: f64,
     pub height_mm: f64,
     pub warnings: Vec<Warning>,
+}
+
+impl Fit {
+    fn shape_label(&self) -> String {
+        match self.hoop.shape {
+            HoopShape::Rect => String::new(),
+            HoopShape::Rounded { radius } => format!(" rounded (R{radius} mm)"),
+            shape => format!(" {}", shape.id()),
+        }
+    }
 }
 
 /// What a design's sizes are worked out from: measured once, however many
@@ -82,19 +94,48 @@ pub struct Measure {
     /// whatever its size (a satin's width, when it's been set, is that many
     /// millimeters on a design twice as big too). A line's own width is in
     /// the bounds: it grows with the artwork.
-    parts: Vec<(Bounds, f64)>,
+    parts: Vec<MeasuredPart>,
+    /// The document's own size keeps its sewing field. Other entries are
+    /// rectangular sizes. Only a curved field needs the artwork's outline.
+    current: Hoop,
     letter_mm: Option<f64>,
     kept: usize,
 }
 
+#[derive(Clone, Debug)]
+struct MeasuredPart {
+    bounds: Bounds,
+    outline: Vec<(f64, f64)>,
+    growing: f64,
+    fixed: f64,
+}
+
 impl Measure {
+    fn hoop(&self, size: (f64, f64)) -> Hoop {
+        if crate::machine::profile::same_hoop(size, self.current.size()) {
+            self.current
+        } else {
+            Hoop::rect(size.0, size.1)
+        }
+    }
+
     /// The design in this hoop (mm), as big as it goes. `None` with
     /// nothing to sew, or a hoop with no room in it.
     pub fn fit(&self, hoop_mm: (f64, f64)) -> Option<Fit> {
+        let hoop = self.hoop(hoop_mm);
         let room = |mm: f64| (mm - 2.0 * MARGIN_MM) * 10.0;
         let fits = |scale: f64| {
             let b = self.extent(scale);
-            b.width() <= room(hoop_mm.0) && b.height() <= room(hoop_mm.1)
+            if b.width() > room(hoop.w) || b.height() > room(hoop.h) {
+                return false;
+            }
+            let center = b.center();
+            hoop.shape == HoopShape::Rect || self.parts.iter().all(|part| {
+                let margin = MARGIN_MM + (part.growing * scale + part.fixed) / 10.0;
+                part.outline.iter().all(|&(x, y)| {
+                    hoop.clearance((x * scale - center.x) / 10.0, (y * scale - center.y) / 10.0) >= margin
+                })
+            })
         };
         let whole = self.extent(1.0);
         // (A single point has no size to scale.)
@@ -114,21 +155,22 @@ impl Measure {
             let mid = (low + high) / 2.0;
             if fits(mid) { low = mid } else { high = mid }
         }
-        (low > 1e-6).then(|| self.at(low))
+        (low > 1e-6).then(|| self.at(low, hoop))
     }
 
     /// Where the design's stitches reach with its artwork at this scale
     /// (about the artwork's own origin).
     fn extent(&self, scale: f64) -> Bounds {
         let mut all = Bounds::empty();
-        for (b, reach) in &self.parts {
-            all.add(b.min * scale - P::new(*reach, *reach));
-            all.add(b.max * scale + P::new(*reach, *reach));
+        for part in &self.parts {
+            let reach = P::new(part.fixed, part.fixed);
+            all.add(part.bounds.min * scale - reach);
+            all.add(part.bounds.max * scale + reach);
         }
         all
     }
 
-    fn at(&self, scale: f64) -> Fit {
+    fn at(&self, scale: f64, hoop: Hoop) -> Fit {
         let mut warnings = Vec::new();
         if let Some(mm) = self.letter_mm.map(|l| l * scale).filter(|l| *l < LEGIBLE_MM - 0.05) {
             warnings.push(Warning::SmallLetters { mm });
@@ -138,6 +180,7 @@ impl Measure {
         }
         let b = self.extent(scale);
         Fit {
+            hoop,
             scale,
             width_mm: b.width() / 10.0,
             height_mm: b.height() / 10.0,
@@ -149,7 +192,8 @@ impl Measure {
 impl Document {
     /// See [`Measure`].
     pub fn measure_for_sizes(&self) -> Measure {
-        let mut parts: Vec<(Bounds, f64)> = Vec::new();
+        let current = self.settings.hoop();
+        let mut parts = std::collections::BTreeMap::new();
         let mut kept = std::collections::HashSet::new();
         for s in &self.shapes {
             if s.params.kind == Some(Kind::Skip) || s.params.hidden() {
@@ -171,15 +215,20 @@ impl Document {
                 Geometry::Fill { .. } => false,
             };
             let (own, held) = if grows { (reach, 0.0) } else { (0.0, reach) };
-            let at = match parts.iter().position(|(_, h)| (h - held).abs() < 1e-9) {
-                Some(i) => i,
-                None => {
-                    parts.push((Bounds::empty(), held));
-                    parts.len() - 1
-                }
-            };
-            parts[at].0.add(b.min - P::new(own, own));
-            parts[at].0.add(b.max + P::new(own, own));
+            // Group shapes that scale alike. For a rectangular hoop the
+            // growing reach is already included in the bounds.
+            let growing = if current.shape == HoopShape::Rect { 0.0 } else { own };
+            let part = parts.entry((growing.to_bits(), held.to_bits())).or_insert_with(|| MeasuredPart {
+                bounds: Bounds::empty(),
+                outline: Vec::new(),
+                growing,
+                fixed: held,
+            });
+            part.bounds.add(b.min - P::new(own, own));
+            part.bounds.add(b.max + P::new(own, own));
+            if current.shape != HoopShape::Rect {
+                part.outline.extend(s.geometry.points().map(|p| (p.x, p.y)));
+            }
             if s.stitches.is_some() || s.params.kind == Some(Kind::Manual) {
                 kept.insert(s.id.as_str());
             }
@@ -194,14 +243,20 @@ impl Document {
                 smallest_letter_mm(&parts)
             })
             .reduce(f64::min);
-        Measure { parts, letter_mm, kept: kept.len() }
+        let parts = parts.into_values().map(|mut part| {
+            part.outline = crate::hoop::hull(part.outline);
+            part
+        }).collect();
+        Measure { parts, current, letter_mm, kept: kept.len() }
     }
 
     /// A copy of this document scaled by `scale` and centered in a hoop of
     /// this size.
-    fn at_scale(&self, m: &Measure, scale: f64, hoop_mm: (f64, f64)) -> Result<Document> {
+    fn at_scale(&self, m: &Measure, scale: f64, hoop: Hoop) -> Result<Document> {
         let mut doc = self.clone();
-        doc.settings.set_hoop(crate::hoop::Hoop::rect(hoop_mm.0, hoop_mm.1), None);
+        if hoop != m.current {
+            doc.settings.set_hoop(hoop, None);
+        }
         let all: Vec<usize> = (0..doc.shapes.len()).collect();
         let to = affine_mul(
             translation(P::default() - m.extent(scale).center()),
@@ -215,19 +270,36 @@ impl Document {
     /// Where they'd reach past the hoop's sewing field it's made a little
     /// smaller.
     pub fn at_hoop(&self, hoop_mm: (f64, f64), cache: &mut PlanCache) -> Result<(Document, Design, Fit)> {
-        let m = self.measure_for_sizes();
-        let mut scale = m
+        self.at_measured_hoop(&self.measure_for_sizes(), hoop_mm, cache)
+    }
+
+    fn at_measured_hoop(&self, m: &Measure, hoop_mm: (f64, f64), cache: &mut PlanCache) -> Result<(Document, Design, Fit)> {
+        let fit = m
             .fit(hoop_mm)
-            .ok_or_else(|| anyhow!("there's nothing to fit in the hoop"))?
-            .scale;
+            .ok_or_else(|| anyhow!("there's nothing to fit in the hoop"))?;
+        let hoop = fit.hoop;
+        let mut scale = fit.scale;
         for left in (0..PLANS).rev() {
-            let doc = self.at_scale(&m, scale, hoop_mm)?;
+            let doc = self.at_scale(m, scale, hoop)?;
             let design = crate::design::plan_cached(&doc.name, &doc.shapes, &doc.plan_options(), cache);
             let b = design.bounds();
             ensure!(!design.blocks.is_empty() && !b.is_empty(), "nothing to sew");
-            let past = (b.max.x.max(-b.min.x) / (hoop_mm.0 * 5.0)).max(b.max.y.max(-b.min.y) / (hoop_mm.1 * 5.0));
+            let past = if hoop.shape == HoopShape::Rect {
+                (b.max.x.max(-b.min.x) / (hoop.w * 5.0)).max(b.max.y.max(-b.min.y) / (hoop.h * 5.0))
+            } else {
+                // Check both the plan in place and the written stitches, including
+                // locks. A format may split a long stitch anywhere along it, then
+                // round each coordinate by at most 0.05 mm. Leave room for that.
+                use crate::formats::{StreamOptions, commands, sewn_hull_mm};
+                let stream = StreamOptions::new(&doc.settings.export_options(), f64::INFINITY);
+                let written = sewn_hull_mm(&commands(&design, &stream));
+                let plan_room = hoop.room_over(&design.reach_in(&hoop));
+                let file_room = hoop.room_over(&written).min(hoop.room_over(&crate::hoop::centred(&written)));
+                let room = plan_room.min(file_room - 0.08);
+                1.0 - room / (hoop.w.min(hoop.h) / 2.0)
+            };
             if past <= 1.0 {
-                let mut fit = m.at(scale);
+                let mut fit = m.at(scale, hoop);
                 (fit.width_mm, fit.height_mm) = (b.width() / 10.0, b.height() / 10.0);
                 return Ok((doc, design, fit));
             }
@@ -307,12 +379,14 @@ pub fn make_sizes(
     done: &(dyn Fn(usize, &Outcome) + Sync),
 ) -> Vec<Option<Outcome>> {
     let opts = doc.settings.export_options();
+    let measure = std::sync::OnceLock::new();
     let one = |i: usize, cache: &mut PlanCache| -> Outcome {
         let hoop_mm = hoops[i];
         let mut out = Outcome { hoop_mm, stitches: 0, colors: 0, fit: None, files: Vec::new(), error: None };
         let r = crate::design::caught(|| -> Result<()> {
-            let (sized, design, fit) = doc.at_hoop(hoop_mm, cache)?;
-            out.fit = Some(fit);
+            let m = measure.get_or_init(|| doc.measure_for_sizes());
+            let (sized, design, fit) = doc.at_measured_hoop(m, hoop_mm, cache)?;
+            let fit = out.fit.insert(fit);
             out.stitches = design.stitch_count();
             out.colors = design.blocks.len();
             let stem = size_stem(&doc.name, hoop_mm);
@@ -322,9 +396,10 @@ pub fn make_sizes(
                 .map(|info| {
                     let mut info = info.clone();
                     let size = format!(
-                        "{} × {} mm",
+                        "{} × {} mm{}",
                         crate::params::fmt_num(hoop_mm.0),
-                        crate::params::fmt_num(hoop_mm.1)
+                        crate::params::fmt_num(hoop_mm.1),
+                        fit.shape_label()
                     );
                     info.hoop = Some((size, hoop_mm.0, hoop_mm.1));
                     info.names = sized.object_names();
@@ -421,7 +496,8 @@ fn readme(name: &str, made: &[Outcome]) -> String {
     let rows: Vec<[String; 4]> = made
         .iter()
         .map(|o| {
-            let hoop = format!("{} mm hoop", format_hoop(o.hoop_mm).replace('x', " x "));
+            let shape = o.fit.as_ref().map(Fit::shape_label).unwrap_or_default();
+            let hoop = format!("{} mm{shape} hoop", format_hoop(o.hoop_mm).replace('x', " x "));
             let size = o.fit.as_ref().map_or(String::new(), |f| format!("{:.0} x {:.0} mm", f.width_mm, f.height_mm));
             let first = o.files.first().map_or("", |f| f.0.as_str());
             let file = first.split_once('/').map_or(first.to_string(), |(folder, _)| format!("{folder}/"));
@@ -472,6 +548,30 @@ mod tests {
         make_sizes(d, &HOOPS, batch, &AtomicBool::new(false), &|_, _| {}).into_iter().flatten().collect()
     }
 
+    #[test]
+    fn the_current_size_keeps_its_round_field_in_preview_and_export() {
+        let hoop = Hoop::new(90.0, 90.0, HoopShape::Round);
+        for (body, width) in [
+            ("<rect x='30' y='30' width='20' height='20'/>", 86.0 / 2.0_f64.sqrt()),
+            ("<circle cx='40' cy='40' r='10'/>", 86.0),
+        ] {
+            let mut d = doc(body);
+            d.settings.set_hoop(hoop, None);
+            let measure = d.measure_for_sizes();
+            let preview = measure.fit(hoop.size()).unwrap();
+            assert!((preview.width_mm - width).abs() < 0.1, "{preview:?}");
+            assert_eq!(measure.fit((100., 100.)).unwrap().hoop, Hoop::rect(100., 100.));
+            let (sized, design, fit) = d.at_hoop(hoop.size(), &mut PlanCache::default()).unwrap();
+            assert_eq!(sized.settings.hoop(), hoop);
+            assert!((fit.width_mm - width).abs() < 1.0, "{fit:?}");
+            assert!(hoop.room_over(&design.reach_in(&hoop)) >= 0.0);
+            crate::formats::write_format_checked(&design, "pes", &sized.settings.export_options(), |cmds| {
+                assert!(hoop.holds(&crate::formats::sewn_hull_mm(cmds), 0.0, false));
+                Ok(())
+            }).unwrap();
+        }
+    }
+
     /// Every size fills its hoop to the margin, and none goes past it.
     #[test]
     fn each_size_fills_its_hoop() {
@@ -519,7 +619,13 @@ mod tests {
     #[test]
     fn letters_too_small_and_stitches_of_their_own_are_said() {
         let m = Measure {
-            parts: vec![(Bounds { min: P::new(-500.0, -500.0), max: P::new(500.0, 500.0) }, 0.0)],
+            current: Hoop::rect(100., 100.),
+            parts: vec![MeasuredPart {
+                bounds: Bounds { min: P::new(-500.0, -500.0), max: P::new(500.0, 500.0) },
+                outline: Vec::new(),
+                growing: 0.0,
+                fixed: 0.0,
+            }],
             letter_mm: Some(8.0),
             kept: 2,
         };
@@ -612,8 +718,11 @@ mod tests {
 
     #[test]
     fn the_readme_lists_each_size() {
-        let out = made(&patch(), &Batch { format: Some("pes".into()), worksheet: None });
+        let mut d = patch();
+        d.settings.set_hoop(Hoop::new(100., 100., HoopShape::Round), None);
+        let out = made(&d, &Batch { format: Some("pes".into()), worksheet: None });
         let text = readme("Rose Bud", &out);
+        assert!(text.contains("100 x 100 mm round hoop"), "{text}");
         for o in &out {
             let row = text.lines().find(|l| l.contains(&o.files[0].0)).expect("a row for it");
             assert!(row.contains(&format!("{} stitches", o.stitches)), "{row}");

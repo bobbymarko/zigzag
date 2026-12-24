@@ -959,6 +959,17 @@ mod tests {
         assert_eq!(open(None), (140.0, 200.0));
         // Too big for any of the machine's: its biggest.
         assert_eq!(open(Some("brother-5x7")), (130.0, 180.0));
+        // Same 82 mm box, different fit in the 90 mm round hoop.
+        for (outline, diameter) in [
+            (r#"<circle cx="50" cy="50" r="41"/>"#, 90.0),
+            (r#"<rect x="9" y="9" width="82" height="82"/>"#, 120.0),
+        ] {
+            let svg = format!(r#"<svg xmlns="http://www.w3.org/2000/svg" width="100mm" height="100mm" viewBox="0 0 100 100">
+                <g stroke="red" fill="none">{outline}</g></svg>"#);
+            let plan = zigzag::document::Document::from_svg(&svg, "frame", None).unwrap().plan();
+            std::fs::write(&path, zigzag::formats::write_format(&plan, "dst").unwrap()).unwrap();
+            assert_eq!(open(Some("bernina-e-16")), (diameter, diameter));
+        }
         let _ = std::fs::remove_dir_all(&dir);
     }
 
@@ -1317,6 +1328,13 @@ mod tests {
             let r = s.run_tool("set_document", &serde_json::json!({ "hoop": id }));
             assert!(!r.is_error, "{id}");
             assert_eq!(s.ed.doc.settings.hoop().shape.id(), shape, "{id}");
+        }
+        s.choose_machine(Some("bernina-e-16"));
+        for id in ["90x90", "90 x 90", "90 × 90", "90 x 90 round", "90x90 rect"] {
+            let r = s.run_tool("set_document", &serde_json::json!({ "hoop": id }));
+            assert!(!r.is_error, "{id}");
+            let shape = if id.ends_with("rect") { HoopShape::Rect } else { HoopShape::Round };
+            assert_eq!(s.ed.doc.settings.hoop().shape, shape, "{id}");
         }
         // A Mighty Hoop is the size its maker says, and on a Melco, Melco's.
         for (machine, size) in [("brother-pr1055x", (115.0, 115.0)), ("melco-summit", (111.0, 111.0))] {
