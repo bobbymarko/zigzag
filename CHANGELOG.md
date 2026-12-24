@@ -51,6 +51,7 @@
   They're copied into ZigZag's own fonts, so they keep working if the folder
   moves. The status line says how many were added and what couldn't be read,
   such as BX fonts made of shapes. Text you have selected keeps its font.
+- **Font Explorer**'s button, beside the font menu, is now a row of books.
 
 ### Satin
 

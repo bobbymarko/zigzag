@@ -86,6 +86,7 @@ pub enum Icon {
     SwatchList,
     /// A magnifying glass.
     Search,
+    /// Books on a shelf, the last one leaning.
     FontExplorer,
     /// A folder with a plus in it: files, or a folder of them, to add.
     FolderPlus,
@@ -742,6 +743,11 @@ pub fn draw(out: &mut Overlay, r: Rect, icon: Icon, c: Color32, pixels_per_point
             .collect();
         p.add(Shape::line(pts, s));
     };
+    // For icons laid out in whole screen pixels: the line's width, a part of
+    // the box, and a level line's height, in pixels.
+    let t = (w * ppp).round().max(1.0);
+    let whole = |v: f32| (v * side * ppp).round();
+    let level = |y: f32| on_pixel(at(0.0, y).y, w, ppp) * ppp;
     use std::f32::consts::PI;
     match icon {
         Icon::Select => {
@@ -1725,27 +1731,37 @@ pub fn draw(out: &mut Overlay, r: Rect, icon: Icon, c: Color32, pixels_per_point
             line(&[(0.64, 0.64), (0.92, 0.92)]);
         }
         Icon::FontExplorer => {
-            line(&[(0.06, 0.26), (0.06, 0.14), (0.55, 0.14), (0.55, 0.26)]);
-            line(&[(0.30, 0.14), (0.30, 0.86)]);
-            line(&[(0.17, 0.86), (0.43, 0.86)]);
-            for y in [0.42, 0.64, 0.86] {
-                line(&[(0.56, y), (0.94, y)]);
+            // Two books standing, a wall between them, and one leaning.
+            let (high, base) = (level(0.14) - t / 2.0, level(0.86) + t / 2.0);
+            let left = ((o.x + side / 2.0) * ppp - whole(0.975) / 2.0).round();
+            let to = |x: f32, y: f32| Pos2::new((left + x) / ppp, (high + y) / ppp);
+            let (thick, tall) = (whole(0.325), base - high);
+            for (x, y) in [(0.0, 0.0), (thick - t, whole(0.16))] {
+                // (Along the middle of the line, from its outer edge.)
+                let (x0, y0) = (x + t / 2.0, y + t / 2.0);
+                let (x1, y1) = (x + thick - t / 2.0, tall - t / 2.0);
+                p.add(Shape::closed_line(vec![to(x0, y0), to(x1, y0), to(x1, y1), to(x0, y1)], s));
             }
+            // (Filled, so that its ends are level with the others.)
+            let (x0, x1) = (whole(0.65), whole(0.975));
+            let across = t * (1.0 + ((x1 - x0 - t) / tall).powi(2)).sqrt();
+            p.add(Shape::convex_polygon(
+                vec![to(x0, 0.0), to(x0 + across, 0.0), to(x1, tall), to(x1 - across, tall)],
+                c,
+                Stroke::NONE,
+            ));
         }
         Icon::FolderPlus => {
             // Laid out in whole screen pixels: at this size a plus whose
             // ends fall between them is soft, and one a pixel off center
             // shows. So its sides, and the space it's in, are all odd or
             // all even, as the line's width is.
-            let t = (w * ppp).round().max(1.0);
-            let whole = |v: f32| (v * side * ppp).round();
             let as_line = |v: f32| ((v * side * ppp - t) / 2.0).round().max(0.0) * 2.0 + t;
-            // It stands as high as Font Explorer's letter, which it's
+            // It stands as high as Font Explorer's books, which it's
             // beside, and on the same line.
-            let level = |y: f32| on_pixel(at(0.0, y).y, w, ppp) * ppp;
             let (high, base) = (level(0.14) - t / 2.0, level(0.86) + t / 2.0);
             // The part the plus is in, and the tab above it. (At 1x those
-            // are a pixel more than the letter's height: the tab's higher.)
+            // are a pixel more than the books' height: the tab's higher.)
             let (wide, tall) = (as_line(1.0), as_line(0.66));
             let tab = (base - high - tall).round().max(t + 1.0);
             let left = ((o.x + side / 2.0) * ppp - wide / 2.0).round();
