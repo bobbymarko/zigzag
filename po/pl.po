@@ -6989,26 +6989,6 @@ msgid "How far the fabric reaches past the design"
 msgstr "Jak daleko tkanina wystaje poza projekt"
 
 #: src/studio/dock.rs
-msgid "Steps"
-msgstr "Kroki"
-
-#: src/studio/dock.rs src/studio/widgets.rs
-msgid "Appliqué material"
-msgstr "Tkanina aplikacji"
-
-#: src/studio/dock.rs
-msgid "First sews the outline on the appliqué fabric, then stops: take the fabric out and cut the piece on that line, so it fits the placement line."
-msgstr "Najpierw haftuje obrys na tkaninie aplikacji i się zatrzymuje: wyjmij tkaninę i wytnij kawałek po tej linii, by pasował do linii umieszczenia."
-
-#: src/studio/dock.rs
-msgid "Placement line twice"
-msgstr "Linia umieszczenia dwa razy"
-
-#: src/studio/dock.rs
-msgid "Sews the placement line there and back, so it's easier to see."
-msgstr "Haftuje linię umieszczenia tam i z powrotem, by była lepiej widoczna."
-
-#: src/studio/dock.rs
 msgid "Cover stitch"
 msgstr "Ścieg pokrycia"
 
@@ -7024,14 +7004,6 @@ msgstr "Ścieg V"
 msgid "The stitch over the fabric's raw edge. Satin: a dense column. E stitch and V stitch: a line along the edge with prongs into the piece, which hold it down themselves, so there is no tack-down."
 msgstr "Ścieg na surowej krawędzi tkaniny. Satyna: gęsta kolumna. Ścieg E i ścieg V: linia wzdłuż krawędzi z ząbkami w głąb kawałka, które same go przytrzymują, więc bez przyszycia."
 
-#: src/studio/dock.rs src/studio/widgets.rs
-msgid "Tack-down"
-msgstr "Przyszycie"
-
-#: src/studio/dock.rs
-msgid "What holds the piece down before you trim it, with a stop after it. Run is sewn a little inside the edge so it always catches the piece. Off: cut the piece to shape before you lay it down."
-msgstr "To, co trzyma kawałek, zanim go przytniesz, z zatrzymaniem po nim. Ścieg prosty jest haftowany trochę wewnątrz krawędzi, by zawsze chwycił kawałek. Wył.: wytnij kawałek na kształt, zanim go położysz."
-
 #: src/studio/dock.rs
 msgid "Reach"
 msgstr "Zasięg"
@@ -7043,10 +7015,6 @@ msgstr "Jak daleko ząbki sięgają w głąb kawałka"
 #: src/studio/dock.rs
 msgid "How far apart the prongs are along the edge"
 msgstr "Odstęp między ząbkami wzdłuż krawędzi"
-
-#: src/studio/dock.rs src/studio/widgets.rs
-msgid "Cover"
-msgstr "Pokrycie"
 
 #: src/studio/dock.rs
 msgid "Satin cover width"
@@ -7063,6 +7031,38 @@ msgstr "Podkład"
 #: src/studio/dock.rs
 msgid "Under the cover"
 msgstr "Pod pokryciem"
+
+#: src/studio/dock.rs src/studio/widgets.rs
+msgid "Tack-down"
+msgstr "Przyszycie"
+
+#: src/studio/dock.rs
+msgid "What holds the piece down before you trim it, with a stop after it. Run is sewn a little inside the edge so it always catches the piece. Off: cut the piece to shape before you lay it down."
+msgstr "To, co trzyma kawałek, zanim go przytniesz, z zatrzymaniem po nim. Ścieg prosty jest haftowany trochę wewnątrz krawędzi, by zawsze chwycił kawałek. Wył.: wytnij kawałek na kształt, zanim go położysz."
+
+#: src/studio/dock.rs src/studio/widgets.rs
+msgid "Placement line"
+msgstr "Linia umieszczenia"
+
+#: src/studio/dock.rs
+msgid "Sew twice"
+msgstr "Haftuj dwa razy"
+
+#: src/studio/dock.rs
+msgid "Sews the placement line there and back, so it's easier to see."
+msgstr "Haftuje linię umieszczenia tam i z powrotem, by była lepiej widoczna."
+
+#: src/studio/dock.rs src/studio/widgets.rs
+msgid "Cutting guide"
+msgstr "Linia cięcia"
+
+#: src/studio/dock.rs
+msgid "Sew on the appliqué fabric first"
+msgstr "Najpierw na tkaninie aplikacji"
+
+#: src/studio/dock.rs
+msgid "First sews the outline on the appliqué fabric, then stops: take the fabric out and cut the piece on that line, so it fits the placement line."
+msgstr "Najpierw haftuje obrys na tkaninie aplikacji i się zatrzymuje: wyjmij tkaninę i wytnij kawałek po tej linii, by pasował do linii umieszczenia."
 
 #: src/studio/dock.rs
 msgid "How close the wandering line comes to itself"
@@ -13602,8 +13602,8 @@ msgid "Multiple"
 msgstr "Różne"
 
 #: src/studio/widgets.rs
-msgid "Placement line"
-msgstr "Linia umieszczenia"
+msgid "Cover"
+msgstr "Pokrycie"
 
 #: src/studio/widgets.rs
 msgid "Rows of stitches covering an area wider than ~{width}."

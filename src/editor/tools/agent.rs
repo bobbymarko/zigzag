@@ -1345,7 +1345,7 @@ impl Workspace {
                     None => {
                         let mut steps = Vec::new();
                         if p.applique_material == Some(true) {
-                            steps.extend(["appliqué material outline", "stop: cut the piece out"]);
+                            steps.extend(["cutting guide on the appliqué fabric", "stop: cut the piece out"]);
                         }
                         if p.applique_place_twice == Some(true) {
                             steps.push("placement line, sewn twice");
@@ -1366,7 +1366,7 @@ impl Workspace {
                     // (Broken apart: this object sews one step alone.)
                     Some(st) => {
                         let what = match st {
-                            crate::params::AppliqueStep::Material => "appliqué material",
+                            crate::params::AppliqueStep::Material => "cutting guide",
                             crate::params::AppliqueStep::Placement => "placement line",
                             crate::params::AppliqueStep::TackDown => "tack-down",
                             crate::params::AppliqueStep::Cover => "cover",

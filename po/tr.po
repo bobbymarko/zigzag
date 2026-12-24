@@ -6899,26 +6899,6 @@ msgid "How far the fabric reaches past the design"
 msgstr "Kumaşın tasarımın ne kadar dışına taştığı"
 
 #: src/studio/dock.rs
-msgid "Steps"
-msgstr "Adımlar"
-
-#: src/studio/dock.rs src/studio/widgets.rs
-msgid "Appliqué material"
-msgstr "Aplike kumaşı"
-
-#: src/studio/dock.rs
-msgid "First sews the outline on the appliqué fabric, then stops: take the fabric out and cut the piece on that line, so it fits the placement line."
-msgstr "Önce aplike kumaşının üzerine dış çizgiyi diker, sonra durur: kumaşı çıkarın ve parçayı o çizgiden kesin, böylece yerleştirme çizgisine tam oturur."
-
-#: src/studio/dock.rs
-msgid "Placement line twice"
-msgstr "Yerleştirme çizgisi iki kez"
-
-#: src/studio/dock.rs
-msgid "Sews the placement line there and back, so it's easier to see."
-msgstr "Yerleştirme çizgisini gidip gelerek diker, böylece daha kolay görülür."
-
-#: src/studio/dock.rs
 msgid "Cover stitch"
 msgstr "Kaplama dikişi"
 
@@ -6934,14 +6914,6 @@ msgstr "V dikişi"
 msgid "The stitch over the fabric's raw edge. Satin: a dense column. E stitch and V stitch: a line along the edge with prongs into the piece, which hold it down themselves, so there is no tack-down."
 msgstr "Kumaşın ham kenarı üzerindeki dikiş. Saten: sık bir sütun. E dikişi ve V dikişi: kenar boyunca parçanın içine uzanan dişleri olan bir çizgi; parçayı kendileri tutar, bu yüzden tutturma yoktur."
 
-#: src/studio/dock.rs src/studio/widgets.rs
-msgid "Tack-down"
-msgstr "Tutturma"
-
-#: src/studio/dock.rs
-msgid "What holds the piece down before you trim it, with a stop after it. Run is sewn a little inside the edge so it always catches the piece. Off: cut the piece to shape before you lay it down."
-msgstr "Parçayı kesip düzeltmeden önce tutan dikiş, ardından bir duruş. Düz Dikiş, parçayı hep yakalaması için kenarın biraz içinden dikilir. Kapalı: parçayı yerleştirmeden önce şekline göre kesin."
-
 #: src/studio/dock.rs
 msgid "Reach"
 msgstr "Erişim"
@@ -6953,10 +6925,6 @@ msgstr "Dişlerin parçanın içine ne kadar uzandığı"
 #: src/studio/dock.rs
 msgid "How far apart the prongs are along the edge"
 msgstr "Dişlerin kenar boyunca aralığı"
-
-#: src/studio/dock.rs src/studio/widgets.rs
-msgid "Cover"
-msgstr "Kaplama"
 
 #: src/studio/dock.rs
 msgid "Satin cover width"
@@ -6973,6 +6941,38 @@ msgstr "Alt dikiş"
 #: src/studio/dock.rs
 msgid "Under the cover"
 msgstr "Kaplamanın altında"
+
+#: src/studio/dock.rs src/studio/widgets.rs
+msgid "Tack-down"
+msgstr "Tutturma"
+
+#: src/studio/dock.rs
+msgid "What holds the piece down before you trim it, with a stop after it. Run is sewn a little inside the edge so it always catches the piece. Off: cut the piece to shape before you lay it down."
+msgstr "Parçayı kesip düzeltmeden önce tutan dikiş, ardından bir duruş. Düz Dikiş, parçayı hep yakalaması için kenarın biraz içinden dikilir. Kapalı: parçayı yerleştirmeden önce şekline göre kesin."
+
+#: src/studio/dock.rs src/studio/widgets.rs
+msgid "Placement line"
+msgstr "Yerleştirme çizgisi"
+
+#: src/studio/dock.rs
+msgid "Sew twice"
+msgstr "İki kez dik"
+
+#: src/studio/dock.rs
+msgid "Sews the placement line there and back, so it's easier to see."
+msgstr "Yerleştirme çizgisini gidip gelerek diker, böylece daha kolay görülür."
+
+#: src/studio/dock.rs src/studio/widgets.rs
+msgid "Cutting guide"
+msgstr "Kesim çizgisi"
+
+#: src/studio/dock.rs
+msgid "Sew on the appliqué fabric first"
+msgstr "Önce aplike kumaşına dik"
+
+#: src/studio/dock.rs
+msgid "First sews the outline on the appliqué fabric, then stops: take the fabric out and cut the piece on that line, so it fits the placement line."
+msgstr "Önce aplike kumaşının üzerine dış çizgiyi diker, sonra durur: kumaşı çıkarın ve parçayı o çizgiden kesin, böylece yerleştirme çizgisine tam oturur."
 
 #: src/studio/dock.rs
 msgid "How close the wandering line comes to itself"
@@ -13450,8 +13450,8 @@ msgid "Multiple"
 msgstr "Birden çok"
 
 #: src/studio/widgets.rs
-msgid "Placement line"
-msgstr "Yerleştirme çizgisi"
+msgid "Cover"
+msgstr "Kaplama"
 
 #: src/studio/widgets.rs
 msgid "Rows of stitches covering an area wider than ~{width}."

@@ -1281,6 +1281,12 @@ mod fits {
                 s.prefs.advanced = true;
                 s.select_index(Some(0));
             }),
+            ("an appliqué selected (Stitch)", |s| {
+                let svg = r##"<svg xmlns="http://www.w3.org/2000/svg" width="60mm" height="30mm" viewBox="0 0 60 30"><rect id="leaf_applique" width="20" height="20" fill="#336699"/></svg>"##;
+                s.set_document(zigzag::document::Document::from_svg(svg, "applique", None).unwrap());
+                s.prefs.advanced = true;
+                s.select_index(Some(0));
+            }),
             ("Issues", |s| {
                 design(s, "badge.svg");
                 s.open_issues = true;

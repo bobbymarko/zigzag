@@ -6809,26 +6809,6 @@ msgid "How far the fabric reaches past the design"
 msgstr "원단이 디자인 밖으로 나오는 정도"
 
 #: src/studio/dock.rs
-msgid "Steps"
-msgstr "단계"
-
-#: src/studio/dock.rs src/studio/widgets.rs
-msgid "Appliqué material"
-msgstr "아플리케 원단"
-
-#: src/studio/dock.rs
-msgid "First sews the outline on the appliqué fabric, then stops: take the fabric out and cut the piece on that line, so it fits the placement line."
-msgstr "먼저 아플리케 원단에 윤곽선을 박고 멈춥니다: 원단을 꺼내 그 선을 따라 조각을 오리면 배치선에 꼭 맞습니다."
-
-#: src/studio/dock.rs
-msgid "Placement line twice"
-msgstr "배치선 두 번"
-
-#: src/studio/dock.rs
-msgid "Sews the placement line there and back, so it's easier to see."
-msgstr "배치선을 왕복으로 박아 더 잘 보이게 합니다."
-
-#: src/studio/dock.rs
 msgid "Cover stitch"
 msgstr "덮개 스티치"
 
@@ -6844,14 +6824,6 @@ msgstr "V 스티치"
 msgid "The stitch over the fabric's raw edge. Satin: a dense column. E stitch and V stitch: a line along the edge with prongs into the piece, which hold it down themselves, so there is no tack-down."
 msgstr "원단의 잘린 가장자리를 덮는 스티치. 새틴: 촘촘한 기둥. E 스티치와 V 스티치: 가장자리를 따라가는 선과 조각 안쪽으로 들어가는 갈래로, 스스로 조각을 고정하므로 고정 스티치가 없습니다."
 
-#: src/studio/dock.rs src/studio/widgets.rs
-msgid "Tack-down"
-msgstr "고정 스티치"
-
-#: src/studio/dock.rs
-msgid "What holds the piece down before you trim it, with a stop after it. Run is sewn a little inside the edge so it always catches the piece. Off: cut the piece to shape before you lay it down."
-msgstr "다듬기 전에 조각을 고정하는 스티치로, 뒤에 정지가 있습니다. 런은 가장자리보다 조금 안쪽에 박아 항상 조각을 잡습니다. 끔: 올리기 전에 조각을 모양대로 자르세요."
-
 #: src/studio/dock.rs
 msgid "Reach"
 msgstr "깊이"
@@ -6863,10 +6835,6 @@ msgstr "갈래가 조각 안쪽으로 들어가는 길이"
 #: src/studio/dock.rs
 msgid "How far apart the prongs are along the edge"
 msgstr "가장자리를 따라 갈래 사이의 간격"
-
-#: src/studio/dock.rs src/studio/widgets.rs
-msgid "Cover"
-msgstr "덮개"
 
 #: src/studio/dock.rs
 msgid "Satin cover width"
@@ -6883,6 +6851,38 @@ msgstr "언더레이"
 #: src/studio/dock.rs
 msgid "Under the cover"
 msgstr "덮개 아래"
+
+#: src/studio/dock.rs src/studio/widgets.rs
+msgid "Tack-down"
+msgstr "고정 스티치"
+
+#: src/studio/dock.rs
+msgid "What holds the piece down before you trim it, with a stop after it. Run is sewn a little inside the edge so it always catches the piece. Off: cut the piece to shape before you lay it down."
+msgstr "다듬기 전에 조각을 고정하는 스티치로, 뒤에 정지가 있습니다. 런은 가장자리보다 조금 안쪽에 박아 항상 조각을 잡습니다. 끔: 올리기 전에 조각을 모양대로 자르세요."
+
+#: src/studio/dock.rs src/studio/widgets.rs
+msgid "Placement line"
+msgstr "배치선"
+
+#: src/studio/dock.rs
+msgid "Sew twice"
+msgstr "두 번 박기"
+
+#: src/studio/dock.rs
+msgid "Sews the placement line there and back, so it's easier to see."
+msgstr "배치선을 왕복으로 박아 더 잘 보이게 합니다."
+
+#: src/studio/dock.rs src/studio/widgets.rs
+msgid "Cutting guide"
+msgstr "재단선"
+
+#: src/studio/dock.rs
+msgid "Sew on the appliqué fabric first"
+msgstr "아플리케 원단에 먼저 박기"
+
+#: src/studio/dock.rs
+msgid "First sews the outline on the appliqué fabric, then stops: take the fabric out and cut the piece on that line, so it fits the placement line."
+msgstr "먼저 아플리케 원단에 윤곽선을 박고 멈춥니다: 원단을 꺼내 그 선을 따라 조각을 오리면 배치선에 꼭 맞습니다."
 
 #: src/studio/dock.rs
 msgid "How close the wandering line comes to itself"
@@ -13298,8 +13298,8 @@ msgid "Multiple"
 msgstr "여러 개"
 
 #: src/studio/widgets.rs
-msgid "Placement line"
-msgstr "배치선"
+msgid "Cover"
+msgstr "덮개"
 
 #: src/studio/widgets.rs
 msgid "Rows of stitches covering an area wider than ~{width}."

@@ -431,7 +431,7 @@ pub fn draw_step_icon(p: &egui::Painter, r: Rect, step: zigzag::params::Applique
 pub fn step_label(step: zigzag::params::AppliqueStep) -> &'static str {
     use zigzag::params::AppliqueStep;
     match step {
-        AppliqueStep::Material => tr("Appliqué material"),
+        AppliqueStep::Material => tr("Cutting guide"),
         AppliqueStep::Placement => tr("Placement line"),
         AppliqueStep::TackDown => tr("Tack-down"),
         AppliqueStep::Cover => tr("Cover"),

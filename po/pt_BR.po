@@ -6899,26 +6899,6 @@ msgid "How far the fabric reaches past the design"
 msgstr "Quanto o tecido passa do design"
 
 #: src/studio/dock.rs
-msgid "Steps"
-msgstr "Etapas"
-
-#: src/studio/dock.rs src/studio/widgets.rs
-msgid "Appliqué material"
-msgstr "Tecido da aplicação"
-
-#: src/studio/dock.rs
-msgid "First sews the outline on the appliqué fabric, then stops: take the fabric out and cut the piece on that line, so it fits the placement line."
-msgstr "Primeiro borda o contorno no tecido da aplicação e para: tire o tecido e recorte a peça nessa linha, para que ela encaixe na linha de posicionamento."
-
-#: src/studio/dock.rs
-msgid "Placement line twice"
-msgstr "Linha de posicionamento dupla"
-
-#: src/studio/dock.rs
-msgid "Sews the placement line there and back, so it's easier to see."
-msgstr "Borda a linha de posicionamento de ida e volta, para ficar mais fácil de ver."
-
-#: src/studio/dock.rs
 msgid "Cover stitch"
 msgstr "Ponto de cobertura"
 
@@ -6934,14 +6914,6 @@ msgstr "Ponto V"
 msgid "The stitch over the fabric's raw edge. Satin: a dense column. E stitch and V stitch: a line along the edge with prongs into the piece, which hold it down themselves, so there is no tack-down."
 msgstr "O ponto sobre a borda crua do tecido. Cetim: uma coluna densa. Ponto E e ponto V: uma linha ao longo da borda com dentes para dentro da peça, que a prendem sozinhos, então não há fixação."
 
-#: src/studio/dock.rs src/studio/widgets.rs
-msgid "Tack-down"
-msgstr "Fixação"
-
-#: src/studio/dock.rs
-msgid "What holds the piece down before you trim it, with a stop after it. Run is sewn a little inside the edge so it always catches the piece. Off: cut the piece to shape before you lay it down."
-msgstr "O que prende a peça antes de você aparar, com uma parada depois. O corrido é bordado um pouco para dentro da borda para sempre pegar a peça. Desativado: corte a peça no formato antes de colocá-la."
-
 #: src/studio/dock.rs
 msgid "Reach"
 msgstr "Alcance"
@@ -6953,10 +6925,6 @@ msgstr "Quanto os dentes entram na peça"
 #: src/studio/dock.rs
 msgid "How far apart the prongs are along the edge"
 msgstr "Distância entre os dentes ao longo da borda"
-
-#: src/studio/dock.rs src/studio/widgets.rs
-msgid "Cover"
-msgstr "Cobertura"
 
 #: src/studio/dock.rs
 msgid "Satin cover width"
@@ -6973,6 +6941,38 @@ msgstr "Reforço"
 #: src/studio/dock.rs
 msgid "Under the cover"
 msgstr "Sob a cobertura"
+
+#: src/studio/dock.rs src/studio/widgets.rs
+msgid "Tack-down"
+msgstr "Fixação"
+
+#: src/studio/dock.rs
+msgid "What holds the piece down before you trim it, with a stop after it. Run is sewn a little inside the edge so it always catches the piece. Off: cut the piece to shape before you lay it down."
+msgstr "O que prende a peça antes de você aparar, com uma parada depois. O corrido é bordado um pouco para dentro da borda para sempre pegar a peça. Desativado: corte a peça no formato antes de colocá-la."
+
+#: src/studio/dock.rs src/studio/widgets.rs
+msgid "Placement line"
+msgstr "Posicionamento"
+
+#: src/studio/dock.rs
+msgid "Sew twice"
+msgstr "Bordar duas vezes"
+
+#: src/studio/dock.rs
+msgid "Sews the placement line there and back, so it's easier to see."
+msgstr "Borda a linha de posicionamento de ida e volta, para ficar mais fácil de ver."
+
+#: src/studio/dock.rs src/studio/widgets.rs
+msgid "Cutting guide"
+msgstr "Guia de corte"
+
+#: src/studio/dock.rs
+msgid "Sew on the appliqué fabric first"
+msgstr "Primeiro no tecido da aplicação"
+
+#: src/studio/dock.rs
+msgid "First sews the outline on the appliqué fabric, then stops: take the fabric out and cut the piece on that line, so it fits the placement line."
+msgstr "Primeiro borda o contorno no tecido da aplicação e para: tire o tecido e recorte a peça nessa linha, para que ela encaixe na linha de posicionamento."
 
 #: src/studio/dock.rs
 msgid "How close the wandering line comes to itself"
@@ -13450,8 +13450,8 @@ msgid "Multiple"
 msgstr "Vários"
 
 #: src/studio/widgets.rs
-msgid "Placement line"
-msgstr "Linha de posicionamento"
+msgid "Cover"
+msgstr "Cobertura"
 
 #: src/studio/widgets.rs
 msgid "Rows of stitches covering an area wider than ~{width}."

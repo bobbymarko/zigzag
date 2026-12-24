@@ -6809,26 +6809,6 @@ msgid "How far the fabric reaches past the design"
 msgstr "Vải nhô ra ngoài mẫu bao xa"
 
 #: src/studio/dock.rs
-msgid "Steps"
-msgstr "Các bước"
-
-#: src/studio/dock.rs src/studio/widgets.rs
-msgid "Appliqué material"
-msgstr "Vải đắp"
-
-#: src/studio/dock.rs
-msgid "First sews the outline on the appliqué fabric, then stops: take the fabric out and cut the piece on that line, so it fits the placement line."
-msgstr "Trước tiên thêu đường viền trên vải đắp rồi dừng: lấy vải ra và cắt miếng vải theo đường đó để nó khớp với đường định vị."
-
-#: src/studio/dock.rs
-msgid "Placement line twice"
-msgstr "Đường định vị hai lần"
-
-#: src/studio/dock.rs
-msgid "Sews the placement line there and back, so it's easier to see."
-msgstr "Thêu đường định vị đi rồi về để dễ thấy hơn."
-
-#: src/studio/dock.rs
 msgid "Cover stitch"
 msgstr "Mũi viền phủ"
 
@@ -6844,14 +6824,6 @@ msgstr "Mũi V"
 msgid "The stitch over the fabric's raw edge. Satin: a dense column. E stitch and V stitch: a line along the edge with prongs into the piece, which hold it down themselves, so there is no tack-down."
 msgstr "Mũi thêu phủ mép vải thô. Satin: một cột dày. Mũi E và mũi V: một đường dọc mép với các răng đâm vào miếng vải, tự giữ miếng vải nên không cần đường chặn vải."
 
-#: src/studio/dock.rs src/studio/widgets.rs
-msgid "Tack-down"
-msgstr "Đường chặn vải"
-
-#: src/studio/dock.rs
-msgid "What holds the piece down before you trim it, with a stop after it. Run is sewn a little inside the edge so it always catches the piece. Off: cut the piece to shape before you lay it down."
-msgstr "Đường giữ miếng vải trước khi bạn cắt tỉa, có một điểm dừng sau đó. Mũi chạy được thêu hơi vào trong mép để luôn bắt được miếng vải. Tắt: cắt miếng vải đúng hình trước khi đặt xuống."
-
 #: src/studio/dock.rs
 msgid "Reach"
 msgstr "Độ vươn"
@@ -6863,10 +6835,6 @@ msgstr "Răng vươn vào miếng vải bao xa"
 #: src/studio/dock.rs
 msgid "How far apart the prongs are along the edge"
 msgstr "Khoảng cách giữa các răng dọc theo mép"
-
-#: src/studio/dock.rs src/studio/widgets.rs
-msgid "Cover"
-msgstr "Viền phủ"
 
 #: src/studio/dock.rs
 msgid "Satin cover width"
@@ -6883,6 +6851,38 @@ msgstr "Mũi lót"
 #: src/studio/dock.rs
 msgid "Under the cover"
 msgstr "Dưới viền phủ"
+
+#: src/studio/dock.rs src/studio/widgets.rs
+msgid "Tack-down"
+msgstr "Đường chặn vải"
+
+#: src/studio/dock.rs
+msgid "What holds the piece down before you trim it, with a stop after it. Run is sewn a little inside the edge so it always catches the piece. Off: cut the piece to shape before you lay it down."
+msgstr "Đường giữ miếng vải trước khi bạn cắt tỉa, có một điểm dừng sau đó. Mũi chạy được thêu hơi vào trong mép để luôn bắt được miếng vải. Tắt: cắt miếng vải đúng hình trước khi đặt xuống."
+
+#: src/studio/dock.rs src/studio/widgets.rs
+msgid "Placement line"
+msgstr "Đường định vị"
+
+#: src/studio/dock.rs
+msgid "Sew twice"
+msgstr "Thêu hai lần"
+
+#: src/studio/dock.rs
+msgid "Sews the placement line there and back, so it's easier to see."
+msgstr "Thêu đường định vị đi rồi về để dễ thấy hơn."
+
+#: src/studio/dock.rs src/studio/widgets.rs
+msgid "Cutting guide"
+msgstr "Đường cắt"
+
+#: src/studio/dock.rs
+msgid "Sew on the appliqué fabric first"
+msgstr "Thêu trên vải đắp trước"
+
+#: src/studio/dock.rs
+msgid "First sews the outline on the appliqué fabric, then stops: take the fabric out and cut the piece on that line, so it fits the placement line."
+msgstr "Trước tiên thêu đường viền trên vải đắp rồi dừng: lấy vải ra và cắt miếng vải theo đường đó để nó khớp với đường định vị."
 
 #: src/studio/dock.rs
 msgid "How close the wandering line comes to itself"
@@ -13298,8 +13298,8 @@ msgid "Multiple"
 msgstr "Nhiều kiểu"
 
 #: src/studio/widgets.rs
-msgid "Placement line"
-msgstr "Đường định vị"
+msgid "Cover"
+msgstr "Viền phủ"
 
 #: src/studio/widgets.rs
 msgid "Rows of stitches covering an area wider than ~{width}."

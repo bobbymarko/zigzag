@@ -6899,26 +6899,6 @@ msgid "How far the fabric reaches past the design"
 msgstr "Hoe ver de stof buiten het ontwerp uitsteekt"
 
 #: src/studio/dock.rs
-msgid "Steps"
-msgstr "Stappen"
-
-#: src/studio/dock.rs src/studio/widgets.rs
-msgid "Appliqué material"
-msgstr "Applicatiestof"
-
-#: src/studio/dock.rs
-msgid "First sews the outline on the appliqué fabric, then stops: take the fabric out and cut the piece on that line, so it fits the placement line."
-msgstr "Borduurt eerst de omtrek op de applicatiestof en stopt dan: haal de stof eruit en knip het stuk op die lijn uit, zodat het op de plaatsingslijn past."
-
-#: src/studio/dock.rs
-msgid "Placement line twice"
-msgstr "Plaatsingslijn twee keer"
-
-#: src/studio/dock.rs
-msgid "Sews the placement line there and back, so it's easier to see."
-msgstr "Borduurt de plaatsingslijn heen en terug, zodat je hem beter ziet."
-
-#: src/studio/dock.rs
 msgid "Cover stitch"
 msgstr "Dekrandsteek"
 
@@ -6934,14 +6914,6 @@ msgstr "V-steek"
 msgid "The stitch over the fabric's raw edge. Satin: a dense column. E stitch and V stitch: a line along the edge with prongs into the piece, which hold it down themselves, so there is no tack-down."
 msgstr "De steek over de rafelrand van de stof. Satijn: een dichte kolom. E-steek en V-steek: een lijn langs de rand met tanden in het stuk, die het zelf vastzetten, dus zonder vastzetsteek."
 
-#: src/studio/dock.rs src/studio/widgets.rs
-msgid "Tack-down"
-msgstr "Vastzetsteek"
-
-#: src/studio/dock.rs
-msgid "What holds the piece down before you trim it, with a stop after it. Run is sewn a little inside the edge so it always catches the piece. Off: cut the piece to shape before you lay it down."
-msgstr "Wat het stuk vastzet voordat je het bijknipt, met een stop erna. Rechte steek komt iets binnen de rand, zodat hij het stuk altijd raakt. Uit: knip het stuk op maat voordat je het neerlegt."
-
 #: src/studio/dock.rs
 msgid "Reach"
 msgstr "Reikwijdte"
@@ -6953,10 +6925,6 @@ msgstr "Hoe ver de tanden het stuk in reiken"
 #: src/studio/dock.rs
 msgid "How far apart the prongs are along the edge"
 msgstr "Hoe ver de tanden langs de rand uit elkaar staan"
-
-#: src/studio/dock.rs src/studio/widgets.rs
-msgid "Cover"
-msgstr "Dekking"
 
 #: src/studio/dock.rs
 msgid "Satin cover width"
@@ -6973,6 +6941,38 @@ msgstr "Onderlaag"
 #: src/studio/dock.rs
 msgid "Under the cover"
 msgstr "Onder de dekrand"
+
+#: src/studio/dock.rs src/studio/widgets.rs
+msgid "Tack-down"
+msgstr "Vastzetsteek"
+
+#: src/studio/dock.rs
+msgid "What holds the piece down before you trim it, with a stop after it. Run is sewn a little inside the edge so it always catches the piece. Off: cut the piece to shape before you lay it down."
+msgstr "Wat het stuk vastzet voordat je het bijknipt, met een stop erna. Rechte steek komt iets binnen de rand, zodat hij het stuk altijd raakt. Uit: knip het stuk op maat voordat je het neerlegt."
+
+#: src/studio/dock.rs src/studio/widgets.rs
+msgid "Placement line"
+msgstr "Plaatsingslijn"
+
+#: src/studio/dock.rs
+msgid "Sew twice"
+msgstr "Twee keer borduren"
+
+#: src/studio/dock.rs
+msgid "Sews the placement line there and back, so it's easier to see."
+msgstr "Borduurt de plaatsingslijn heen en terug, zodat je hem beter ziet."
+
+#: src/studio/dock.rs src/studio/widgets.rs
+msgid "Cutting guide"
+msgstr "Kniplijn"
+
+#: src/studio/dock.rs
+msgid "Sew on the appliqué fabric first"
+msgstr "Eerst op de applicatiestof"
+
+#: src/studio/dock.rs
+msgid "First sews the outline on the appliqué fabric, then stops: take the fabric out and cut the piece on that line, so it fits the placement line."
+msgstr "Borduurt eerst de omtrek op de applicatiestof en stopt dan: haal de stof eruit en knip het stuk op die lijn uit, zodat het op de plaatsingslijn past."
 
 #: src/studio/dock.rs
 msgid "How close the wandering line comes to itself"
@@ -13450,8 +13450,8 @@ msgid "Multiple"
 msgstr "Meerdere"
 
 #: src/studio/widgets.rs
-msgid "Placement line"
-msgstr "Plaatsingslijn"
+msgid "Cover"
+msgstr "Dekking"
 
 #: src/studio/widgets.rs
 msgid "Rows of stitches covering an area wider than ~{width}."

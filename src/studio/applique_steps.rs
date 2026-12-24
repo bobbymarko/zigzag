@@ -184,7 +184,36 @@ mod tests {
         h.state_mut().set_selection(&[tack]);
         h.run_steps(3);
         assert!(h.query_by_label_contains("Sews the tack-down").is_none());
-        assert!(h.query_by_label("Cover").is_none(), "the cover's settings are the cover's");
+        assert!(h.query_by_label("Width").is_none(), "the cover's settings are the cover's");
+    }
+
+    #[test]
+    fn the_cover_comes_first_in_the_panel_and_the_two_extras_last() {
+        let mut h = studio();
+        let leaf = named(&h, "leaf");
+        h.state_mut().set_selection(&[leaf]);
+        h.run_steps(3);
+        let y = |h: &Harness<'_, Studio>, label: &str| {
+            h.query_all_by_label(label).next().unwrap_or_else(|| panic!("no {label}")).rect().center().y
+        };
+        // (By what's in each row: other panels have a Width and a Position.)
+        let rows = ["Cover stitch", "Under the cover", "Tack-down", "Sew twice", "Sew on the appliqué fabric first"];
+        let at = rows.map(|r| y(&h, r));
+        assert!(at.is_sorted(), "{rows:?} at {at:?}");
+        let set = |h: &Harness<'_, Studio>| {
+            let p = &h.state().ed.doc.shapes[leaf].params;
+            (p.applique_place_twice, p.applique_material)
+        };
+        assert_eq!(set(&h), (None, None), "off until they're ticked");
+        h.get_by_label("Sew twice").click();
+        h.run_steps(3);
+        assert_eq!(set(&h), (Some(true), None));
+        h.get_by_label("Sew on the appliqué fabric first").click();
+        h.run_steps(3);
+        assert_eq!(set(&h), (Some(true), Some(true)));
+        h.get_by_label("Sew twice").click();
+        h.run_steps(3);
+        assert_eq!(set(&h), (None, Some(true)), "off again leaves nothing behind");
     }
 
     #[test]

@@ -6899,26 +6899,6 @@ msgid "How far the fabric reaches past the design"
 msgstr "কাপড় নকশার বাইরে কতটা ছড়াবে"
 
 #: src/studio/dock.rs
-msgid "Steps"
-msgstr "ধাপ"
-
-#: src/studio/dock.rs src/studio/widgets.rs
-msgid "Appliqué material"
-msgstr "অ্যাপ্লিক কাপড়"
-
-#: src/studio/dock.rs
-msgid "First sews the outline on the appliqué fabric, then stops: take the fabric out and cut the piece on that line, so it fits the placement line."
-msgstr "প্রথমে অ্যাপ্লিক কাপড়ে আউটলাইন সেলাই করে, তারপর থামে: কাপড় বের করে ওই লাইনে টুকরোটি কাটুন, যাতে তা প্লেসমেন্ট লাইনে ঠিক বসে।"
-
-#: src/studio/dock.rs
-msgid "Placement line twice"
-msgstr "প্লেসমেন্ট লাইন দুবার"
-
-#: src/studio/dock.rs
-msgid "Sews the placement line there and back, so it's easier to see."
-msgstr "প্লেসমেন্ট লাইন আসা-যাওয়া করে সেলাই করে, যাতে সহজে দেখা যায়।"
-
-#: src/studio/dock.rs
 msgid "Cover stitch"
 msgstr "কভার স্টিচ"
 
@@ -6934,14 +6914,6 @@ msgstr "V স্টিচ"
 msgid "The stitch over the fabric's raw edge. Satin: a dense column. E stitch and V stitch: a line along the edge with prongs into the piece, which hold it down themselves, so there is no tack-down."
 msgstr "কাপড়ের কাঁচা কিনারার উপরের স্টিচ। সাটিন: একটি ঘন কলাম। E স্টিচ ও V স্টিচ: কিনারা বরাবর একটি লাইন, যার দাঁত টুকরোর ভেতরে যায় এবং নিজেরাই টুকরোটি আটকে রাখে, তাই ট্যাক-ডাউন নেই।"
 
-#: src/studio/dock.rs src/studio/widgets.rs
-msgid "Tack-down"
-msgstr "ট্যাক-ডাউন"
-
-#: src/studio/dock.rs
-msgid "What holds the piece down before you trim it, with a stop after it. Run is sewn a little inside the edge so it always catches the piece. Off: cut the piece to shape before you lay it down."
-msgstr "ছাঁটার আগে টুকরোটি আটকে রাখার সেলাই, পরে একটি স্টপ। রান কিনারার একটু ভেতরে সেলাই হয়, যাতে সবসময় টুকরোটি ধরে। বন্ধ: রাখার আগে টুকরোটি আকার মতো কেটে নিন।"
-
 #: src/studio/dock.rs
 msgid "Reach"
 msgstr "পৌঁছানো"
@@ -6953,10 +6925,6 @@ msgstr "দাঁত টুকরোর ভেতরে কতদূর যা�
 #: src/studio/dock.rs
 msgid "How far apart the prongs are along the edge"
 msgstr "কিনারা বরাবর দাঁতের মধ্যে দূরত্ব"
-
-#: src/studio/dock.rs src/studio/widgets.rs
-msgid "Cover"
-msgstr "কভার"
 
 #: src/studio/dock.rs
 msgid "Satin cover width"
@@ -6973,6 +6941,38 @@ msgstr "আন্ডারলে"
 #: src/studio/dock.rs
 msgid "Under the cover"
 msgstr "কভারের নিচে"
+
+#: src/studio/dock.rs src/studio/widgets.rs
+msgid "Tack-down"
+msgstr "ট্যাক-ডাউন"
+
+#: src/studio/dock.rs
+msgid "What holds the piece down before you trim it, with a stop after it. Run is sewn a little inside the edge so it always catches the piece. Off: cut the piece to shape before you lay it down."
+msgstr "ছাঁটার আগে টুকরোটি আটকে রাখার সেলাই, পরে একটি স্টপ। রান কিনারার একটু ভেতরে সেলাই হয়, যাতে সবসময় টুকরোটি ধরে। বন্ধ: রাখার আগে টুকরোটি আকার মতো কেটে নিন।"
+
+#: src/studio/dock.rs src/studio/widgets.rs
+msgid "Placement line"
+msgstr "প্লেসমেন্ট লাইন"
+
+#: src/studio/dock.rs
+msgid "Sew twice"
+msgstr "দুবার সেলাই"
+
+#: src/studio/dock.rs
+msgid "Sews the placement line there and back, so it's easier to see."
+msgstr "প্লেসমেন্ট লাইন আসা-যাওয়া করে সেলাই করে, যাতে সহজে দেখা যায়।"
+
+#: src/studio/dock.rs src/studio/widgets.rs
+msgid "Cutting guide"
+msgstr "কাটার রেখা"
+
+#: src/studio/dock.rs
+msgid "Sew on the appliqué fabric first"
+msgstr "আগে অ্যাপ্লিক কাপড়ে সেলাই"
+
+#: src/studio/dock.rs
+msgid "First sews the outline on the appliqué fabric, then stops: take the fabric out and cut the piece on that line, so it fits the placement line."
+msgstr "প্রথমে অ্যাপ্লিক কাপড়ে আউটলাইন সেলাই করে, তারপর থামে: কাপড় বের করে ওই লাইনে টুকরোটি কাটুন, যাতে তা প্লেসমেন্ট লাইনে ঠিক বসে।"
 
 #: src/studio/dock.rs
 msgid "How close the wandering line comes to itself"
@@ -13450,8 +13450,8 @@ msgid "Multiple"
 msgstr "একাধিক"
 
 #: src/studio/widgets.rs
-msgid "Placement line"
-msgstr "প্লেসমেন্ট লাইন"
+msgid "Cover"
+msgstr "কভার"
 
 #: src/studio/widgets.rs
 msgid "Rows of stitches covering an area wider than ~{width}."

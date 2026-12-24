@@ -6809,26 +6809,6 @@ msgid "How far the fabric reaches past the design"
 msgstr "布料超出图案的距离"
 
 #: src/studio/dock.rs
-msgid "Steps"
-msgstr "步骤"
-
-#: src/studio/dock.rs src/studio/widgets.rs
-msgid "Appliqué material"
-msgstr "贴布材料"
-
-#: src/studio/dock.rs
-msgid "First sews the outline on the appliqué fabric, then stops: take the fabric out and cut the piece on that line, so it fits the placement line."
-msgstr "先在贴布上绣出轮廓线，然后停止：取出布料，沿这条线剪下布片，使其与定位线吻合。"
-
-#: src/studio/dock.rs
-msgid "Placement line twice"
-msgstr "定位线绣两遍"
-
-#: src/studio/dock.rs
-msgid "Sews the placement line there and back, so it's easier to see."
-msgstr "来回各绣一遍定位线，更容易看清。"
-
-#: src/studio/dock.rs
 msgid "Cover stitch"
 msgstr "包边针法"
 
@@ -6844,14 +6824,6 @@ msgstr "V 字针"
 msgid "The stitch over the fabric's raw edge. Satin: a dense column. E stitch and V stitch: a line along the edge with prongs into the piece, which hold it down themselves, so there is no tack-down."
 msgstr "盖住布料毛边的针迹。缎面：一条密实的柱。E 字针和 V 字针：沿边的一条线，带伸入布片的齿，它们自己就能固定布片，所以没有固定线。"
 
-#: src/studio/dock.rs src/studio/widgets.rs
-msgid "Tack-down"
-msgstr "固定线"
-
-#: src/studio/dock.rs
-msgid "What holds the piece down before you trim it, with a stop after it. Run is sewn a little inside the edge so it always catches the piece. Off: cut the piece to shape before you lay it down."
-msgstr "在你修剪布片前把它固定住的针迹，之后会停止。平针绣在边缘稍内侧，确保总能缝住布片。关：放上布片前先把它剪成形状。"
-
 #: src/studio/dock.rs
 msgid "Reach"
 msgstr "伸入距离"
@@ -6863,10 +6835,6 @@ msgstr "齿伸入布片的距离"
 #: src/studio/dock.rs
 msgid "How far apart the prongs are along the edge"
 msgstr "齿沿边缘的间距"
-
-#: src/studio/dock.rs src/studio/widgets.rs
-msgid "Cover"
-msgstr "覆盖"
 
 #: src/studio/dock.rs
 msgid "Satin cover width"
@@ -6883,6 +6851,38 @@ msgstr "打底"
 #: src/studio/dock.rs
 msgid "Under the cover"
 msgstr "覆盖下方"
+
+#: src/studio/dock.rs src/studio/widgets.rs
+msgid "Tack-down"
+msgstr "固定线"
+
+#: src/studio/dock.rs
+msgid "What holds the piece down before you trim it, with a stop after it. Run is sewn a little inside the edge so it always catches the piece. Off: cut the piece to shape before you lay it down."
+msgstr "在你修剪布片前把它固定住的针迹，之后会停止。平针绣在边缘稍内侧，确保总能缝住布片。关：放上布片前先把它剪成形状。"
+
+#: src/studio/dock.rs src/studio/widgets.rs
+msgid "Placement line"
+msgstr "定位线"
+
+#: src/studio/dock.rs
+msgid "Sew twice"
+msgstr "绣两遍"
+
+#: src/studio/dock.rs
+msgid "Sews the placement line there and back, so it's easier to see."
+msgstr "来回各绣一遍定位线，更容易看清。"
+
+#: src/studio/dock.rs src/studio/widgets.rs
+msgid "Cutting guide"
+msgstr "裁剪线"
+
+#: src/studio/dock.rs
+msgid "Sew on the appliqué fabric first"
+msgstr "先绣在贴布上"
+
+#: src/studio/dock.rs
+msgid "First sews the outline on the appliqué fabric, then stops: take the fabric out and cut the piece on that line, so it fits the placement line."
+msgstr "先在贴布上绣出轮廓线，然后停止：取出布料，沿这条线剪下布片，使其与定位线吻合。"
 
 #: src/studio/dock.rs
 msgid "How close the wandering line comes to itself"
@@ -13298,8 +13298,8 @@ msgid "Multiple"
 msgstr "多种"
 
 #: src/studio/widgets.rs
-msgid "Placement line"
-msgstr "定位线"
+msgid "Cover"
+msgstr "覆盖"
 
 #: src/studio/widgets.rs
 msgid "Rows of stitches covering an area wider than ~{width}."

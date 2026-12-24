@@ -6897,26 +6897,6 @@ msgid "How far the fabric reaches past the design"
 msgstr "Wie weit der Stoff über das Design hinausreicht"
 
 #: src/studio/dock.rs
-msgid "Steps"
-msgstr "Schritte"
-
-#: src/studio/dock.rs src/studio/widgets.rs
-msgid "Appliqué material"
-msgstr "Applikationsstoff"
-
-#: src/studio/dock.rs
-msgid "First sews the outline on the appliqué fabric, then stops: take the fabric out and cut the piece on that line, so it fits the placement line."
-msgstr "Stickt zuerst den Umriss auf den Applikationsstoff und hält dann an: nimm den Stoff heraus und schneide das Stück auf dieser Linie aus, damit es auf die Platzierungslinie passt."
-
-#: src/studio/dock.rs
-msgid "Placement line twice"
-msgstr "Platzierungslinie doppelt"
-
-#: src/studio/dock.rs
-msgid "Sews the placement line there and back, so it's easier to see."
-msgstr "Stickt die Platzierungslinie hin und zurück, damit sie besser zu sehen ist."
-
-#: src/studio/dock.rs
 msgid "Cover stitch"
 msgstr "Abdeckstich"
 
@@ -6932,14 +6912,6 @@ msgstr "V-Stich"
 msgid "The stitch over the fabric's raw edge. Satin: a dense column. E stitch and V stitch: a line along the edge with prongs into the piece, which hold it down themselves, so there is no tack-down."
 msgstr "Der Stich über der offenen Stoffkante. Satin: eine dichte Raupe. E-Stich und V-Stich: eine Linie entlang der Kante mit Zacken ins Stück, die es selbst festhalten, also ohne Heftstich."
 
-#: src/studio/dock.rs src/studio/widgets.rs
-msgid "Tack-down"
-msgstr "Heftstich"
-
-#: src/studio/dock.rs
-msgid "What holds the piece down before you trim it, with a stop after it. Run is sewn a little inside the edge so it always catches the piece. Off: cut the piece to shape before you lay it down."
-msgstr "Was das Stück festhält, bevor du es zurückschneidest, mit einem Halt danach. Geradstich wird etwas innerhalb der Kante gestickt, damit er das Stück immer erfasst. Aus: schneide das Stück vor dem Auflegen in Form."
-
 #: src/studio/dock.rs
 msgid "Reach"
 msgstr "Reichweite"
@@ -6951,10 +6923,6 @@ msgstr "Wie weit die Zacken ins Stück reichen"
 #: src/studio/dock.rs
 msgid "How far apart the prongs are along the edge"
 msgstr "Wie weit die Zacken entlang der Kante auseinanderliegen"
-
-#: src/studio/dock.rs src/studio/widgets.rs
-msgid "Cover"
-msgstr "Abdeckung"
 
 #: src/studio/dock.rs
 msgid "Satin cover width"
@@ -6971,6 +6939,38 @@ msgstr "Unterlage"
 #: src/studio/dock.rs
 msgid "Under the cover"
 msgstr "Unter der Abdeckung"
+
+#: src/studio/dock.rs src/studio/widgets.rs
+msgid "Tack-down"
+msgstr "Heftstich"
+
+#: src/studio/dock.rs
+msgid "What holds the piece down before you trim it, with a stop after it. Run is sewn a little inside the edge so it always catches the piece. Off: cut the piece to shape before you lay it down."
+msgstr "Was das Stück festhält, bevor du es zurückschneidest, mit einem Halt danach. Geradstich wird etwas innerhalb der Kante gestickt, damit er das Stück immer erfasst. Aus: schneide das Stück vor dem Auflegen in Form."
+
+#: src/studio/dock.rs src/studio/widgets.rs
+msgid "Placement line"
+msgstr "Platzierungslinie"
+
+#: src/studio/dock.rs
+msgid "Sew twice"
+msgstr "Doppelt sticken"
+
+#: src/studio/dock.rs
+msgid "Sews the placement line there and back, so it's easier to see."
+msgstr "Stickt die Platzierungslinie hin und zurück, damit sie besser zu sehen ist."
+
+#: src/studio/dock.rs src/studio/widgets.rs
+msgid "Cutting guide"
+msgstr "Schnittlinie"
+
+#: src/studio/dock.rs
+msgid "Sew on the appliqué fabric first"
+msgstr "Zuerst auf den Applikationsstoff"
+
+#: src/studio/dock.rs
+msgid "First sews the outline on the appliqué fabric, then stops: take the fabric out and cut the piece on that line, so it fits the placement line."
+msgstr "Stickt zuerst den Umriss auf den Applikationsstoff und hält dann an: nimm den Stoff heraus und schneide das Stück auf dieser Linie aus, damit es auf die Platzierungslinie passt."
 
 #: src/studio/dock.rs
 msgid "How close the wandering line comes to itself"
@@ -13448,8 +13448,8 @@ msgid "Multiple"
 msgstr "Mehrere"
 
 #: src/studio/widgets.rs
-msgid "Placement line"
-msgstr "Platzierungslinie"
+msgid "Cover"
+msgstr "Abdeckung"
 
 #: src/studio/widgets.rs
 msgid "Rows of stitches covering an area wider than ~{width}."

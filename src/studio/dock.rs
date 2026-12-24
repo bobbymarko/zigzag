@@ -7545,32 +7545,8 @@ impl Studio {
                     );
                     distance = (r.changed() || set).then(|| mm.unwrap_or(USUAL_MM));
                 }
-                if whole && fm.basic() {
-                    // (PE-Design's Appliqué material step, and a placement
-                    // line that's easier to see.)
-                    fm.row(tr("Steps"), |ui, _| {
-                        ui.vertical(|ui| {
-                            let mut on = pr.applique_material == Some(true);
-                            let many = mixed.has(Setting::AppliqueMaterial);
-                            if theme::check_of(ui, &mut on, tr("Appliqué material"), many)
-                                .on_hover_text(tr("First sews the outline on the appliqué fabric, then stops: take the fabric out and cut the piece on that line, so it fits the placement line."))
-                                .changed()
-                            {
-                                mixed.set(Setting::AppliqueMaterial, true);
-                                pr.applique_material = on.then_some(true);
-                            }
-                            let mut on = pr.applique_place_twice == Some(true);
-                            let many = mixed.has(Setting::AppliquePlaceTwice);
-                            if theme::check_of(ui, &mut on, tr("Placement line twice"), many)
-                                .on_hover_text(tr("Sews the placement line there and back, so it's easier to see."))
-                                .changed()
-                            {
-                                mixed.set(Setting::AppliquePlaceTwice, true);
-                                pr.applique_place_twice = on.then_some(true);
-                            }
-                        });
-                    });
-                }
+                // The cover first, with its settings, then what holds the piece
+                // down under it.
                 if whole && fm.basic() {
                     fm.row(tr("Cover stitch"), |ui, lid| {
                         let many = mixed.has(Setting::AppliqueCover);
@@ -7603,36 +7579,6 @@ impl Studio {
                             .response
                             .labelled_by(lid)
                             .on_hover_text(tr("The stitch over the fabric's raw edge. Satin: a dense column. E stitch and V stitch: a line along the edge with prongs into the piece, which hold it down themselves, so there is no tack-down."));
-                    });
-                }
-                if whole && fm.basic() && pr.applique_cover().tacks() {
-                    fm.row(tr("Tack-down"), |ui, lid| {
-                        let many = mixed.has(Setting::AppliqueTack);
-                        let now = pr.applique_tack.unwrap_or_default();
-                        let name = |t: AppliqueTack| match t {
-                            AppliqueTack::Off => tr("Off"),
-                            AppliqueTack::Zigzag => tr("Zigzag"),
-                            AppliqueTack::E => tr("E stitch"),
-                            AppliqueTack::V => tr("V stitch"),
-                            AppliqueTack::Run => tr("Run"),
-                        };
-                        let label = if many { theme::MIXED } else { name(now) };
-                        egui::ComboBox::from_id_salt("applique-tack")
-                            .selected_text(theme::value_text(ui, label))
-                            .width(ui.available_width().min(ui.spacing().combo_width))
-                            .truncate()
-                            .show_ui(ui, |ui| {
-                                for t in AppliqueTack::ALL {
-                                    if ui.selectable_label(!many && now == t, name(t)).clicked() {
-                                        pr.applique_tack = (t != AppliqueTack::Zigzag).then_some(t);
-                                        mixed.set(Setting::AppliqueTack, true);
-                                        ui.close();
-                                    }
-                                }
-                            })
-                            .response
-                            .labelled_by(lid)
-                            .on_hover_text(tr("What holds the piece down before you trim it, with a stop after it. Run is sewn a little inside the edge so it always catches the piece. Off: cut the piece to shape before you lay it down."));
                     });
                 }
                 let cover = steps_alike.is_none_or(|s| s.is_none_or(|s| s == AppliqueStep::Cover));
@@ -7674,7 +7620,7 @@ impl Studio {
                         fm,
                         &mixed,
                         Setting::Width,
-                        tr("Cover"),
+                        tr("Width"),
                         &mut pr.width,
                         defaults::APPLIQUE_WIDTH,
                         1.5..=6.0,
@@ -7726,6 +7672,63 @@ impl Studio {
                         let many = mixed.has(Setting::Underlay);
                         let clicked = underlay_box(ui, pr, tr("Under the cover"), many);
                         mixed.set(Setting::Underlay, clicked);
+                    });
+                }
+                if whole && fm.basic() && pr.applique_cover().tacks() {
+                    fm.row(tr("Tack-down"), |ui, lid| {
+                        let many = mixed.has(Setting::AppliqueTack);
+                        let now = pr.applique_tack.unwrap_or_default();
+                        let name = |t: AppliqueTack| match t {
+                            AppliqueTack::Off => tr("Off"),
+                            AppliqueTack::Zigzag => tr("Zigzag"),
+                            AppliqueTack::E => tr("E stitch"),
+                            AppliqueTack::V => tr("V stitch"),
+                            AppliqueTack::Run => tr("Run"),
+                        };
+                        let label = if many { theme::MIXED } else { name(now) };
+                        egui::ComboBox::from_id_salt("applique-tack")
+                            .selected_text(theme::value_text(ui, label))
+                            .width(ui.available_width().min(ui.spacing().combo_width))
+                            .truncate()
+                            .show_ui(ui, |ui| {
+                                for t in AppliqueTack::ALL {
+                                    if ui.selectable_label(!many && now == t, name(t)).clicked() {
+                                        pr.applique_tack = (t != AppliqueTack::Zigzag).then_some(t);
+                                        mixed.set(Setting::AppliqueTack, true);
+                                        ui.close();
+                                    }
+                                }
+                            })
+                            .response
+                            .labelled_by(lid)
+                            .on_hover_text(tr("What holds the piece down before you trim it, with a stop after it. Run is sewn a little inside the edge so it always catches the piece. Off: cut the piece to shape before you lay it down."));
+                    });
+                }
+                // Two extras, off until they're ticked: a placement line
+                // that's easier to see, and PE-Design's Appliqué material
+                // step.
+                if whole && fm.basic() {
+                    fm.row(tr("Placement line"), |ui, _| {
+                        let mut on = pr.applique_place_twice == Some(true);
+                        let many = mixed.has(Setting::AppliquePlaceTwice);
+                        if theme::check_of(ui, &mut on, tr("Sew twice"), many)
+                            .on_hover_text(tr("Sews the placement line there and back, so it's easier to see."))
+                            .changed()
+                        {
+                            mixed.set(Setting::AppliquePlaceTwice, true);
+                            pr.applique_place_twice = on.then_some(true);
+                        }
+                    });
+                    fm.row(tr("Cutting guide"), |ui, _| {
+                        let mut on = pr.applique_material == Some(true);
+                        let many = mixed.has(Setting::AppliqueMaterial);
+                        if theme::check_of(ui, &mut on, tr("Sew on the appliqué fabric first"), many)
+                            .on_hover_text(tr("First sews the outline on the appliqué fabric, then stops: take the fabric out and cut the piece on that line, so it fits the placement line."))
+                            .changed()
+                        {
+                            mixed.set(Setting::AppliqueMaterial, true);
+                            pr.applique_material = on.then_some(true);
+                        }
                     });
                 }
             }

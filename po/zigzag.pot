@@ -6896,26 +6896,6 @@ msgid "How far the fabric reaches past the design"
 msgstr ""
 
 #: src/studio/dock.rs
-msgid "Steps"
-msgstr ""
-
-#: src/studio/dock.rs src/studio/widgets.rs
-msgid "Appliqué material"
-msgstr ""
-
-#: src/studio/dock.rs
-msgid "First sews the outline on the appliqué fabric, then stops: take the fabric out and cut the piece on that line, so it fits the placement line."
-msgstr ""
-
-#: src/studio/dock.rs
-msgid "Placement line twice"
-msgstr ""
-
-#: src/studio/dock.rs
-msgid "Sews the placement line there and back, so it's easier to see."
-msgstr ""
-
-#: src/studio/dock.rs
 msgid "Cover stitch"
 msgstr ""
 
@@ -6931,14 +6911,6 @@ msgstr ""
 msgid "The stitch over the fabric's raw edge. Satin: a dense column. E stitch and V stitch: a line along the edge with prongs into the piece, which hold it down themselves, so there is no tack-down."
 msgstr ""
 
-#: src/studio/dock.rs src/studio/widgets.rs
-msgid "Tack-down"
-msgstr ""
-
-#: src/studio/dock.rs
-msgid "What holds the piece down before you trim it, with a stop after it. Run is sewn a little inside the edge so it always catches the piece. Off: cut the piece to shape before you lay it down."
-msgstr ""
-
 #: src/studio/dock.rs
 msgid "Reach"
 msgstr ""
@@ -6949,10 +6921,6 @@ msgstr ""
 
 #: src/studio/dock.rs
 msgid "How far apart the prongs are along the edge"
-msgstr ""
-
-#: src/studio/dock.rs src/studio/widgets.rs
-msgid "Cover"
 msgstr ""
 
 #: src/studio/dock.rs
@@ -6969,6 +6937,38 @@ msgstr ""
 
 #: src/studio/dock.rs
 msgid "Under the cover"
+msgstr ""
+
+#: src/studio/dock.rs src/studio/widgets.rs
+msgid "Tack-down"
+msgstr ""
+
+#: src/studio/dock.rs
+msgid "What holds the piece down before you trim it, with a stop after it. Run is sewn a little inside the edge so it always catches the piece. Off: cut the piece to shape before you lay it down."
+msgstr ""
+
+#: src/studio/dock.rs src/studio/widgets.rs
+msgid "Placement line"
+msgstr ""
+
+#: src/studio/dock.rs
+msgid "Sew twice"
+msgstr ""
+
+#: src/studio/dock.rs
+msgid "Sews the placement line there and back, so it's easier to see."
+msgstr ""
+
+#: src/studio/dock.rs src/studio/widgets.rs
+msgid "Cutting guide"
+msgstr ""
+
+#: src/studio/dock.rs
+msgid "Sew on the appliqué fabric first"
+msgstr ""
+
+#: src/studio/dock.rs
+msgid "First sews the outline on the appliqué fabric, then stops: take the fabric out and cut the piece on that line, so it fits the placement line."
 msgstr ""
 
 #: src/studio/dock.rs
@@ -13446,7 +13446,7 @@ msgid "Multiple"
 msgstr ""
 
 #: src/studio/widgets.rs
-msgid "Placement line"
+msgid "Cover"
 msgstr ""
 
 #: src/studio/widgets.rs

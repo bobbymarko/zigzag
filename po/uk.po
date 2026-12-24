@@ -7234,26 +7234,6 @@ msgid "How far the fabric reaches past the design"
 msgstr "Наскільки тканина виступає за межі дизайну"
 
 #: src/studio/dock.rs
-msgid "Steps"
-msgstr "Етапи"
-
-#: src/studio/dock.rs src/studio/widgets.rs
-msgid "Appliqué material"
-msgstr "Тканина аплікації"
-
-#: src/studio/dock.rs
-msgid "First sews the outline on the appliqué fabric, then stops: take the fabric out and cut the piece on that line, so it fits the placement line."
-msgstr "Спершу вишиває контур на тканині аплікації й зупиняється: вийміть тканину й виріжте шматок по цій лінії, щоб він збігся з лінією розміщення."
-
-#: src/studio/dock.rs
-msgid "Placement line twice"
-msgstr "Лінія розміщення двічі"
-
-#: src/studio/dock.rs
-msgid "Sews the placement line there and back, so it's easier to see."
-msgstr "Вишиває лінію розміщення туди й назад, щоб її було краще видно."
-
-#: src/studio/dock.rs
 msgid "Cover stitch"
 msgstr "Стібок покриття"
 
@@ -7269,14 +7249,6 @@ msgstr "V-стібок"
 msgid "The stitch over the fabric's raw edge. Satin: a dense column. E stitch and V stitch: a line along the edge with prongs into the piece, which hold it down themselves, so there is no tack-down."
 msgstr "Стібок по необробленому краю тканини. Атлас: щільна колонка. E-стібок і V-стібок: лінія вздовж краю із зубцями всередину шматка, які самі його тримають, тож закріплення немає."
 
-#: src/studio/dock.rs src/studio/widgets.rs
-msgid "Tack-down"
-msgstr "Закріплення"
-
-#: src/studio/dock.rs
-msgid "What holds the piece down before you trim it, with a stop after it. Run is sewn a little inside the edge so it always catches the piece. Off: cut the piece to shape before you lay it down."
-msgstr "Те, що тримає шматок, перш ніж ви його обріжете, із зупинкою після. Строчка вишивається трохи всередині краю, щоб завжди захопити шматок. Вимкнено: виріжте шматок за формою, перш ніж покласти."
-
 #: src/studio/dock.rs
 msgid "Reach"
 msgstr "Виліт"
@@ -7288,10 +7260,6 @@ msgstr "Наскільки зубці заходять у шматок"
 #: src/studio/dock.rs
 msgid "How far apart the prongs are along the edge"
 msgstr "Відстань між зубцями вздовж краю"
-
-#: src/studio/dock.rs src/studio/widgets.rs
-msgid "Cover"
-msgstr "Покриття"
 
 #: src/studio/dock.rs
 msgid "Satin cover width"
@@ -7308,6 +7276,38 @@ msgstr "Настил"
 #: src/studio/dock.rs
 msgid "Under the cover"
 msgstr "Під покриттям"
+
+#: src/studio/dock.rs src/studio/widgets.rs
+msgid "Tack-down"
+msgstr "Закріплення"
+
+#: src/studio/dock.rs
+msgid "What holds the piece down before you trim it, with a stop after it. Run is sewn a little inside the edge so it always catches the piece. Off: cut the piece to shape before you lay it down."
+msgstr "Те, що тримає шматок, перш ніж ви його обріжете, із зупинкою після. Строчка вишивається трохи всередині краю, щоб завжди захопити шматок. Вимкнено: виріжте шматок за формою, перш ніж покласти."
+
+#: src/studio/dock.rs src/studio/widgets.rs
+msgid "Placement line"
+msgstr "Лінія розміщення"
+
+#: src/studio/dock.rs
+msgid "Sew twice"
+msgstr "Вишити двічі"
+
+#: src/studio/dock.rs
+msgid "Sews the placement line there and back, so it's easier to see."
+msgstr "Вишиває лінію розміщення туди й назад, щоб її було краще видно."
+
+#: src/studio/dock.rs src/studio/widgets.rs
+msgid "Cutting guide"
+msgstr "Лінія вирізання"
+
+#: src/studio/dock.rs
+msgid "Sew on the appliqué fabric first"
+msgstr "Спершу на тканині аплікації"
+
+#: src/studio/dock.rs
+msgid "First sews the outline on the appliqué fabric, then stops: take the fabric out and cut the piece on that line, so it fits the placement line."
+msgstr "Спершу вишиває контур на тканині аплікації й зупиняється: вийміть тканину й виріжте шматок по цій лінії, щоб він збігся з лінією розміщення."
 
 #: src/studio/dock.rs
 msgid "How close the wandering line comes to itself"
@@ -14141,8 +14141,8 @@ msgid "Multiple"
 msgstr "Кілька"
 
 #: src/studio/widgets.rs
-msgid "Placement line"
-msgstr "Лінія розміщення"
+msgid "Cover"
+msgstr "Покриття"
 
 #: src/studio/widgets.rs
 msgid "Rows of stitches covering an area wider than ~{width}."
