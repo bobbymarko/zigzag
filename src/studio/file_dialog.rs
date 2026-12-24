@@ -57,7 +57,7 @@ pub(crate) enum Then {
     },
     Export(&'static str),
     TestRegion,
-    /// File › Export Names…: the folder its files go in, and a list of
+    /// File › Export › Export Names…: the folder its files go in, and a list of
     /// names to read.
     NamesFolder,
     NamesList,

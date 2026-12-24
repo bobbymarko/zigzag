@@ -7,7 +7,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
 
-#: src/studio/commands.rs src/studio/theme_preview.rs
+#: src/studio/commands.rs src/studio/teach.rs src/studio/theme_preview.rs
 msgid "File"
 msgstr "Plik"
 
@@ -111,7 +111,7 @@ msgstr "Eksportuj obszar próbny…"
 msgid "Export All Formats…"
 msgstr "Eksportuj wszystkie formaty…"
 
-#: src/studio/commands.rs
+#: src/studio/commands.rs src/studio/teach.rs
 msgid "Export Names…"
 msgstr "Eksportuj imiona…"
 

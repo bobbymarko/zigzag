@@ -40,7 +40,7 @@ pub enum Action {
     PrintWorksheet,
     /// File › Print › Template…: a sheet at actual size to place the hoop by.
     PrintTemplate,
-    /// File › Export Names…: one machine file for each name on a list,
+    /// File › Export › Export Names…: one machine file for each name on a list,
     /// set in the design's text (see `personalise`).
     ExportNames,
     /// The design at the size of each hoop chosen, in one zip (see
@@ -343,6 +343,8 @@ pub fn menus() -> Vec<(&'static str, Vec<Entry>)> {
     export.push(Sep);
     export.push(Item(Action::ExportTestRegion, "Export Test Area…", None));
     export.push(Item(Action::Export("all"), "Export All Formats…", None));
+    export.push(Item(Action::ExportNames, "Export Names…", None));
+    export.push(Item(Action::ExportSizes, "Export Sizes…", None));
     let kinds = vec![
         Item(Action::Kind(Kind::Fill), "Fill", plain(Key::F)),
         Item(Action::Kind(Kind::Satin), "Satin", plain(Key::S)),
@@ -381,8 +383,6 @@ pub fn menus() -> Vec<(&'static str, Vec<Entry>)> {
                 Item(Action::SaveToCloud, "Save to Cloud", None),
                 Item(Action::Share, "Share…", None),
                 Sub("Export", export),
-                Item(Action::ExportNames, "Export Names…", None),
-                Item(Action::ExportSizes, "Export Sizes…", None),
                 Sub(
                     "Print",
                     vec![

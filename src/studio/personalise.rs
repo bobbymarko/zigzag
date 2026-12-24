@@ -1,4 +1,4 @@
-//! File › Export Names…: one machine file for each name on a list, the
+//! File › Export › Export Names…: one machine file for each name on a list, the
 //! design's text set to each in turn (see `zigzag::document::personalise`
 //! for how a name is set, checked and written).
 //!
@@ -435,7 +435,7 @@ fn warning_text(w: &personalise::Warning) -> String {
 }
 
 impl Studio {
-    /// Open File › Export Names…: for a design with a text in it (the one
+    /// Open File › Export › Export Names…: for a design with a text in it (the one
     /// selected, if one is, else the first).
     pub fn open_names_window(&mut self) {
         let texts = self.ed.doc.text_objects();

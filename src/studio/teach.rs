@@ -363,6 +363,12 @@ fn menu_command(path: &str) -> Option<(Vec<String>, Option<Action>, Option<comma
         if plain(title) == plain("File") && plain(rest) == plain("Place…") {
             return menu_command_at("File › Import…");
         }
+        // (And Export Names… was in the File menu itself before 0.1.28.)
+        if [plain("File"), plain(tr("File"))].contains(&plain(title))
+            && [plain("Export Names…"), plain(tr("Export Names…"))].contains(&plain(rest))
+        {
+            return menu_command_at("File › Export › Export Names…");
+        }
         if ![plain("Object"), plain(tr("Object"))].contains(&plain(title)) {
             return None;
         }
@@ -9306,6 +9312,7 @@ mod tests {
     fn a_command_is_found_by_the_menu_and_name_it_had_before() {
         for (was, now) in [
             ("File › Place…", "File › Import…"),
+            ("File › Export Names…", "File › Export › Export Names…"),
             ("Object › Stitch Type › Satin", "Stitch › Stitch Type › Satin"),
             ("Object > Simplify Design…", "Stitch › Simplify Design…"),
             ("Object › Break Apart Appliqué", "Stitch › Appliqué › Break Apart Appliqué"),

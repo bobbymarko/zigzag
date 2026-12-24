@@ -1,4 +1,4 @@
-//! Personalised copies of one design (File › Export Names…): the most
+//! Personalised copies of one design (File › Export › Export Names…): the most
 //! common custom order (an Etsy listing with a personalisation box) is one
 //! design with a different name on each, which otherwise means retyping
 //! the name and exporting once per order.

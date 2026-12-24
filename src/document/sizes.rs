@@ -1,4 +1,4 @@
-//! One design at several sizes (File › Export Sizes…): what a seller of
+//! One design at several sizes (File › Export › Export Sizes…): what a seller of
 //! embroidery files puts in a listing, a file for each hoop a buyer may
 //! have. A machine that scales a file moves the stitches it has apart or
 //! together, so a design is digitized again for each size instead: here,

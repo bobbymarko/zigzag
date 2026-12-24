@@ -38,12 +38,14 @@
 
 ### Export
 
-- **File › Export Sizes…** makes a design in several sizes at once. Tick
-  the hoops, and each gets a file with the design made to fill it, all in
-  one .zip with a README. Stitches are worked out again for each size, not
-  stretched. The window says how big each will be and warns about letters
-  too small to read. Agents have `export_sizes`, and the command line has
-  `zigzag convert --sizes`.
+- **File › Export › Export Sizes…** makes a design in several sizes at
+  once. Tick the hoops, and each gets a file with the design made to fill
+  it, all in one .zip with a README. Stitches are worked out again for each
+  size, not stretched. The window says how big each will be and warns about
+  letters too small to read. Agents have `export_sizes`, and the command
+  line has `zigzag convert --sizes`.
+- **Export Names…** has moved from the File menu into **File › Export**,
+  beside it.
 - ZigZag asks before exporting a design that's too big for your machine's
   hoops. The machine may not open the file, and doesn't always say why.
 - PEN is no longer in the Export lists. It's what ZigZag sends to a Brother

@@ -1,4 +1,4 @@
-//! File › Export Sizes…: the design at the size of each hoop ticked, its
+//! File › Export › Export Sizes…: the design at the size of each hoop ticked, its
 //! stitches worked out again for each, in one `.zip` (see
 //! `zigzag::document::sizes` for how a size is made and written).
 //!
@@ -217,7 +217,7 @@ fn row_status(row: &Row) -> (String, bool) {
 }
 
 impl Studio {
-    /// Open File › Export Sizes….
+    /// Open File › Export › Export Sizes….
     pub fn open_sizes_window(&mut self) {
         // Sizes are keyed by dimensions. The current hoop takes precedence
         // over a rectangular menu entry of the same size.

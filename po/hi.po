@@ -7,7 +7,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
-#: src/studio/commands.rs src/studio/theme_preview.rs
+#: src/studio/commands.rs src/studio/teach.rs src/studio/theme_preview.rs
 msgid "File"
 msgstr "फ़ाइल"
 
@@ -111,7 +111,7 @@ msgstr "परीक्षण क्षेत्र निर्यात कर
 msgid "Export All Formats…"
 msgstr "सभी फ़ॉर्मैट में एक्सपोर्ट करें…"
 
-#: src/studio/commands.rs
+#: src/studio/commands.rs src/studio/teach.rs
 msgid "Export Names…"
 msgstr "नाम एक्सपोर्ट करें…"
 

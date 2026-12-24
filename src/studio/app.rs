@@ -210,7 +210,7 @@ pub struct Studio {
     /// Sending over Wi-Fi to a machine on the network.
     pub wlan: crate::wlan::WlanSend,
     pub(crate) rehearsal: crate::rehearse::Rehearsal,
-    /// File › Export Names…, while it's open.
+    /// File › Export › Export Names…, while it's open.
     pub(crate) names_window: Option<crate::personalise::NamesWindow>,
     pub(crate) sizes_window: Option<crate::sizes::SizesWindow>,
     pub(crate) test_region: Option<crate::test_region::TestRegion>,
