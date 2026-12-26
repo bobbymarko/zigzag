@@ -258,13 +258,21 @@ fn send_banner(ctx: &egui::Context, notice: Notice) {
     let spawned = std::thread::Builder::new()
         .name("zigzag-notify".into())
         .spawn(move || {
-            let ok = Command::new("notify-send")
-                .args(["--app-name=ZigZag", "--", &notice.title, &notice.body])
-                .stdin(Stdio::null())
-                .stdout(Stdio::null())
-                .stderr(Stdio::null())
-                .status()
-                .is_ok_and(|s| s.success());
+            // (The icon is the one `link::register_scheme` keeps in the icon theme.)
+            let notify = |silent: &[&str]| {
+                Command::new("notify-send")
+                    .args(["--app-name=ZigZag", "--icon=zigzag-studio"])
+                    .args(silent)
+                    .args(["--", &notice.title, &notice.body])
+                    .stdin(Stdio::null())
+                    .stdout(Stdio::null())
+                    .stderr(Stdio::null())
+                    .status()
+                    .is_ok_and(|s| s.success())
+            };
+            // Before libnotify 0.8 (Ubuntu 22.04) notify-send refuses
+            // boolean hints, and shows nothing: then without it.
+            let ok = notify(&["--hint=boolean:suppress-sound:true"]) || notify(&[]);
             if !ok {
                 request_app_icon(&bg_ctx);
             }
