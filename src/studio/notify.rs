@@ -69,7 +69,9 @@ pub enum Delivery {
 
 /// Classify the most recent turn in `log`.
 pub fn outcome_from_log(log: &[Entry]) -> Outcome {
-    let turn = match log.iter().rposition(|e| matches!(e, Entry::You(_))) {
+    // (A turn sent as notes or images alone has no `You` line.)
+    let sent = |e: &Entry| matches!(e, Entry::You(_) | Entry::Notes(_) | Entry::Images(_));
+    let turn = match log.iter().rposition(sent) {
         Some(i) => &log[i + 1..],
         None => log,
     };
@@ -304,6 +306,8 @@ mod macos {
     const UN_AUTHORIZATION_OPTION_ALERT: usize = 1 << 2;
     // UNNotificationSettingEnabled (alerts/banners actually enabled in System Settings).
     const UN_NOTIFICATION_SETTING_ENABLED: isize = 2;
+    // UNAlertStyleNone (allowed, but set to show no banner).
+    const UN_ALERT_STYLE_NONE: isize = 0;
 
     static SEQ: AtomicU64 = AtomicU64::new(1);
 
@@ -354,35 +358,11 @@ mod macos {
         }
     }
 
+    /// Posts the banner if macOS will show it, or else asks for attention with
+    /// the app icon. (Permission is asked for when `Banner` is chosen, not
+    /// here: that answer only comes once the person gives one, so a question
+    /// left open would mean no banner and no icon.)
     fn send_user_notification(ctx: &egui::Context, notice: Notice) {
-        autoreleasepool(|_| unsafe {
-            let Some(center_cls) = AnyClass::get(c"UNUserNotificationCenter") else {
-                request_app_icon(ctx);
-                return;
-            };
-            let center: Option<Retained<AnyObject>> =
-                msg_send![center_cls, currentNotificationCenter];
-            let Some(center) = center else {
-                request_app_icon(ctx);
-                return;
-            };
-            let bg_ctx = ctx.clone();
-            let block = RcBlock::new(move |granted: Bool, _error: *mut AnyObject| {
-                if !granted.as_bool() {
-                    request_app_icon(&bg_ctx);
-                    return;
-                }
-                check_alert_setting_and_post(&bg_ctx, notice.clone());
-            });
-            let _: () = msg_send![
-                &*center,
-                requestAuthorizationWithOptions: UN_AUTHORIZATION_OPTION_ALERT,
-                completionHandler: &*block
-            ];
-        });
-    }
-
-    fn check_alert_setting_and_post(ctx: &egui::Context, notice: Notice) {
         autoreleasepool(|_| unsafe {
             let Some(center_cls) = AnyClass::get(c"UNUserNotificationCenter") else {
                 request_app_icon(ctx);
@@ -401,7 +381,10 @@ mod macos {
                     return;
                 }
                 let alert_setting: isize = msg_send![settings, alertSetting];
-                if alert_setting != UN_NOTIFICATION_SETTING_ENABLED {
+                let alert_style: isize = msg_send![settings, alertStyle];
+                if alert_setting != UN_NOTIFICATION_SETTING_ENABLED
+                    || alert_style == UN_ALERT_STYLE_NONE
+                {
                     request_app_icon(&bg_ctx);
                     return;
                 }
@@ -543,6 +526,21 @@ mod tests {
             Outcome::Error,
             "an informational follow-up line after an error still counts as an error"
         );
+        for sent in [Entry::Notes(vec!["here".into()]), Entry::Images(vec!["a.png".into()])] {
+            assert_eq!(
+                outcome_from_log(&[
+                    Entry::You("ideas?".into()),
+                    Entry::TeachOrDo {
+                        task: "a border".into(),
+                        asked: Asked::Open,
+                    },
+                    sent,
+                    Entry::Done("ok".into()),
+                ]),
+                Outcome::Done,
+                "a question left open by an earlier turn isn't this one's"
+            );
+        }
         assert_eq!(
             outcome_from_log(&[
                 Entry::You("hi".into()),
