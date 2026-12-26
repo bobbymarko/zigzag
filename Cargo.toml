@@ -108,6 +108,7 @@ zigzag-matte = { path = "crates/matte", optional = true, features = ["matte"] }
 zigzag-matte = { path = "crates/matte", optional = true, features = ["catalog"] }
 # The macOS menu bar (studio). Elsewhere the menus are drawn in the window.
 muda = { version = "0.21", default-features = false }
+block2 = { version = "0.6", optional = true }
 objc2 = { version = "0.6", optional = true }
 objc2-app-kit = { version = "0.3", optional = true, default-features = false, features = ["std", "NSApplication", "NSCursor", "NSImage", "NSPasteboard"] }
 objc2-foundation = { version = "0.3", optional = true, default-features = false, features = ["std", "NSData", "NSAppleEventDescriptor", "NSAppleEventManager", "NSNotification", "NSString", "NSURL", "NSDictionary", "NSValue", "NSError", "NSObject", "NSArray"] }
@@ -166,7 +167,7 @@ gui-gl = [
     "dep:zigzag-ecp", "dep:zigzag-letters", "dep:base64", "dep:flate2", "dep:resvg", "dep:serde", "dep:serde_json",
     "dep:ttf-parser", "dep:usvg", "dep:vectorcraft-trace", "dep:png", "dep:gif",
     "dep:eframe", "dep:sys-locale", "dep:rfd", "dep:windows-sys", "dep:sha2", "dep:raw-window-handle", "dep:tiny_http", "dep:portable-pty",
-    "dep:objc2", "dep:objc2-app-kit", "dep:objc2-foundation",
+    "dep:block2", "dep:objc2", "dep:objc2-app-kit", "dep:objc2-foundation",
     "dep:objc2-av-foundation", "dep:objc2-core-media", "dep:objc2-core-video",
     "dep:objc2-core-foundation",
 ]

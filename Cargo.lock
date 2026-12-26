@@ -6638,6 +6638,7 @@ version = "0.1.28"
 dependencies = [
  "anyhow",
  "base64",
+ "block2 0.6.2",
  "bzip2",
  "clap",
  "eframe",

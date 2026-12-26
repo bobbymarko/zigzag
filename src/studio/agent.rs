@@ -3488,11 +3488,12 @@ impl Studio {
                         let kind = s.agent.kind;
                         s.agent.setup.recheck(kind);
                     }
+                    let outcome = crate::notify::outcome_from_log(&s.agent.log);
                     s.end_turn();
                     s.send_queued(ctx);
                     s.send_queued_notes(ctx);
                     s.agent.was_running = s.agent.running();
-                    s.notify_agent_done(ctx, false);
+                    s.notify_agent_done(ctx, false, outcome);
                 });
             } else {
                 ctx.request_repaint_after(Duration::from_millis(100));
@@ -3512,11 +3513,12 @@ impl Studio {
                 self.agent.catalogs[kind.index()] = None;
                 self.agent.catalog_rx[kind.index()] = None;
             }
+            let outcome = ended.then(|| crate::notify::outcome_from_log(&self.agent.log));
             self.end_turn();
             self.send_queued(ctx);
             self.send_queued_notes(ctx);
-            if ended {
-                self.notify_agent_done(ctx, stopped);
+            if let Some(outcome) = outcome {
+                self.notify_agent_done(ctx, stopped, outcome);
             }
         }
         self.agent.was_running = self.agent.running();
@@ -3533,14 +3535,18 @@ impl Studio {
 
     /// Notify the user that the current tab's agent turn finished while ZigZag
     /// is in the background.
-    fn notify_agent_done(&mut self, ctx: &egui::Context, stopped: bool) {
+    fn notify_agent_done(
+        &mut self,
+        ctx: &egui::Context,
+        stopped: bool,
+        outcome: crate::notify::Outcome,
+    ) {
         if self.capture.is_some() {
             return;
         }
         let focused = ctx.input(|i| {
             i.viewport().focused.unwrap_or(true) && !i.viewport().minimized.unwrap_or(false)
         });
-        let outcome = crate::notify::outcome_from_log(&self.agent.log);
         let delivery = crate::notify::agent_notice(
             self.prefs.agent_notify,
             focused,
@@ -8336,6 +8342,63 @@ mod tests {
                 title: "Claude Code has a question".into(),
                 body: "Waiting for your choice in Star Patch".into(),
             }))
+        );
+    }
+
+    #[test]
+    fn agent_tick_notifies_finished_even_when_end_turn_adds_issue_error() {
+        use crate::notify::{AgentNotify, Delivery, Notice};
+        let mut h = studio();
+        h.state_mut().agent.kind = AgentKind::Claude;
+        h.state_mut().ed.doc.name = "Star Patch".into();
+        h.state_mut().prefs.agent_notify = AgentNotify::Banner;
+        h.state_mut().agent.log = vec![Entry::You("Add a giant box".into())];
+        h.state_mut().begin_turn("Add a giant box".into(), 0);
+        // Add a shape that extends past the 100 × 100 mm hoop so `end_turn`
+        // appends its design-problem summary as an `Entry::Error` after the
+        // turn ends.
+        let svg = r#"<svg xmlns="http://www.w3.org/2000/svg" width="120mm" height="10mm" viewBox="0 0 120 10"><rect x="0" y="0" width="120" height="10" fill="red"/></svg>"#;
+        let mut big = zigzag::document::Document::from_svg(svg, "big", None).unwrap();
+        let next_uid = h
+            .state()
+            .ed
+            .doc
+            .shapes
+            .iter()
+            .map(|s| s.uid)
+            .max()
+            .unwrap_or(0)
+            + 1;
+        for (k, sh) in big.shapes.iter_mut().enumerate() {
+            sh.uid = next_uid + k;
+        }
+        h.state_mut().ed.doc.shapes.extend(big.shapes);
+        h.state_mut().ed.dirty = true;
+        h.state_mut().plan_now();
+        assert!(
+            !h.state().problems().is_empty(),
+            "test setup should produce a design problem"
+        );
+        h.input_mut()
+            .viewports
+            .entry(egui::ViewportId::ROOT)
+            .or_default()
+            .focused = Some(false);
+        h.state_mut().agent.log.push(Entry::Done("ok".into()));
+        h.state_mut().agent.was_running = true;
+        h.run_steps(2);
+        assert!(
+            matches!(h.state().agent.log.last(), Some(Entry::Error(_))),
+            "end_turn should have appended its design-problem note: {:?}",
+            h.state().agent.log
+        );
+        assert_eq!(
+            h.state().agent.last_notice,
+            Some(Delivery::Banner(Notice {
+                title: "Claude Code finished".into(),
+                body: "Ready in Star Patch".into(),
+            })),
+            "banner outcome must be computed before end_turn adds design-problem notes"
         );
     }
 

@@ -9071,11 +9071,11 @@ msgstr "{agent} hat eine Frage"
 
 #: src/studio/notify.rs
 msgid "Waiting for your choice in {doc}"
-msgstr "Wartet auf Ihre Auswahl in {doc}"
+msgstr "Wartet auf deine Auswahl in {doc}"
 
 #: src/studio/notify.rs
 msgid "Waiting for your choice in ZigZag"
-msgstr "Wartet auf Ihre Auswahl in ZigZag"
+msgstr "Wartet auf deine Auswahl in ZigZag"
 
 #: src/studio/notify.rs
 msgid "{agent} stopped with an error"
@@ -9083,11 +9083,11 @@ msgstr "{agent} wurde mit einem Fehler angehalten"
 
 #: src/studio/notify.rs
 msgid "Check the Agent panel in {doc}"
-msgstr "Prüfen Sie das Agent-Bedienfeld in {doc}"
+msgstr "Prüfe das Agent-Bedienfeld in {doc}"
 
 #: src/studio/notify.rs
 msgid "Check the Agent panel in ZigZag"
-msgstr "Prüfen Sie das Agent-Bedienfeld in ZigZag"
+msgstr "Prüfe das Agent-Bedienfeld in ZigZag"
 
 #: src/studio/palettes.rs
 msgid "{brand} Colors"

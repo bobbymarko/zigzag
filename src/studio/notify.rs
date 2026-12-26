@@ -73,7 +73,8 @@ pub fn outcome_from_log(log: &[Entry]) -> Outcome {
         Some(i) => &log[i + 1..],
         None => log,
     };
-    if matches!(turn.last(), Some(Entry::Error(_))) {
+    let last_meaningful = turn.iter().rev().find(|e| !matches!(e, Entry::Info(_)));
+    if matches!(last_meaningful, Some(Entry::Error(_))) {
         return Outcome::Error;
     }
     if turn.iter().any(|e| {
@@ -109,7 +110,7 @@ pub fn agent_notice(
         AgentNotify::Icon => Some(Delivery::IconOnly),
         AgentNotify::Banner => {
             let doc = doc_name.trim();
-            let named = !doc.is_empty() && doc != "Untitled";
+            let named = !doc.is_empty() && !doc.eq_ignore_ascii_case("untitled");
             let (title, body) = match outcome {
                 Outcome::Done => (
                     tr!("{agent} finished", agent = agent_name),
@@ -177,8 +178,8 @@ fn request_app_icon(ctx: &egui::Context) {
 }
 
 #[cfg(all(target_os = "macos", not(test)))]
-fn send_banner(_ctx: &egui::Context, notice: Notice) {
-    macos::send_banner(notice);
+fn send_banner(ctx: &egui::Context, notice: Notice) {
+    macos::send_banner(ctx, notice);
 }
 
 #[cfg(all(target_os = "windows", not(test)))]
@@ -284,70 +285,26 @@ fn send_banner(ctx: &egui::Context, notice: Notice) {
 
 #[cfg(all(target_os = "macos", not(test)))]
 mod macos {
-    use super::Notice;
+    use super::{Notice, request_app_icon};
+    use block2::RcBlock;
+    use eframe::egui;
     use objc2::{
         class, msg_send,
         rc::{Retained, autoreleasepool},
-        runtime::{AnyClass, AnyObject},
+        runtime::{AnyClass, AnyObject, Bool},
     };
     use objc2_foundation::NSString;
-    use std::ffi::c_void;
     use std::process::{Command, Stdio};
-    use std::sync::Once;
     use std::sync::atomic::{AtomicU64, Ordering};
 
     #[link(name = "UserNotifications", kind = "framework")]
     unsafe extern "C" {}
 
-    // Static global Objective-C block matching the ObjC Block ABI so we can
-    // pass a non-null completionHandler to requestAuthorizationWithOptions:
-    // without pulling in a new crate or leaking memory.
-    #[repr(C)]
-    struct BlockDescriptor {
-        reserved: usize,
-        size: usize,
-    }
-
-    #[repr(C)]
-    struct GlobalBlock {
-        isa: *const c_void,
-        flags: i32,
-        reserved: i32,
-        invoke: unsafe extern "C" fn(*const GlobalBlock, bool, *mut c_void),
-        descriptor: *const BlockDescriptor,
-    }
-
-    unsafe impl Sync for GlobalBlock {}
-
-    unsafe extern "C" {
-        static _NSConcreteGlobalBlock: c_void;
-    }
-
-    unsafe extern "C" fn noop_auth_completion(
-        _block: *const GlobalBlock,
-        _granted: bool,
-        _error: *mut c_void,
-    ) {
-    }
-
-    static DESCRIPTOR: BlockDescriptor = BlockDescriptor {
-        reserved: 0,
-        size: std::mem::size_of::<GlobalBlock>(),
-    };
-
-    // BLOCK_IS_GLOBAL = 1 << 28
-    static NOOP_AUTH_BLOCK: GlobalBlock = GlobalBlock {
-        isa: std::ptr::addr_of!(_NSConcreteGlobalBlock),
-        flags: 1 << 28,
-        reserved: 0,
-        invoke: noop_auth_completion,
-        descriptor: std::ptr::addr_of!(DESCRIPTOR),
-    };
-
     // UNAuthorizationOptionAlert (banner/alert only — no sound or badge).
     const UN_AUTHORIZATION_OPTION_ALERT: usize = 1 << 2;
+    // UNNotificationSettingEnabled (alerts/banners actually enabled in System Settings).
+    const UN_NOTIFICATION_SETTING_ENABLED: isize = 2;
 
-    static AUTH_ONCE: Once = Once::new();
     static SEQ: AtomicU64 = AtomicU64::new(1);
 
     /// `UNUserNotificationCenter.currentNotificationCenter` throws an
@@ -371,47 +328,106 @@ mod macos {
         if !has_app_bundle() {
             return;
         }
-        AUTH_ONCE.call_once(|| {
-            autoreleasepool(|_| unsafe {
-                let Some(center_cls) = AnyClass::get(c"UNUserNotificationCenter") else {
-                    return;
-                };
-                let center: Option<Retained<AnyObject>> =
-                    msg_send![center_cls, currentNotificationCenter];
-                let Some(center) = center else {
-                    return;
-                };
-                let block = std::ptr::addr_of!(NOOP_AUTH_BLOCK) as *const c_void;
-                let _: () = msg_send![
-                    &*center,
-                    requestAuthorizationWithOptions: UN_AUTHORIZATION_OPTION_ALERT,
-                    completionHandler: block
-                ];
-            });
+        autoreleasepool(|_| unsafe {
+            let Some(center_cls) = AnyClass::get(c"UNUserNotificationCenter") else {
+                return;
+            };
+            let center: Option<Retained<AnyObject>> =
+                msg_send![center_cls, currentNotificationCenter];
+            let Some(center) = center else {
+                return;
+            };
+            let block = RcBlock::new(|_granted: Bool, _error: *mut AnyObject| {});
+            let _: () = msg_send![
+                &*center,
+                requestAuthorizationWithOptions: UN_AUTHORIZATION_OPTION_ALERT,
+                completionHandler: &*block
+            ];
         });
     }
 
-    pub(super) fn send_banner(notice: Notice) {
+    pub(super) fn send_banner(ctx: &egui::Context, notice: Notice) {
         if has_app_bundle() {
-            send_user_notification(&notice);
+            send_user_notification(ctx, notice);
         } else {
-            send_osascript(notice);
+            send_osascript(ctx, notice);
         }
     }
 
-    fn send_user_notification(notice: &Notice) {
-        request_authorization();
+    fn send_user_notification(ctx: &egui::Context, notice: Notice) {
+        autoreleasepool(|_| unsafe {
+            let Some(center_cls) = AnyClass::get(c"UNUserNotificationCenter") else {
+                request_app_icon(ctx);
+                return;
+            };
+            let center: Option<Retained<AnyObject>> =
+                msg_send![center_cls, currentNotificationCenter];
+            let Some(center) = center else {
+                request_app_icon(ctx);
+                return;
+            };
+            let bg_ctx = ctx.clone();
+            let block = RcBlock::new(move |granted: Bool, _error: *mut AnyObject| {
+                if !granted.as_bool() {
+                    request_app_icon(&bg_ctx);
+                    return;
+                }
+                check_alert_setting_and_post(&bg_ctx, notice.clone());
+            });
+            let _: () = msg_send![
+                &*center,
+                requestAuthorizationWithOptions: UN_AUTHORIZATION_OPTION_ALERT,
+                completionHandler: &*block
+            ];
+        });
+    }
+
+    fn check_alert_setting_and_post(ctx: &egui::Context, notice: Notice) {
+        autoreleasepool(|_| unsafe {
+            let Some(center_cls) = AnyClass::get(c"UNUserNotificationCenter") else {
+                request_app_icon(ctx);
+                return;
+            };
+            let center: Option<Retained<AnyObject>> =
+                msg_send![center_cls, currentNotificationCenter];
+            let Some(center) = center else {
+                request_app_icon(ctx);
+                return;
+            };
+            let bg_ctx = ctx.clone();
+            let settings_block = RcBlock::new(move |settings: *mut AnyObject| {
+                if settings.is_null() {
+                    request_app_icon(&bg_ctx);
+                    return;
+                }
+                let alert_setting: isize = msg_send![settings, alertSetting];
+                if alert_setting != UN_NOTIFICATION_SETTING_ENABLED {
+                    request_app_icon(&bg_ctx);
+                    return;
+                }
+                post_notification(&bg_ctx, &notice);
+            });
+            let _: () = msg_send![
+                &*center,
+                getNotificationSettingsWithCompletionHandler: &*settings_block
+            ];
+        });
+    }
+
+    fn post_notification(ctx: &egui::Context, notice: &Notice) {
         autoreleasepool(|_| unsafe {
             let (Some(center_cls), Some(content_cls), Some(request_cls)) = (
                 AnyClass::get(c"UNUserNotificationCenter"),
                 AnyClass::get(c"UNMutableNotificationContent"),
                 AnyClass::get(c"UNNotificationRequest"),
             ) else {
+                request_app_icon(ctx);
                 return;
             };
             let center: Option<Retained<AnyObject>> =
                 msg_send![center_cls, currentNotificationCenter];
             let Some(center) = center else {
+                request_app_icon(ctx);
                 return;
             };
             let content: Retained<AnyObject> = msg_send![content_cls, new];
@@ -434,24 +450,31 @@ mod macos {
                 trigger: null_trigger
             ];
             let Some(request) = request else {
+                request_app_icon(ctx);
                 return;
             };
-            let null_handler: *const c_void = std::ptr::null();
+            let err_ctx = ctx.clone();
+            let add_block = RcBlock::new(move |error: *mut AnyObject| {
+                if !error.is_null() {
+                    request_app_icon(&err_ctx);
+                }
+            });
             let _: () = msg_send![
                 &*center,
                 addNotificationRequest: &*request,
-                withCompletionHandler: null_handler
+                withCompletionHandler: &*add_block
             ];
         });
     }
 
-    fn send_osascript(notice: Notice) {
-        let _ = std::thread::Builder::new()
+    fn send_osascript(ctx: &egui::Context, notice: Notice) {
+        let bg_ctx = ctx.clone();
+        let spawned = std::thread::Builder::new()
             .name("zigzag-notify".into())
             .spawn(move || {
                 // Pass text via argv so arbitrary document names never break
                 // AppleScript quoting, and omit `sound name` to stay silent.
-                let _ = Command::new("osascript")
+                let ok = Command::new("osascript")
                     .args([
                         "-e",
                         "on run argv",
@@ -466,8 +489,15 @@ mod macos {
                     .stdin(Stdio::null())
                     .stdout(Stdio::null())
                     .stderr(Stdio::null())
-                    .status();
+                    .status()
+                    .is_ok_and(|s| s.success());
+                if !ok {
+                    request_app_icon(&bg_ctx);
+                }
             });
+        if spawned.is_err() {
+            request_app_icon(ctx);
+        }
     }
 }
 
@@ -503,6 +533,15 @@ mod tests {
         assert_eq!(
             outcome_from_log(&[Entry::You("hi".into()), Entry::Error("boom".into())]),
             Outcome::Error
+        );
+        assert_eq!(
+            outcome_from_log(&[
+                Entry::You("hi".into()),
+                Entry::Error("session not found".into()),
+                Entry::Info("Claude Code can't pick up the earlier session.".into()),
+            ]),
+            Outcome::Error,
+            "an informational follow-up line after an error still counts as an error"
         );
         assert_eq!(
             outcome_from_log(&[
@@ -660,6 +699,23 @@ mod tests {
             Some(Delivery::Banner(Notice {
                 title: "Antigravity has a question".into(),
                 body: "Waiting for your choice in Logo".into(),
+            }))
+        );
+
+        let untitled_lower = agent_notice(
+            AgentNotify::Banner,
+            false,
+            false,
+            false,
+            "Codex",
+            "untitled",
+            Outcome::Done,
+        );
+        assert_eq!(
+            untitled_lower,
+            Some(Delivery::Banner(Notice {
+                title: "Codex finished".into(),
+                body: "Ready in ZigZag".into(),
             }))
         );
 

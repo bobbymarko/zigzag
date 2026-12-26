@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.29 — unreleased
+
+- **Agent finish notifications:** Choose **Off**, **App Icon** or **Banner** in **Settings › Agent** (or the Agent panel's **≡ › Notify When Done** menu) to be alerted when an agent finishes a turn, asks a question or stops with an error while ZigZag is in the background. Off by default.
+
 ## 0.1.28 — 2026-12-24
 
 Happy holidays, and thank you to everyone who contributed to this release:
