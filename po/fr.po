@@ -2978,12 +2978,16 @@ msgid "Tapered"
 msgstr "Effilé"
 
 #: src/editor/tools/brush.rs
-msgid "Draw a shape freehand: it's smoothed and filled, closed if you don't close it · Alt for a straight line"
-msgstr "Dessinez une forme à main levée : elle est lissée et remplie, et fermée si vous ne la fermez pas · Alt pour une ligne droite"
+msgid "Draw a shape freehand: it's smoothed and filled, closed if you don't close it · hold at the end to recognize a shape · Alt for a straight line"
+msgstr "Dessinez une forme à main levée : elle est lissée et remplie, et fermée si vous ne la fermez pas · maintenez à la fin pour reconnaître une forme · Alt pour une ligne droite"
 
 #: src/editor/tools/brush.rs
-msgid "Paint a line: it's smoothed and sewn as satin (or a run) · end where you began to close it · Alt for a straight line (Shift: 45° steps)"
-msgstr "Peignez une ligne : elle est lissée et brodée en satin (ou en point droit) · terminez là où vous avez commencé pour la fermer · Alt pour une ligne droite (Maj : par pas de 45°)"
+msgid "Paint a line: it's smoothed and sewn as satin (or a run) · end where you began to close it · hold at the end to recognize a shape · Alt for a straight line (Shift: 45° steps)"
+msgstr "Peignez une ligne : elle est lissée et brodée en satin (ou en point droit) · terminez là où vous avez commencé pour la fermer · maintenez à la fin pour reconnaître une forme · Alt pour une ligne droite (Maj : par pas de 45°)"
+
+#: src/editor/tools/brush.rs
+msgid "Draw round a shape to fill it."
+msgstr "Dessinez le tour d’une forme pour la remplir."
 
 #: src/editor/tools/brush.rs
 msgid "Painted a satin line {width} mm wide ({n} points)."
@@ -3004,10 +3008,6 @@ msgstr "Ligne fermée en point droit peinte ({n} points)."
 #: src/editor/tools/brush.rs
 msgid "Couldn't add the line: {error}"
 msgstr "Impossible d’ajouter la ligne : {error}"
-
-#: src/editor/tools/brush.rs
-msgid "Draw round a shape to fill it."
-msgstr "Dessinez le tour d’une forme pour la remplir."
 
 #: src/editor/tools/brush.rs
 msgid "Drew a filled shape."

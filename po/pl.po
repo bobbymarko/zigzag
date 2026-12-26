@@ -2996,12 +2996,16 @@ msgid "Tapered"
 msgstr "Zwężany"
 
 #: src/editor/tools/brush.rs
-msgid "Draw a shape freehand: it's smoothed and filled, closed if you don't close it · Alt for a straight line"
-msgstr "Rysuj kształt odręcznie: zostanie wygładzony i wypełniony, a zamknięty, jeśli go nie zamkniesz · Alt: linia prosta"
+msgid "Draw a shape freehand: it's smoothed and filled, closed if you don't close it · hold at the end to recognize a shape · Alt for a straight line"
+msgstr "Rysuj kształt odręcznie: zostanie wygładzony i wypełniony, a zamknięty, jeśli go nie zamkniesz · przytrzymaj na końcu, aby rozpoznać kształt · Alt: linia prosta"
 
 #: src/editor/tools/brush.rs
-msgid "Paint a line: it's smoothed and sewn as satin (or a run) · end where you began to close it · Alt for a straight line (Shift: 45° steps)"
-msgstr "Maluj linię: zostanie wygładzona i wyhaftowana satyną (lub ściegiem prostym) · zakończ w punkcie początkowym, aby ją zamknąć · Alt: linia prosta (Shift: co 45°)"
+msgid "Paint a line: it's smoothed and sewn as satin (or a run) · end where you began to close it · hold at the end to recognize a shape · Alt for a straight line (Shift: 45° steps)"
+msgstr "Maluj linię: zostanie wygładzona i wyhaftowana satyną (lub ściegiem prostym) · zakończ w punkcie początkowym, aby ją zamknąć · przytrzymaj na końcu, aby rozpoznać kształt · Alt: linia prosta (Shift: co 45°)"
+
+#: src/editor/tools/brush.rs
+msgid "Draw round a shape to fill it."
+msgstr "Obrysuj kształt, aby go wypełnić."
 
 #: src/editor/tools/brush.rs
 msgid "Painted a satin line {width} mm wide ({n} points)."
@@ -3022,10 +3026,6 @@ msgstr "Namalowano zamkniętą linię ściegiem prostym ({n} pkt)."
 #: src/editor/tools/brush.rs
 msgid "Couldn't add the line: {error}"
 msgstr "Nie można dodać linii: {error}"
-
-#: src/editor/tools/brush.rs
-msgid "Draw round a shape to fill it."
-msgstr "Obrysuj kształt, aby go wypełnić."
 
 #: src/editor/tools/brush.rs
 msgid "Drew a filled shape."

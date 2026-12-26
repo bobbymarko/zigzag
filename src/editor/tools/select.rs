@@ -1045,7 +1045,9 @@ impl Workspace {
         for j in ed.sel_indices().into_iter().skip(1) {
             draw_outline(overlay, rect, clip, &self.view, &ed.doc.shapes[j], Stroke::new(1.2, accent));
         }
-        if self.tool == Tool::Select && !self.window().playing {
+        if !self.window().playing
+            && (self.tool == Tool::Select || self.direct_shape_box(ed))
+        {
             self.draw_selection_box(ed, overlay, rect);
             self.draw_guides(overlay, rect);
         }

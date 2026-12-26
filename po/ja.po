@@ -2960,12 +2960,16 @@ msgid "Tapered"
 msgstr "両端を細く"
 
 #: src/editor/tools/brush.rs
-msgid "Draw a shape freehand: it's smoothed and filled, closed if you don't close it · Alt for a straight line"
-msgstr "フリーハンドで形を描く：滑らかにして塗りつぶします。閉じなくても閉じます · Alt で直線"
+msgid "Draw a shape freehand: it's smoothed and filled, closed if you don't close it · hold at the end to recognize a shape · Alt for a straight line"
+msgstr "フリーハンドで形を描く：滑らかにして塗りつぶします。閉じなくても閉じます · 終点で静止すると形を認識します · Alt で直線"
 
 #: src/editor/tools/brush.rs
-msgid "Paint a line: it's smoothed and sewn as satin (or a run) · end where you began to close it · Alt for a straight line (Shift: 45° steps)"
-msgstr "線を描く：滑らかにしてサテン（またはランニング）で縫います · 始点で終えると閉じます · Alt で直線（Shift：45° 単位）"
+msgid "Paint a line: it's smoothed and sewn as satin (or a run) · end where you began to close it · hold at the end to recognize a shape · Alt for a straight line (Shift: 45° steps)"
+msgstr "線を描く：滑らかにしてサテン（またはランニング）で縫います · 始点で終えると閉じます · 終点で静止すると形を認識します · Alt で直線（Shift：45° 単位）"
+
+#: src/editor/tools/brush.rs
+msgid "Draw round a shape to fill it."
+msgstr "塗りつぶすには形を囲むように描きます。"
 
 #: src/editor/tools/brush.rs
 msgid "Painted a satin line {width} mm wide ({n} points)."
@@ -2986,10 +2990,6 @@ msgstr "閉じたランニングステッチの線を描きました（{n} ポ�
 #: src/editor/tools/brush.rs
 msgid "Couldn't add the line: {error}"
 msgstr "線を追加できませんでした：{error}"
-
-#: src/editor/tools/brush.rs
-msgid "Draw round a shape to fill it."
-msgstr "塗りつぶすには形を囲むように描きます。"
 
 #: src/editor/tools/brush.rs
 msgid "Drew a filled shape."

@@ -4,16 +4,21 @@
 //! ending the stroke where it began closes it. After VectorCraft's
 //! Paintbrush (see `bezier::fit_stroke`). Alt held as the stroke begins
 //! paints it straight, and Shift keeps that to 45° steps, as the Knife's
-//! straight cut does.
+//! straight cut does. Holding the pointer still at the end of a stroke
+//! reads a standard shape in it (or keeps it smoothed), which dragging
+//! still pressed resizes before letting go selects it in Direct Selection.
 
+use crate::bezier::{self, BezPath};
 use crate::editor::Editor;
 use crate::editor::bars::{Bar, Change};
 use crate::editor::cursor::Glyph;
 use crate::editor::input::{Button, CanvasInput};
 use crate::editor::overlay::Overlay;
+use crate::editor::tool::Tool;
+use crate::editor::view::View;
 use crate::editor::workspace::Workspace;
-use crate::bezier;
-use crate::geom::P;
+use crate::editor::tools::sketch::{self, SketchKind};
+use crate::geom::{P, scale_about};
 use crate::i18n::tr;
 use crate::params::Kind;
 use crate::stitch::satin::SatinBrush;
@@ -102,18 +107,82 @@ pub struct BrushState {
     samples: Vec<P>,
     /// Begun with Alt held: a straight line from the press to the pointer.
     straight: bool,
+    /// Holding the pointer still at the end of the stroke: a circle fills
+    /// under it, then the stroke becomes a recognized shape (or its
+    /// smoothed self), which moving the pointer still pressed resizes.
+    gesture: Option<BrushGesture>,
+}
+
+/// How long (seconds) the pointer rests at the end of a stroke before the
+/// progress ring starts to fill: a deliberate pause, not a slow hand.
+const HOLD_ARM: f64 = 0.18;
+/// How long (seconds) the ring then takes to fill, before the stroke
+/// becomes its shape.
+const HOLD_FILL: f64 = 0.55;
+/// How long (seconds) the pointer must be held still altogether.
+const HOLD_TIME: f64 = HOLD_ARM + HOLD_FILL;
+/// How far (screen points) the pointer may drift from where it came to
+/// rest and still count as still: a hand's or pen's small wobble.
+const HOLD_SLOP: f32 = 1.5;
+
+struct BrushGesture {
+    /// Where the pointer came to rest, if it has.
+    rest_pos: Pos2,
+    /// When the pointer came to rest, if it has.
+    hold_since: Option<f64>,
+    /// The shape the stroke became, once the hold completed.
+    shape: Option<GestureShape>,
+}
+
+/// A stroke turned into a shape at the end of the hold, and how the
+/// pointer has dragged it since: a shape scales about its middle, a
+/// straight line follows the pointer with its end.
+struct GestureShape {
+    base: BezPath,
+    center: P,
+    /// Pointer distance from the center when the hold completed.
+    ref_dist: f64,
+    scale: f64,
+    closed: bool,
+    /// `sketch::recognize` read a standard shape (only then does finishing
+    /// hand it to Direct Selection).
+    recognized: bool,
+    /// A straight line's fixed start and the end the pointer moves.
+    line: Option<(P, P)>,
+}
+
+impl GestureShape {
+    fn path(&self) -> BezPath {
+        if let Some((start, end)) = self.line {
+            return bezier::line(start, end);
+        }
+        if (self.scale - 1.0).abs() < 1e-9 {
+            return self.base.clone();
+        }
+        bezier::transform(&self.base, scale_about(self.center, self.scale, self.scale))
+    }
+
+    fn resize(&mut self, at: P) {
+        if let Some((_, end)) = &mut self.line {
+            *end = at;
+            return;
+        }
+        let d = at.dist(self.center);
+        self.scale = (d / self.ref_dist).clamp(0.05, 20.0);
+    }
 }
 
 impl BrushState {
     /// Whether a brush stroke is currently being painted.
     pub fn active(&self) -> bool {
-        !self.samples.is_empty()
+        !self.samples.is_empty() || self.gesture.is_some()
     }
 
     /// Drop the stroke being painted (or smoothed, or erased), nothing
     /// drawn.
     pub fn call_off(&mut self) {
         self.samples.clear();
+        self.gesture = None;
     }
 }
 
@@ -129,6 +198,7 @@ impl Default for BrushState {
             smooth_tool: SMOOTHNESS,
             samples: Vec::new(),
             straight: false,
+            gesture: None,
         }
     }
 }
@@ -172,6 +242,70 @@ impl BrushState {
             0.5
         }
     }
+
+    /// The stroke the hold completed as a shape to preview and resize:
+    /// the standard shape it was read as, or (when none was) the stroke
+    /// fitted and smoothed as the tool would have sewn it.
+    fn gesture_shape(&self, samples: &[P], at: P, px: f64, pencil: bool) -> Option<GestureShape> {
+        if samples.len() < 2 {
+            return None;
+        }
+        let length: f64 = samples.windows(2).map(|w| w[0].dist(w[1])).sum();
+        if length * px < 4.0 {
+            return None;
+        }
+        let (path, closed, recognized) = if let Some(sk) = sketch::recognize(samples, px) {
+            let closed = !matches!(sk.kind, SketchKind::Line);
+            (sk.path, closed, true)
+        } else if pencil {
+            let (tol_pt, passes) = self.fidelity(true);
+            let mut sp = bezier::fit_stroke(samples, tol_pt / px, passes, true)?;
+            sp.closed = true;
+            if sp.anchors.len() < 3 && !sp.anchors.iter().any(|a| a.has_handles()) {
+                return None;
+            }
+            (vec![sp], true, false)
+        } else {
+            let (tol_pt, passes) = self.fidelity(false);
+            let tol = tol_pt / px;
+            let closed = samples.len() > 8
+                && samples[0].dist(samples[samples.len() - 1]) * px < 10.0
+                && length * px > 60.0;
+            let sp = if closed {
+                bezier::fit_stroke(samples, tol, passes, true)?
+            } else {
+                let settled = self.settled(samples, px);
+                bezier::fit_stroke(&settled, tol, passes, false)?
+            };
+            (vec![sp], closed, false)
+        };
+        let bounds = bezier::bounds(&path);
+        if bounds.is_empty() {
+            return None;
+        }
+        let center = bounds.center();
+        let size = bounds.width().max(bounds.height());
+        let ref_dist = at.dist(center).max((size * 0.05).max(1.0));
+        let line = if !closed
+            && path.len() == 1
+            && let Some(sp) = path.first()
+            && sp.anchors.len() == 2
+            && !sp.anchors.iter().any(|a| a.has_handles())
+        {
+            Some((sp.anchors[0].p, sp.anchors[1].p))
+        } else {
+            None
+        };
+        Some(GestureShape {
+            base: path,
+            center,
+            ref_dist,
+            scale: 1.0,
+            closed,
+            recognized,
+            line,
+        })
+    }
 }
 
 impl Workspace {
@@ -189,25 +323,108 @@ impl Workspace {
         {
             self.brush.samples = vec![self.view.to_design(rect, at)];
             self.brush.straight = alt;
+            self.brush.gesture = Some(BrushGesture {
+                rest_pos: at,
+                hold_since: None,
+                shape: None,
+            });
         }
         if !self.brush.samples.is_empty()
             && input.dragged_by(Button::Primary)
             && let Some(pos) = input.interact_pointer_pos()
         {
             let q = self.view.to_design(rect, pos);
-            let b = &mut self.brush;
-            if b.straight {
+            if self.brush.gesture.as_ref().is_some_and(|g| g.shape.is_some()) {
+                // The shape is up: dragging still pressed scales it about
+                // its middle, by how far the pointer is from there now
+                // against how far it was when the hold completed (a
+                // straight line instead follows the pointer with its end).
+                if let Some(g) = &mut self.brush.gesture
+                    && let Some(shape) = &mut g.shape
+                {
+                    shape.resize(q);
+                }
+                self.repaint = true;
+            } else if self.brush.straight {
                 // From the press straight to the pointer.
+                let b = &mut self.brush;
                 let from = b.samples[0];
                 b.samples.truncate(1);
                 b.samples.push(if shift { bezier::constrain_45(from, q) } else { q });
-            } else if b.samples.last().is_none_or(|l| l.dist(q) * px >= 0.75) {
-                b.samples.push(q);
+                if let Some(g) = &mut b.gesture {
+                    g.rest_pos = pos;
+                    g.hold_since = None;
+                }
+                self.repaint = true;
+            } else {
+                let b = &mut self.brush;
+                let moved = {
+                    let g = b.gesture.get_or_insert(BrushGesture {
+                        rest_pos: pos,
+                        hold_since: None,
+                        shape: None,
+                    });
+                    let moved = pos.distance(g.rest_pos) > HOLD_SLOP;
+                    if moved {
+                        g.rest_pos = pos;
+                    }
+                    moved
+                };
+                if moved {
+                    if b.samples.last().is_none_or(|l| l.dist(q) * px >= 0.75) {
+                        b.samples.push(q);
+                    }
+                    if let Some(g) = &mut b.gesture {
+                        g.hold_since = None;
+                    }
+                    self.repaint = true;
+                } else {
+                    let since = if let Some(g) = &mut b.gesture {
+                        *g.hold_since.get_or_insert(input.time)
+                    } else {
+                        input.time
+                    };
+                    if input.time - since >= HOLD_TIME {
+                        let length: f64 = b.samples.windows(2).map(|w| w[0].dist(w[1])).sum();
+                        if b.samples.len() >= 2 && length * px >= 4.0 {
+                            let shape = b.gesture_shape(&b.samples, q, px, pencil);
+                            if let Some(g) = &mut b.gesture {
+                                if shape.is_some() {
+                                    g.shape = shape;
+                                    g.hold_since = None;
+                                } else {
+                                    g.hold_since = Some(input.time);
+                                }
+                            }
+                        }
+                    }
+                    // While the circle is filling, draw another frame.
+                    if b.gesture.as_ref().is_some_and(|g| g.shape.is_none() && g.hold_since.is_some()) {
+                        self.repaint = true;
+                    }
+                }
             }
-            self.repaint = true;
         }
-        // The stroke so far, at the width it will sew.
-        if self.brush.samples.len() > 1 {
+        let hold_progress = self.brush.gesture.as_ref().and_then(|g| {
+            if g.shape.is_none() {
+                g.hold_since.and_then(|since| {
+                    let elapsed = input.time - since;
+                    (elapsed >= HOLD_ARM).then(|| ((elapsed - HOLD_ARM) / HOLD_FILL).clamp(0.0, 1.0) as f32)
+                })
+            } else {
+                None
+            }
+        });
+        if let Some(path) = self
+            .brush
+            .gesture
+            .as_ref()
+            .and_then(|g| g.shape.as_ref())
+            .map(GestureShape::path)
+        {
+            draw_gesture_path(self.view, rect, &path, overlay, self.look.accent);
+        } else if self.brush.samples.len() > 1 {
+            // The stroke so far, at the width it will sew.
             let samples = &self.brush.samples;
             let settled = if pencil { samples.clone() } else { self.brush.settled(samples, px) };
             let pts: Vec<Pos2> = settled.iter().map(|&p| self.view.to_screen(rect, p)).collect();
@@ -228,21 +445,63 @@ impl Workspace {
                 Stroke::new(1.0, Color32::from_rgb(40, 140, 255)),
             ));
         }
+        if let Some(frac) = hold_progress
+            && let Some(at) = input.interact_pointer_pos()
+        {
+            draw_hold_ring(overlay, at, frac, self.look.accent);
+        }
         if input.drag_stopped() {
             let samples = std::mem::take(&mut self.brush.samples);
-            if pencil {
+            let shape = self.brush.gesture.take().and_then(|g| g.shape);
+            if let Some(shape) = shape {
+                self.finish_gesture(ed, &shape, pencil);
+            } else if pencil {
                 self.finish_pencil(ed, &samples, px);
             } else {
                 self.finish_brush(ed, &samples, px);
             }
         } else if !input.dragged_by(Button::Primary) {
-            self.brush.samples.clear();
+            self.brush.call_off();
         }
         self.hint(if pencil {
-            tr("Draw a shape freehand: it's smoothed and filled, closed if you don't close it · Alt for a straight line")
+            tr("Draw a shape freehand: it's smoothed and filled, closed if you don't close it · hold at the end to recognize a shape · Alt for a straight line")
         } else {
-            tr("Paint a line: it's smoothed and sewn as satin (or a run) · end where you began to close it · Alt for a straight line (Shift: 45° steps)")
+            tr("Paint a line: it's smoothed and sewn as satin (or a run) · end where you began to close it · hold at the end to recognize a shape · Alt for a straight line (Shift: 45° steps)")
         });
+    }
+
+    /// Commit the shape a completed hold made, select it, and hand it to
+    /// Direct Selection to edit points or resize with its box's handles.
+    fn finish_gesture(&mut self, ed: &mut Editor, shape: &GestureShape, pencil: bool) {
+        let path = shape.path();
+        if path.is_empty() {
+            return;
+        }
+        let made = if pencil {
+            let fill = shape.closed;
+            if fill
+                && path
+                    .first()
+                    .is_some_and(|sp| sp.anchors.len() < 3 && !sp.anchors.iter().any(|a| a.has_handles()))
+            {
+                self.status = tr("Draw round a shape to fill it.").into();
+                false
+            } else {
+                self.add_pencil_path(ed, &path, fill)
+            }
+        } else {
+            let n = path.first().map_or(0, |sp| sp.anchors.len());
+            self.add_brush_path(ed, &path, shape.closed, n)
+        };
+        if made {
+            if shape.recognized {
+                if let Some(uid) = ed.sel_index().map(|i| ed.doc.shapes[i].uid) {
+                    self.brush_return = Some((if pencil { Tool::Pencil } else { Tool::Brush }, uid));
+                }
+                self.request_tool(Tool::Direct);
+            }
+            self.repaint = true;
+        }
     }
 
     /// Fit the painted samples and add the line.
@@ -273,13 +532,19 @@ impl Workspace {
         };
         let n = sp.anchors.len();
         let path = vec![sp];
+        self.add_brush_path(ed, &path, closed, n);
+    }
+
+    /// Add `path` as a painted stroke with the Brush's chosen kind, width
+    /// and nib, select it, and say what was painted. True if it was added.
+    fn add_brush_path(&mut self, ed: &mut Editor, path: &BezPath, closed: bool, n: usize) -> bool {
         let repeats = self.brush.repeats;
         let (nib, turn) = (self.brush.nib, self.brush.turn());
         let (kind, width) = (self.brush.kind, self.brush.sewn_width());
         let color = ed.new_shape_color();
         let mut idx = 0;
         match self.edit(ed, |d| {
-            idx = d.add_drawing_stroke(&path, color, kind, width)?;
+            idx = d.add_drawing_stroke(path, color, kind, width)?;
             if kind == Kind::Run {
                 d.shapes[idx].params.repeats = Some(repeats);
             } else {
@@ -311,8 +576,12 @@ impl Workspace {
                     (_, false) => tr!("Painted a running-stitch line ({n} points).", n = n),
                     (_, true) => tr!("Painted a closed running-stitch line ({n} points).", n = n),
                 };
+                true
             }
-            Err(e) => self.status = tr!("Couldn't add the line: {error}", error = format!("{e:#}")),
+            Err(e) => {
+                self.status = tr!("Couldn't add the line: {error}", error = format!("{e:#}"));
+                false
+            }
         }
     }
 
@@ -349,11 +618,18 @@ impl Workspace {
             return;
         }
         let path = vec![sp];
+        self.add_pencil_path(ed, &path, fill);
+    }
+
+    /// Add `path` as the Pencil drew it: filled when `fill`, else a
+    /// running stitch. Selects it and says what was drawn. True if it was
+    /// added.
+    fn add_pencil_path(&mut self, ed: &mut Editor, path: &BezPath, fill: bool) -> bool {
         let color = ed.new_shape_color();
         let kind = if fill { Kind::Fill } else { Kind::Run };
         let mut idx = 0;
         match self.edit(ed, |d| {
-            idx = d.add_drawing_stroke(&path, color, kind, 0.5)?;
+            idx = d.add_drawing_stroke(path, color, kind, 0.5)?;
             Ok(())
         }) {
             Ok(()) => {
@@ -363,8 +639,12 @@ impl Workspace {
                 } else {
                     tr("Drew a running-stitch line.").into()
                 };
+                true
             }
-            Err(e) => self.status = tr!("Couldn't add the line: {error}", error = format!("{e:#}")),
+            Err(e) => {
+                self.status = tr!("Couldn't add the line: {error}", error = format!("{e:#}"));
+                false
+            }
         }
     }
 
@@ -457,4 +737,66 @@ impl Workspace {
             _ => {}
         }
     }
+}
+
+/// The points of `path` on screen, one polyline per subpath run (the
+/// gesture's shape is a single subpath).
+fn screen_path(view: View, rect: Rect, path: &BezPath) -> Vec<Pos2> {
+    let mut pts: Vec<Pos2> = Vec::new();
+    for sp in path {
+        for (a, b) in sp.segments() {
+            let c = sp.cubic(a, b);
+            let reach = (view.to_screen(rect, c[0]) - view.to_screen(rect, c[1])).length()
+                + (view.to_screen(rect, c[1]) - view.to_screen(rect, c[2])).length()
+                + (view.to_screen(rect, c[2]) - view.to_screen(rect, c[3])).length();
+            let straight = c[1] == c[0] && c[2] == c[3];
+            let n = if straight {
+                1
+            } else {
+                ((reach / 6.0).ceil() as usize).clamp(2, 32)
+            };
+            let skip = usize::from(!pts.is_empty());
+            pts.extend(
+                bezier::sample(&c, n)
+                    .into_iter()
+                    .skip(skip)
+                    .map(|p| view.to_screen(rect, p)),
+            );
+        }
+    }
+    pts
+}
+
+/// Draw the shape the hold gesture made, over the stroke it replaces.
+fn draw_gesture_path(view: View, rect: Rect, path: &BezPath, overlay: &mut Overlay, accent: Color32) {
+    let pts = screen_path(view, rect, path);
+    if pts.len() < 2 {
+        return;
+    }
+    overlay.add(Shape::line(
+        pts.clone(),
+        Stroke::new(4.0, Color32::from_rgba_unmultiplied(255, 255, 255, 220)),
+    ));
+    overlay.add(Shape::line(pts, Stroke::new(2.0, accent)));
+}
+
+/// The circular progress under the pointer while a hold is filling, and
+/// the ring it fills.
+fn draw_hold_ring(overlay: &mut Overlay, at: Pos2, frac: f32, accent: Color32) {
+    const R: f32 = 16.0;
+    overlay.circle_stroke(at, R, Stroke::new(4.0, Color32::from_rgba_unmultiplied(0, 0, 0, 60)));
+    overlay.circle_stroke(at, R, Stroke::new(3.0, Color32::from_rgba_unmultiplied(255, 255, 255, 220)));
+    let frac = frac.clamp(0.0, 1.0);
+    if frac <= 0.001 {
+        return;
+    }
+    let n = (28.0 * frac).ceil().max(2.0) as usize;
+    let pts: Vec<Pos2> = (0..=n)
+        .map(|k| {
+            let a = -std::f32::consts::FRAC_PI_2
+                + std::f32::consts::TAU * frac * k as f32 / n as f32;
+            Pos2::new(at.x + a.cos() * R, at.y + a.sin() * R)
+        })
+        .collect();
+    overlay.add(Shape::line(pts, Stroke::new(3.0, accent)));
 }

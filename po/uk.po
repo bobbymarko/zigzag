@@ -3022,12 +3022,16 @@ msgid "Tapered"
 msgstr "Звужений"
 
 #: src/editor/tools/brush.rs
-msgid "Draw a shape freehand: it's smoothed and filled, closed if you don't close it · Alt for a straight line"
-msgstr "Намалюйте фігуру від руки: її буде згладжено, заповнено та замкнено, якщо ви не замкнете її самостійно · Alt – пряма лінія"
+msgid "Draw a shape freehand: it's smoothed and filled, closed if you don't close it · hold at the end to recognize a shape · Alt for a straight line"
+msgstr "Намалюйте фігуру від руки: її буде згладжено, заповнено та замкнено, якщо ви не замкнете її самостійно · затримайте в кінці, щоб розпізнати фігуру · Alt – пряма лінія"
 
 #: src/editor/tools/brush.rs
-msgid "Paint a line: it's smoothed and sewn as satin (or a run) · end where you began to close it · Alt for a straight line (Shift: 45° steps)"
-msgstr "Намалюйте лінію: її буде згладжено та вишито сатином (або строчкою) · для замикання завершіть у початковій точці · Alt – пряма лінія (Shift – із кроком 45°)"
+msgid "Paint a line: it's smoothed and sewn as satin (or a run) · end where you began to close it · hold at the end to recognize a shape · Alt for a straight line (Shift: 45° steps)"
+msgstr "Намалюйте лінію: її буде згладжено та вишито сатином (або строчкою) · для замикання завершіть у початковій точці · затримайте в кінці, щоб розпізнати фігуру · Alt – пряма лінія (Shift – із кроком 45°)"
+
+#: src/editor/tools/brush.rs
+msgid "Draw round a shape to fill it."
+msgstr "Обведіть фігуру, щоб заповнити її."
 
 #, python-brace-format
 #: src/editor/tools/brush.rs
@@ -3053,10 +3057,6 @@ msgstr "Намальовано замкнену лінію строчки (то�
 #: src/editor/tools/brush.rs
 msgid "Couldn't add the line: {error}"
 msgstr "Не вдалося додати лінію: {error}"
-
-#: src/editor/tools/brush.rs
-msgid "Draw round a shape to fill it."
-msgstr "Обведіть фігуру, щоб заповнити її."
 
 #: src/editor/tools/brush.rs
 msgid "Drew a filled shape."

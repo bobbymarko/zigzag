@@ -16,6 +16,7 @@ use crate::{trn};
 use epaint::{Color32, Shape, Stroke, StrokeKind};
 use crate::editor::tools::lasso::Mode;
 use crate::editor::tools::layout::DragMods;
+use crate::editor::tools::select::handle_positions;
 use crate::editor::cursor::Glyph;
 use crate::editor::input::Button;
 use crate::editor::input::CanvasInput;
@@ -1948,86 +1949,92 @@ impl Workspace {
                 .or(input.interact_pointer_pos())
                 .unwrap_or(rect.center());
             let q = self.view.to_design(rect, start);
-            match self.direct_hit(ed, path.as_deref(), q, tol) {
-                Hit::Corner(at) => self.begin_corner_drag(ed, path.clone().unwrap(), at, q),
-                Hit::Handle(at, out) => {
-                    let path = (**path.as_ref().unwrap()).clone();
-                    let smooth = path[at.0].anchors[at.1].is_smooth();
-                    self.begin_point_drag(ed, path, q, Grab::Handle { at, out, smooth }, None);
-                }
-                Hit::Anchor(a) if input.mods.command && self.can_pull_handle(ed, path.as_deref(), a) => {
-                    self.path_edit.selected = vec![a];
-                    self.begin_handle_pull(ed, (**path.as_ref().unwrap()).clone(), q, a);
-                }
-                Hit::Anchor(a) => {
-                    if !self.path_edit.selected.contains(&a) {
-                        if !mods.shift {
-                            self.path_edit.selected.clear();
-                        }
-                        self.path_edit.selected.push(a);
+            if let Some(h) = self.direct_transform_at(ed, rect, start, path.as_deref(), q, tol) {
+                // The selection box's handle, before what's on the path:
+                // the object resizes or turns, as with the Selection tool.
+                self.begin_drag(ed, Some(h), q);
+            } else {
+                match self.direct_hit(ed, path.as_deref(), q, tol) {
+                    Hit::Corner(at) => self.begin_corner_drag(ed, path.clone().unwrap(), at, q),
+                    Hit::Handle(at, out) => {
+                        let path = (**path.as_ref().unwrap()).clone();
+                        let smooth = path[at.0].anchors[at.1].is_smooth();
+                        self.begin_point_drag(ed, path, q, Grab::Handle { at, out, smooth }, None);
                     }
-                    self.begin_point_drag(ed, 
-                        (**path.as_ref().unwrap()).clone(),
-                        q,
-                        Grab::Anchors,
-                        Some(a),
-                    );
-                }
-                Hit::Segment(s, a, t) => {
-                    self.press_segment(ed, (**path.as_ref().unwrap()).clone(), (s, a, t), q, mods);
-                }
-                // Shift on another object, its fill or its outline: it
-                // joins the selection (VectorCraft's `shift_press`,
-                // Illustrator), and the drag moves them all. One that's
-                // selected already stays so for the drag: it's a click
-                // that lets go of it.
-                Hit::Object(i) if mods.shift => {
-                    if !ed.sel_indices().contains(&i) {
-                        self.add_to_selection(ed, i);
-                    }
-                    self.begin_drag(ed, None, q);
-                }
-                Hit::Object(i) => match self.outline_hit(ed, i, q, tol) {
-                    // On another path's outline: that path, its points
-                    // showing, and the point or segment pressed, as if it
-                    // had been selected already (VectorCraft, Illustrator).
-                    Some((path, Hit::Anchor(a))) => {
-                        ed.set_selection(&[i]);
-                        self.path_edit.line = LineSlot::None;
-                        self.path_edit.line_only = false;
-                        self.path_edit.route = None;
-                        self.path_edit.middle = None;
-                        self.path_edit.points_of = Some(ed.doc.shapes[i].uid);
+                    Hit::Anchor(a) if input.mods.command && self.can_pull_handle(ed, path.as_deref(), a) => {
                         self.path_edit.selected = vec![a];
-                        if input.mods.command && self.can_pull_handle(ed, Some(&path), a) {
-                            self.begin_handle_pull(ed, (*path).clone(), q, a);
-                        } else {
-                            self.begin_point_drag(ed, (*path).clone(), q, Grab::Anchors, Some(a));
+                        self.begin_handle_pull(ed, (**path.as_ref().unwrap()).clone(), q, a);
+                    }
+                    Hit::Anchor(a) => {
+                        if !self.path_edit.selected.contains(&a) {
+                            if !mods.shift {
+                                self.path_edit.selected.clear();
+                            }
+                            self.path_edit.selected.push(a);
                         }
+                        self.begin_point_drag(ed,
+                            (**path.as_ref().unwrap()).clone(),
+                            q,
+                            Grab::Anchors,
+                            Some(a),
+                        );
                     }
-                    Some((path, Hit::Segment(s, a, t))) => {
-                        ed.set_selection(&[i]);
-                        self.path_edit.line = LineSlot::None;
-                        self.path_edit.line_only = false;
-                        self.path_edit.route = None;
-                        self.path_edit.middle = None;
-                        self.path_edit.points_of = Some(ed.doc.shapes[i].uid);
-                        self.path_edit.selected.clear();
-                        self.press_segment(ed, (*path).clone(), (s, a, t), q, mods);
+                    Hit::Segment(s, a, t) => {
+                        self.press_segment(ed, (**path.as_ref().unwrap()).clone(), (s, a, t), q, mods);
                     }
-                    // Its fill: the whole object moves, and with it the
-                    // others selected, when it's one of several (as a
-                    // drag on one of a selection moves the selection).
-                    _ => {
+                    // Shift on another object, its fill or its outline: it
+                    // joins the selection (VectorCraft's `shift_press`,
+                    // Illustrator), and the drag moves them all. One that's
+                    // selected already stays so for the drag: it's a click
+                    // that lets go of it.
+                    Hit::Object(i) if mods.shift => {
                         if !ed.sel_indices().contains(&i) {
-                            ed.set_selection(&[i]);
-                            self.path_edit.selected.clear();
+                            self.add_to_selection(ed, i);
                         }
                         self.begin_drag(ed, None, q);
                     }
-                },
-                // Over nothing: a box to select points with.
-                Hit::Nothing => self.marquee = Some((q, q)),
+                    Hit::Object(i) => match self.outline_hit(ed, i, q, tol) {
+                        // On another path's outline: that path, its points
+                        // showing, and the point or segment pressed, as if it
+                        // had been selected already (VectorCraft, Illustrator).
+                        Some((path, Hit::Anchor(a))) => {
+                            ed.set_selection(&[i]);
+                            self.path_edit.line = LineSlot::None;
+                            self.path_edit.line_only = false;
+                            self.path_edit.route = None;
+                            self.path_edit.middle = None;
+                            self.path_edit.points_of = Some(ed.doc.shapes[i].uid);
+                            self.path_edit.selected = vec![a];
+                            if input.mods.command && self.can_pull_handle(ed, Some(&path), a) {
+                                self.begin_handle_pull(ed, (*path).clone(), q, a);
+                            } else {
+                                self.begin_point_drag(ed, (*path).clone(), q, Grab::Anchors, Some(a));
+                            }
+                        }
+                        Some((path, Hit::Segment(s, a, t))) => {
+                            ed.set_selection(&[i]);
+                            self.path_edit.line = LineSlot::None;
+                            self.path_edit.line_only = false;
+                            self.path_edit.route = None;
+                            self.path_edit.middle = None;
+                            self.path_edit.points_of = Some(ed.doc.shapes[i].uid);
+                            self.path_edit.selected.clear();
+                            self.press_segment(ed, (*path).clone(), (s, a, t), q, mods);
+                        }
+                        // Its fill: the whole object moves, and with it the
+                        // others selected, when it's one of several (as a
+                        // drag on one of a selection moves the selection).
+                        _ => {
+                            if !ed.sel_indices().contains(&i) {
+                                ed.set_selection(&[i]);
+                                self.path_edit.selected.clear();
+                            }
+                            self.begin_drag(ed, None, q);
+                        }
+                    },
+                    // Over nothing: a box to select points with.
+                    Hit::Nothing => self.marquee = Some((q, q)),
+                }
             }
         }
         if self.track_corner_drag(ed, input, rect, mods) {
@@ -2058,6 +2065,7 @@ impl Workspace {
         }
         if input.clicked()
             && let Some(pos) = input.interact_pointer_pos()
+            && self.direct_transform_at(ed, rect, pos, path.as_deref(), self.view.to_design(rect, pos), tol).is_none()
         {
             let q = self.view.to_design(rect, pos);
             let convert = input.mods.command && !mods.shift;
@@ -2127,6 +2135,11 @@ impl Workspace {
                     // go of, not the object.)
                     if self.stitch_edit_index(ed).is_none() {
                         ed.set_selection(&[]);
+                        // (A shape the Brush or Pencil hold just made: a
+                        // click off it hands the Brush or Pencil back.)
+                        if let Some((back, _)) = self.brush_return.take() {
+                            self.request_tool(back);
+                        }
                     }
                     self.path_edit.selected.clear();
                 }
@@ -2183,6 +2196,25 @@ impl Workspace {
                 self.enter_stitch_edit(ed);
             }
         }
+        let hover_box = input
+            .hover_pos()
+            .filter(|_| self.drag.is_none() && self.path_edit.drag.is_none() && self.marquee.is_none() && !self.panning)
+            .and_then(|h| {
+                let q = self.view.to_design(rect, h);
+                self.direct_transform_at(ed, rect, h, path.as_deref(), q, tol)
+            });
+        if let Some(h) = hover_box {
+            match h {
+                crate::editor::tools::layout::Handle::Rotate => {
+                    let c = self.view.to_screen(rect, self.selection_bounds(ed).center());
+                    let hp = input.hover_pos().unwrap_or(c);
+                    let d = hp - c;
+                    self.want_cursor(Glyph::Rotate(d.y.atan2(d.x)));
+                }
+                _ => self.system_cursor = Some(SystemCursor::Handle(h)),
+            }
+            return;
+        }
         let cursor = if let Some(drag) = &self.path_edit.drag {
             match drag.grab {
                 Grab::Segment { .. } => Glyph::Reshape,
@@ -2222,6 +2254,43 @@ impl Workspace {
             Glyph::Hollow(false)
         };
         self.want_cursor(cursor);
+    }
+
+    /// The selection box's handle under `pos` for the shape the Brush or
+    /// Pencil hold just made, unless a point, its handle or a corner's
+    /// widget of the selected path is nearer: those are the point editor's,
+    /// and sit on the box's corners and edges too. (The object's own box
+    /// handles stay usable on the rest of the box and in the turn zone
+    /// outside a corner.)
+    fn direct_transform_at(
+        &self,
+        ed: &Editor,
+        rect: Rect,
+        pos: Pos2,
+        path: Option<&BezPath>,
+        q: P,
+        tol: f64,
+    ) -> Option<crate::editor::tools::layout::Handle> {
+        if !self.direct_shape_box(ed) {
+            return None;
+        }
+        let handle = self.handle_at(ed, rect, pos)?;
+        let r = self.selection_screen_rect(ed, rect)?;
+        let hd = handle_positions(r)
+            .into_iter()
+            .find_map(|(h, p)| (h == handle).then(|| p.distance(pos)));
+        if let (Some(p), Some(hd)) = (path, hd)
+            && let Some(ps) = match self.path_hit(ed, p, q, tol) {
+                Hit::Anchor(a) => p.get(a.0).and_then(|sp| sp.anchors.get(a.1)).map(|an| self.view.to_screen(rect, an.p)),
+                Hit::Handle(a, out) => Some(self.view.to_screen(rect, handle_pos(p, a, out))),
+                Hit::Corner(a) => p.get(a.0).and_then(|sp| sp.anchors.get(a.1)).map(|an| self.view.to_screen(rect, an.p)),
+                _ => None,
+            }
+            && pos.distance(ps) < hd
+        {
+            return None;
+        }
+        Some(handle)
     }
 
     /// Whether anchor `at` can have handles. (Needle points take none, nor

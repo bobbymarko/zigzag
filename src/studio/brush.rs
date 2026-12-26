@@ -380,4 +380,305 @@ mod tests {
         assert_eq!(h.state().sel_indices(), vec![0], "the line is selected");
         assert_eq!(width(&h), before, "with the line's settings showing");
     }
+    /// Paint a square round `c`, half-size `r`, letting the last point
+    /// land where it began.
+    fn paint_square(h: &mut Harness<'_, Studio>, c: Pos2, r: f32) {
+        h.hover_at(c + Vec2::new(-r, -r));
+        h.run_steps(1);
+        h.drag_at(c + Vec2::new(-r, -r));
+        h.run_steps(1);
+        for (dx, dy) in [(1.0, 0.0), (0.0, 1.0), (-1.0, 0.0), (0.0, -1.0)] {
+            let (sx, sy) = match (dx, dy) {
+                (1.0, 0.0) => (-r, -r),
+                (0.0, 1.0) => (r, -r),
+                (-1.0, 0.0) => (r, r),
+                _ => (-r, r),
+            };
+            for k in 1..=12 {
+                let t = k as f32 / 12.0;
+                h.hover_at(c + Vec2::new(sx + dx * 2.0 * r * t, sy + dy * 2.0 * r * t));
+                h.run_steps(1);
+            }
+        }
+    }
+
+    /// Hold the pointer still at the end of the stroke: the circle fills
+    /// and the stroke becomes the shape, which the pointer still pressed
+    /// resizes before it is let go.
+    #[test]
+    fn holding_at_the_end_of_a_brush_stroke_makes_a_shape_and_resizes_it() {
+        let mut h = Harness::builder()
+            .with_size(Vec2::new(1400.0, 1000.0))
+            .build_ui_state(|ui, s: &mut Studio| s.frame(ui), Studio::with_file(None, None));
+        h.run_steps(2);
+        h.key_press(Key::B);
+        h.run_steps(1);
+        let c = h.state().ws.canvas_rect.center();
+        paint_square(&mut h, c, 90.0);
+        // Still pressed and still: nothing is added yet, the gesture is on.
+        h.run_steps(1);
+        assert!(h.state().ed.doc.shapes.is_empty());
+        assert!(h.state().ws.brush.active());
+        h.run_steps(3);
+        assert!(h.state().ed.doc.shapes.is_empty(), "not added until released");
+        // Drag outward from the shape's middle: it grows under the hold.
+        let far = c + Vec2::new(-150.0, -150.0);
+        h.hover_at(far);
+        h.run_steps(1);
+        h.drop_at(far);
+        h.run_steps(2);
+        assert_eq!(h.state().ws.tool, Tool::Direct, "hands it to Direct Selection");
+        assert_eq!(h.state().sel_indices(), vec![0], "and selects it");
+        assert_eq!(h.state().ed.doc.shapes.len(), 1);
+        let path = h.state().ed.doc.edit_path(0).unwrap();
+        assert!(path[0].closed);
+        assert_eq!(path[0].anchors.len(), 4, "a rectangle's four points");
+        let b = zigzag::bezier::bounds(&path);
+        assert!(b.width() > 240.0, "resized outward from 180: {}", b.width());
+        assert_eq!(h.state().ed.undo.len(), 1, "one undo step");
+        // The selection box is there, with its handles.
+        let rect = h.state().ws.canvas_rect;
+        assert!(h.state().ws.selection_screen_rect(&h.state().ed, rect).is_some());
+        assert!(h.state().ws.direct_shape_box(&h.state().ed));
+        assert!(matches!(h.state().ws.brush_return, Some((Tool::Brush, _))));
+    }
+
+    /// In Direct Selection the selection box's handles resize the shape,
+    /// and a click off it gives the Brush back.
+    #[test]
+    fn direct_selection_resizes_the_held_shape_and_a_click_away_returns_to_the_brush() {
+        let mut h = Harness::builder()
+            .with_size(Vec2::new(1400.0, 1000.0))
+            .build_ui_state(|ui, s: &mut Studio| s.frame(ui), Studio::with_file(None, None));
+        h.run_steps(2);
+        h.key_press(Key::B);
+        h.run_steps(1);
+        let c = h.state().ws.canvas_rect.center();
+        paint_square(&mut h, c, 90.0);
+        // Let the hold complete, then let go without resizing.
+        h.run_steps(4);
+        let end = c + Vec2::new(-90.0, -90.0);
+        h.drop_at(end);
+        h.run_steps(2);
+        assert_eq!(h.state().ws.tool, Tool::Direct);
+        let before = {
+            let s = h.state();
+            let p = s.ed.doc.edit_path(0).unwrap();
+            let b = zigzag::bezier::bounds(&p);
+            let r = s.ws.selection_screen_rect(&s.ed, s.ws.canvas_rect).unwrap();
+            (b.width(), r.right_bottom())
+        };
+        let corner = before.1;
+        let to = corner + Vec2::new(70.0, 70.0);
+        h.hover_at(corner);
+        h.run_steps(1);
+        h.drag_at(corner);
+        h.run_steps(1);
+        h.hover_at(to);
+        h.run_steps(1);
+        h.drop_at(to);
+        h.run_steps(2);
+        {
+            let s = h.state();
+            let p = s.ed.doc.edit_path(0).unwrap();
+            let b = zigzag::bezier::bounds(&p);
+            assert!(b.width() > before.0 * 1.2, "resized by the box's handle: {} from {}", b.width(), before.0);
+            assert_eq!(s.ws.tool, Tool::Direct);
+            assert_eq!(s.sel_indices(), vec![0]);
+        }
+        // A click on empty canvas puts the Brush back in hand.
+        let outside = h.state().ws.canvas_rect.left_top() + Vec2::new(50.0, 50.0);
+        h.hover_at(outside);
+        h.run_steps(1);
+        h.drag_at(outside);
+        h.run_steps(1);
+        h.drop_at(outside);
+        h.run_steps(3);
+        assert_eq!(h.state().ws.tool, Tool::Brush);
+        assert!(h.state().ed.sel_index().is_none());
+        assert_eq!(h.state().ws.brush_return, None);
+    }
+
+    #[test]
+    fn direct_selection_shows_the_resize_box_only_for_a_held_shape() {
+        let mut h = Harness::builder()
+            .with_size(Vec2::new(1400.0, 1000.0))
+            .build_ui_state(|ui, s: &mut Studio| s.frame(ui), Studio::with_file(None, None));
+        let doc = zigzag::document::Document::from_svg(
+            r##"<svg xmlns="http://www.w3.org/2000/svg" width="40mm" height="40mm" viewBox="0 0 40 40">
+                <rect id="square" x="10" y="10" width="10" height="10" fill="#aa0000"/>
+            </svg>"##,
+            "target",
+            None,
+        )
+        .unwrap();
+        h.state_mut().set_document(doc);
+        h.state_mut().set_selection(&[0]);
+        h.state_mut().set_tool(Tool::Direct);
+        h.run_steps(3);
+        {
+            let s = h.state();
+            assert!(!s.ws.direct_shape_box(&s.ed));
+        }
+        let before = {
+            let s = h.state();
+            let r = s.ws.selection_screen_rect(&s.ed, s.ws.canvas_rect).unwrap();
+            (
+                zigzag::bezier::bounds(&s.ed.doc.edit_path(0).unwrap()),
+                r.right_top(),
+            )
+        };
+        // Just outside the corner (the turn zone): it selects points, it
+        // doesn't turn the shape.
+        let from = before.1 + Vec2::new(10.0, -10.0);
+        let to = from + Vec2::new(60.0, 0.0);
+        h.hover_at(from);
+        h.run_steps(1);
+        h.drag_at(from);
+        h.run_steps(1);
+        h.hover_at(to);
+        h.run_steps(1);
+        h.drop_at(to);
+        h.run_steps(3);
+        let after = zigzag::bezier::bounds(&h.state().ed.doc.edit_path(0).unwrap());
+        assert!(after.width() == before.0.width() && after.height() == before.0.height());
+    }
+
+    /// A stroke that isn't a standard shape is smoothed when held, and
+    /// stays in the Brush.
+    #[test]
+    fn holding_an_irregular_stroke_smooths_it() {
+        let mut h = Harness::builder()
+            .with_size(Vec2::new(1400.0, 1000.0))
+            .build_ui_state(|ui, s: &mut Studio| s.frame(ui), Studio::with_file(None, None));
+        h.run_steps(2);
+        h.key_press(Key::B);
+        h.run_steps(1);
+        let c = h.state().ws.canvas_rect.center();
+        let at = |k: usize| {
+            let t = k as f32 / 40.0;
+            c + Vec2::new(
+                -160.0 + t * 320.0,
+                (t * std::f32::consts::TAU).sin() * 55.0 + if k.is_multiple_of(2) { 1.5 } else { -1.5 },
+            )
+        };
+        h.hover_at(at(0));
+        h.run_steps(1);
+        h.drag_at(at(0));
+        h.run_steps(1);
+        for k in 1..=40 {
+            h.hover_at(at(k));
+            h.run_steps(1);
+        }
+        let end = at(40);
+        h.run_steps(4);
+        h.drop_at(end);
+        h.run_steps(2);
+        assert_eq!(h.state().ws.tool, Tool::Brush, "stays in the Brush");
+        assert_eq!(h.state().ws.brush_return, None);
+        assert_eq!(h.state().ed.doc.shapes.len(), 1);
+        let path = h.state().ed.doc.edit_path(0).unwrap();
+        assert!(!path[0].closed);
+        assert!(path[0].anchors.len() <= 8, "smoothed: {}", path[0].anchors.len());
+        assert_eq!(h.state().ed.undo.len(), 1);
+    }
+
+    /// Drawing slowly is still drawing: the hold only starts when the
+    /// pointer truly rests, not when it creeps along under the old slop.
+    #[test]
+    fn moving_slowly_while_drawing_does_not_start_the_hold() {
+        let mut h = Harness::builder()
+            .with_size(Vec2::new(1400.0, 1000.0))
+            .build_ui_state(|ui, s: &mut Studio| s.frame(ui), Studio::with_file(None, None));
+        h.run_steps(2);
+        h.key_press(Key::B);
+        h.run_steps(1);
+        let c = h.state().ws.canvas_rect.center();
+        h.hover_at(c);
+        h.run_steps(1);
+        h.drag_at(c);
+        h.run_steps(1);
+        for k in 1..=30 {
+            h.hover_at(c + Vec2::new(0.5 * k as f32, 0.0));
+            h.run_steps(1);
+        }
+        let end = c + Vec2::new(15.0, 0.0);
+        h.drop_at(end);
+        h.run_steps(3);
+        assert_eq!(h.state().ws.tool, Tool::Brush, "no hold on a slow stroke");
+        assert_eq!(h.state().ed.doc.shapes.len(), 1);
+        assert_eq!(h.state().sel_indices(), vec![0]);
+        assert_eq!(h.state().ed.undo.len(), 1);
+    }
+
+    /// A pen's small jitter while holding doesn't restart the hold: only
+    /// moving beyond HOLD_SLOP does.
+    #[test]
+    fn a_small_wobble_while_holding_does_not_cancel_the_shape() {
+        let mut h = Harness::builder()
+            .with_size(Vec2::new(1400.0, 1000.0))
+            .build_ui_state(|ui, s: &mut Studio| s.frame(ui), Studio::with_file(None, None));
+        h.run_steps(2);
+        h.key_press(Key::B);
+        h.run_steps(1);
+        let c = h.state().ws.canvas_rect.center();
+        paint_square(&mut h, c, 90.0);
+        let end = c + Vec2::new(-90.0, -90.0);
+        for k in 0..45usize {
+            let jitter = if k.is_multiple_of(2) { Vec2::new(0.4, 0.2) } else { Vec2::new(-0.4, -0.2) };
+            h.hover_at(end + jitter);
+            h.run_steps(1);
+        }
+        assert!(h.state().ed.doc.shapes.is_empty(), "not added until released");
+        h.drop_at(end);
+        h.run_steps(2);
+        assert_eq!(h.state().ws.tool, Tool::Direct);
+        assert_eq!(h.state().ed.doc.shapes.len(), 1);
+        let path = h.state().ed.doc.edit_path(0).unwrap();
+        assert_eq!(path[0].anchors.len(), 4, "a rectangle's four points");
+    }
+
+    /// A straight line recognized by the hold has its end moved to the
+    /// pointer while still pressed, changing its length and direction,
+    /// with its start left where it was drawn.
+    #[test]
+    fn dragging_a_held_line_moves_its_end_to_the_pointer() {
+        let mut h = Harness::builder()
+            .with_size(Vec2::new(1400.0, 1000.0))
+            .build_ui_state(|ui, s: &mut Studio| s.frame(ui), Studio::with_file(None, None));
+        h.run_steps(2);
+        h.key_press(Key::B);
+        h.run_steps(1);
+        let c = h.state().ws.canvas_rect.center();
+        let start = c + Vec2::new(-80.0, 0.0);
+        h.hover_at(start);
+        h.run_steps(1);
+        h.drag_at(start);
+        h.run_steps(1);
+        for k in 1..=20 {
+            h.hover_at(start + Vec2::new(8.0 * k as f32, 0.0));
+            h.run_steps(1);
+        }
+        // Hold until the straight line is recognized.
+        h.run_steps(4);
+        let moved = c + Vec2::new(30.0, -85.0);
+        h.hover_at(moved);
+        h.run_steps(1);
+        h.drop_at(moved);
+        h.run_steps(2);
+        assert_eq!(h.state().ws.tool, Tool::Direct);
+        assert_eq!(h.state().sel_indices(), vec![0]);
+        let path = h.state().ed.doc.edit_path(0).unwrap();
+        assert_eq!(path.len(), 1);
+        assert_eq!(path[0].anchors.len(), 2, "still one straight line");
+        assert!(!path[0].closed);
+        let view = h.state().ws.view;
+        let rect = h.state().ws.canvas_rect;
+        let want_start = view.to_design(rect, start);
+        let want_end = view.to_design(rect, moved);
+        assert!(path[0].anchors[0].p.dist(want_start) < 2.0, "the start stayed: {:?} vs {want_start:?}", path[0].anchors[0].p);
+        assert!(path[0].anchors[1].p.dist(want_end) < 2.0, "the end followed the pointer: {:?} vs {want_end:?}", path[0].anchors[1].p);
+        assert_eq!(h.state().ed.undo.len(), 1);
+    }
+
 }

@@ -1634,7 +1634,7 @@ fn hex(bytes: &[u8]) -> String {
 }
 
 fn unhex(s: &str) -> Option<[u8; 16]> {
-    if s.len() != 32 {
+    if s.len() != 32 || !s.bytes().all(|b| b.is_ascii_hexdigit()) {
         return None;
     }
     let mut out = [0u8; 16];
@@ -2042,6 +2042,15 @@ mod tests {
         assert_eq!(b.ed.doc.shapes.len(), 2);
         assert!(b.ws.status.contains("kept in"), "{}", b.ws.status);
         assert!(dir.join("recovery-unreadable.svg").exists());
+    }
+
+    #[test]
+    fn sent_job_ids_must_be_hex() {
+        let uuid = [0xab; 16];
+        assert_eq!(unhex(&hex(&uuid)), Some(uuid));
+        // Still 32 bytes, but the first byte pair cuts through the é.
+        assert_eq!(unhex(&format!("0é{}", "0".repeat(29))), None);
+        assert_eq!(unhex(&format!("+a{}", "0".repeat(30))), None);
     }
 
     /// The design on the machine comes back after a restart, and is

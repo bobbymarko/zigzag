@@ -2978,12 +2978,16 @@ msgid "Tapered"
 msgstr "पतले सिरे"
 
 #: src/editor/tools/brush.rs
-msgid "Draw a shape freehand: it's smoothed and filled, closed if you don't close it · Alt for a straight line"
-msgstr "हाथ से शेप बनाएँ: वह स्मूद होकर भर जाती है, खुली छोड़ें तो अपने आप बंद हो जाती है · सीधी लाइन के लिए Alt"
+msgid "Draw a shape freehand: it's smoothed and filled, closed if you don't close it · hold at the end to recognize a shape · Alt for a straight line"
+msgstr "हाथ से शेप बनाएँ: वह स्मूद होकर भर जाती है, खुली छोड़ें तो अपने आप बंद हो जाती है · शेप पहचानने के लिए अंत में दबाए रखें · सीधी लाइन के लिए Alt"
 
 #: src/editor/tools/brush.rs
-msgid "Paint a line: it's smoothed and sewn as satin (or a run) · end where you began to close it · Alt for a straight line (Shift: 45° steps)"
-msgstr "लाइन पेंट करें: वह स्मूद होकर साटन (या रनिंग) में सिलती है · बंद करने के लिए वहीं खत्म करें जहाँ से शुरू किया था · सीधी लाइन के लिए Alt (Shift: 45° के स्टेप)"
+msgid "Paint a line: it's smoothed and sewn as satin (or a run) · end where you began to close it · hold at the end to recognize a shape · Alt for a straight line (Shift: 45° steps)"
+msgstr "लाइन पेंट करें: वह स्मूद होकर साटन (या रनिंग) में सिलती है · बंद करने के लिए वहीं खत्म करें जहाँ से शुरू किया था · शेप पहचानने के लिए अंत में दबाए रखें · सीधी लाइन के लिए Alt (Shift: 45° के स्टेप)"
+
+#: src/editor/tools/brush.rs
+msgid "Draw round a shape to fill it."
+msgstr "भरने के लिए शेप के चारों ओर ड्रॉ करें।"
 
 #: src/editor/tools/brush.rs
 msgid "Painted a satin line {width} mm wide ({n} points)."
@@ -3004,10 +3008,6 @@ msgstr "रनिंग स्टिच की बंद लाइन पें�
 #: src/editor/tools/brush.rs
 msgid "Couldn't add the line: {error}"
 msgstr "लाइन नहीं जुड़ सकी: {error}"
-
-#: src/editor/tools/brush.rs
-msgid "Draw round a shape to fill it."
-msgstr "भरने के लिए शेप के चारों ओर ड्रॉ करें।"
 
 #: src/editor/tools/brush.rs
 msgid "Drew a filled shape."

@@ -25,3 +25,4 @@ pub mod path_tools;
 pub mod select;
 
 pub mod satin_guides;
+pub mod sketch;

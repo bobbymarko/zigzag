@@ -84,6 +84,8 @@ pub struct Placed {
 
 
 pub const BLUE: Color32 = Color32::from_rgb(40, 140, 255);
+/// Fill of the point under the pointer, lighter until a click places it.
+pub const PREVIEW_FILL: Color32 = Color32::from_rgb(178, 218, 255);
 /// How near a press has to be to a point to be on it, and how far a press
 /// on one has to move to drag it (screen points).
 pub const REACH: f32 = 5.0;
@@ -99,6 +101,92 @@ pub fn trace(sp: &SubPath, to: impl Fn(P) -> Pos2) -> Vec<Pos2> {
         pts.extend(bezier::sample(&c, n).into_iter().skip(skip).map(&to));
     }
     pts
+}
+
+/// A point of a path being drawn: round for a smooth point, square for a
+/// corner, outlined in blue.
+fn draw_point(overlay: &mut Overlay, c: Pos2, corner: bool, fill: Color32) {
+    if corner {
+        let r = Rect::from_center_size(c, Vec2::splat(6.0));
+        overlay.rect_filled(r, 0.0, fill);
+        overlay.rect_stroke(r, 0.0, Stroke::new(1.0, BLUE), StrokeKind::Inside);
+    } else {
+        overlay.circle_filled(c, 3.0, fill);
+        overlay.circle_stroke(c, 3.0, Stroke::new(1.0, BLUE));
+    }
+}
+
+/// The curve as the next click would leave it: the pending point under
+/// the pointer appended (and curved through), or the shape closed when
+/// the pointer is on its first point.
+#[derive(Clone, Debug, PartialEq)]
+struct CurvePreview {
+    path: SubPath,
+    /// The point a click would place (round for smooth, square for a
+    /// corner), unless hovering the first point would close the shape.
+    pending: Option<(P, bool)>,
+    /// The pointer would close the shape.
+    closing: bool,
+}
+
+/// Preview the curve being drawn: the same [`bezier::curvature_spline`]
+/// call [`Workspace::finish_curvature`] makes, so the line shown is the
+/// curve a click leaves.
+fn curve_preview(pts: &[(P, bool)], pending: Option<(P, bool)>, closing: bool) -> CurvePreview {
+    let closing = closing && pts.len() >= 3;
+    let path = if closing {
+        bezier::curvature_spline(pts, true)
+    } else {
+        let mut shown = pts.to_vec();
+        if let Some(p) = pending {
+            shown.push(p);
+        }
+        bezier::curvature_spline(&shown, false)
+    };
+    CurvePreview { path, pending: pending.filter(|_| !closing), closing }
+}
+
+/// The real curvature handles of the newest stretches of `sp`: each
+/// `(anchor, handle)` of the two inner points of the last `segments`
+/// segments (from the closing stretch and the start when `newest_at_start`
+/// on a closed path, from the start of an open path when `newest_at_start`,
+/// else from the end). Those are the handles of the last two points and of
+/// the point the next click would place; handles that fall on their anchor
+/// (a corner, or the straight line of two points) are left out.
+fn preview_handles(sp: &SubPath, newest_at_start: bool, segments: usize) -> Vec<(P, P)> {
+    let n = sp.anchors.len();
+    if n < 2 {
+        return Vec::new();
+    }
+    let total = if sp.closed { n } else { n - 1 };
+    let count = segments.min(total);
+    let mut out = Vec::with_capacity(count * 2);
+    for k in 0..count {
+        let seg = if newest_at_start && sp.closed {
+            if k == 0 { total - 1 } else { k - 1 }
+        } else if newest_at_start {
+            k
+        } else {
+            total - 1 - k
+        };
+        let (a, b) = if sp.closed && seg == n - 1 { (n - 1, 0) } else { (seg, seg + 1) };
+        let c = sp.cubic(a, b);
+        let (ap, bp) = (sp.anchors[a].p, sp.anchors[b].p);
+        if c[1] != ap && c[1] != bp {
+            out.push((ap, c[1]));
+        }
+        if c[2] != bp && c[2] != ap {
+            out.push((bp, c[2]));
+        }
+    }
+    out
+}
+
+/// Draw a handle of the path being drawn: its direction line from the
+/// anchor to the handle point, and the point itself.
+fn draw_handle(overlay: &mut Overlay, anchor: Pos2, handle: Pos2) {
+    overlay.line_segment([anchor, handle], Stroke::new(1.0, BLUE));
+    overlay.circle_filled(handle, 2.0, BLUE);
 }
 
 impl Workspace {
@@ -232,30 +320,28 @@ impl Workspace {
         };
         let d = &self.view_tools.curve;
         let dragging = d.grab.is_some_and(|g| g.2);
-        let mut shown = d.pts.clone();
-        if let Some(q) = preview_pt {
-            shown.push((q, alt));
-        }
-        if shown.len() >= 2 {
-            let line = trace(&bezier::curvature_spline(&shown, false), to);
+        let closing = !down && !alt && over == Some(0) && closable(&d.pts);
+        let preview = curve_preview(&d.pts, preview_pt.map(|q| (q, alt)), closing);
+        if preview.path.anchors.len() >= 2 {
+            let line = trace(&preview.path, to);
             overlay.add(Shape::line(line, Stroke::new(1.0, BLUE)));
         }
+        if preview.closing
+            && let Some(&(p, _)) = d.pts.first()
+        {
+            // A ring round the first point: a click here closes the shape.
+            overlay.circle_stroke(to(p), 6.0, Stroke::new(1.5, BLUE));
+        }
+        let segments = if preview.pending.is_some() || preview.closing { 2 } else { 1 };
+        for (anchor, handle) in preview_handles(&preview.path, false, segments) {
+            draw_handle(overlay, to(anchor), to(handle));
+        }
+        if let Some((q, corner)) = preview.pending {
+            draw_point(overlay, to(q), corner, PREVIEW_FILL);
+        }
         for (k, &(p, corner)) in d.pts.iter().enumerate() {
-            let c = to(p);
-            let fill = if d.current == Some(k) {
-                BLUE
-            } else {
-                Color32::WHITE
-            };
-            // Round for a smooth point, square for a corner.
-            if corner {
-                let r = Rect::from_center_size(c, Vec2::splat(6.0));
-                overlay.rect_filled(r, 0.0, fill);
-                overlay.rect_stroke(r, 0.0, Stroke::new(1.0, BLUE), StrokeKind::Inside);
-            } else {
-                overlay.circle_filled(c, 3.0, fill);
-                overlay.circle_stroke(c, 3.0, Stroke::new(1.0, BLUE));
-            }
+            let fill = if d.current == Some(k) { BLUE } else { Color32::WHITE };
+            draw_point(overlay, to(p), corner, fill);
         }
         self.want_cursor(Glyph::Pen(match over {
             Some(_) if alt => "^",
@@ -376,6 +462,7 @@ impl Workspace {
             .map(|at| (at, bezier::hit_anchor(mine, design(at), tol)));
         let closes =
             |q: P| end.filter(|e| !alt && line_at != Some(e.0) && e.2 >= 3 && e.3.dist(q) <= tol);
+        let closing_preview = if down { None } else { over.and_then(|(at, _)| closes(design(at))) };
 
         // ---- Double-click a point: a corner, or smooth again. (Not the
         // double-click that closed the shape.)
@@ -494,7 +581,26 @@ impl Workspace {
             [r] if r.0 < mine.len() => Some(*r),
             _ => None,
         };
-        self.draw_curvature_path(overlay, rect, &path, current);
+        // Hovering the other end of the current end's path: show the
+        // closure as the click would make it.
+        let closing_preview = closing_preview.map(|(s, start, n, _)| {
+            let mut p = (*path).clone();
+            let how = self.curvature_end_curve(uid, s, start, n);
+            bezier::curvature_close(&mut p[s], start, how);
+            p
+        });
+        let shown_path = closing_preview.as_ref().map_or(path.as_ref(), |p| p);
+        self.draw_curvature_path(overlay, rect, shown_path, current);
+        if closing_preview.is_some()
+            && let Some((s, k)) = current
+            && let Some(sp) = shown_path.get(s)
+        {
+            let newest_at_start = k == 0 && sp.anchors.len() > 1;
+            let to = |p: P| view.to_screen(rect, p);
+            for (anchor, handle) in preview_handles(sp, newest_at_start, 2) {
+                draw_handle(overlay, to(anchor), to(handle));
+            }
+        }
         // (On from an end: the curve to the pointer, as a click would
         // leave it.)
         let going = current.and_then(|(s, k)| {
@@ -522,6 +628,13 @@ impl Workspace {
                 .map(|p| view.to_screen(rect, p))
                 .collect();
             overlay.add(Shape::line(line, Stroke::new(1.0, BLUE)));
+            let to = |p: P| view.to_screen(rect, p);
+            for (anchor, handle) in preview_handles(&sp, start, 2) {
+                draw_handle(overlay, to(anchor), to(handle));
+            }
+            let end = if start { 0 } else { sp.anchors.len() - 1 };
+            let corner = !bezier::curvature_is_smooth(&sp, end);
+            draw_point(overlay, view.to_screen(rect, q), corner, PREVIEW_FILL);
         }
         let closing = over.is_some_and(|(at, _)| closes(design(at)).is_some());
         self.want_cursor(Glyph::Pen(match () {

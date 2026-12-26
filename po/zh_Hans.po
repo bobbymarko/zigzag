@@ -2960,12 +2960,16 @@ msgid "Tapered"
 msgstr "两端渐细"
 
 #: src/editor/tools/brush.rs
-msgid "Draw a shape freehand: it's smoothed and filled, closed if you don't close it · Alt for a straight line"
-msgstr "徒手画一个形状：它会被平滑并填充，没闭合也会帮你闭合 · Alt 画直线"
+msgid "Draw a shape freehand: it's smoothed and filled, closed if you don't close it · hold at the end to recognize a shape · Alt for a straight line"
+msgstr "徒手画一个形状：它会被平滑并填充，没闭合也会帮你闭合 · 在终点停住以识别形状 · Alt 画直线"
 
 #: src/editor/tools/brush.rs
-msgid "Paint a line: it's smoothed and sewn as satin (or a run) · end where you began to close it · Alt for a straight line (Shift: 45° steps)"
-msgstr "画一条线：它会被平滑并以缎纹（或平针）绣出 · 在起点结束可将其闭合 · Alt 画直线（Shift：45° 步进）"
+msgid "Paint a line: it's smoothed and sewn as satin (or a run) · end where you began to close it · hold at the end to recognize a shape · Alt for a straight line (Shift: 45° steps)"
+msgstr "画一条线：它会被平滑并以缎纹（或平针）绣出 · 在起点结束可将其闭合 · 在终点停住以识别形状 · Alt 画直线（Shift：45° 步进）"
+
+#: src/editor/tools/brush.rs
+msgid "Draw round a shape to fill it."
+msgstr "沿形状一圈画出才能填充。"
 
 #: src/editor/tools/brush.rs
 msgid "Painted a satin line {width} mm wide ({n} points)."
@@ -2986,10 +2990,6 @@ msgstr "已画出一条闭合平针线（{n} 个点）。"
 #: src/editor/tools/brush.rs
 msgid "Couldn't add the line: {error}"
 msgstr "无法添加线条：{error}"
-
-#: src/editor/tools/brush.rs
-msgid "Draw round a shape to fill it."
-msgstr "沿形状一圈画出才能填充。"
 
 #: src/editor/tools/brush.rs
 msgid "Drew a filled shape."

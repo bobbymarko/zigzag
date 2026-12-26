@@ -158,6 +158,7 @@ mod tests {
     use zigzag::params::Kind;
     use egui::Vec2;
     use egui_kittest::Harness;
+    use zigzag::editor::tools::curvature::{BLUE, PREVIEW_FILL, trace};
     use zigzag::svg::Geometry;
 
     fn studio() -> Harness<'static, Studio> {
@@ -204,6 +205,75 @@ mod tests {
         ]
     }
 
+    /// The pending point (round for smooth, square for a corner) drawn
+    /// under the pointer.
+    fn pending_circles(h: &Harness<'_, Studio>) -> Vec<Pos2> {
+        h.output()
+            .shapes
+            .iter()
+            .filter_map(|s| match &s.shape {
+                egui::Shape::Circle(c) if c.fill == PREVIEW_FILL => Some(c.center),
+                _ => None,
+            })
+            .collect()
+    }
+
+    /// The small solid blue dots that show the curvature handles of the
+    /// newest stretches (not path points).
+    fn handle_dots(h: &Harness<'_, Studio>) -> Vec<Pos2> {
+        h.output()
+            .shapes
+            .iter()
+            .filter_map(|s| match &s.shape {
+                egui::Shape::Circle(c) if c.radius == 2.0 && c.fill == BLUE => Some(c.center),
+                _ => None,
+            })
+            .collect()
+    }
+
+    /// The control handles of the segments `segs` of `sp`, on screen.
+    fn handles_of(
+        h: &Harness<'_, Studio>,
+        sp: &SubPath,
+        segs: &[(usize, usize)],
+    ) -> Vec<Pos2> {
+        let to_screen = |p: P| h.state().ws.view.to_screen(h.state().ws.canvas_rect, p);
+        segs.iter()
+            .flat_map(|&(a, b)| {
+                let c = sp.cubic(a, b);
+                [c[1], c[2]].into_iter().map(to_screen)
+            })
+            .collect()
+    }
+
+    /// Both lists hold the same places (in any order).
+    fn same_places(mut a: Vec<Pos2>, b: &[Pos2]) -> bool {
+        if a.len() != b.len() {
+            return false;
+        }
+        let mut b = b.to_vec();
+        a.sort_by(|p, q| p.x.total_cmp(&q.x).then(p.y.total_cmp(&q.y)));
+        b.sort_by(|p, q| p.x.total_cmp(&q.x).then(p.y.total_cmp(&q.y)));
+        a.iter().zip(&b).all(|(p, q)| (*p - *q).length() < 0.5)
+    }
+
+    /// The blue preview line that starts at `from`.
+    fn blue_line_from(h: &Harness<'_, Studio>, from: Pos2) -> Vec<Pos2> {
+        h.output()
+            .shapes
+            .iter()
+            .find_map(|s| match &s.shape {
+                egui::Shape::Path(p)
+                    if p.stroke == Stroke::new(1.0, BLUE).into()
+                        && p.points.first().is_some_and(|q| (*q - from).length() < 0.5) =>
+                {
+                    Some(p.points.clone())
+                }
+                _ => None,
+            })
+            .expect("a blue preview line from there")
+    }
+
     #[test]
     fn clicks_draw_a_curve_through_them_and_enter_ends_the_line() {
         let mut h = studio();
@@ -242,6 +312,195 @@ mod tests {
         assert!(a[0].h_out != a[0].p && a[0].h_in == a[0].p);
         assert!(a[2].h_in != a[2].p && a[2].h_out == a[2].p);
         assert!(s.ed.design.stitch_count() > 10, "it sews");
+    }
+
+    #[test]
+    fn the_preview_shows_the_point_and_curve_the_next_click_will_place() {
+        let mut h = studio();
+        let at = three(&h);
+        click(&mut h, at[0]);
+        click(&mut h, at[1]);
+        let pts = h.state().ws.view_tools.curve.pts.clone();
+        let third = at[2];
+        let raw = h.state().ws.view.to_design(h.state().ws.canvas_rect, third);
+        h.hover_at(third);
+        h.run_steps(2);
+        let pending = pending_circles(&h);
+        assert_eq!(pending.len(), 1, "the point a click would place");
+        assert!((pending[0] - third).length() < 0.5, "{:?}", pending[0]);
+
+        // The line is exactly the spline finishing with that point would
+        // make, not a separate approximation.
+        let mut shown = pts;
+        shown.push((raw, false));
+        let want = bezier::curvature_spline(&shown, false);
+        let to_screen = |p: P| h.state().ws.view.to_screen(h.state().ws.canvas_rect, p);
+        let want_line = trace(&want, to_screen);
+        let got = blue_line_from(&h, to_screen(shown[0].0));
+        assert_eq!(got.len(), want_line.len());
+        for (a, b) in got.iter().zip(want_line) {
+            assert!((*a - b).length() < 0.05, "{a:?} vs {b:?}");
+        }
+
+        // The real handles of the last two stretches (penultimate to last,
+        // and last to the point under the pointer): direction lines from
+        // their anchors, ending at the handle points.
+        let handle_places = handles_of(&h, &want, &[(0, 1), (1, 2)]);
+        assert_eq!(handle_places.len(), 4);
+        assert!(
+            same_places(handle_dots(&h), &handle_places),
+            "the handles of the last two points and the next one"
+        );
+        assert!(
+            h.output().shapes.iter().any(|s| matches!(
+                &s.shape,
+                egui::Shape::LineSegment { points, stroke }
+                    if *stroke == Stroke::new(1.0, BLUE)
+                        && (points[0].distance(handle_places[0]) < 0.5
+                            || points[1].distance(handle_places[0]) < 0.5)
+            )),
+            "a direction line runs to the handle"
+        );
+
+        // Clicking places the point: its handles stay only for the newest
+        // stretch (now between the penultimate and the last point).
+        click(&mut h, third);
+        h.hover_at(third);
+        h.run_steps(2);
+        let placed = bezier::curvature_spline(&h.state().ws.view_tools.curve.pts, false);
+        let places = handles_of(&h, &placed, &[(1, 2)]);
+        assert_eq!(places.len(), 2);
+        assert!(same_places(handle_dots(&h), &places));
+    }
+
+    #[test]
+    fn pointing_at_the_first_point_previews_the_closed_shape() {
+        let mut h = studio();
+        let at = three(&h);
+        for p in at {
+            click(&mut h, p);
+        }
+        h.hover_at(at[0]);
+        h.run_steps(2);
+        assert!(pending_circles(&h).is_empty(), "closing adds no point");
+        assert!(
+            h.output().shapes.iter().any(|s| matches!(
+                &s.shape,
+                egui::Shape::Circle(c)
+                    if c.radius == 6.0
+                        && c.stroke.width == 1.5
+                        && (c.center - at[0]).length() < 0.5
+            )),
+            "a ring round the first point"
+        );
+        let pts = h.state().ws.view_tools.curve.pts.clone();
+        let want = bezier::curvature_spline(&pts, true);
+        let to_screen = |p: P| h.state().ws.view.to_screen(h.state().ws.canvas_rect, p);
+        let want_line = trace(&want, to_screen);
+        let got = blue_line_from(&h, to_screen(pts[0].0));
+        assert_eq!(got.len(), want_line.len(), "the closed curve, not the open one");
+        for (a, b) in got.iter().zip(want_line) {
+            assert!((*a - b).length() < 0.05, "{a:?} vs {b:?}");
+        }
+    }
+
+    #[test]
+    fn the_preview_point_snaps_like_a_click() {
+        let mut h = studio();
+        let doc = zigzag::document::Document::from_svg(
+            r##"<svg xmlns="http://www.w3.org/2000/svg" width="40mm" height="40mm" viewBox="0 0 40 40">
+                <rect id="square" x="10" y="10" width="10" height="10" fill="#aa0000"/>
+            </svg>"##,
+            "target",
+            None,
+        )
+        .unwrap();
+        h.state_mut().set_document(doc);
+        h.state_mut().set_selection(&[]);
+        h.run_steps(3);
+        let corner = h.state().ed.doc.edit_path(0).unwrap()[0].anchors[0].p;
+        let corner_screen = on_screen(&h, corner);
+        let first = h.state().ws.canvas_rect.center() + Vec2::new(-140.0, 90.0);
+        click(&mut h, first);
+        assert_eq!(h.state().ws.view_tools.curve.pts.len(), 1);
+        let near = corner_screen + Vec2::new(4.0, 3.0);
+        h.hover_at(near);
+        h.run_steps(2);
+        let pending = pending_circles(&h);
+        assert_eq!(pending.len(), 1);
+        assert!(
+            (pending[0] - corner_screen).length() < 0.5,
+            "snapped to the corner, not left at the pointer: {:?}",
+            pending[0]
+        );
+    }
+
+    #[test]
+    fn going_on_from_an_end_previews_the_next_point() {
+        let mut h = studio();
+        let at = line(&mut h);
+        click(&mut h, at[2]);
+        h.run_steps(30);
+        assert_eq!(h.state().ws.path_edit.selected, vec![(0, 2)]);
+        let next = at[2] + Vec2::new(40.0, 120.0);
+        h.hover_at(next);
+        h.run_steps(2);
+        let pending = pending_circles(&h);
+        assert_eq!(pending.len(), 1);
+        assert!((pending[0] - next).length() < 1.5, "{:?}", pending[0]);
+        assert!(
+            !handle_dots(&h).is_empty(),
+            "the newest stretches show their handles"
+        );
+    }
+
+    #[test]
+    fn closing_from_an_end_previews_the_closed_path() {
+        let mut h = studio();
+        let at = line(&mut h);
+        click(&mut h, at[2]);
+        h.run_steps(30);
+        assert_eq!(h.state().ws.path_edit.selected, vec![(0, 2)]);
+        h.hover_at(at[0]);
+        h.run_steps(2);
+        assert!(pending_circles(&h).is_empty(), "closing adds no point");
+        assert!(!handle_dots(&h).is_empty());
+        let got = blue_line_from(&h, at[0]);
+        assert!(
+            (got.last().copied().unwrap() - at[0]).length() < 0.5,
+            "the blue path runs back to its start"
+        );
+    }
+
+    #[test]
+    fn closing_from_the_start_previews_the_closing_and_first_stretches() {
+        let mut h = studio();
+        let at = line(&mut h);
+        click(&mut h, at[0]);
+        h.run_steps(30);
+        assert_eq!(h.state().ws.path_edit.selected, vec![(0, 0)]);
+        h.hover_at(at[2]);
+        h.run_steps(2);
+        assert!(pending_circles(&h).is_empty(), "closing adds no point");
+        let closed = {
+            let s = h.state();
+            let mut sp = s.ed.doc.edit_path(0).unwrap()[0].clone();
+            let uid = s.ed.doc.shapes[0].uid;
+            let how = s.ws.curvature_end_curve(uid, 0, true, sp.anchors.len());
+            bezier::curvature_close(&mut sp, true, how);
+            sp
+        };
+        let want = handles_of(&h, &closed, &[(2, 0), (0, 1)]);
+        assert_eq!(want.len(), 4);
+        assert!(
+            same_places(handle_dots(&h), &want),
+            "the handles of the closing stretch and the first one"
+        );
+        let got = blue_line_from(&h, at[0]);
+        assert!(
+            (got.last().copied().unwrap() - at[0]).length() < 0.5,
+            "the blue path runs back to its start"
+        );
     }
 
     #[test]

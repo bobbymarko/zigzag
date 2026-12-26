@@ -2960,12 +2960,16 @@ msgid "Tapered"
 msgstr "양끝 가늘게"
 
 #: src/editor/tools/brush.rs
-msgid "Draw a shape freehand: it's smoothed and filled, closed if you don't close it · Alt for a straight line"
-msgstr "자유롭게 모양 그리기: 매끄럽게 다듬어 채웁니다. 닫지 않아도 닫힘 · Alt로 직선"
+msgid "Draw a shape freehand: it's smoothed and filled, closed if you don't close it · hold at the end to recognize a shape · Alt for a straight line"
+msgstr "자유롭게 모양 그리기: 매끄럽게 다듬어 채웁니다. 닫지 않아도 닫힘 · 끝에서 멈추면 모양을 인식합니다 · Alt로 직선"
 
 #: src/editor/tools/brush.rs
-msgid "Paint a line: it's smoothed and sewn as satin (or a run) · end where you began to close it · Alt for a straight line (Shift: 45° steps)"
-msgstr "선 그리기: 매끄럽게 다듬어 새틴(또는 런)으로 수놓습니다 · 시작한 곳에서 끝내면 닫힘 · Alt로 직선(Shift: 45° 단위)"
+msgid "Paint a line: it's smoothed and sewn as satin (or a run) · end where you began to close it · hold at the end to recognize a shape · Alt for a straight line (Shift: 45° steps)"
+msgstr "선 그리기: 매끄럽게 다듬어 새틴(또는 런)으로 수놓습니다 · 시작한 곳에서 끝내면 닫힘 · 끝에서 멈추면 모양을 인식합니다 · Alt로 직선(Shift: 45° 단위)"
+
+#: src/editor/tools/brush.rs
+msgid "Draw round a shape to fill it."
+msgstr "채우려면 모양을 둘러 그리세요."
 
 #: src/editor/tools/brush.rs
 msgid "Painted a satin line {width} mm wide ({n} points)."
@@ -2986,10 +2990,6 @@ msgstr "닫힌 런 스티치 선을 그렸습니다(점 {n}개)."
 #: src/editor/tools/brush.rs
 msgid "Couldn't add the line: {error}"
 msgstr "선을 추가할 수 없습니다: {error}"
-
-#: src/editor/tools/brush.rs
-msgid "Draw round a shape to fill it."
-msgstr "채우려면 모양을 둘러 그리세요."
 
 #: src/editor/tools/brush.rs
 msgid "Drew a filled shape."

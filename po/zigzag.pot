@@ -2975,11 +2975,15 @@ msgid "Tapered"
 msgstr ""
 
 #: src/editor/tools/brush.rs
-msgid "Draw a shape freehand: it's smoothed and filled, closed if you don't close it · Alt for a straight line"
+msgid "Draw a shape freehand: it's smoothed and filled, closed if you don't close it · hold at the end to recognize a shape · Alt for a straight line"
 msgstr ""
 
 #: src/editor/tools/brush.rs
-msgid "Paint a line: it's smoothed and sewn as satin (or a run) · end where you began to close it · Alt for a straight line (Shift: 45° steps)"
+msgid "Paint a line: it's smoothed and sewn as satin (or a run) · end where you began to close it · hold at the end to recognize a shape · Alt for a straight line (Shift: 45° steps)"
+msgstr ""
+
+#: src/editor/tools/brush.rs
+msgid "Draw round a shape to fill it."
 msgstr ""
 
 #: src/editor/tools/brush.rs
@@ -3000,10 +3004,6 @@ msgstr ""
 
 #: src/editor/tools/brush.rs
 msgid "Couldn't add the line: {error}"
-msgstr ""
-
-#: src/editor/tools/brush.rs
-msgid "Draw round a shape to fill it."
 msgstr ""
 
 #: src/editor/tools/brush.rs

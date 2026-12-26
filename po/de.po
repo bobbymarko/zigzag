@@ -2976,12 +2976,16 @@ msgid "Tapered"
 msgstr "Spitz"
 
 #: src/editor/tools/brush.rs
-msgid "Draw a shape freehand: it's smoothed and filled, closed if you don't close it · Alt for a straight line"
-msgstr "Zeichne eine Form freihand: Sie wird geglättet und gefüllt, und geschlossen, wenn du sie nicht schließt · Alt für eine gerade Linie"
+msgid "Draw a shape freehand: it's smoothed and filled, closed if you don't close it · hold at the end to recognize a shape · Alt for a straight line"
+msgstr "Zeichne eine Form freihand: Sie wird geglättet und gefüllt, und geschlossen, wenn du sie nicht schließt · am Ende halten, um eine Form zu erkennen · Alt für eine gerade Linie"
 
 #: src/editor/tools/brush.rs
-msgid "Paint a line: it's smoothed and sewn as satin (or a run) · end where you began to close it · Alt for a straight line (Shift: 45° steps)"
-msgstr "Mal eine Linie: Sie wird geglättet und als Satinstich (oder Geradstich) gestickt · endest du, wo du begonnen hast, wird sie geschlossen · Alt für eine gerade Linie (Umschalt: 45°-Schritte)"
+msgid "Paint a line: it's smoothed and sewn as satin (or a run) · end where you began to close it · hold at the end to recognize a shape · Alt for a straight line (Shift: 45° steps)"
+msgstr "Mal eine Linie: Sie wird geglättet und als Satinstich (oder Geradstich) gestickt · endest du, wo du begonnen hast, wird sie geschlossen · am Ende halten, um eine Form zu erkennen · Alt für eine gerade Linie (Umschalt: 45°-Schritte)"
+
+#: src/editor/tools/brush.rs
+msgid "Draw round a shape to fill it."
+msgstr "Zeichne um eine Form herum, um sie zu füllen."
 
 #: src/editor/tools/brush.rs
 msgid "Painted a satin line {width} mm wide ({n} points)."
@@ -3002,10 +3006,6 @@ msgstr "Geschlossene Geradstichlinie gemalt ({n} Punkte)."
 #: src/editor/tools/brush.rs
 msgid "Couldn't add the line: {error}"
 msgstr "Die Linie konnte nicht hinzugefügt werden: {error}"
-
-#: src/editor/tools/brush.rs
-msgid "Draw round a shape to fill it."
-msgstr "Zeichne um eine Form herum, um sie zu füllen."
 
 #: src/editor/tools/brush.rs
 msgid "Drew a filled shape."

@@ -2978,12 +2978,16 @@ msgid "Tapered"
 msgstr "Taps"
 
 #: src/editor/tools/brush.rs
-msgid "Draw a shape freehand: it's smoothed and filled, closed if you don't close it · Alt for a straight line"
-msgstr "Teken een vorm uit de hand: hij wordt gladgestreken en gevuld, en gesloten als je hem niet sluit · Alt voor een rechte lijn"
+msgid "Draw a shape freehand: it's smoothed and filled, closed if you don't close it · hold at the end to recognize a shape · Alt for a straight line"
+msgstr "Teken een vorm uit de hand: hij wordt gladgestreken en gevuld, en gesloten als je hem niet sluit · houd aan het einde stil om een vorm te herkennen · Alt voor een rechte lijn"
 
 #: src/editor/tools/brush.rs
-msgid "Paint a line: it's smoothed and sewn as satin (or a run) · end where you began to close it · Alt for a straight line (Shift: 45° steps)"
-msgstr "Teken een lijn: hij wordt gladgestreken en in satijnsteek (of rechte steek) geborduurd · eindig waar je begon om hem te sluiten · Alt voor een rechte lijn (Shift: stappen van 45°)"
+msgid "Paint a line: it's smoothed and sewn as satin (or a run) · end where you began to close it · hold at the end to recognize a shape · Alt for a straight line (Shift: 45° steps)"
+msgstr "Teken een lijn: hij wordt gladgestreken en in satijnsteek (of rechte steek) geborduurd · eindig waar je begon om hem te sluiten · houd aan het einde stil om een vorm te herkennen · Alt voor een rechte lijn (Shift: stappen van 45°)"
+
+#: src/editor/tools/brush.rs
+msgid "Draw round a shape to fill it."
+msgstr "Teken rond een vorm om hem te vullen."
 
 #: src/editor/tools/brush.rs
 msgid "Painted a satin line {width} mm wide ({n} points)."
@@ -3004,10 +3008,6 @@ msgstr "Gesloten lijn in rechte steek getekend ({n} punten)."
 #: src/editor/tools/brush.rs
 msgid "Couldn't add the line: {error}"
 msgstr "Kan de lijn niet toevoegen: {error}"
-
-#: src/editor/tools/brush.rs
-msgid "Draw round a shape to fill it."
-msgstr "Teken rond een vorm om hem te vullen."
 
 #: src/editor/tools/brush.rs
 msgid "Drew a filled shape."

@@ -2978,12 +2978,16 @@ msgid "Tapered"
 msgstr "Affusolato"
 
 #: src/editor/tools/brush.rs
-msgid "Draw a shape freehand: it's smoothed and filled, closed if you don't close it · Alt for a straight line"
-msgstr "Disegna una forma a mano libera: viene levigata e riempita, e chiusa se non la chiudi · Alt per una linea dritta"
+msgid "Draw a shape freehand: it's smoothed and filled, closed if you don't close it · hold at the end to recognize a shape · Alt for a straight line"
+msgstr "Disegna una forma a mano libera: viene levigata e riempita, e chiusa se non la chiudi · tieni fermo alla fine per riconoscere una forma · Alt per una linea dritta"
 
 #: src/editor/tools/brush.rs
-msgid "Paint a line: it's smoothed and sewn as satin (or a run) · end where you began to close it · Alt for a straight line (Shift: 45° steps)"
-msgstr "Dipingi una linea: viene levigata e ricamata a punto piatto (o filza) · finisci dove hai iniziato per chiuderla · Alt per una linea dritta (Maiusc: passi di 45°)"
+msgid "Paint a line: it's smoothed and sewn as satin (or a run) · end where you began to close it · hold at the end to recognize a shape · Alt for a straight line (Shift: 45° steps)"
+msgstr "Dipingi una linea: viene levigata e ricamata a punto piatto (o filza) · finisci dove hai iniziato per chiuderla · tieni fermo alla fine per riconoscere una forma · Alt per una linea dritta (Maiusc: passi di 45°)"
+
+#: src/editor/tools/brush.rs
+msgid "Draw round a shape to fill it."
+msgstr "Disegna il contorno di una forma per riempirla."
 
 #: src/editor/tools/brush.rs
 msgid "Painted a satin line {width} mm wide ({n} points)."
@@ -3004,10 +3008,6 @@ msgstr "Dipinta una linea a filza chiusa ({n} punti)."
 #: src/editor/tools/brush.rs
 msgid "Couldn't add the line: {error}"
 msgstr "Impossibile aggiungere la linea: {error}"
-
-#: src/editor/tools/brush.rs
-msgid "Draw round a shape to fill it."
-msgstr "Disegna il contorno di una forma per riempirla."
 
 #: src/editor/tools/brush.rs
 msgid "Drew a filled shape."

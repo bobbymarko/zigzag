@@ -2846,7 +2846,8 @@ mod tests {
         let at = widgets(&mut h)[0].1;
         hover(&mut h, at, Glyph::CornerRadius);
         let path = h.state().ed.doc.edit_path(0).unwrap();
-        let mid = bezier::cubic_at(&path[0].cubic(0, 1), 0.5);
+        // (Off the selection box's edge handle, at the side's middle.)
+        let mid = bezier::cubic_at(&path[0].cubic(0, 1), 0.35);
         assert!(hover(&mut h, mid, Glyph::Hollow(false)).is_empty());
     }
 

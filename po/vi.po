@@ -2960,12 +2960,16 @@ msgid "Tapered"
 msgstr "Thuôn hai đầu"
 
 #: src/editor/tools/brush.rs
-msgid "Draw a shape freehand: it's smoothed and filled, closed if you don't close it · Alt for a straight line"
-msgstr "Vẽ tay một hình: hình được làm mượt và phủ mũi, tự khép nếu bạn không khép · Alt để vẽ đường thẳng"
+msgid "Draw a shape freehand: it's smoothed and filled, closed if you don't close it · hold at the end to recognize a shape · Alt for a straight line"
+msgstr "Vẽ tay một hình: hình được làm mượt và phủ mũi, tự khép nếu bạn không khép · giữ yên ở cuối để nhận ra hình · Alt để vẽ đường thẳng"
 
 #: src/editor/tools/brush.rs
-msgid "Paint a line: it's smoothed and sewn as satin (or a run) · end where you began to close it · Alt for a straight line (Shift: 45° steps)"
-msgstr "Tô một nét: nét được làm mượt và thêu bằng satin (hoặc mũi chạy) · kết thúc ở điểm bắt đầu để khép kín · Alt để vẽ đường thẳng (Shift: bước 45°)"
+msgid "Paint a line: it's smoothed and sewn as satin (or a run) · end where you began to close it · hold at the end to recognize a shape · Alt for a straight line (Shift: 45° steps)"
+msgstr "Tô một nét: nét được làm mượt và thêu bằng satin (hoặc mũi chạy) · kết thúc ở điểm bắt đầu để khép kín · giữ yên ở cuối để nhận ra hình · Alt để vẽ đường thẳng (Shift: bước 45°)"
+
+#: src/editor/tools/brush.rs
+msgid "Draw round a shape to fill it."
+msgstr "Vẽ quanh một hình để phủ mũi."
 
 #: src/editor/tools/brush.rs
 msgid "Painted a satin line {width} mm wide ({n} points)."
@@ -2986,10 +2990,6 @@ msgstr "Đã tô một nét mũi chạy khép kín ({n} điểm)."
 #: src/editor/tools/brush.rs
 msgid "Couldn't add the line: {error}"
 msgstr "Không thêm được nét: {error}"
-
-#: src/editor/tools/brush.rs
-msgid "Draw round a shape to fill it."
-msgstr "Vẽ quanh một hình để phủ mũi."
 
 #: src/editor/tools/brush.rs
 msgid "Drew a filled shape."
