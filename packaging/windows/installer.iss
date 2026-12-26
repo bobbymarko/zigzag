@@ -144,6 +144,10 @@ Root: HKA; Subkey: "Software\Classes\zigzag\shell\open\command"; ValueType: stri
 ; who runs it: take that away too when uninstalling.
 Root: HKCU; Subkey: "Software\Classes\zigzag"; Flags: dontcreatekey uninsdeletekey; Check: IsAdminInstallMode
 
+; The name and icon ZigZag.exe registers for its banners (src/studio/notify.rs)
+; go when it's uninstalled.
+Root: HKCU; Subkey: "Software\Classes\AppUserModelId\ZigZag"; Flags: dontcreatekey uninsdeletekey
+
 ; Open with: ZigZag is offered for the files it reads and stays out of the
 ; way of whatever opens them now.
 Root: HKA; Subkey: "Software\Classes\Applications\ZigZag.exe"; ValueType: string; ValueName: "FriendlyAppName"; ValueData: "ZigZag"; Flags: uninsdeletekey

@@ -187,9 +187,15 @@ fn send_banner(ctx: &egui::Context, notice: Notice) {
     use std::process::{Command, Stdio};
     const CREATE_NO_WINDOW: u32 = 0x0800_0000;
     // Matches `AppUserModelID: "ZigZag"` on the Start menu shortcut in
-    // `packaging/windows/installer.iss`.
+    // `packaging/windows/installer.iss`. Unzipped, there's no shortcut, and
+    // Windows drops a toast from an app it doesn't know without saying so:
+    // ZigZag's name and icon are registered under the same id first.
     let script = concat!(
         "$ErrorActionPreference = 'Stop'; ",
+        "$k = 'HKCU:\\Software\\Classes\\AppUserModelId\\ZigZag'; ",
+        "if (-not (Test-Path $k)) { New-Item $k -Force | Out-Null }; ",
+        "Set-ItemProperty $k DisplayName 'ZigZag'; ",
+        "if ($env:ZIGZAG_NOTIFY_ICON) { Set-ItemProperty $k IconUri $env:ZIGZAG_NOTIFY_ICON }; ",
         "[Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType = WindowsRuntime] | Out-Null; ",
         "[Windows.Data.Xml.Dom.XmlDocument, Windows.Data.Xml.Dom.XmlDocument, ContentType = WindowsRuntime] | Out-Null; ",
         "$t = [System.Security.SecurityElement]::Escape($env:ZIGZAG_NOTIFY_TITLE); ",
@@ -203,6 +209,7 @@ fn send_banner(ctx: &egui::Context, notice: Notice) {
     let spawned = std::thread::Builder::new()
         .name("zigzag-notify".into())
         .spawn(move || {
+            let icon = banner_icon().unwrap_or_default();
             let ok = Command::new("powershell.exe")
                 .args([
                     "-NoProfile",
@@ -214,6 +221,7 @@ fn send_banner(ctx: &egui::Context, notice: Notice) {
                 ])
                 .env("ZIGZAG_NOTIFY_TITLE", &notice.title)
                 .env("ZIGZAG_NOTIFY_BODY", &notice.body)
+                .env("ZIGZAG_NOTIFY_ICON", icon)
                 .stdin(Stdio::null())
                 .stdout(Stdio::null())
                 .stderr(Stdio::null())
@@ -227,6 +235,20 @@ fn send_banner(ctx: &egui::Context, notice: Notice) {
     if spawned.is_err() {
         request_app_icon(ctx);
     }
+}
+
+/// ZigZag's icon as a file, which is how Windows wants it for a banner: kept
+/// beside the settings.
+#[cfg(all(target_os = "windows", not(test)))]
+fn banner_icon() -> Option<std::path::PathBuf> {
+    let file = crate::dock::config_file("notify-icon.png")?;
+    let png = include_bytes!("AppIcon-128.png");
+    if std::fs::metadata(&file).is_ok_and(|m| m.len() == png.len() as u64) {
+        return Some(file);
+    }
+    std::fs::create_dir_all(file.parent()?).ok()?;
+    std::fs::write(&file, png).ok()?;
+    Some(file)
 }
 
 #[cfg(all(unix, not(target_os = "macos"), not(test)))]
