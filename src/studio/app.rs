@@ -2167,9 +2167,7 @@ impl eframe::App for Studio {
         let calls_done = self.handle_mcp(Some(ctx));
         // Keep polling an active agent turn even while ZigZag is hidden or
         // minimized so background completion notifications fire promptly.
-        if self.agent_needs_tick() {
-            self.agent_tick(ctx);
-        }
+        self.agent_logic(ctx);
         self.rehearse_poll(ctx);
         self.rehearse_ahead();
         // (A call that waits on the window: looked at again soon, drawn

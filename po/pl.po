@@ -9201,6 +9201,10 @@ msgstr "Sprawdź Panel agenta w {doc}"
 msgid "Check the Agent panel in ZigZag"
 msgstr "Sprawdź Panel agenta w ZigZag"
 
+#: src/studio/notify.rs
+msgid "{agent} ran out of time"
+msgstr "{agent}: czas minął"
+
 #: src/studio/palettes.rs
 msgid "{brand} Colors"
 msgstr "Kolory {brand}"

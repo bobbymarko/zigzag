@@ -639,6 +639,9 @@ pub struct AgentState {
     pub queued: Vec<String>,
     /// It was working last frame (this chat's), to tell when a turn ends.
     was_running: bool,
+    /// The turn that's ending ran out of time (this chat's): told by this,
+    /// not by the chat's words, which are translated.
+    out_of_time: bool,
     /// A turn ended while the panel was put away: the tool strip's Agent
     /// button shows a dot until it's opened.
     pub unread: bool,
@@ -754,6 +757,7 @@ pub struct Chat {
     attach: Vec<PathBuf>,
     queued: Vec<String>,
     was_running: bool,
+    out_of_time: bool,
 }
 
 impl Chat {
@@ -1758,6 +1762,7 @@ impl AgentState {
         swap(&mut self.attach, &mut c.attach);
         swap(&mut self.queued, &mut c.queued);
         swap(&mut self.was_running, &mut c.was_running);
+        swap(&mut self.out_of_time, &mut c.out_of_time);
     }
 
     /// Stopped, with the AI features turned off: nothing of its last turn
@@ -1948,11 +1953,21 @@ impl AgentState {
         // (Done, and its program never left: that's all it was.)
         let done = matches!(self.log.last(), Some(Entry::Done(_)));
         self.settle(done);
+        self.out_of_time = !done;
         if !done {
             self.log.push(Entry::Info(tr!(
                 "Out of time: stopped after {n} minutes. Its changes are kept, but the last one may be unfinished. Ask it to carry on, or undo them.",
                 n = elapsed.as_secs() / 60
             )));
+        }
+    }
+
+    /// How the turn that has just ended went, for the notification.
+    fn turn_outcome(&mut self) -> crate::notify::Outcome {
+        if std::mem::take(&mut self.out_of_time) {
+            crate::notify::Outcome::OutOfTime
+        } else {
+            crate::notify::outcome_from_log(&self.log)
         }
     }
 
@@ -3488,7 +3503,7 @@ impl Studio {
                         let kind = s.agent.kind;
                         s.agent.setup.recheck(kind);
                     }
-                    let outcome = crate::notify::outcome_from_log(&s.agent.log);
+                    let outcome = s.agent.turn_outcome();
                     s.end_turn();
                     s.send_queued(ctx);
                     s.send_queued_notes(ctx);
@@ -3513,7 +3528,7 @@ impl Studio {
                 self.agent.catalogs[kind.index()] = None;
                 self.agent.catalog_rx[kind.index()] = None;
             }
-            let outcome = ended.then(|| crate::notify::outcome_from_log(&self.agent.log));
+            let outcome = ended.then(|| self.agent.turn_outcome());
             self.end_turn();
             self.send_queued(ctx);
             self.send_queued_notes(ctx);
@@ -3522,15 +3537,45 @@ impl Studio {
             }
         }
         self.agent.was_running = self.agent.running();
-        if self.agent.running() {
+        if self.agent.running() || self.follow_up_waits() {
             ctx.request_repaint_after(Duration::from_millis(100));
         }
     }
 
-    /// Whether an agent turn is running or finishing, so `eframe::App::logic`
-    /// keeps polling it even while the window is hidden or minimized.
+    /// Whether a message for the document in front waits for its stitches,
+    /// to go when they're in: the agent isn't done yet.
+    fn follow_up_waits(&self) -> bool {
+        let here = self.session.rec;
+        self.agent.held.is_some_and(|(rec, _)| rec == here) || self.agent.fix_held == Some(here)
+    }
+
+    /// Whether an agent turn is running, finishing or about to start, so
+    /// `eframe::App::logic` keeps polling it even while the window is hidden
+    /// or minimized.
     pub(crate) fn agent_needs_tick(&self) -> bool {
-        self.ai() && (self.agent.running() || self.agent.was_running || self.agent_tab().is_some())
+        self.ai()
+            && (self.agent.running()
+                || self.agent.was_running
+                || self.agent_tab().is_some()
+                || self.follow_up_waits())
+    }
+
+    /// [`Self::agent_tick`] from `eframe::App::logic`, which runs with the
+    /// window out of sight too. No frame is drawn then to plan the stitches
+    /// a waiting message needs, so they're planned from here.
+    pub(crate) fn agent_logic(&mut self, ctx: &egui::Context) {
+        if !self.agent_needs_tick() {
+            return;
+        }
+        if self.follow_up_waits() {
+            self.hurry_plan();
+            self.take_plan();
+            if self.ed.dirty && !self.fonts_hold_plan() {
+                self.plan_changes(ctx);
+            }
+            self.tick_held_plan(ctx);
+        }
+        self.agent_tick(ctx);
     }
 
     /// Notify the user that the current tab's agent turn finished while ZigZag
@@ -3551,7 +3596,7 @@ impl Studio {
             self.prefs.agent_notify,
             focused,
             stopped,
-            self.agent.running(),
+            self.agent.running() || self.follow_up_waits(),
             self.agent.kind.name(),
             &self.ed.doc.name,
             outcome,
@@ -8343,6 +8388,114 @@ mod tests {
                 body: "Waiting for your choice in Star Patch".into(),
             }))
         );
+    }
+
+    /// As if ZigZag were behind another window, with banners on.
+    fn in_the_background(h: &mut egui_kittest::Harness<'static, Studio>) {
+        h.state_mut().agent.kind = AgentKind::Claude;
+        h.state_mut().ed.doc.name = "Star Patch".into();
+        h.state_mut().prefs.agent_notify = crate::notify::AgentNotify::Banner;
+        h.input_mut()
+            .viewports
+            .entry(egui::ViewportId::ROOT)
+            .or_default()
+            .focused = Some(false);
+        h.run_steps(1);
+    }
+
+    /// The title of the banner sent, if one was.
+    fn banner(h: &egui_kittest::Harness<'static, Studio>) -> Option<String> {
+        match &h.state().agent.last_notice {
+            Some(crate::notify::Delivery::Banner(n)) => Some(n.title.clone()),
+            _ => None,
+        }
+    }
+
+    #[test]
+    fn a_turn_out_of_time_says_so_in_its_banner() {
+        for parked in [false, true] {
+            let mut h = at_work_on_a_problem();
+            in_the_background(&mut h);
+            let s = h.state_mut();
+            s.agent.started = Instant::now().checked_sub(Duration::from_secs(901));
+            if parked {
+                s.new_tab();
+            }
+            h.run_steps(3);
+            assert_eq!(
+                banner(&h).as_deref(),
+                Some("Claude Code ran out of time"),
+                "parked: {parked}"
+            );
+            // The next turn's end is its own.
+            let s = h.state_mut();
+            if parked {
+                s.switch_tab(0);
+            }
+            s.agent.last_notice = None;
+            s.agent.log.extend([Entry::You("go on".into()), Entry::Done("ok".into())]);
+            s.agent.was_running = true;
+            h.run_steps(2);
+            assert_eq!(banner(&h).as_deref(), Some("Claude Code finished"));
+        }
+    }
+
+    /// A message queued while the agent worked, whose stitches aren't in
+    /// yet when its turn ends: the agent isn't done, so nothing says it is,
+    /// and the message goes though no frame is drawn (the window hidden).
+    #[cfg(unix)] // (The stand-in agent is a shell script.)
+    #[test]
+    fn a_follow_up_waiting_for_the_stitches_goes_unseen_and_unannounced() {
+        use std::os::unix::fs::PermissionsExt;
+        let _env = AGENT_ENV.lock().unwrap_or_else(|e| e.into_inner());
+        let dir = std::env::temp_dir().join(format!("tl-unseen-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let fake = dir.join("claude");
+        std::fs::write(&fake, "#!/bin/sh\nread -r p\nsleep 2\n").unwrap();
+        std::fs::set_permissions(&fake, std::fs::Permissions::from_mode(0o755)).unwrap();
+        unsafe { std::env::set_var("ZIGZAG_CLAUDE", &fake) };
+        // The plan waits for a pause in editing, or is slow enough for the
+        // worker, or is with it and the document has been edited since.
+        for case in ["paused", "slow", "edited"] {
+            let mut h = studio();
+            h.state_mut().agent.config = None;
+            in_the_background(&mut h);
+            let ctx = h.ctx.clone();
+            let s = h.state_mut();
+            s.mcp = Some(
+                crate::mcp::start(0, crate::tools::tool_specs(), String::new(), || {}).unwrap(),
+            );
+            s.agent.log = vec![Entry::You("a star".into()), Entry::Done("ok".into())];
+            s.agent.queued = vec!["now a moon".into()];
+            s.agent.was_running = true;
+            s.ed.planner.slow = case != "paused";
+            if case == "edited" {
+                s.plan_changes(&ctx);
+            } else {
+                // (With only the shapes shown, it waits for the pause.)
+                s.ws.view_tools.stitch_view = crate::canvas::StitchView::Shapes;
+                s.ed.planner.hold(f64::INFINITY);
+            }
+            s.agent_tick(&ctx);
+            assert!(
+                s.agent.held.is_some() && !s.agent.running(),
+                "waiting for the stitches"
+            );
+            assert_eq!(s.agent.last_notice, None, "not finished: there's more to do");
+            s.ed.dirty = case == "edited";
+            for _ in 0..500 {
+                if s.agent.running() {
+                    break;
+                }
+                s.agent_logic(&ctx);
+                std::thread::sleep(Duration::from_millis(10));
+            }
+            assert!(s.agent.running(), "sent with no frame drawn: {case}");
+            assert_eq!(s.agent.held, None);
+            assert_eq!(s.agent.last_notice, None);
+            s.agent.stop();
+        }
+        unsafe { std::env::remove_var("ZIGZAG_CLAUDE") };
     }
 
     #[test]

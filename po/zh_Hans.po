@@ -8981,6 +8981,10 @@ msgstr "请查看 {doc} 中的智能体面板"
 msgid "Check the Agent panel in ZigZag"
 msgstr "请查看 ZigZag 中的智能体面板"
 
+#: src/studio/notify.rs
+msgid "{agent} ran out of time"
+msgstr "{agent} 时间已到"
+
 #: src/studio/palettes.rs
 msgid "{brand} Colors"
 msgstr "{brand} 颜色"

@@ -9088,6 +9088,10 @@ msgstr ""
 msgid "Check the Agent panel in ZigZag"
 msgstr ""
 
+#: src/studio/notify.rs
+msgid "{agent} ran out of time"
+msgstr ""
+
 #: src/studio/palettes.rs
 msgid "{brand} Colors"
 msgstr ""

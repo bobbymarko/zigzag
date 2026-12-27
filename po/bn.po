@@ -9091,6 +9091,10 @@ msgstr "{doc}-এ এজেন্ট প্যানেল দেখুন"
 msgid "Check the Agent panel in ZigZag"
 msgstr "ZigZag-এ এজেন্ট প্যানেল দেখুন"
 
+#: src/studio/notify.rs
+msgid "{agent} ran out of time"
+msgstr "{agent}-এর সময় শেষ হয়ে গেছে"
+
 #: src/studio/palettes.rs
 msgid "{brand} Colors"
 msgstr "{brand} রং"

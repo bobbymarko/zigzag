@@ -45,12 +45,14 @@ impl AgentNotify {
     }
 }
 
-/// How an agent turn ended, from the transcript lines it produced.
+/// How an agent turn ended: from the transcript lines it produced, or
+/// (`OutOfTime`) from its own flag.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Outcome {
     Done,
     Choices,
     Error,
+    OutOfTime,
 }
 
 /// Content for a system notification banner. Never includes user prompt text.
@@ -132,6 +134,14 @@ pub fn agent_notice(
                 ),
                 Outcome::Error => (
                     tr!("{agent} stopped with an error", agent = agent_name),
+                    if named {
+                        tr!("Check the Agent panel in {doc}", doc = doc)
+                    } else {
+                        tr("Check the Agent panel in ZigZag").into()
+                    },
+                ),
+                Outcome::OutOfTime => (
+                    tr!("{agent} ran out of time", agent = agent_name),
                     if named {
                         tr!("Check the Agent panel in {doc}", doc = doc)
                     } else {
@@ -750,6 +760,23 @@ mod tests {
             Some(Delivery::Banner(Notice {
                 title: "Claude Code stopped with an error".into(),
                 body: "Check the Agent panel in ZigZag".into(),
+            }))
+        );
+
+        let late = agent_notice(
+            AgentNotify::Banner,
+            false,
+            false,
+            false,
+            "Claude Code",
+            "Star Patch",
+            Outcome::OutOfTime,
+        );
+        assert_eq!(
+            late,
+            Some(Delivery::Banner(Notice {
+                title: "Claude Code ran out of time".into(),
+                body: "Check the Agent panel in Star Patch".into(),
             }))
         );
     }

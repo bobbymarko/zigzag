@@ -8981,6 +8981,10 @@ msgstr "{doc}의 에이전트 패널을 확인하세요"
 msgid "Check the Agent panel in ZigZag"
 msgstr "ZigZag의 에이전트 패널을 확인하세요"
 
+#: src/studio/notify.rs
+msgid "{agent} ran out of time"
+msgstr "{agent} 시간이 다 됨"
+
 #: src/studio/palettes.rs
 msgid "{brand} Colors"
 msgstr "{brand} 색상"

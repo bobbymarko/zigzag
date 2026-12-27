@@ -8981,6 +8981,10 @@ msgstr "Kiểm tra Bảng Trợ lý trong {doc}"
 msgid "Check the Agent panel in ZigZag"
 msgstr "Kiểm tra Bảng Trợ lý trong ZigZag"
 
+#: src/studio/notify.rs
+msgid "{agent} ran out of time"
+msgstr "{agent} đã hết giờ"
+
 #: src/studio/palettes.rs
 msgid "{brand} Colors"
 msgstr "Màu {brand}"

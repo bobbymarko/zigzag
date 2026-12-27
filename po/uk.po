@@ -9546,6 +9546,10 @@ msgstr "Перевірте Панель агента у {doc}"
 msgid "Check the Agent panel in ZigZag"
 msgstr "Перевірте Панель агента в ZigZag"
 
+#: src/studio/notify.rs
+msgid "{agent} ran out of time"
+msgstr "{agent}: час вичерпано"
+
 #, python-brace-format
 #: src/studio/palettes.rs
 msgid "{brand} Colors"
